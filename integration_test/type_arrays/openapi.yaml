@@ -567,6 +567,24 @@ components:
       enum: ['2024-01-01', null]
       format: date
 
+    DecimalSpelledLevel:
+      type: integer
+      enum: [1.0, 2]
+
+    FractionalNamedLevel:
+      type: integer
+      enum: [1.5, 2, 3]
+      x-dart-enum: [oneAndAHalf, two, three]
+
+    IntegerEnumValues:
+      type: object
+      required: [decimalSpelled, fractionalNamed]
+      properties:
+        decimalSpelled:
+          $ref: '#/components/schemas/DecimalSpelledLevel'
+        fractionalNamed:
+          $ref: '#/components/schemas/FractionalNamedLevel'
+
     TypelessValues:
       type: object
       required: [color, inlineColor, priority, inlinePriority, itemsOnly, mixed, date, encoded]
