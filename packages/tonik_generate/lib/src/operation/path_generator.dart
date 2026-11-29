@@ -21,21 +21,10 @@ class const PathGenerator({
     List<({String normalizedName, PathParameterObject parameter})>
     pathParameters,
   ) {
-    final hasTrailingSlash =
-        operation.path.endsWith('/') && operation.path.length > 1;
-
     if (pathParameters.isEmpty) {
-      final segments = operation.path
-          .split('/')
-          .where((s) => s.isNotEmpty)
+      final pathSegments = operation.path.pathSegments
           .map(specLiteralStringCode)
-          .toList();
-
-      if (hasTrailingSlash) {
-        segments.add(specLiteralStringCode(''));
-      }
-
-      final pathSegments = segments.join(', ');
+          .join(', ');
 
       return Method(
         (b) => b
@@ -83,14 +72,8 @@ class const PathGenerator({
     // within each segment. This ensures that suffixes like '.json' after a
     // parameter (e.g. '{Sid}.json') stay in the same segment rather than
     // becoming a separate path entry.
-    final segments = operation.path.split('/').where((s) => s.isNotEmpty);
-
-    for (final segment in segments) {
+    for (final segment in operation.path.pathSegments) {
       _processSegment(segment, pathParameters, pathPartExpressions, body);
-    }
-
-    if (hasTrailingSlash) {
-      pathPartExpressions.add(specLiteralString(''));
     }
 
     final listExpr = literalList(pathPartExpressions);
@@ -250,6 +233,13 @@ class const PathGenerator({
 }
 
 extension on String {
+  /// Slash-delimited segments after the leading `/`. Empty segments are
+  /// kept because servers may route `a//b` and `a/b` differently.
+  List<String> get pathSegments {
+    final relativePath = startsWith('/') ? substring(1) : this;
+    return relativePath.isEmpty ? const [] : relativePath.split('/');
+  }
+
   List<String> splitAndKeep(RegExp pattern) {
     final result = <String>[];
     var lastEnd = 0;
