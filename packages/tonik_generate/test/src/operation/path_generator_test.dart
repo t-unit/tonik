@@ -2498,6 +2498,133 @@ void main() {
     });
   });
 
+  group('empty segment preservation', () {
+    Operation operationWithPath(
+      String path, {
+      Set<PathParameterObject> pathParameters = const {},
+    }) => Operation(
+      operationId: 'getReport',
+      context: context,
+      summary: null,
+      description: null,
+      tags: const {},
+      isDeprecated: false,
+      path: path,
+      method: HttpMethod.get,
+      headers: const {},
+      queryParameters: const {},
+      pathParameters: pathParameters,
+      cookieParameters: const {},
+      responses: const {},
+      securitySchemes: const {},
+      nameOverride: null,
+      requestBody: null,
+    );
+
+    test('keeps empty segment between literals without parameters', () {
+      const expectedMethod = '''
+          List<String> _path() {
+            return [r'reports', r'', r'weekly'];
+          }
+        ''';
+
+      final method = generator.generatePathMethod(
+        operationWithPath('/reports//weekly'),
+        [],
+      );
+
+      expect(
+        collapseWhitespace(format(method.accept(emitter).toString())),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
+    test('keeps empty segment before a parameter segment', () {
+      final idParam = PathParameterObject(
+        name: 'id',
+        rawName: 'id',
+        description: null,
+        isRequired: true,
+        isDeprecated: false,
+        allowEmptyValue: false,
+        explode: false,
+        model: StringModel(context: context),
+        encoding: PathParameterEncoding.simple,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+
+      const expectedMethod = '''
+          List<String> _path({required String id}) {
+            return [r'reports', r'', r'daily', id.toSimple(explode: false, allowEmpty: false, ), ];
+          }
+        ''';
+
+      final method = generator.generatePathMethod(
+        operationWithPath('/reports//daily/{id}', pathParameters: {idParam}),
+        [(normalizedName: 'id', parameter: idParam)],
+      );
+
+      expect(
+        collapseWhitespace(format(method.accept(emitter).toString())),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
+    test('keeps empty first segment of a path starting with two slashes', () {
+      const expectedMethod = '''
+          List<String> _path() {
+            return [r'', r'reports'];
+          }
+        ''';
+
+      final method = generator.generatePathMethod(
+        operationWithPath('//reports'),
+        [],
+      );
+
+      expect(
+        collapseWhitespace(format(method.accept(emitter).toString())),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
+    test('keeps both empty segments of a path ending with two slashes', () {
+      const expectedMethod = '''
+          List<String> _path() {
+            return [r'reports', r'', r''];
+          }
+        ''';
+
+      final method = generator.generatePathMethod(
+        operationWithPath('/reports//'),
+        [],
+      );
+
+      expect(
+        collapseWhitespace(format(method.accept(emitter).toString())),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
+    test('returns no segments for the root path', () {
+      const expectedMethod = '''
+          List<String> _path() {
+            return [];
+          }
+        ''';
+
+      final method = generator.generatePathMethod(operationWithPath('/'), []);
+
+      expect(
+        collapseWhitespace(format(method.accept(emitter).toString())),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+  });
+
   group('throw-producing simple parameter with literal suffix', () {
     void expectMethodMatches(Method method, String expected) {
       expect(
