@@ -647,4 +647,232 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
       },
     );
   });
+
+  group('readOnly/writeOnly with colliding Dart names', () {
+    Property buildStringProperty(
+      String name, {
+      bool isRequired = false,
+      bool isReadOnly = false,
+      bool isWriteOnly = false,
+    }) {
+      return Property(
+        name: name,
+        model: StringModel(context: context),
+        isRequired: isRequired,
+        isNullable: false,
+        isDeprecated: false,
+        isReadOnly: isReadOnly,
+        isWriteOnly: isWriteOnly,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+        description: null,
+      );
+    }
+
+    ClassModel buildUserModel(List<Property> properties) {
+      return ClassModel(
+        isDeprecated: false,
+        name: 'User',
+        properties: properties,
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+    }
+
+    String generateClassCode(List<Property> properties) {
+      final generatedClass = generator.generateClass(
+        buildUserModel(properties),
+      );
+      return format(generatedClass.accept(emitter).toString());
+    }
+
+    test('toJson reads the field of the writable property when an earlier '
+        'readOnly property shares its Dart name', () {
+      final classCode = generateClassCode([
+        buildStringProperty('user_id', isReadOnly: true),
+        buildStringProperty('userId'),
+      ]);
+
+      const expectedMethod = '''
+        @override
+        Object? toJson() => {if (this.userId2 != null) r'userId': this.userId2};
+      ''';
+
+      expect(
+        collapseWhitespace(classCode),
+        contains(collapseWhitespace(expectedMethod)),
+      );
+    });
+
+    group('readable property after a writeOnly property with the same '
+        'Dart name', () {
+      List<Property> properties() => [
+        buildStringProperty('user_id', isWriteOnly: true),
+        buildStringProperty('userId'),
+      ];
+
+      test('fromJson assigns the field of the readable property', () {
+        const expectedMethod = r'''
+          factory User.fromJson(Object? json) {
+            final _$map = json.decodeMap(context: r'User');
+            return User(
+              userId2: _$map[r'userId'].decodeJsonNullableString(
+                context: r'User.userId',
+              ),
+            );
+          }
+        ''';
+
+        expect(
+          collapseWhitespace(generateClassCode(properties())),
+          contains(collapseWhitespace(expectedMethod)),
+        );
+      });
+
+      test('fromSimple assigns the field of the readable property', () {
+        const expectedMethod = r'''
+          factory User.fromSimple(
+            String? value, {
+            required bool explode,
+            bool isHeader = false,
+          }) {
+            final _$values = value.decodeObject(
+              explode: explode,
+              explodeSeparator: ',',
+              expectedKeys: {r'userId'},
+              listKeys: {},
+              context: r'User',
+              isHeader: isHeader,
+              percentDecodeKeys: false,
+            );
+            return User(
+              userId2: _$values[r'userId'].decodeSimpleNullableString(
+                context: r'User.userId',
+              ),
+            );
+          }
+        ''';
+
+        expect(
+          collapseWhitespace(generateClassCode(properties())),
+          contains(collapseWhitespace(expectedMethod)),
+        );
+      });
+
+      test('fromForm assigns the field of the readable property', () {
+        const expectedMethod = r'''
+          factory User.fromForm(String? value, {required bool explode}) {
+            final _$values = value.decodeObject(
+              explode: explode,
+              explodeSeparator: '&',
+              expectedKeys: {r'userId'},
+              listKeys: {},
+              context: r'User',
+            );
+            return User(
+              userId2: _$values[r'userId'].decodeFormNullableString(
+                context: r'User.userId',
+              ),
+            );
+          }
+        ''';
+
+        expect(
+          collapseWhitespace(generateClassCode(properties())),
+          contains(collapseWhitespace(expectedMethod)),
+        );
+      });
+    });
+
+    group('required writeOnly property after a readable property with the '
+        'same Dart name', () {
+      List<Property> properties() => [
+        buildStringProperty('userId'),
+        buildStringProperty('user_id', isRequired: true, isWriteOnly: true),
+      ];
+
+      test('fromJson passes null for the field of the writeOnly property', () {
+        const expectedMethod = r'''
+          factory User.fromJson(Object? json) {
+            final _$map = json.decodeMap(context: r'User');
+            return User(
+              userId: _$map[r'userId'].decodeJsonNullableString(
+                context: r'User.userId',
+              ),
+              userId2: null,
+            );
+          }
+        ''';
+
+        expect(
+          collapseWhitespace(generateClassCode(properties())),
+          contains(collapseWhitespace(expectedMethod)),
+        );
+      });
+
+      test('fromSimple passes null for the field of the writeOnly '
+          'property', () {
+        const expectedMethod = r'''
+          factory User.fromSimple(
+            String? value, {
+            required bool explode,
+            bool isHeader = false,
+          }) {
+            final _$values = value.decodeObject(
+              explode: explode,
+              explodeSeparator: ',',
+              expectedKeys: {r'userId'},
+              listKeys: {},
+              context: r'User',
+              isHeader: isHeader,
+              percentDecodeKeys: false,
+            );
+            return User(
+              userId: _$values[r'userId'].decodeSimpleNullableString(
+                context: r'User.userId',
+              ),
+              userId2: null,
+            );
+          }
+        ''';
+
+        expect(
+          collapseWhitespace(generateClassCode(properties())),
+          contains(collapseWhitespace(expectedMethod)),
+        );
+      });
+
+      test('fromForm passes null for the field of the writeOnly property', () {
+        const expectedMethod = r'''
+          factory User.fromForm(String? value, {required bool explode}) {
+            final _$values = value.decodeObject(
+              explode: explode,
+              explodeSeparator: '&',
+              expectedKeys: {r'userId'},
+              listKeys: {},
+              context: r'User',
+            );
+            return User(
+              userId: _$values[r'userId'].decodeFormNullableString(
+                context: r'User.userId',
+              ),
+              userId2: null,
+            );
+          }
+        ''';
+
+        expect(
+          collapseWhitespace(generateClassCode(properties())),
+          contains(collapseWhitespace(expectedMethod)),
+        );
+      });
+    });
+  });
 }

@@ -296,6 +296,69 @@ void main() {
       }
     });
 
+    test('form entries read the field of the writable property when an '
+        'earlier readOnly property shares its Dart name', () {
+      final context = Context.initial();
+      Property stringProperty(String name, {required bool isReadOnly}) =>
+          Property(
+            name: name,
+            model: StringModel(context: context),
+            isRequired: false,
+            isNullable: false,
+            isDeprecated: false,
+            isReadOnly: isReadOnly,
+            isWriteOnly: false,
+            examples: const [],
+            defaultValue: null,
+            nameOverride: null,
+            description: null,
+          );
+      final operation = _operation(
+        context,
+        requestBody: RequestBodyObject(
+          name: 'body',
+          context: context,
+          description: null,
+          isRequired: true,
+          content: {
+            ModelRequestContent(
+              model: ClassModel(
+                context: context,
+                properties: [
+                  stringProperty('user_id', isReadOnly: true),
+                  stringProperty('userId', isReadOnly: false),
+                ],
+                isDeprecated: false,
+                examples: const [],
+                name: 'User',
+                nameOverride: null,
+                description: null,
+                additionalPropertiesPolicy: null,
+                isNullable: false,
+                isReadOnly: false,
+                isWriteOnly: false,
+              ),
+              contentType: ContentType.form,
+              rawContentType: 'application/x-www-form-urlencoded',
+              examples: const [],
+              wireContentType: null,
+              textEncoding: TextEncoding.utf8,
+              formEncoding: null,
+            ),
+          },
+        ),
+      );
+
+      final body = planner.plan(operation, parameters).body as FormBodyPlan;
+
+      expect(
+        body.entries.map(
+          (entry) => (entry.name, entry.value.accept(DartEmitter()).toString()),
+        ),
+        [('userId', 'body.userId2')],
+      );
+    });
+
     test('plans incompatible duplicate definitions as a runtime error', () {
       final context = Context.initial();
 

@@ -993,6 +993,66 @@ void main() {
     });
   });
 
+  group('readOnly and writable properties sharing a Dart name', () {
+    test(
+      'JSON request carries the writable value of a decoded account',
+      () async {
+        final api = buildApi(responseStatus: '200');
+        final account = Account.fromJson(const {
+          'user_id': 'server',
+          'userId': 'client',
+        });
+
+        final response = await api.createAccount(body: account);
+
+        requireSuccess(response);
+        final request = await imposterServer.takeRequest();
+        expect(jsonDecode(request.body!), {'userId': 'client'});
+      },
+    );
+
+    test(
+      'form request carries the writable value of a decoded account',
+      () async {
+        final api = buildApi(responseStatus: '200');
+        final account = Account.fromJson(const {
+          'user_id': 'server',
+          'userId': 'client',
+        });
+
+        final response = await api.createAccountForm(body: account);
+
+        requireSuccess(response);
+        final request = await imposterServer.takeRequest();
+        expect(request.body, 'userId=client');
+      },
+    );
+  });
+
+  group('writeOnly and readable properties sharing a Dart name', () {
+    test('response decodes the readable value into its own field', () async {
+      final api = buildApi(responseStatus: '200');
+
+      final response = await api.createClientAccount(
+        body: const ClientAccount(userId: 'secret', userId2: 'client'),
+      );
+
+      final account = requireSuccess(response).value;
+      expect((account.userId, account.userId2), (null, 'client'));
+    });
+
+    test('response leaves a required writeOnly field unset', () async {
+      final api = buildApi(responseStatus: '200');
+
+      final response = await api.createRegistration(
+        body: const Registration(userId: 'client', userId2: 'secret'),
+      );
+
+      final registration = requireSuccess(response).value;
+      expect((registration.userId, registration.userId2), ('client', null));
+    });
+  });
+
   group('AuditedWidget (allOf) - writable composite with readOnly branch', () {
     test('toJson emits only the writable branch', () {
       const widget = AuditedWidget(
