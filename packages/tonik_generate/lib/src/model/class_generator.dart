@@ -442,11 +442,14 @@ class const ClassGenerator({
     final readProperties = model.properties
         .where((p) => !p.isWriteOnly)
         .toList();
-    final normalizedProperties = normalizeProperties(readProperties);
     final allProperties = normalizeProperties(model.properties.toList());
-    final writeOnlyRequiredNames = normalizeProperties(
-      model.properties.where((p) => p.isWriteOnly && p.isRequired).toList(),
-    ).map((p) => p.normalizedName).toList();
+    final normalizedProperties = allProperties
+        .where((p) => !p.property.isWriteOnly)
+        .toList();
+    final writeOnlyRequiredNames = allProperties
+        .where((p) => p.property.isWriteOnly && p.property.isRequired)
+        .map((p) => p.normalizedName)
+        .toList();
 
     final canBeSimplyEncoded = readProperties.every((property) {
       final propertyModel = property.model.resolved;
@@ -681,14 +684,13 @@ class const ClassGenerator({
     ObjectDeclaration model,
     Map<String, DefaultBinding> defaultsByName,
   ) {
-    final normalizedProperties = normalizeProperties(
-      model.properties.where((p) => !p.isWriteOnly).toList(),
-    );
+    final allProperties = normalizeProperties(model.properties.toList());
+    final normalizedProperties = allProperties
+        .where((p) => !p.property.isWriteOnly)
+        .toList();
     final hasAP = activeApPolicy(model.additionalPropertiesPolicy) != null;
     final apFieldName = hasAP
-        ? nameManager.additionalPropertiesFieldName(
-            normalizeProperties(model.properties.toList()),
-          )
+        ? nameManager.additionalPropertiesFieldName(allProperties)
         : null;
     final helperContext = InlineHelperContext(nameManager: nameManager);
     final inlineHelpers = <InlineHelper>[];
@@ -698,8 +700,7 @@ class const ClassGenerator({
     if (normalizedProperties.isEmpty && !hasAP) {
       if (model.properties.isNotEmpty) {
         final constructorArgs = <String, Expression>{
-          for (final prop in normalizeProperties(model.properties.toList()))
-            prop.normalizedName: literalNull,
+          for (final prop in allProperties) prop.normalizedName: literalNull,
         };
 
         return Block.of([
@@ -762,8 +763,8 @@ class const ClassGenerator({
       propertyAssignments.add(const Code(','));
     }
 
-    final writeOnlyRequiredProperties = normalizeProperties(
-      model.properties.where((p) => p.isWriteOnly && p.isRequired).toList(),
+    final writeOnlyRequiredProperties = allProperties.where(
+      (p) => p.property.isWriteOnly && p.property.isRequired,
     );
 
     for (final prop in writeOnlyRequiredProperties) {
@@ -834,9 +835,9 @@ class const ClassGenerator({
       );
     }
 
-    final normalizedProperties = normalizeProperties(
-      model.properties.where((p) => !p.isReadOnly).toList(),
-    );
+    final normalizedProperties = normalizeProperties(model.properties.toList())
+        .where((p) => !p.property.isReadOnly)
+        .toList();
 
     final helperContext = InlineHelperContext(nameManager: nameManager);
     final inlineHelpers = <InlineHelper>[];
@@ -1607,11 +1608,14 @@ class const ClassGenerator({
     final readProperties = model.properties
         .where((p) => !p.isWriteOnly)
         .toList();
-    final normalizedProperties = normalizeProperties(readProperties);
     final allProperties = normalizeProperties(model.properties.toList());
-    final writeOnlyRequiredNames = normalizeProperties(
-      model.properties.where((p) => p.isWriteOnly && p.isRequired).toList(),
-    ).map((p) => p.normalizedName).toList();
+    final normalizedProperties = allProperties
+        .where((p) => !p.property.isWriteOnly)
+        .toList();
+    final writeOnlyRequiredNames = allProperties
+        .where((p) => p.property.isWriteOnly && p.property.isRequired)
+        .map((p) => p.normalizedName)
+        .toList();
 
     final canBeFormEncoded = readProperties.every((property) {
       final propertyModel = property.model.resolved;

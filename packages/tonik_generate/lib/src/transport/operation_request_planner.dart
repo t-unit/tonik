@@ -246,14 +246,15 @@ class const OperationRequestPlanner({
 
     return [
       for (final (:normalizedName, :property) in normalizeProperties(
-        resolved.properties.where((property) => !property.isReadOnly).toList(),
+        resolved.properties,
       ))
-        FormEntryPlan(
-          name: property.name,
-          value: refer('body').property(normalizedName),
-          isNullable: property.isNullable || !property.isRequired,
-          allowsMultiple: property.model.resolved is ListModel,
-        ),
+        if (!property.isReadOnly)
+          FormEntryPlan(
+            name: property.name,
+            value: refer('body').property(normalizedName),
+            isNullable: property.isNullable || !property.isRequired,
+            allowsMultiple: property.model.resolved is ListModel,
+          ),
     ];
   }
 }

@@ -100,6 +100,12 @@ if (path == '/users' && method == 'POST' && statusCode == 200) {
         .withHeader('Content-Type', 'application/json')
         .withContent('{"status":"executed"}')
 
+} else if (path == '/accounts/form' && method == 'POST' && statusCode == 200) {
+    respond()
+        .withStatusCode(statusCode)
+        .withHeader('Content-Type', 'application/json')
+        .withContent('{"status":"accepted"}')
+
 } else if (method == 'POST' && statusCode == 200) {
     def requestBody = context.request.body
     respond()
