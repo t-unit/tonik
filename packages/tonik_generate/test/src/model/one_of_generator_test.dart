@@ -5422,6 +5422,89 @@ bool operator ==(Object other) {
       );
     });
 
+    test('double+string routes double through decode for any JSON number', () {
+      final model = OneOfModel(
+        isDeprecated: false,
+        name: 'Value',
+        models: [
+          (discriminatorValue: null, model: DoubleModel(context: context)),
+          (discriminatorValue: null, model: StringModel(context: context)),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        discriminator: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final classes = generator.generateClasses(model);
+      final baseClass = classes.firstWhere((c) => c.name == 'Value');
+      final generated = format(baseClass.accept(emitter).toString());
+
+      expect(
+        collapseWhitespace(generated),
+        contains(
+          collapseWhitespace('''
+            factory Value.fromJson(Object? json) {
+              if (json is num) {
+                return ValueDouble(json.decodeJsonDouble(context: r'Value'));
+              }
+              try {
+                return ValueString(json.decodeJsonString(context: r'Value'));
+              } on DecodingException catch (_) {
+              } on FormatException catch (_) {}
+              throw JsonDecodingException(r'Invalid JSON for Value');
+            }
+          '''),
+        ),
+      );
+    });
+
+    test('double+number keeps type-pattern arms without decodeJsonDouble', () {
+      final model = OneOfModel(
+        isDeprecated: false,
+        name: 'Value',
+        models: [
+          (discriminatorValue: null, model: DoubleModel(context: context)),
+          (discriminatorValue: null, model: NumberModel(context: context)),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        discriminator: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final classes = generator.generateClasses(model);
+      final baseClass = classes.firstWhere((c) => c.name == 'Value');
+      final generated = format(baseClass.accept(emitter).toString());
+
+      expect(
+        collapseWhitespace(generated),
+        contains(
+          collapseWhitespace('''
+            factory Value.fromJson(Object? json) {
+              if (json is double) {
+                return ValueDouble(json);
+              }
+              if (json is num) {
+                return ValueNumber(json);
+              }
+              throw JsonDecodingException(r'Invalid JSON for Value');
+            }
+          '''),
+        ),
+      );
+    });
+
     test('integer+decimal routes integer through decode', () {
       final model = OneOfModel(
         isDeprecated: false,
