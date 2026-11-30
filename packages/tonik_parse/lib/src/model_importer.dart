@@ -2341,30 +2341,40 @@ class ModelImporter._(
       _ => '<anonymous>',
     };
 
-    final typedValues = values.whereType<T>().toSet();
-    final hasNull = values.any((value) => value == null);
+    final enumValues = <EnumEntry<T>>{};
+    final seenValues = <T>{};
+    var hasNull = false;
+    var hasNonMatching = false;
 
-    // Null enum entries are represented through isNullable.
-    if (!hasNull && typedValues.length != values.length ||
-        hasNull && (typedValues.length + 1) != values.length) {
+    for (var i = 0; i < values.length; i++) {
+      // Null enum entries are represented through isNullable.
+      if (values[i] == null) {
+        hasNull = true;
+        continue;
+      }
+
+      final value = _typedEnumValue<T>(values[i]);
+      if (value == null) {
+        hasNonMatching = true;
+        continue;
+      }
+      if (!seenValues.add(value)) continue;
+
+      enumValues.add(
+        EnumEntry<T>(
+          value: value,
+          nameOverride: xDartEnum != null && i < xDartEnum.length
+              ? xDartEnum[i]
+              : null,
+        ),
+      );
+    }
+
+    if (hasNonMatching) {
       log.warning(
         'Found non-matching values in enum for $location. '
         'Ignoring non-matching values.',
       );
-    }
-
-    final enumValues = <EnumEntry<T>>{};
-    final typedValuesList = typedValues.toList();
-
-    for (var i = 0; i < typedValuesList.length; i++) {
-      final value = typedValuesList[i];
-      String? nameOverride;
-
-      if (xDartEnum != null && i < xDartEnum.length) {
-        nameOverride = xDartEnum[i];
-      }
-
-      enumValues.add(EnumEntry<T>(value: value, nameOverride: nameOverride));
     }
 
     EnumEntry<T>? fallbackValue;
@@ -2384,6 +2394,14 @@ class ModelImporter._(
       fallbackValue: fallbackValue,
     );
   }
+
+  /// JSON Schema treats whole-valued numbers such as `1.0` as integers.
+  T? _typedEnumValue<T>(Object? value) => switch (value) {
+    final T typed => typed,
+    final double number when 0 is T && number == number.truncateToDouble() =>
+      number.toInt() as T,
+    _ => null,
+  };
 
   void _logModelAdded(Model model) {
     final name = model is NamedModel && model.name != null

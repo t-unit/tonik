@@ -368,6 +368,147 @@ void main() {
     });
   });
 
+  group('integer enum with whole-number decimal values', () {
+    test('imports whole-number decimals as integer values without warning', () {
+      final logs = <LogRecord>[];
+      final subscription = Logger('ModelImporter').onRecord.listen(logs.add);
+      addTearDown(subscription.cancel);
+
+      final api = Importer().import({
+        'openapi': '3.1.0',
+        'info': {'title': 'Test API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'schemas': {
+            'Level': {
+              'type': 'integer',
+              'enum': [1.0, 2],
+            },
+          },
+        },
+      });
+      final model = api.models.firstWhere(
+        (m) => m is NamedModel && m.name == 'Level',
+      ) as EnumModel<int>;
+
+      expect(model.values, {
+        const EnumEntry(value: 1, nameOverride: null),
+        const EnumEntry(value: 2, nameOverride: null),
+      });
+      expect(model.fallbackValue, isNull);
+      expect(logs.where((record) => record.level == Level.WARNING), isEmpty);
+    });
+
+    test('ignores fractional values and warns', () {
+      final logs = <LogRecord>[];
+      final subscription = Logger('ModelImporter').onRecord.listen(logs.add);
+      addTearDown(subscription.cancel);
+
+      final api = Importer().import({
+        'openapi': '3.1.0',
+        'info': {'title': 'Test API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'schemas': {
+            'Level': {
+              'type': 'integer',
+              'enum': [1.5, 2],
+            },
+          },
+        },
+      });
+      final model = api.models.firstWhere(
+        (m) => m is NamedModel && m.name == 'Level',
+      ) as EnumModel<int>;
+
+      expect(model.values, {const EnumEntry(value: 2, nameOverride: null)});
+      expect(
+        logs
+            .where((record) => record.level == Level.WARNING)
+            .map((record) => record.message),
+        [
+          'Found non-matching values in enum for components/schemas/Level. Ignoring non-matching values.',
+        ],
+      );
+    });
+
+    test('collapses a decimal and integer spelling of the same value', () {
+      final api = Importer().import({
+        'openapi': '3.1.0',
+        'info': {'title': 'Test API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'schemas': {
+            'Level': {
+              'type': 'integer',
+              'enum': [1.0, 1, 2],
+            },
+          },
+        },
+      });
+      final model = api.models.firstWhere(
+        (m) => m is NamedModel && m.name == 'Level',
+      ) as EnumModel<int>;
+
+      expect(model.values, {
+        const EnumEntry(value: 1, nameOverride: null),
+        const EnumEntry(value: 2, nameOverride: null),
+      });
+    });
+  });
+
+  group('x-dart-enum names', () {
+    test('stay aligned with their values when a value is ignored', () {
+      final api = Importer().import({
+        'openapi': '3.1.0',
+        'info': {'title': 'Test API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'schemas': {
+            'Level': {
+              'type': 'integer',
+              'enum': [1.5, 2, 3],
+              'x-dart-enum': ['oneAndAHalf', 'two', 'three'],
+            },
+          },
+        },
+      });
+      final model = api.models.firstWhere(
+        (m) => m is NamedModel && m.name == 'Level',
+      ) as EnumModel<int>;
+
+      expect(model.values, {
+        const EnumEntry(value: 2, nameOverride: 'two'),
+        const EnumEntry(value: 3, nameOverride: 'three'),
+      });
+    });
+
+    test('stay aligned with their values when a null entry precedes them', () {
+      final api = Importer().import({
+        'openapi': '3.1.0',
+        'info': {'title': 'Test API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'schemas': {
+            'Color': {
+              'type': ['string', 'null'],
+              'enum': [null, 'red', 'blue'],
+              'x-dart-enum': ['none', 'crimson', 'navy'],
+            },
+          },
+        },
+      });
+      final model = api.models.firstWhere(
+        (m) => m is NamedModel && m.name == 'Color',
+      ) as EnumModel<String>;
+
+      expect(model.values, {
+        const EnumEntry(value: 'red', nameOverride: 'crimson'),
+        const EnumEntry(value: 'blue', nameOverride: 'navy'),
+      });
+    });
+  });
+
   group('description', () {
     const enumWithDescription = {
       'openapi': '3.0.0',
