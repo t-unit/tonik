@@ -475,6 +475,12 @@ class const OneOfGenerator({
     final hasNumberMember = model.models.any(
       (m) => m.model.resolved is DoubleModel || m.model.resolved is NumberModel,
     );
+    final hasIntegerMember = model.models.any(
+      (m) => m.model.resolved is IntegerModel,
+    );
+    final hasNumMember = model.models.any(
+      (m) => m.model.resolved is NumberModel,
+    );
 
     final semanticMembers = stableModelSorter.sortDiscriminatedModels(
       model.models,
@@ -489,9 +495,16 @@ class const OneOfGenerator({
       final variantName = variantNames[m]!;
       final resolvedType = m.model.resolved;
 
-      if (resolvedType is IntegerModel && !hasNumberMember) {
-        // Without a double/num sibling the integer member absorbs
-        // whole-number doubles via the lenient decoder.
+      // Without a competing numeric sibling a member absorbs every JSON
+      // number via its lenient decoder: integers take whole-number doubles,
+      // doubles take JSON integers.
+      final lenientDecoder = switch (resolvedType) {
+        IntegerModel() when !hasNumberMember => 'decodeJsonInt',
+        DoubleModel() when !hasIntegerMember && !hasNumMember =>
+          'decodeJsonDouble',
+        _ => null,
+      };
+      if (lenientDecoder != null) {
         blocks.addAll([
           const Code('if ('),
           refer('json').isA(refer('num', 'dart:core')).code,
@@ -499,7 +512,7 @@ class const OneOfGenerator({
           refer(variantName)
               .call([
                 refer('json')
-                    .property('decodeJsonInt')
+                    .property(lenientDecoder)
                     .call([], {'context': specLiteralString(className)}),
               ])
               .returned

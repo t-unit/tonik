@@ -121,6 +121,42 @@ paths:
               schema:
                 $ref: '#/components/schemas/OneOfScalarMix'
 
+  /one-of-double-or-string/echo:
+    post:
+      operationId: echoOneOfDoubleOrString
+      tags:
+        - composition
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OneOfDoubleOrString'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OneOfDoubleOrString'
+
+  /one-of-double-or-null/echo:
+    post:
+      operationId: echoOneOfDoubleOrNull
+      tags:
+        - composition
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OneOfDoubleOrNull'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OneOfDoubleOrNull'
+
   /one-of-date-time-or-string/echo:
     post:
       operationId: echoOneOfDateTimeOrString
@@ -245,6 +281,18 @@ components:
         - type: string
           format: decimal
         - type: string
+
+    OneOfDoubleOrString:
+      oneOf:
+        - type: number
+          format: double
+        - type: string
+
+    OneOfDoubleOrNull:
+      oneOf:
+        - type: number
+          format: double
+        - type: "null"
 
     OneOfDateTimeOrString:
       oneOf:
