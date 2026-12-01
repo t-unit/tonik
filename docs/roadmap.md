@@ -11,7 +11,6 @@
   - Same-document Media Type Object reference targets outside `components.mediaTypes`
   - Nested Encoding Objects using named `encoding`
   - `defaultMapping` on Discriminator for missing or unknown discriminator values
-  - Security metadata: `deviceAuthorization` OAuth2 flow (RFC 8628), `deviceAuthorizationUrl`, `oauth2MetadataUrl`, and scheme deprecation (documentation only)
   - Same-document URI references in Security Requirement Objects
   - `$self` document identity for same-document reference resolution
   - Tag enhancements (`summary`, `parent`, `kind` for hierarchies)

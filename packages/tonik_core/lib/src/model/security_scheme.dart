@@ -5,9 +5,12 @@ import 'package:meta/meta.dart';
 sealed class const SecurityScheme({
   required final SecuritySchemeType type,
   required final String? description,
+  required final bool isDeprecated,
 }) {
   @override
-  String toString() => 'SecurityScheme{type: $type, description: $description}';
+  String toString() =>
+      'SecurityScheme{type: $type, description: $description, '
+      'isDeprecated: $isDeprecated}';
 }
 
 enum SecuritySchemeType() {
@@ -22,11 +25,12 @@ class const ApiKeySecurityScheme({
   required super.type,
   required final ApiKeyLocation location,
   required super.description,
+  required super.isDeprecated,
 }) extends SecurityScheme {
   @override
   String toString() =>
       'ApiKeySecurityScheme{type: $type, description: $description, '
-      'location: $location}';
+      'isDeprecated: $isDeprecated, location: $location}';
 }
 
 enum ApiKeyLocation() {
@@ -39,43 +43,51 @@ class const HttpSecurityScheme({
   required super.type,
   required final String scheme,
   required super.description,
+  required super.isDeprecated,
   required final String? bearerFormat,
 }) extends SecurityScheme {
   @override
   String toString() =>
       'HttpSecurityScheme{type: $type, description: $description, '
-      'scheme: $scheme, bearerFormat: $bearerFormat}';
+      'isDeprecated: $isDeprecated, scheme: $scheme, '
+      'bearerFormat: $bearerFormat}';
 }
 
 class const OAuth2SecurityScheme({
   required super.type,
   required final OAuth2Flows flows,
+  required final String? oauth2MetadataUrl,
   required super.description,
+  required super.isDeprecated,
 }) extends SecurityScheme {
   @override
   String toString() =>
       'OAuth2SecurityScheme{type: $type, description: $description, '
-      'flows: $flows}';
+      'isDeprecated: $isDeprecated, flows: $flows, '
+      'oauth2MetadataUrl: $oauth2MetadataUrl}';
 }
 
 class const OpenIdConnectSecurityScheme({
   required super.type,
   required final String openIdConnectUrl,
   required super.description,
+  required super.isDeprecated,
 }) extends SecurityScheme {
   @override
   String toString() =>
       'OpenIdConnectSecurityScheme{type: $type, description: $description, '
-      'openIdConnectUrl: $openIdConnectUrl}';
+      'isDeprecated: $isDeprecated, openIdConnectUrl: $openIdConnectUrl}';
 }
 
 class const MutualTlsSecurityScheme({
   required super.type,
   required super.description,
+  required super.isDeprecated,
 }) extends SecurityScheme {
   @override
   String toString() =>
-      'MutualTlsSecurityScheme{type: $type, description: $description}';
+      'MutualTlsSecurityScheme{type: $type, description: $description, '
+      'isDeprecated: $isDeprecated}';
 }
 
 @immutable
@@ -84,17 +96,20 @@ class const OAuth2Flows({
   required final OAuth2Flow? password,
   required final OAuth2Flow? clientCredentials,
   required final OAuth2Flow? authorizationCode,
+  required final OAuth2Flow? deviceAuthorization,
 }) {
   @override
   String toString() =>
       'OAuth2Flows{implicit: $implicit, password: $password, '
       'clientCredentials: $clientCredentials, '
-      'authorizationCode: $authorizationCode}';
+      'authorizationCode: $authorizationCode, '
+      'deviceAuthorization: $deviceAuthorization}';
 }
 
 @immutable
 class const OAuth2Flow({
   required final String authorizationUrl,
+  required final String? deviceAuthorizationUrl,
   required final String tokenUrl,
   required final Map<String, String> scopes,
   required final String? refreshUrl,
@@ -102,6 +117,7 @@ class const OAuth2Flow({
   @override
   String toString() =>
       'OAuth2Flow{authorizationUrl: $authorizationUrl, '
+      'deviceAuthorizationUrl: $deviceAuthorizationUrl, '
       'tokenUrl: $tokenUrl, refreshUrl: $refreshUrl, scopes: $scopes}';
 }
 

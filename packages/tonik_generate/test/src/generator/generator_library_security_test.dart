@@ -63,11 +63,13 @@ void main() {
               responses: const {},
               securitySchemes: const {
                 ApiKeySecurityScheme(
+                  isDeprecated: false,
                   type: SecuritySchemeType.apiKey,
                   description: 'API Key authentication',
                   location: ApiKeyLocation.header,
                 ),
                 HttpSecurityScheme(
+                  isDeprecated: false,
                   type: SecuritySchemeType.http,
                   description: 'Bearer token authentication',
                   scheme: 'bearer',
@@ -159,10 +161,14 @@ void main() {
             responses: const {},
             securitySchemes: const {
               OAuth2SecurityScheme(
+                oauth2MetadataUrl: null,
+                isDeprecated: false,
                 type: SecuritySchemeType.oauth2,
                 description: 'OAuth2 authentication',
                 flows: OAuth2Flows(
+                  deviceAuthorization: null,
                   authorizationCode: OAuth2Flow(
+                    deviceAuthorizationUrl: null,
                     authorizationUrl: 'https://example.com/auth',
                     tokenUrl: 'https://example.com/token',
                     scopes: {'read': 'Read access', 'write': 'Write access'},
@@ -212,6 +218,102 @@ void main() {
       expect(content, contains('///   Scopes: read, write'));
     });
 
+    test(
+      'documents OAuth2 device flow, metadata URL and deprecated schemes',
+      () async {
+        final apiDoc = ApiDocument(
+          title: 'Device API',
+          version: '1.0.0',
+          description: null,
+          models: const {},
+          responseHeaders: const {},
+          requestHeaders: const {},
+          servers: const {},
+          operations: {
+            Operation(
+              operationId: 'getUser',
+              context: ctx,
+              summary: null,
+              description: null,
+              tags: const {},
+              isDeprecated: false,
+              path: '/users/me',
+              method: HttpMethod.get,
+              headers: const {},
+              queryParameters: const {},
+              pathParameters: const {},
+              cookieParameters: const {},
+              responses: const {},
+              securitySchemes: const {
+                OAuth2SecurityScheme(
+                  type: SecuritySchemeType.oauth2,
+                  description: 'Device login',
+                  isDeprecated: true,
+                  oauth2MetadataUrl: 'https://example.com/oauth-metadata',
+                  flows: OAuth2Flows(
+                    authorizationCode: null,
+                    implicit: null,
+                    password: null,
+                    clientCredentials: null,
+                    deviceAuthorization: OAuth2Flow(
+                      authorizationUrl: '',
+                      deviceAuthorizationUrl: 'https://example.com/device',
+                      tokenUrl: 'https://example.com/token',
+                      scopes: {'read': 'Read access'},
+                      refreshUrl: null,
+                    ),
+                  ),
+                ),
+                HttpSecurityScheme(
+                  type: SecuritySchemeType.http,
+                  description: null,
+                  isDeprecated: true,
+                  scheme: 'basic',
+                  bearerFormat: null,
+                ),
+              },
+              nameOverride: null,
+              requestBody: null,
+            ),
+          },
+          responses: const {},
+          queryParameters: const {},
+          pathParameters: const {},
+          cookieParameters: const {},
+          requestBodies: const {},
+          summary: null,
+          contact: null,
+          license: null,
+          termsOfService: null,
+          externalDocs: null,
+        );
+
+        const packageName = 'device_api';
+        await const Generator().generate(
+          apiDocument: apiDoc,
+          outputDirectory: tempDir.path,
+          package: packageName,
+        );
+
+        final content = File(
+          path.join(tempDir.path, packageName, 'lib', '$packageName.dart'),
+        ).readAsStringSync();
+
+        expect(
+          content,
+          contains('''
+/// Security Schemes:
+/// - OAuth2 (deprecated): Device login
+///   Metadata URL: https://example.com/oauth-metadata
+///   Device Authorization URL: https://example.com/device
+///   Token URL: https://example.com/token
+///   Scopes: read
+/// - HTTP Basic (deprecated)
+'''),
+        );
+      },
+    );
+
     test('includes mutual TLS security scheme information', () async {
       final models = <Model>{
         ClassModel(
@@ -254,6 +356,7 @@ void main() {
             responses: const {},
             securitySchemes: const {
               MutualTlsSecurityScheme(
+                isDeprecated: false,
                 type: SecuritySchemeType.mutualTLS,
                 description: 'Client certificate authentication',
               ),
@@ -408,11 +511,13 @@ void main() {
             responses: const {},
             securitySchemes: const {
               ApiKeySecurityScheme(
+                isDeprecated: false,
                 type: SecuritySchemeType.apiKey,
                 description: null, // No description
                 location: ApiKeyLocation.header,
               ),
               HttpSecurityScheme(
+                isDeprecated: false,
                 type: SecuritySchemeType.http,
                 description: '', // Empty description
                 scheme: 'bearer',

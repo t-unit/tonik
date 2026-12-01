@@ -312,6 +312,7 @@ class ApiClientGenerator({
   /// Formats security scheme information for method documentation
   List<String> _formatSecuritySchemeForMethod(SecurityScheme scheme) {
     final lines = <String>[];
+    final deprecated = scheme.isDeprecated ? ' (deprecated)' : '';
 
     switch (scheme) {
       case ApiKeySecurityScheme():
@@ -323,12 +324,12 @@ class ApiClientGenerator({
         if (scheme.description != null && scheme.description!.isNotEmpty) {
           lines.addAll(
             formatDocCommentWithPrefix(
-              '- API Key ($location): ',
+              '- API Key ($location)$deprecated: ',
               scheme.description,
             ),
           );
         } else {
-          lines.add('/// - API Key ($location)');
+          lines.add('/// - API Key ($location)$deprecated');
         }
 
       case HttpSecurityScheme():
@@ -340,21 +341,24 @@ class ApiClientGenerator({
         if (scheme.description != null && scheme.description!.isNotEmpty) {
           lines.addAll(
             formatDocCommentWithPrefix(
-              '- HTTP $schemeName: ',
+              '- HTTP $schemeName$deprecated: ',
               scheme.description,
             ),
           );
         } else {
-          lines.addAll(formatDocComment('- HTTP $schemeName'));
+          lines.addAll(formatDocComment('- HTTP $schemeName$deprecated'));
         }
 
       case OAuth2SecurityScheme():
         if (scheme.description != null && scheme.description!.isNotEmpty) {
           lines.addAll(
-            formatDocCommentWithPrefix('- OAuth2: ', scheme.description),
+            formatDocCommentWithPrefix(
+              '- OAuth2$deprecated: ',
+              scheme.description,
+            ),
           );
         } else {
-          lines.add('/// - OAuth2');
+          lines.add('/// - OAuth2$deprecated');
         }
         final flows = scheme.flows;
 
@@ -368,6 +372,8 @@ class ApiClientGenerator({
           activeFlow = flows.clientCredentials;
         } else if (flows.password != null) {
           activeFlow = flows.password;
+        } else if (flows.deviceAuthorization != null) {
+          activeFlow = flows.deviceAuthorization;
         }
 
         if (activeFlow != null && activeFlow.scopes.isNotEmpty) {
@@ -382,12 +388,12 @@ class ApiClientGenerator({
         if (scheme.description != null && scheme.description!.isNotEmpty) {
           lines.addAll(
             formatDocCommentWithPrefix(
-              '- OpenID Connect: ',
+              '- OpenID Connect$deprecated: ',
               scheme.description,
             ),
           );
         } else {
-          lines.add('/// - OpenID Connect');
+          lines.add('/// - OpenID Connect$deprecated');
         }
         lines.addAll(
           formatDocComment('  Discovery URL: ${scheme.openIdConnectUrl}'),
@@ -396,10 +402,13 @@ class ApiClientGenerator({
       case MutualTlsSecurityScheme():
         if (scheme.description != null && scheme.description!.isNotEmpty) {
           lines.addAll(
-            formatDocCommentWithPrefix('- Mutual TLS: ', scheme.description),
+            formatDocCommentWithPrefix(
+              '- Mutual TLS$deprecated: ',
+              scheme.description,
+            ),
           );
         } else {
-          lines.add('/// - Mutual TLS');
+          lines.add('/// - Mutual TLS$deprecated');
         }
     }
 
