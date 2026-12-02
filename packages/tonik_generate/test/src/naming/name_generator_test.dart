@@ -2358,6 +2358,30 @@ void main() {
         expect(result.serverMap[servers[0]], 'PrimaryServer');
         expect(result.serverMap[servers[1]], 'PrimaryServer2');
       });
+
+      test('names servers differing only by name separately', () {
+        final generator = NameGenerator();
+        final usedNames = <String>{};
+        final servers = [
+          const Server(
+            url: 'https://api.example.com',
+            name: 'Primary',
+            description: null,
+            variables: [],
+          ),
+          const Server(
+            url: 'https://api.example.com',
+            name: 'Secondary',
+            description: null,
+            variables: [],
+          ),
+        ];
+
+        final result = generator.generateServerNames(servers, usedNames);
+
+        expect(result.serverMap[servers[0]], 'PrimaryServer');
+        expect(result.serverMap[servers[1]], 'SecondaryServer');
+      });
     });
 
     group('keyword schema names', () {
