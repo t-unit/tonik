@@ -40,6 +40,7 @@ void main() {
     testServers = [
       const Server(
         url: 'https://api.example.com',
+        name: null,
         description: 'Production server',
         variables: [],
       ),

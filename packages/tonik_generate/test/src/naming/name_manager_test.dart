@@ -855,16 +855,19 @@ void main() {
       final servers = [
         const Server(
           url: 'https://api.example.com',
+          name: null,
           description: null,
           variables: [],
         ),
         const Server(
           url: 'https://staging.example.com',
+          name: null,
           description: null,
           variables: [],
         ),
         const Server(
           url: 'https://dev.example.com',
+          name: null,
           description: null,
           variables: [],
         ),
@@ -877,16 +880,19 @@ void main() {
       final identicalContentServers = [
         const Server(
           url: 'https://api.example.com',
+          name: null,
           description: null,
           variables: [],
         ),
         const Server(
           url: 'https://staging.example.com',
+          name: null,
           description: null,
           variables: [],
         ),
         const Server(
           url: 'https://dev.example.com',
+          name: null,
           description: null,
           variables: [],
         ),
@@ -922,11 +928,13 @@ void main() {
       final servers = [
         const Server(
           url: 'https://api.example.com',
+          name: null,
           description: null,
           variables: [],
         ),
         const Server(
           url: 'https://staging.example.com',
+          name: null,
           description: null,
           variables: [],
         ),
@@ -971,6 +979,25 @@ void main() {
 
       // Verify custom name exists
       expect(cachedResult.customName.contains('Custom'), isTrue);
+    });
+
+    test('server lists differing only by name are cached separately', () {
+      const unnamed = Server(
+        url: 'https://api.example.com',
+        name: null,
+        description: null,
+        variables: [],
+      );
+      const named = Server(
+        url: 'https://api.example.com',
+        name: 'Primary',
+        description: null,
+        variables: [],
+      );
+
+      manager.serverNames([unnamed]);
+
+      expect(manager.serverNames([named]).serverMap[named], 'PrimaryServer');
     });
   });
 

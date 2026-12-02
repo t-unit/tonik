@@ -23,11 +23,13 @@ void main() {
       final servers = {
         const Server(
           url: 'https://api.example.com',
+          name: null,
           description: 'Prod',
           variables: [],
         ),
         const Server(
           url: 'https://staging.example.com',
+          name: null,
           description: 'Staging',
           variables: [],
         ),

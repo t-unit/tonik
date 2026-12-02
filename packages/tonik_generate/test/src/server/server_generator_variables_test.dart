@@ -32,6 +32,7 @@ void main() {
     const servers = [
       Server(
         url: 'https://example.com/{region\r\nclass Injected {}\n}',
+        name: null,
         variables: [
           ServerVariable(
             name: 'region\r\nclass Injected {}\n',
@@ -63,6 +64,7 @@ void main() {
     const servers = [
       Server(
         url: 'https://mode.example.com/{mode}',
+        name: null,
         description: 'Mode server',
         variables: [variable],
       ),
@@ -110,6 +112,7 @@ void main() {
       servers = [
         const Server(
           url: 'https://regional.example.com/{region}',
+          name: null,
           description: 'Regional server',
           variables: [
             ServerVariable(
@@ -239,6 +242,7 @@ void main() {
       servers = [
         const Server(
           url: 'https://environment.example.com/{env}',
+          name: null,
           description: 'Environment server',
           variables: [
             ServerVariable(
@@ -317,6 +321,7 @@ void main() {
       servers = [
         const Server(
           url: 'https://configurable.example.com/{host}:{port}/api',
+          name: null,
           description: 'Configurable server',
           variables: [
             ServerVariable(
@@ -428,6 +433,7 @@ void main() {
       servers = [
         const Server(
           url: 'https://regional.example.com/{region}',
+          name: null,
           description: 'Regional server',
           variables: [
             ServerVariable(
@@ -489,6 +495,7 @@ void main() {
       final mixedServers = [
         const Server(
           url: 'https://mixed.example.com/{region}:{port}',
+          name: null,
           description: 'Mixed server',
           variables: [
             ServerVariable(
@@ -540,11 +547,13 @@ void main() {
       servers = [
         const Server(
           url: 'https://production.example.com',
+          name: null,
           description: 'Production',
           variables: [],
         ),
         const Server(
           url: 'https://dynamic.example.com/{env}',
+          name: null,
           description: 'Dynamic',
           variables: [
             ServerVariable(
@@ -596,6 +605,7 @@ void main() {
       final servers = [
         const Server(
           url: 'https://regional.example.com/{region}:{port}',
+          name: null,
           description: 'Regional server',
           variables: [
             ServerVariable(
@@ -650,6 +660,7 @@ void main() {
       final servers = [
         const Server(
           url: 'https://{class}.example.com',
+          name: null,
           description: 'Keyword server',
           variables: [
             ServerVariable(
@@ -675,6 +686,7 @@ void main() {
       final servers = [
         const Server(
           url: 'https://api.example.com/{default}',
+          name: null,
           description: 'Default server',
           variables: [
             ServerVariable(
@@ -702,6 +714,7 @@ void main() {
       final servers = [
         const Server(
           url: 'https://{_}.{❤️}.example.com/{api-version}/{api_version}',
+          name: null,
           description: 'Hostile variable server',
           variables: [
             ServerVariable(
@@ -748,6 +761,7 @@ void main() {
       final servers = [
         const Server(
           url: 'https://{baseUrl}.{serverConfig}.example.com/{dio}/{close}',
+          name: null,
           description: 'Inherited member collision server',
           variables: [
             ServerVariable(
@@ -800,6 +814,7 @@ void main() {
       final servers = [
         const Server(
           url: '',
+          name: null,
           description: 'Empty url',
           variables: [
             ServerVariable(

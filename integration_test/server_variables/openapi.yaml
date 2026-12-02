@@ -96,6 +96,10 @@ servers:
         default: value
         enum: [value, VALUE, _, values, index]
 
+  - url: https://named.example.com/api/v1
+    name: Primary
+    description: Server with a name
+
 tags:
   - name: health
     description: Health check operations

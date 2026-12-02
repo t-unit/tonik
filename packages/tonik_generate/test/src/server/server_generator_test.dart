@@ -35,11 +35,13 @@ void main() {
     testServers = [
       const Server(
         url: 'https://production.example.com',
+        name: null,
         description: 'Production server',
         variables: [],
       ),
       const Server(
         url: 'https://staging.example.com',
+        name: null,
         description: 'Staging server',
         variables: [],
       ),
@@ -320,6 +322,7 @@ void main() {
         final servers = [
           const Server(
             url: 'https://api.example.com',
+            name: null,
             description: "Production server.\nThe main server's endpoint.",
             variables: [],
           ),
@@ -341,6 +344,7 @@ void main() {
         final servers = [
           const Server(
             url: 'https://{env}.example.com',
+            name: null,
             description: "Environment server.\nThe server's URL varies.",
             variables: [
               ServerVariable(
@@ -367,6 +371,7 @@ void main() {
       final servers = [
         const Server(
           url: 'https://api.example.com',
+          name: null,
           description: "Production server.\nThe main server's endpoint.",
           variables: [],
         ),
@@ -591,6 +596,7 @@ void main() {
         final servers = [
           const Server(
             url: "https://it's-a-server.example.com",
+            name: null,
             description: 'Test server',
             variables: [],
           ),
@@ -606,6 +612,7 @@ void main() {
         final servers = [
           const Server(
             url: "https://it's-a-{env}.example.com",
+            name: null,
             description: 'Templated server',
             variables: [
               ServerVariable(

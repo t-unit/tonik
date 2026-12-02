@@ -26,7 +26,12 @@ void main() {
 
   test('static relative constructor requires a Uri origin', () {
     final serverClass = generator.generateClasses(const [
-      Server(url: '/relative/api', description: null, variables: []),
+      Server(
+        url: '/relative/api',
+        name: null,
+        description: null,
+        variables: [],
+      ),
     ])[1];
     final origin = serverClass.constructors.single.optionalParameters
         .firstWhere((parameter) => parameter.name == 'origin');
@@ -55,6 +60,7 @@ void main() {
     final serverClass = generator.generateClasses(const [
       Server(
         url: '/{origin}',
+        name: null,
         description: null,
         variables: [
           ServerVariable(
@@ -90,6 +96,7 @@ void main() {
     final serverClass = generator.generateClasses(const [
       Server(
         url: '{scheme}://example.com/{origin}',
+        name: null,
         description: null,
         variables: [
           ServerVariable(
@@ -119,7 +126,12 @@ void main() {
 
   test('network-relative URLs require an origin', () {
     final serverClass = generator.generateClasses(const [
-      Server(url: '//example.com/api', description: null, variables: []),
+      Server(
+        url: '//example.com/api',
+        name: null,
+        description: null,
+        variables: [],
+      ),
     ])[1];
 
     final origin = serverClass.constructors.single.optionalParameters
@@ -129,7 +141,7 @@ void main() {
 
   test('empty URLs resolve against the origin', () {
     final serverClass = generator.generateClasses(const [
-      Server(url: '', description: null, variables: []),
+      Server(url: '', name: null, description: null, variables: []),
     ])[1];
 
     expect(

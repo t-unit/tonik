@@ -36,6 +36,7 @@ void main() {
       final servers = {
         const Server(
           url: 'https://api.example.com',
+          name: null,
           description: 'Production server',
           variables: [],
         ),
@@ -78,11 +79,13 @@ void main() {
       final servers = {
         const Server(
           url: 'https://production.example.com',
+          name: null,
           description: 'Production server',
           variables: [],
         ),
         const Server(
           url: 'https://staging.example.com',
+          name: null,
           description: 'Staging server',
           variables: [],
         ),
