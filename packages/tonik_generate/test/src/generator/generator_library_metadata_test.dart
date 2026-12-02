@@ -161,22 +161,28 @@ export 'src/server/server.dart';
             responses: const {},
             securitySchemes: const {
               HttpSecurityScheme(
+                isDeprecated: false,
                 type: SecuritySchemeType.http,
                 description: null,
                 scheme: 'custom\nsecond',
                 bearerFormat: 'JWT\r\nclass BearerDocumentation {}\n',
               ),
               HttpSecurityScheme(
+                isDeprecated: false,
                 type: SecuritySchemeType.http,
                 description: 'Details\ncontinued',
                 scheme: 'other\r\nkind',
                 bearerFormat: null,
               ),
               OAuth2SecurityScheme(
+                oauth2MetadataUrl: null,
+                isDeprecated: false,
                 type: SecuritySchemeType.oauth2,
                 description: null,
                 flows: OAuth2Flows(
+                  deviceAuthorization: null,
                   authorizationCode: OAuth2Flow(
+                    deviceAuthorizationUrl: null,
                     authorizationUrl: 'https://example.com/auth\nauth',
                     tokenUrl: 'https://example.com/token\rtoken\n',
                     scopes: {'read\nwrite': 'Access'},
@@ -188,6 +194,7 @@ export 'src/server/server.dart';
                 ),
               ),
               OpenIdConnectSecurityScheme(
+                isDeprecated: false,
                 type: SecuritySchemeType.openIdConnect,
                 description: null,
                 openIdConnectUrl: 'https://example.com/discovery\ndiscovery',

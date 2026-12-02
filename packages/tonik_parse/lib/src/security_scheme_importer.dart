@@ -60,12 +60,14 @@ class SecuritySchemeImporter(final OpenApiObject openApiObject) {
         return core.ApiKeySecurityScheme(
           type: core.SecuritySchemeType.apiKey,
           description: scheme.description,
+          isDeprecated: scheme.deprecated ?? false,
           location: _parseApiKeyLocation(scheme.$in!),
         );
       case parse.SecuritySchemeType.http:
         return core.HttpSecurityScheme(
           type: core.SecuritySchemeType.http,
           description: scheme.description,
+          isDeprecated: scheme.deprecated ?? false,
           scheme: scheme.scheme!,
           bearerFormat: scheme.bearerFormat,
         );
@@ -73,18 +75,22 @@ class SecuritySchemeImporter(final OpenApiObject openApiObject) {
         return core.OAuth2SecurityScheme(
           type: core.SecuritySchemeType.oauth2,
           description: scheme.description,
+          isDeprecated: scheme.deprecated ?? false,
           flows: _parseOAuth2Flows(scheme.flows!),
+          oauth2MetadataUrl: scheme.oauth2MetadataUrl,
         );
       case parse.SecuritySchemeType.openIdConnect:
         return core.OpenIdConnectSecurityScheme(
           type: core.SecuritySchemeType.openIdConnect,
           description: scheme.description,
+          isDeprecated: scheme.deprecated ?? false,
           openIdConnectUrl: scheme.openIdConnectUrl!,
         );
       case parse.SecuritySchemeType.mutualTLS:
         return core.MutualTlsSecurityScheme(
           type: core.SecuritySchemeType.mutualTLS,
           description: scheme.description,
+          isDeprecated: scheme.deprecated ?? false,
         );
     }
   }
@@ -102,37 +108,56 @@ class SecuritySchemeImporter(final OpenApiObject openApiObject) {
 
   core.OAuth2Flows _parseOAuth2Flows(parse.OAuth2Flows flows) {
     return core.OAuth2Flows(
-      implicit: flows.implicit != null
-          ? _parseOAuth2Flow(flows.implicit!)
-          : null,
-      password: flows.password != null
-          ? _parseOAuth2Flow(flows.password!)
-          : null,
-      clientCredentials: flows.clientCredentials != null
-          ? _parseOAuth2Flow(flows.clientCredentials!)
-          : null,
-      authorizationCode: flows.authorizationCode != null
-          ? _parseOAuth2Flow(flows.authorizationCode!)
-          : null,
+      implicit: _parseOAuth2Flow(
+        'implicit',
+        flows.implicit,
+        requiresAuthorizationUrl: true,
+      ),
+      password: _parseOAuth2Flow(
+        'password',
+        flows.password,
+        requiresTokenUrl: true,
+      ),
+      clientCredentials: _parseOAuth2Flow(
+        'clientCredentials',
+        flows.clientCredentials,
+        requiresTokenUrl: true,
+      ),
+      authorizationCode: _parseOAuth2Flow(
+        'authorizationCode',
+        flows.authorizationCode,
+        requiresAuthorizationUrl: true,
+        requiresTokenUrl: true,
+      ),
+      deviceAuthorization: _parseOAuth2Flow(
+        'deviceAuthorization',
+        flows.deviceAuthorization,
+        requiresDeviceAuthorizationUrl: true,
+        requiresTokenUrl: true,
+      ),
     );
   }
 
-  core.OAuth2Flow _parseOAuth2Flow(parse.OAuth2Flow flow) {
-    if (flow.authorizationUrl == null) {
-      log.warning(
-        'OAuth2 flow is missing authorizationUrl. '
-        'This field is required for implicit and authorizationCode flows.',
-      );
+  core.OAuth2Flow? _parseOAuth2Flow(
+    String flowName,
+    parse.OAuth2Flow? flow, {
+    bool requiresAuthorizationUrl = false,
+    bool requiresDeviceAuthorizationUrl = false,
+    bool requiresTokenUrl = false,
+  }) {
+    if (flow == null) return null;
+    if (requiresAuthorizationUrl && flow.authorizationUrl == null) {
+      log.warning('OAuth2 $flowName flow is missing authorizationUrl.');
     }
-    if (flow.tokenUrl == null) {
-      log.warning(
-        'OAuth2 flow is missing tokenUrl. '
-        'This field is required for password, clientCredentials, '
-        'and authorizationCode flows.',
-      );
+    if (requiresDeviceAuthorizationUrl && flow.deviceAuthorizationUrl == null) {
+      log.warning('OAuth2 $flowName flow is missing deviceAuthorizationUrl.');
+    }
+    if (requiresTokenUrl && flow.tokenUrl == null) {
+      log.warning('OAuth2 $flowName flow is missing tokenUrl.');
     }
     return core.OAuth2Flow(
       authorizationUrl: flow.authorizationUrl ?? '',
+      deviceAuthorizationUrl: flow.deviceAuthorizationUrl,
       tokenUrl: flow.tokenUrl ?? '',
       refreshUrl: flow.refreshUrl,
       scopes: flow.scopes,

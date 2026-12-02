@@ -1971,6 +1971,7 @@ void main() {
           responses: const {},
           securitySchemes: {
             const ApiKeySecurityScheme(
+              isDeprecated: false,
               type: SecuritySchemeType.apiKey,
               location: ApiKeyLocation.header,
               description:
@@ -2017,6 +2018,7 @@ void main() {
             responses: const {},
             securitySchemes: {
               const HttpSecurityScheme(
+                isDeprecated: false,
                 type: SecuritySchemeType.http,
                 scheme: 'bearer',
                 bearerFormat: null,
@@ -2062,9 +2064,12 @@ void main() {
           responses: const {},
           securitySchemes: {
             const OAuth2SecurityScheme(
+              oauth2MetadataUrl: null,
+              isDeprecated: false,
               type: SecuritySchemeType.oauth2,
               description: "OAuth2 authentication.\nSee the developer's guide.",
               flows: OAuth2Flows(
+                deviceAuthorization: null,
                 authorizationCode: null,
                 implicit: null,
                 password: null,
@@ -2129,6 +2134,7 @@ void main() {
           responses: const {},
           securitySchemes: {
             const ApiKeySecurityScheme(
+              isDeprecated: false,
               type: SecuritySchemeType.apiKey,
               location: ApiKeyLocation.header,
               description:

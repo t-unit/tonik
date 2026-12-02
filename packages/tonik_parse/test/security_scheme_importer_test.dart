@@ -1,3 +1,4 @@
+import 'package:logging/logging.dart';
 import 'package:test/test.dart';
 import 'package:tonik_core/tonik_core.dart' as core;
 import 'package:tonik_parse/src/model/open_api_object.dart';
@@ -268,6 +269,103 @@ void main() {
       );
     });
 
+    test('imports OAuth2 deviceAuthorization flow', () {
+      final importer = importSchemes({
+        'device': {
+          'type': 'oauth2',
+          'flows': {
+            'deviceAuthorization': {
+              'deviceAuthorizationUrl': 'https://example.com/device',
+              'tokenUrl': 'https://example.com/token',
+              'refreshUrl': 'https://example.com/refresh',
+              'scopes': {'read': 'Read access'},
+            },
+          },
+        },
+      });
+
+      final scheme =
+          importer.securitySchemes['device']! as core.OAuth2SecurityScheme;
+      final flow = scheme.flows.deviceAuthorization!;
+      expect(flow.deviceAuthorizationUrl, 'https://example.com/device');
+      expect(flow.tokenUrl, 'https://example.com/token');
+      expect(flow.refreshUrl, 'https://example.com/refresh');
+      expect(flow.scopes, {'read': 'Read access'});
+    });
+
+    test('imports OAuth2 oauth2MetadataUrl', () {
+      final importer = importSchemes({
+        'oauth': {
+          'type': 'oauth2',
+          'oauth2MetadataUrl':
+              'https://example.com/.well-known/oauth-authorization-server',
+          'flows': {
+            'clientCredentials': {
+              'tokenUrl': 'https://example.com/token',
+              'scopes': <String, String>{},
+            },
+          },
+        },
+      });
+
+      final scheme =
+          importer.securitySchemes['oauth']! as core.OAuth2SecurityScheme;
+      expect(
+        scheme.oauth2MetadataUrl,
+        'https://example.com/.well-known/oauth-authorization-server',
+      );
+    });
+
+    test('imports deprecated security scheme as deprecated', () {
+      final importer = importSchemes({
+        'legacy': {'type': 'http', 'scheme': 'basic', 'deprecated': true},
+      });
+
+      expect(importer.securitySchemes['legacy']!.isDeprecated, isTrue);
+    });
+
+    test('imports security scheme without deprecated as not deprecated', () {
+      final importer = importSchemes({
+        'current': {'type': 'http', 'scheme': 'basic'},
+      });
+
+      expect(importer.securitySchemes['current']!.isDeprecated, isFalse);
+    });
+
+    test('warns per flow only about URLs that flow requires', () {
+      final logs = <LogRecord>[];
+      final sub = Logger.root.onRecord.listen(logs.add);
+      addTearDown(sub.cancel);
+
+      importSchemes({
+        'oauth': {
+          'type': 'oauth2',
+          'flows': {
+            'implicit': {'scopes': <String, String>{}},
+            'password': {'scopes': <String, String>{}},
+            'clientCredentials': {
+              'tokenUrl': 'https://example.com/token',
+              'scopes': <String, String>{},
+            },
+            'deviceAuthorization': {'scopes': <String, String>{}},
+          },
+        },
+      });
+
+      expect(
+        logs
+            .where((r) => r.level == Level.WARNING)
+            .map((r) => r.message)
+            .toList(),
+        [
+          'OAuth2 implicit flow is missing authorizationUrl.',
+          'OAuth2 password flow is missing tokenUrl.',
+          'OAuth2 deviceAuthorization flow is missing deviceAuthorizationUrl.',
+          'OAuth2 deviceAuthorization flow is missing tokenUrl.',
+        ],
+      );
+    });
+
     test('throws FormatException for invalid API key location', () {
       final invalidLocationContent = {
         'openapi': '3.1.0',
@@ -290,4 +388,14 @@ void main() {
       );
     });
   });
+}
+
+SecuritySchemeImporter importSchemes(Map<String, dynamic> schemes) {
+  final openApiObject = OpenApiObject.fromJson({
+    'openapi': '3.2.0',
+    'info': {'title': 'Test', 'version': '1.0.0'},
+    'paths': <String, dynamic>{},
+    'components': {'securitySchemes': schemes},
+  });
+  return SecuritySchemeImporter(openApiObject)..import();
 }

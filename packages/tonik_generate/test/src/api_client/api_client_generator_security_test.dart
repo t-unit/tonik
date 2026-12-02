@@ -53,22 +53,28 @@ void main() {
         responses: const {},
         securitySchemes: const {
           HttpSecurityScheme(
+            isDeprecated: false,
             type: SecuritySchemeType.http,
             description: null,
             scheme: 'custom\nsecond',
             bearerFormat: null,
           ),
           HttpSecurityScheme(
+            isDeprecated: false,
             type: SecuritySchemeType.http,
             description: 'Details\ncontinued',
             scheme: 'other\r\nkind',
             bearerFormat: null,
           ),
           OAuth2SecurityScheme(
+            oauth2MetadataUrl: null,
+            isDeprecated: false,
             type: SecuritySchemeType.oauth2,
             description: null,
             flows: OAuth2Flows(
+              deviceAuthorization: null,
               authorizationCode: OAuth2Flow(
+                deviceAuthorizationUrl: null,
                 authorizationUrl: 'https://example.com/auth',
                 tokenUrl: 'https://example.com/token',
                 scopes: {'read\nclass Injected {}\n': 'Access'},
@@ -80,6 +86,7 @@ void main() {
             ),
           ),
           OpenIdConnectSecurityScheme(
+            isDeprecated: false,
             type: SecuritySchemeType.openIdConnect,
             description: null,
             openIdConnectUrl: 'https://example.com\rdiscovery\r\ncontinued',
@@ -122,6 +129,67 @@ void main() {
       );
     });
 
+    test('documents OAuth2 device flow scopes and deprecated schemes', () {
+      final operation = Operation(
+        operationId: 'getUser',
+        context: testContext,
+        tags: {Tag(name: 'users', description: null, nameOverride: null)},
+        isDeprecated: false,
+        path: '/users/me',
+        method: HttpMethod.get,
+        headers: const {},
+        queryParameters: const {},
+        pathParameters: const {},
+        cookieParameters: const {},
+        responses: const {},
+        securitySchemes: const {
+          OAuth2SecurityScheme(
+            type: SecuritySchemeType.oauth2,
+            description: 'Device login',
+            isDeprecated: true,
+            oauth2MetadataUrl: 'https://example.com/oauth-metadata',
+            flows: OAuth2Flows(
+              authorizationCode: null,
+              implicit: null,
+              password: null,
+              clientCredentials: null,
+              deviceAuthorization: OAuth2Flow(
+                authorizationUrl: '',
+                deviceAuthorizationUrl: 'https://example.com/device',
+                tokenUrl: 'https://example.com/token',
+                scopes: {'read': 'Read access', 'write': 'Write access'},
+                refreshUrl: null,
+              ),
+            ),
+          ),
+          HttpSecurityScheme(
+            type: SecuritySchemeType.http,
+            description: null,
+            isDeprecated: true,
+            scheme: 'basic',
+            bearerFormat: null,
+          ),
+        },
+        nameOverride: null,
+        summary: null,
+        description: null,
+        requestBody: null,
+      );
+
+      final generatedClass = generator.generateClass(
+        {operation},
+        Tag(name: 'users', description: null, nameOverride: null),
+        testServers,
+      );
+      expect(generatedClass.methods.first.docs, [
+        '///',
+        '/// Security:',
+        '/// - OAuth2 (deprecated): Device login',
+        '///   Required scopes: read, write',
+        '/// - HTTP Basic (deprecated)',
+      ]);
+    });
+
     test('includes security information in method documentation', () {
       final operation = Operation(
         operationId: 'getSecureData',
@@ -139,11 +207,13 @@ void main() {
         responses: const {},
         securitySchemes: const {
           ApiKeySecurityScheme(
+            isDeprecated: false,
             type: SecuritySchemeType.apiKey,
             description: 'API Key authentication',
             location: ApiKeyLocation.header,
           ),
           HttpSecurityScheme(
+            isDeprecated: false,
             type: SecuritySchemeType.http,
             description: 'Bearer token authentication',
             scheme: 'bearer',
@@ -193,10 +263,14 @@ void main() {
         responses: const {},
         securitySchemes: const {
           OAuth2SecurityScheme(
+            oauth2MetadataUrl: null,
+            isDeprecated: false,
             type: SecuritySchemeType.oauth2,
             description: 'OAuth2 authentication',
             flows: OAuth2Flows(
+              deviceAuthorization: null,
               authorizationCode: OAuth2Flow(
+                deviceAuthorizationUrl: null,
                 authorizationUrl: 'https://example.com/auth',
                 tokenUrl: 'https://example.com/token',
                 scopes: {'read:profile': 'Read user profile'},
@@ -244,6 +318,7 @@ void main() {
         responses: const {},
         securitySchemes: const {
           OpenIdConnectSecurityScheme(
+            isDeprecated: false,
             type: SecuritySchemeType.openIdConnect,
             description: 'OpenID Connect authentication',
             openIdConnectUrl:
@@ -294,6 +369,7 @@ void main() {
         responses: const {},
         securitySchemes: const {
           MutualTlsSecurityScheme(
+            isDeprecated: false,
             type: SecuritySchemeType.mutualTLS,
             description: 'Client certificate authentication',
           ),
@@ -369,16 +445,19 @@ void main() {
         responses: const {},
         securitySchemes: const {
           ApiKeySecurityScheme(
+            isDeprecated: false,
             type: SecuritySchemeType.apiKey,
             description: 'API Key in header',
             location: ApiKeyLocation.header,
           ),
           ApiKeySecurityScheme(
+            isDeprecated: false,
             type: SecuritySchemeType.apiKey,
             description: 'API Key in query',
             location: ApiKeyLocation.query,
           ),
           HttpSecurityScheme(
+            isDeprecated: false,
             type: SecuritySchemeType.http,
             description: 'Basic authentication',
             scheme: 'basic',
@@ -422,11 +501,13 @@ void main() {
         responses: const {},
         securitySchemes: const {
           ApiKeySecurityScheme(
+            isDeprecated: false,
             type: SecuritySchemeType.apiKey,
             description: null, // No description
             location: ApiKeyLocation.header,
           ),
           HttpSecurityScheme(
+            isDeprecated: false,
             type: SecuritySchemeType.http,
             description: '', // Empty description
             scheme: 'bearer',
