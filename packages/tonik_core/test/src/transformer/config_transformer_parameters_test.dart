@@ -56,7 +56,12 @@ void main() {
         nameOverride: null,
       );
 
-      final tag = Tag(name: 'pet', description: 'Pet tag', nameOverride: null);
+      final tag = Tag(
+        name: 'pet',
+        summary: null,
+        description: 'Pet tag',
+        nameOverride: null,
+      );
 
       final getPet = Operation(
         operationId: 'getPet',

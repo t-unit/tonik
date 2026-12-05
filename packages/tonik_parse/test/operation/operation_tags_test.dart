@@ -184,6 +184,20 @@ void main() {
       expect(first.tags.last.nameOverride, isNull);
     });
 
+    test('imports declared tag summary and leaves undeclared tags without', () {
+      final api = Importer().import(
+        spec(
+          declarations: [
+            {'name': 'Accounts', 'summary': 'Account management'},
+          ],
+        ),
+      );
+      final first = api.operations.first;
+
+      expect(first.tags.first.summary, 'Account management');
+      expect(first.tags.last.summary, isNull);
+    });
+
     test('does not share mutable registry state across imports', () {
       final importer = Importer();
       final first = importer.import(spec());

@@ -353,7 +353,14 @@ nameOverrides:
               context: ctx.push('paths').push('/user').push('get'),
               path: '/user',
               method: HttpMethod.get,
-              tags: {Tag(name: 'Users', description: null, nameOverride: null)},
+              tags: {
+                Tag(
+                  name: 'Users',
+                  summary: null,
+                  description: null,
+                  nameOverride: null,
+                ),
+              },
               isDeprecated: false,
               headers: const {},
               queryParameters: const {},
@@ -372,7 +379,12 @@ nameOverrides:
               path: '/internal',
               method: HttpMethod.get,
               tags: {
-                Tag(name: 'Internal', description: null, nameOverride: null),
+                Tag(
+                  name: 'Internal',
+                  summary: null,
+                  description: null,
+                  nameOverride: null,
+                ),
               },
               isDeprecated: false,
               headers: const {},

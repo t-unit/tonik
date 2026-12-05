@@ -57,7 +57,14 @@ void main() {
         context: ctx,
         summary: 'get user',
         description: 'get user',
-        tags: {Tag(name: 'users', description: null, nameOverride: null)},
+        tags: {
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
+        },
         isDeprecated: false,
         path: '/users/{id}',
         method: HttpMethod.get,

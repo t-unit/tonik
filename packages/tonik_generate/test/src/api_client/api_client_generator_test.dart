@@ -55,7 +55,14 @@ void main() {
           context: testContext,
           summary: 'Get user',
           description: 'Get user by ID',
-          tags: {Tag(name: 'users', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/users/{id}',
           method: HttpMethod.get,
@@ -71,7 +78,12 @@ void main() {
 
         final generatedClass = generator.generateClass(
           {operation},
-          Tag(name: 'users', description: null, nameOverride: null),
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
         expect(generatedClass.name, 'UsersApi');
@@ -120,7 +132,14 @@ void main() {
           context: testContext,
           summary: 'Get user',
           description: 'Get user by ID',
-          tags: {Tag(name: 'users', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/users/{id}',
           method: HttpMethod.get,
@@ -136,7 +155,12 @@ void main() {
 
         final generatedClass = generator.generateClass(
           {operation},
-          Tag(name: 'users', description: null, nameOverride: null),
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
         expect(generatedClass.name, 'UsersApi');
@@ -179,7 +203,14 @@ void main() {
         final operation = Operation(
           operationId: 'getUser',
           context: testContext,
-          tags: {Tag(name: 'users', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/users/{id}',
           method: HttpMethod.get,
@@ -197,7 +228,12 @@ void main() {
 
         final generatedClass = httpGenerator.generateClass(
           {operation},
-          Tag(name: 'users', description: null, nameOverride: null),
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
         final initializer =
@@ -220,6 +256,7 @@ void main() {
             tags: {
               Tag(
                 name: 'users',
+                summary: null,
                 description: 'User management API',
                 nameOverride: null,
               ),
@@ -241,6 +278,7 @@ void main() {
             {operation},
             Tag(
               name: 'users',
+              summary: null,
               description: 'User management API',
               nameOverride: null,
             ),
@@ -260,6 +298,7 @@ void main() {
           tags: {
             Tag(
               name: 'users',
+              summary: null,
               description: 'User management API\nWith multiple lines',
               nameOverride: null,
             ),
@@ -281,6 +320,7 @@ void main() {
           {operation},
           Tag(
             name: 'users',
+            summary: null,
             description: 'User management API\nWith multiple lines',
             nameOverride: null,
           ),
@@ -290,6 +330,75 @@ void main() {
         expect(generatedClass.docs.length, 2);
         expect(generatedClass.docs[0], '/// User management API');
         expect(generatedClass.docs[1], '/// With multiple lines');
+      });
+
+      test('generates API client class doc string from tag summary and '
+          'description', () {
+        final tag = Tag(
+          name: 'users',
+          summary: 'Users',
+          description: 'User management API',
+          nameOverride: null,
+        );
+        final operation = Operation(
+          operationId: 'getUser',
+          context: testContext,
+          summary: 'Get user',
+          description: 'Get user by ID',
+          tags: {tag},
+          isDeprecated: false,
+          path: '/users/{id}',
+          method: HttpMethod.get,
+          headers: const {},
+          queryParameters: const {},
+          pathParameters: const {},
+          cookieParameters: const {},
+          responses: const {},
+          securitySchemes: const {},
+          nameOverride: null,
+          requestBody: null,
+        );
+
+        final generatedClass = generator.generateClass(
+          {operation},
+          tag,
+          testServers,
+        );
+        expect(generatedClass.docs, ['/// Users', '/// User management API']);
+      });
+
+      test('generates API client class doc string from tag summary', () {
+        final tag = Tag(
+          name: 'users',
+          summary: 'Users',
+          description: null,
+          nameOverride: null,
+        );
+        final operation = Operation(
+          operationId: 'getUser',
+          context: testContext,
+          summary: 'Get user',
+          description: 'Get user by ID',
+          tags: {tag},
+          isDeprecated: false,
+          path: '/users/{id}',
+          method: HttpMethod.get,
+          headers: const {},
+          queryParameters: const {},
+          pathParameters: const {},
+          cookieParameters: const {},
+          responses: const {},
+          securitySchemes: const {},
+          nameOverride: null,
+          requestBody: null,
+        );
+
+        final generatedClass = generator.generateClass(
+          {operation},
+          tag,
+          testServers,
+        );
+        expect(generatedClass.docs, ['/// Users']);
       });
     });
 
@@ -304,7 +413,14 @@ void main() {
             context: testContext,
             summary: 'Get user',
             description: 'Get user by ID',
-            tags: {Tag(name: 'users', description: null, nameOverride: null)},
+            tags: {
+              Tag(
+                name: 'users',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
+            },
             isDeprecated: false,
             path: '/users/{id}',
             method: HttpMethod.get,
@@ -320,7 +436,12 @@ void main() {
 
           generatedClass = generator.generateClass(
             {operation},
-            Tag(name: 'users', description: null, nameOverride: null),
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
             testServers,
           );
         });
@@ -371,7 +492,14 @@ void main() {
             context: testContext,
             summary: 'Get user',
             description: 'Get user by ID',
-            tags: {Tag(name: 'users', description: null, nameOverride: null)},
+            tags: {
+              Tag(
+                name: 'users',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
+            },
             isDeprecated: false,
             path: '/users/{id}',
             method: HttpMethod.get,
@@ -403,7 +531,12 @@ void main() {
 
           generatedClass = generator.generateClass(
             {operation},
-            Tag(name: 'users', description: null, nameOverride: null),
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
             testServers,
           );
         });
@@ -449,7 +582,14 @@ void main() {
             context: testContext,
             summary: 'Get users',
             description: 'Get users with filters',
-            tags: {Tag(name: 'users', description: null, nameOverride: null)},
+            tags: {
+              Tag(
+                name: 'users',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
+            },
             isDeprecated: false,
             path: '/users',
             method: HttpMethod.get,
@@ -498,7 +638,12 @@ void main() {
 
           generatedClass = generator.generateClass(
             {operation},
-            Tag(name: 'users', description: null, nameOverride: null),
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
             testServers,
           );
         });
@@ -554,7 +699,14 @@ void main() {
             context: testContext,
             summary: 'Create user',
             description: 'Create a new user',
-            tags: {Tag(name: 'users', description: null, nameOverride: null)},
+            tags: {
+              Tag(
+                name: 'users',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
+            },
             isDeprecated: false,
             path: '/users',
             method: HttpMethod.post,
@@ -612,7 +764,12 @@ void main() {
 
           generatedClass = generator.generateClass(
             {operation},
-            Tag(name: 'users', description: null, nameOverride: null),
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
             testServers,
           );
         });
@@ -661,7 +818,14 @@ void main() {
             context: testContext,
             summary: 'Get user',
             description: 'Get user by ID',
-            tags: {Tag(name: 'users', description: null, nameOverride: null)},
+            tags: {
+              Tag(
+                name: 'users',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
+            },
             isDeprecated: false,
             path: '/users/{user_id}',
             method: HttpMethod.get,
@@ -698,7 +862,12 @@ void main() {
 
           generatedClass = generator.generateClass(
             {operation},
-            Tag(name: 'users', description: null, nameOverride: null),
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
             testServers,
           );
         });
@@ -743,7 +912,14 @@ void main() {
             operationId: 'getUser',
             context: testContext,
             summary: 'Get user',
-            tags: {Tag(name: 'users', description: null, nameOverride: null)},
+            tags: {
+              Tag(
+                name: 'users',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
+            },
             isDeprecated: false,
             path: '/users/{id}',
             method: HttpMethod.get,
@@ -760,7 +936,12 @@ void main() {
 
           final generatedClass = generator.generateClass(
             {operation},
-            Tag(name: 'users', description: null, nameOverride: null),
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
             testServers,
           );
 
@@ -775,7 +956,14 @@ void main() {
             operationId: 'getUser',
             context: testContext,
             description: 'Get user by ID',
-            tags: {Tag(name: 'users', description: null, nameOverride: null)},
+            tags: {
+              Tag(
+                name: 'users',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
+            },
             isDeprecated: false,
             path: '/users/{id}',
             method: HttpMethod.get,
@@ -792,7 +980,12 @@ void main() {
 
           final generatedClass = generator.generateClass(
             {operation},
-            Tag(name: 'users', description: null, nameOverride: null),
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
             testServers,
           );
 
@@ -808,7 +1001,14 @@ void main() {
             context: testContext,
             summary: 'Get user\ndetails',
             description: 'Get user by ID\nand return profile data',
-            tags: {Tag(name: 'users', description: null, nameOverride: null)},
+            tags: {
+              Tag(
+                name: 'users',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
+            },
             isDeprecated: false,
             path: '/users/{id}',
             method: HttpMethod.get,
@@ -824,7 +1024,12 @@ void main() {
 
           final generatedClass = generator.generateClass(
             {operation},
-            Tag(name: 'users', description: null, nameOverride: null),
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
             testServers,
           );
 
@@ -846,7 +1051,14 @@ void main() {
             context: testContext,
             summary: 'Get user',
             description: 'Get user by ID',
-            tags: {Tag(name: 'users', description: null, nameOverride: null)},
+            tags: {
+              Tag(
+                name: 'users',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
+            },
             isDeprecated: false,
             path: '/users/{id}',
             method: HttpMethod.get,
@@ -862,7 +1074,12 @@ void main() {
 
           final generatedClass = generator.generateClass(
             {operation},
-            Tag(name: 'users', description: null, nameOverride: null),
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
             testServers,
           );
 
@@ -880,7 +1097,14 @@ void main() {
             context: testContext,
             summary: 'Get user\nwith details',
             description: 'Get user by ID\nand return profile data',
-            tags: {Tag(name: 'users', description: null, nameOverride: null)},
+            tags: {
+              Tag(
+                name: 'users',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
+            },
             isDeprecated: false,
             path: '/users/{id}',
             method: HttpMethod.get,
@@ -896,7 +1120,12 @@ void main() {
 
           final generatedClass = generator.generateClass(
             {operation},
-            Tag(name: 'users', description: null, nameOverride: null),
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
             testServers,
           );
 
@@ -919,7 +1148,14 @@ void main() {
           context: testContext,
           summary: 'Get user',
           description: 'Get user by ID',
-          tags: {Tag(name: 'users', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/users/{id}',
           method: HttpMethod.get,
@@ -983,7 +1219,12 @@ void main() {
 
         final generatedClass = generator.generateClass(
           {operation},
-          Tag(name: 'users', description: null, nameOverride: null),
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
 
@@ -1003,7 +1244,14 @@ void main() {
           operationId: 'listAlerts',
           context: testContext,
           summary: 'List alerts',
-          tags: {Tag(name: 'alerts', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'alerts',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/alerts',
           method: HttpMethod.get,
@@ -1038,7 +1286,12 @@ void main() {
 
         final generatedClass = generator.generateClass(
           {operation},
-          Tag(name: 'alerts', description: null, nameOverride: null),
+          Tag(
+            name: 'alerts',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
 
@@ -1056,7 +1309,14 @@ void main() {
           operationId: 'getItem',
           context: testContext,
           summary: 'Get item',
-          tags: {Tag(name: 'items', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'items',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/items/{id}',
           method: HttpMethod.get,
@@ -1089,7 +1349,12 @@ void main() {
 
         final generatedClass = generator.generateClass(
           {operation},
-          Tag(name: 'items', description: null, nameOverride: null),
+          Tag(
+            name: 'items',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
 
@@ -1107,7 +1372,14 @@ void main() {
           operationId: 'getStuff',
           context: testContext,
           summary: 'Get stuff',
-          tags: {Tag(name: 'stuff', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'stuff',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/stuff',
           method: HttpMethod.get,
@@ -1140,7 +1412,12 @@ void main() {
 
         final generatedClass = generator.generateClass(
           {operation},
-          Tag(name: 'stuff', description: null, nameOverride: null),
+          Tag(
+            name: 'stuff',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
 
@@ -1182,7 +1459,14 @@ void main() {
           operationId: 'listUsers',
           context: testContext,
           summary: 'List users',
-          tags: {Tag(name: 'users', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/users',
           method: HttpMethod.get,
@@ -1199,7 +1483,12 @@ void main() {
 
         final generatedClass = generator.generateClass(
           {operation},
-          Tag(name: 'users', description: null, nameOverride: null),
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
 
@@ -1217,7 +1506,14 @@ void main() {
             operationId: 'getA',
             context: testContext,
             summary: 'Get A',
-            tags: {Tag(name: 'a', description: null, nameOverride: null)},
+            tags: {
+              Tag(
+                name: 'a',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
+            },
             isDeprecated: false,
             path: '/a',
             method: HttpMethod.get,
@@ -1251,7 +1547,12 @@ void main() {
 
           final generatedClass = generator.generateClass(
             {operation},
-            Tag(name: 'a', description: null, nameOverride: null),
+            Tag(
+              name: 'a',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
             testServers,
           );
 
@@ -1270,7 +1571,14 @@ void main() {
         final operation = Operation(
           operationId: 'createUser',
           context: testContext,
-          tags: {Tag(name: 'users', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/users',
           method: HttpMethod.post,
@@ -1334,7 +1642,12 @@ void main() {
 
         final klass = generator.generateClass(
           {operation},
-          Tag(name: 'users', description: null, nameOverride: null),
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
         expect(klass.methods.first.docs, [
@@ -1359,7 +1672,12 @@ void main() {
         expect(
           () => generator.generate(
             {operation},
-            Tag(name: 'users', description: null, nameOverride: null),
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
             testServers,
           ),
           returnsNormally,
@@ -1371,7 +1689,14 @@ void main() {
           operationId: 'createUser',
           context: testContext,
           summary: 'Create user',
-          tags: {Tag(name: 'users', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/users',
           method: HttpMethod.post,
@@ -1423,7 +1748,12 @@ void main() {
 
         final klass = generator.generateClass(
           {operation},
-          Tag(name: 'users', description: null, nameOverride: null),
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
         final method = klass.methods.first;
@@ -1446,7 +1776,14 @@ void main() {
           operationId: 'getUser',
           context: testContext,
           summary: 'Get user',
-          tags: {Tag(name: 'users', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/users/{id}',
           method: HttpMethod.get,
@@ -1486,7 +1823,12 @@ void main() {
 
         final klass = generator.generateClass(
           {operation},
-          Tag(name: 'users', description: null, nameOverride: null),
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
         final method = klass.methods.first;
@@ -1510,7 +1852,14 @@ void main() {
           operationId: 'getUser',
           context: testContext,
           summary: 'Get user',
-          tags: {Tag(name: 'users', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/users/{id}',
           method: HttpMethod.get,
@@ -1594,7 +1943,12 @@ void main() {
 
         final klass = generator.generateClass(
           {operation},
-          Tag(name: 'users', description: null, nameOverride: null),
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
         final method = klass.methods.first;
@@ -1614,7 +1968,14 @@ void main() {
           operationId: 'createUser',
           context: testContext,
           summary: 'Create user',
-          tags: {Tag(name: 'users', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/users',
           method: HttpMethod.post,
@@ -1670,7 +2031,12 @@ void main() {
 
         final klass = generator.generateClass(
           {operation},
-          Tag(name: 'users', description: null, nameOverride: null),
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
         final method = klass.methods.first;
@@ -1689,7 +2055,14 @@ void main() {
           operationId: 'getUser',
           context: testContext,
           summary: 'Get user',
-          tags: {Tag(name: 'users', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/users/{userId}',
           method: HttpMethod.get,
@@ -1753,7 +2126,12 @@ void main() {
 
         final klass = generator.generateClass(
           {operation},
-          Tag(name: 'users', description: null, nameOverride: null),
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
         final method = klass.methods.first;
@@ -1785,7 +2163,14 @@ void main() {
             operationId: 'getUser',
             context: testContext,
             summary: 'Get user',
-            tags: {Tag(name: 'users', description: null, nameOverride: null)},
+            tags: {
+              Tag(
+                name: 'users',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
+            },
             isDeprecated: false,
             path: '/users/{userId}',
             method: HttpMethod.get,
@@ -1825,7 +2210,12 @@ void main() {
 
           final klass = generator.generateClass(
             {operation},
-            Tag(name: 'users', description: null, nameOverride: null),
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
             testServers,
           );
           final method = klass.methods.first;
@@ -1850,7 +2240,14 @@ void main() {
             operationId: 'getUser',
             context: testContext,
             summary: 'Get user',
-            tags: {Tag(name: 'users', description: null, nameOverride: null)},
+            tags: {
+              Tag(
+                name: 'users',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
+            },
             isDeprecated: false,
             path: '/users/{userId}',
             method: HttpMethod.get,
@@ -1883,7 +2280,12 @@ void main() {
 
           final klass = generator.generateClass(
             {operation},
-            Tag(name: 'users', description: null, nameOverride: null),
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
             testServers,
           );
           final method = klass.methods.first;
@@ -1900,7 +2302,14 @@ void main() {
           operationId: 'createUser',
           context: testContext,
           summary: 'Create user',
-          tags: {Tag(name: 'users', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/users',
           method: HttpMethod.post,
@@ -1945,7 +2354,12 @@ void main() {
 
         final klass = generator.generateClass(
           {operation},
-          Tag(name: 'users', description: null, nameOverride: null),
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
         final method = klass.methods.first;
@@ -1961,7 +2375,14 @@ void main() {
           operationId: 'getUser',
           context: testContext,
           summary: 'Get user',
-          tags: {Tag(name: 'users', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/users/{id}',
           method: HttpMethod.get,
@@ -1986,7 +2407,12 @@ void main() {
 
         final generatedClass = generator.generateClass(
           {operation},
-          Tag(name: 'users', description: null, nameOverride: null),
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
 
@@ -2008,7 +2434,14 @@ void main() {
             operationId: 'getUser',
             context: testContext,
             summary: 'Get user',
-            tags: {Tag(name: 'users', description: null, nameOverride: null)},
+            tags: {
+              Tag(
+                name: 'users',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
+            },
             isDeprecated: false,
             path: '/users/{id}',
             method: HttpMethod.get,
@@ -2033,7 +2466,12 @@ void main() {
 
           final generatedClass = generator.generateClass(
             {operation},
-            Tag(name: 'users', description: null, nameOverride: null),
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
             testServers,
           );
 
@@ -2054,7 +2492,14 @@ void main() {
           operationId: 'getUser',
           context: testContext,
           summary: 'Get user',
-          tags: {Tag(name: 'users', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/users/{id}',
           method: HttpMethod.get,
@@ -2085,7 +2530,12 @@ void main() {
 
         final generatedClass = generator.generateClass(
           {operation},
-          Tag(name: 'users', description: null, nameOverride: null),
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
 
@@ -2106,7 +2556,14 @@ void main() {
           operationId: 'getUser',
           context: testContext,
           summary: 'Get user',
-          tags: {Tag(name: 'users', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/users/{id}',
           method: HttpMethod.get,
@@ -2151,7 +2608,12 @@ void main() {
         // crash with "Unterminated string literal" on multi-line descriptions
         final result = generator.generate(
           {operation},
-          Tag(name: 'users', description: null, nameOverride: null),
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
 
@@ -2165,7 +2627,14 @@ void main() {
         context: testContext,
         summary: 'Get user',
         description: 'Get user by ID',
-        tags: {Tag(name: 'users', description: null, nameOverride: null)},
+        tags: {
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
+        },
         isDeprecated: false,
         path: '/users/{id}',
         method: HttpMethod.get,
@@ -2181,7 +2650,12 @@ void main() {
 
       final result = generator.generate(
         {operation},
-        Tag(name: 'users', description: null, nameOverride: null),
+        Tag(
+          name: 'users',
+          summary: null,
+          description: null,
+          nameOverride: null,
+        ),
         testServers,
       );
 
@@ -2205,7 +2679,14 @@ getUser({
         final operation = Operation(
           operationId: 'switch',
           context: testContext,
-          tags: {Tag(name: 'keywords', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'keywords',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/keyword/switch',
           method: HttpMethod.get,
@@ -2223,7 +2704,12 @@ getUser({
 
         final generatedClass = generator.generateClass(
           {operation},
-          Tag(name: 'keywords', description: null, nameOverride: null),
+          Tag(
+            name: 'keywords',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
 
@@ -2235,7 +2721,14 @@ getUser({
         final operation = Operation(
           operationId: 'return',
           context: testContext,
-          tags: {Tag(name: 'keywords', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'keywords',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/keyword/return',
           method: HttpMethod.get,
@@ -2253,7 +2746,12 @@ getUser({
 
         final generatedClass = generator.generateClass(
           {operation},
-          Tag(name: 'keywords', description: null, nameOverride: null),
+          Tag(
+            name: 'keywords',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
 
@@ -2265,7 +2763,14 @@ getUser({
         final operation = Operation(
           operationId: 'getUser',
           context: testContext,
-          tags: {Tag(name: 'users', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/users/{id}',
           method: HttpMethod.get,
@@ -2283,7 +2788,12 @@ getUser({
 
         final generatedClass = generator.generateClass(
           {operation},
-          Tag(name: 'users', description: null, nameOverride: null),
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
 
@@ -2295,7 +2805,14 @@ getUser({
         final operation = Operation(
           operationId: 'class',
           context: testContext,
-          tags: {Tag(name: 'keywords', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'keywords',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/keyword/class',
           method: HttpMethod.get,
@@ -2313,7 +2830,12 @@ getUser({
 
         final generatedClass = generator.generateClass(
           {operation},
-          Tag(name: 'keywords', description: null, nameOverride: null),
+          Tag(
+            name: 'keywords',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
 
@@ -2347,7 +2869,14 @@ getUser({
           final operation = Operation(
             operationId: 'listThings',
             context: testContext,
-            tags: {Tag(name: 'things', description: null, nameOverride: null)},
+            tags: {
+              Tag(
+                name: 'things',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
+            },
             isDeprecated: false,
             path: '/things',
             method: HttpMethod.get,
@@ -2365,7 +2894,12 @@ getUser({
 
           final generatedClass = generator.generateClass(
             {operation},
-            Tag(name: 'things', description: null, nameOverride: null),
+            Tag(
+              name: 'things',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
             testServers,
           );
 
@@ -2407,7 +2941,14 @@ getUser({
         final operation = Operation(
           operationId: 'listThings',
           context: testContext,
-          tags: {Tag(name: 'things', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'things',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/things',
           method: HttpMethod.get,
@@ -2425,7 +2966,12 @@ getUser({
 
         final generatedClass = generator.generateClass(
           {operation},
-          Tag(name: 'things', description: null, nameOverride: null),
+          Tag(
+            name: 'things',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           testServers,
         );
 
@@ -2469,7 +3015,14 @@ Future<TonikResult<void, Response<Object?>>> listThings({
           final operation = Operation(
             operationId: 'listThings',
             context: testContext,
-            tags: {Tag(name: 'things', description: null, nameOverride: null)},
+            tags: {
+              Tag(
+                name: 'things',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
+            },
             isDeprecated: false,
             path: '/things',
             method: HttpMethod.get,
@@ -2487,7 +3040,12 @@ Future<TonikResult<void, Response<Object?>>> listThings({
 
           final generatedClass = generator.generateClass(
             {operation},
-            Tag(name: 'things', description: null, nameOverride: null),
+            Tag(
+              name: 'things',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
             testServers,
           );
 

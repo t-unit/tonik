@@ -178,7 +178,9 @@ ApiDocument _completeDocument(Context context) {
     context: context,
     summary: 'Get user',
     description: 'Get a user',
-    tags: {Tag(name: 'users', description: null, nameOverride: null)},
+    tags: {
+      Tag(name: 'users', summary: null, description: null, nameOverride: null),
+    },
     isDeprecated: false,
     path: '/users',
     method: HttpMethod.get,

@@ -81,7 +81,14 @@ void main() {
         context: testContext,
         summary: 'Get user',
         description: 'Get user by ID',
-        tags: {Tag(name: 'users', description: null, nameOverride: null)},
+        tags: {
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
+        },
         isDeprecated: false,
         path: '/users/{id}',
         method: HttpMethod.get,
@@ -135,7 +142,14 @@ void main() {
         context: testContext,
         summary: 'Get user',
         description: 'Get user by ID',
-        tags: {Tag(name: 'users', description: null, nameOverride: null)},
+        tags: {
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
+        },
         isDeprecated: false,
         path: '/users/{id}',
         method: HttpMethod.get,
@@ -154,7 +168,14 @@ void main() {
         context: testContext,
         summary: 'Get pet',
         description: 'Get pet by ID',
-        tags: {Tag(name: 'pets', description: null, nameOverride: null)},
+        tags: {
+          Tag(
+            name: 'pets',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
+        },
         isDeprecated: false,
         path: '/pets/{id}',
         method: HttpMethod.get,
@@ -270,7 +291,14 @@ void main() {
         context: testContext,
         summary: 'Get user',
         description: 'Get user by ID',
-        tags: {Tag(name: 'users', description: null, nameOverride: null)},
+        tags: {
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
+        },
         isDeprecated: false,
         path: '/users/{id}',
         method: HttpMethod.get,

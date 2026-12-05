@@ -25,21 +25,25 @@ void main() {
       ctx = Context.initial();
       petTag = Tag(
         name: 'pet',
+        summary: null,
         description: 'Pet operations',
         nameOverride: null,
       );
       userTag = Tag(
         name: 'user',
+        summary: null,
         description: 'User operations',
         nameOverride: null,
       );
       storeTag = Tag(
         name: 'store',
+        summary: null,
         description: 'Store operations',
         nameOverride: null,
       );
       adminTag = Tag(
         name: 'admin',
+        summary: null,
         description: 'Admin operations',
         nameOverride: null,
       );

@@ -29,8 +29,18 @@ void main() {
     });
 
     test('returns operations grouped by tag', () {
-      final fooTag = Tag(name: 'foo', description: null, nameOverride: null);
-      final barTag = Tag(name: 'bar', description: null, nameOverride: null);
+      final fooTag = Tag(
+        name: 'foo',
+        summary: null,
+        description: null,
+        nameOverride: null,
+      );
+      final barTag = Tag(
+        name: 'bar',
+        summary: null,
+        description: null,
+        nameOverride: null,
+      );
 
       final fooOperation = Operation(
         operationId: 'test',
@@ -99,8 +109,18 @@ void main() {
     });
 
     test('duplicates operations in different tags', () {
-      final fooTag = Tag(name: 'foo', description: null, nameOverride: null);
-      final barTag = Tag(name: 'bar', description: null, nameOverride: null);
+      final fooTag = Tag(
+        name: 'foo',
+        summary: null,
+        description: null,
+        nameOverride: null,
+      );
+      final barTag = Tag(
+        name: 'bar',
+        summary: null,
+        description: null,
+        nameOverride: null,
+      );
 
       final twoTagOperation = Operation(
         operationId: 'test',

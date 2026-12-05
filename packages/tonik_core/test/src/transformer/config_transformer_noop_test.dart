@@ -52,6 +52,7 @@ void main() {
 
       final petTag = Tag(
         name: 'pet',
+        summary: null,
         description: 'Pet tag',
         nameOverride: null,
       );

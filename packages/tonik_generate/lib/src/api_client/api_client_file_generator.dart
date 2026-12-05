@@ -12,6 +12,7 @@ class ApiClientFileGenerator({
   /// Tag used for operations without any tags.
   static final defaultTag = Tag(
     name: 'default',
+    summary: null,
     description: null,
     nameOverride: null,
   );
