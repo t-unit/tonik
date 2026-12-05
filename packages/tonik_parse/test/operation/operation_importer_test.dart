@@ -101,6 +101,47 @@ void main() {
     expect(putOperation?.method, HttpMethod.put);
   });
 
+  test('imports query operation alongside get on the same path', () {
+    const queryFileContent = {
+      'openapi': '3.2.0',
+      'info': {'title': 'Test API', 'version': '1.0.0'},
+      'paths': {
+        '/search': {
+          'get': {
+            'operationId': 'listItems',
+            'responses': {
+              '200': {'description': 'Successful response'},
+            },
+          },
+          'query': {
+            'operationId': 'searchItems',
+            'requestBody': {
+              'required': true,
+              'content': {
+                'application/json': {
+                  'schema': {'type': 'string'},
+                },
+              },
+            },
+            'responses': {
+              '200': {'description': 'Successful response'},
+            },
+          },
+        },
+      },
+    };
+
+    final api = Importer().import(queryFileContent);
+
+    expect(
+      api.operations.map((o) => (o.operationId, o.method, o.path)).toSet(),
+      {
+        ('listItems', HttpMethod.get, '/search'),
+        ('searchItems', HttpMethod.query, '/search'),
+      },
+    );
+  });
+
   test('imports operation deprecated status correctly', () {
     final api = Importer().import(fileContent);
 
