@@ -1206,6 +1206,22 @@ components:
         anyOfValue:
           $ref: '#/components/schemas/AnyOfWithNull'
 
+    NullableInteger:
+      type: [integer, "null"]
+
+    OneOfWithNullableRef:
+      oneOf:
+        - $ref: '#/components/schemas/NullableInteger'
+        - type: string
+
+    NullableRefMemberHolder:
+      type: object
+      required:
+        - value
+      properties:
+        value:
+          $ref: '#/components/schemas/OneOfWithNullableRef'
+
     EmptyIntersection:
       allOf: [{}, {}]
 

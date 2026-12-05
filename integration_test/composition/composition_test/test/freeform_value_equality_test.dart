@@ -76,8 +76,8 @@ void main() {
       1,
       {'name': 'same'},
     ];
-    final first = OneOfFreeformValue.fromJson(firstJson);
-    final second = OneOfFreeformValue.fromJson(secondJson);
+    final first = $RawOneOfFreeformValue.fromJson(firstJson);
+    final second = $RawOneOfFreeformValue.fromJson(secondJson);
 
     expect(identical(firstJson, secondJson), isFalse);
     expect(first.toJson(), [
