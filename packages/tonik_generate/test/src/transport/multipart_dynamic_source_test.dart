@@ -76,7 +76,12 @@ void main() {
           useImmutableCollections: true,
         ).generateClass(
           {operation},
-          Tag(name: 'uploads', description: null, nameOverride: null),
+          Tag(
+            name: 'uploads',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
           const [],
         );
     final call =

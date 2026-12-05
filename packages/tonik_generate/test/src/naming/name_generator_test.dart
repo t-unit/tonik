@@ -1160,7 +1160,12 @@ void main() {
 
           expect(
             manager.generateTagName(
-              Tag(name: 'pets', description: null, nameOverride: null),
+              Tag(
+                name: 'pets',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
               usedNames,
             ),
             'PetsApi',
@@ -1168,7 +1173,12 @@ void main() {
 
           expect(
             manager.generateTagName(
-              Tag(name: 'pets', description: null, nameOverride: null),
+              Tag(
+                name: 'pets',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
               usedNames,
             ),
             'PetsApi2',
@@ -1178,6 +1188,7 @@ void main() {
             manager.generateTagName(
               Tag(
                 name: 'store_inventory',
+                summary: null,
                 description: null,
                 nameOverride: null,
               ),
@@ -1193,7 +1204,12 @@ void main() {
 
           expect(
             manager.generateTagName(
-              Tag(name: '2pets', description: null, nameOverride: null),
+              Tag(
+                name: '2pets',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
               usedNames,
             ),
             'PetsApi',
@@ -1201,7 +1217,12 @@ void main() {
 
           expect(
             manager.generateTagName(
-              Tag(name: 'pets-v2', description: null, nameOverride: null),
+              Tag(
+                name: 'pets-v2',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
               usedNames,
             ),
             'PetsV2Api',
@@ -1209,7 +1230,12 @@ void main() {
 
           expect(
             manager.generateTagName(
-              Tag(name: '_store_api', description: null, nameOverride: null),
+              Tag(
+                name: '_store_api',
+                summary: null,
+                description: null,
+                nameOverride: null,
+              ),
               usedNames,
             ),
             'StoreApiApi',
@@ -2581,6 +2607,7 @@ void main() {
       test('escapes Function tag name with dollar prefix', () {
         final tag = Tag(
           name: 'Function',
+          summary: null,
           description: null,
           nameOverride: null,
         );
@@ -2591,6 +2618,7 @@ void main() {
         // 'Default' and 'Switch' are valid Dart class names
         final defaultTag = Tag(
           name: 'default',
+          summary: null,
           description: null,
           nameOverride: null,
         );

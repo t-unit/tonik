@@ -10,6 +10,7 @@ void main() {
 
         final tag = Tag(
           name: 'pet',
+          summary: null,
           description: 'Pet tag',
           nameOverride: null,
         );

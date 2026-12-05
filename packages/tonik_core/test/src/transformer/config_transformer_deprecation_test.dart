@@ -13,7 +13,12 @@ void main() {
 
     setUp(() {
       ctx = Context.initial();
-      tag = Tag(name: 'test', description: 'Test tag', nameOverride: null);
+      tag = Tag(
+        name: 'test',
+        summary: null,
+        description: 'Test tag',
+        nameOverride: null,
+      );
 
       deprecatedOp = Operation(
         operationId: 'deprecatedOp',
@@ -657,6 +662,7 @@ void main() {
     test('handles independent operation and schema deprecation modes', () {
       final tag = Tag(
         name: 'test',
+        summary: null,
         description: 'Test tag',
         nameOverride: null,
       );
@@ -760,7 +766,12 @@ void main() {
 
     setUp(() {
       ctx = Context.initial();
-      tag = Tag(name: 'test', description: 'Test tag', nameOverride: null);
+      tag = Tag(
+        name: 'test',
+        summary: null,
+        description: 'Test tag',
+        nameOverride: null,
+      );
 
       final stringModel = ClassModel(
         name: 'String',

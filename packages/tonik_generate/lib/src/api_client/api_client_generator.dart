@@ -98,7 +98,7 @@ class ApiClientGenerator({
       (b) => b
         ..name = nameManager.tagName(tag)
         ..fields.addAll(operationFields)
-        ..docs.addAll(formatDocComment(tag.description))
+        ..docs.addAll(formatDocComments([tag.summary, tag.description]))
         ..constructors.add(
           Constructor(
             (b) => b

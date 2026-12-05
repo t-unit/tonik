@@ -70,7 +70,14 @@ void main() {
           context: context,
           path: '/messages',
           method: HttpMethod.post,
-          tags: {Tag(name: 'Messages', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'Messages',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: true,
           headers: {},
           queryParameters: {},

@@ -19,7 +19,12 @@ void main() {
     });
 
     test('caches generated names', () {
-      final tag = Tag(name: 'pets', description: null, nameOverride: null);
+      final tag = Tag(
+        name: 'pets',
+        summary: null,
+        description: null,
+        nameOverride: null,
+      );
 
       final name1 = manager.tagName(tag);
       final name2 = manager.tagName(tag);
@@ -179,7 +184,9 @@ void main() {
           bodies: const {},
         ),
       ];
-      final tags = [Tag(name: 'user', description: null, nameOverride: null)];
+      final tags = [
+        Tag(name: 'user', summary: null, description: null, nameOverride: null),
+      ];
 
       manager.prime(
         models: models,
@@ -1313,6 +1320,7 @@ void main() {
       test('uses nameOverride when set on Tag', () {
         final tag = Tag(
           name: 'users',
+          summary: null,
           nameOverride: 'UserManagement',
           description: null,
         );
@@ -1324,11 +1332,13 @@ void main() {
       test('sanitizes and makes tagName override unique', () {
         final tag1 = Tag(
           name: 'users',
+          summary: null,
           nameOverride: 'my-api',
           description: null,
         );
         final tag2 = Tag(
           name: 'products',
+          summary: null,
           nameOverride: 'my_api',
           description: null,
         );
@@ -1341,7 +1351,12 @@ void main() {
       });
 
       test('uses generated name when nameOverride is null', () {
-        final tag = Tag(name: 'pets', description: null, nameOverride: null);
+        final tag = Tag(
+          name: 'pets',
+          summary: null,
+          description: null,
+          nameOverride: null,
+        );
         final name = manager.tagName(tag);
 
         expect(name, 'PetsApi');

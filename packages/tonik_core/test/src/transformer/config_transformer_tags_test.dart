@@ -8,6 +8,7 @@ void main() {
 
       final sharedTag = Tag(
         name: 'pet',
+        summary: null,
         description: 'Pet tag',
         nameOverride: null,
       );

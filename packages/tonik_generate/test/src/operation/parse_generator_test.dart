@@ -1667,7 +1667,14 @@ String _parseResponse(Response<List<int>> response) {
         context: context,
         summary: 'Get user with alias',
         description: 'Get user by ID using aliased response',
-        tags: {Tag(name: 'users', description: null, nameOverride: null)},
+        tags: {
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
+        },
         isDeprecated: false,
         path: '/users/{id}',
         method: HttpMethod.get,
@@ -1771,7 +1778,14 @@ String _parseResponse(Response<List<int>> response) {
         context: context,
         summary: 'Get user with header alias',
         description: 'Get user by ID using header alias',
-        tags: {Tag(name: 'users', description: null, nameOverride: null)},
+        tags: {
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
+        },
         isDeprecated: false,
         path: '/users/{id}',
         method: HttpMethod.get,
@@ -1864,7 +1878,14 @@ String _parseResponse(Response<List<int>> response) {
         context: context,
         summary: 'Get user with body header',
         description: 'Get user by ID with body header',
-        tags: {Tag(name: 'users', description: null, nameOverride: null)},
+        tags: {
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
+        },
         isDeprecated: false,
         path: '/users/{id}',
         method: HttpMethod.get,
@@ -2302,7 +2323,14 @@ String _parseResponse(Response<List<int>> response) {
           operationId: 'getUser',
           summary: 'Get user',
           description: 'Get user by ID',
-          tags: {Tag(name: 'users', description: null, nameOverride: null)},
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
           isDeprecated: false,
           path: '/users/{id}',
           method: HttpMethod.get,

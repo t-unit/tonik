@@ -7,9 +7,15 @@ void main() {
 
   group('Multiple tags', () {
     test('isolated overrides', () {
-      final tagA = Tag(name: 'pet', description: 'Pet tag', nameOverride: null);
+      final tagA = Tag(
+        name: 'pet',
+        summary: null,
+        description: 'Pet tag',
+        nameOverride: null,
+      );
       final tagB = Tag(
         name: 'color',
+        summary: null,
         description: 'Color tag',
         nameOverride: null,
       );
@@ -23,14 +29,21 @@ void main() {
     });
 
     test('multiple tags', () {
-      final tagA = Tag(name: 'pet', description: 'Pet tag', nameOverride: null);
+      final tagA = Tag(
+        name: 'pet',
+        summary: null,
+        description: 'Pet tag',
+        nameOverride: null,
+      );
       final tagB = Tag(
         name: 'color',
+        summary: null,
         description: 'Color tag',
         nameOverride: null,
       );
       final tagC = Tag(
         name: 'size',
+        summary: null,
         description: 'Size tag',
         nameOverride: null,
       );
@@ -47,16 +60,27 @@ void main() {
 
   group('Single tag', () {
     test('object is not replaced, only nameOverride is set', () {
-      final tag = Tag(name: 'pet', description: 'Pet tag', nameOverride: null);
+      final tag = Tag(
+        name: 'pet',
+        summary: null,
+        description: 'Pet tag',
+        nameOverride: null,
+      );
 
       applier.applyTagOverrides({tag}, {'pet': 'animal'});
       expect(tag.nameOverride, 'animal');
     });
 
     test('untouched tags remain unchanged', () {
-      final tagA = Tag(name: 'pet', description: 'Pet tag', nameOverride: null);
+      final tagA = Tag(
+        name: 'pet',
+        summary: null,
+        description: 'Pet tag',
+        nameOverride: null,
+      );
       final tagB = Tag(
         name: 'color',
+        summary: null,
         description: 'Color tag',
         nameOverride: null,
       );
@@ -67,9 +91,15 @@ void main() {
     });
 
     test('wrong data (nonexistent tag)', () {
-      final tagA = Tag(name: 'pet', description: 'Pet tag', nameOverride: null);
+      final tagA = Tag(
+        name: 'pet',
+        summary: null,
+        description: 'Pet tag',
+        nameOverride: null,
+      );
       final tagB = Tag(
         name: 'color',
+        summary: null,
         description: 'Color tag',
         nameOverride: null,
       );
@@ -83,9 +113,15 @@ void main() {
     });
 
     test('preserves existing nameOverride if not overridden', () {
-      final tagA = Tag(name: 'pet', description: 'Pet tag', nameOverride: null);
+      final tagA = Tag(
+        name: 'pet',
+        summary: null,
+        description: 'Pet tag',
+        nameOverride: null,
+      );
       final tagB = Tag(
         name: 'color',
+        summary: null,
         nameOverride: 'hue',
         description: 'Color tag',
       );
@@ -102,6 +138,7 @@ void main() {
     test('CLI override takes precedence over existing nameOverride', () {
       final tagA = Tag(
         name: 'pet',
+        summary: null,
         nameOverride: 'creature',
         description: 'Pet tag',
       );

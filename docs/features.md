@@ -230,6 +230,7 @@ Tonik does not validate whether an implemented feature is allowed by the declare
 - Security scheme metadata rendered in generated documentation: the OAuth2 `deviceAuthorization` flow with its `deviceAuthorizationUrl`, `oauth2MetadataUrl`, and `deprecated` schemes.
 - Server Object `name`, used to name the generated server class (see [Servers](#servers)).
 - `query` operations on Path Item Objects, sent as HTTP `QUERY` requests.
+- Tag Object `summary`, rendered above the tag `description` in the generated API class docs.
 
 ---
 

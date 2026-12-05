@@ -37,6 +37,7 @@ class OperationImporter({
       for (final tag in openApiObject.tags ?? <Tag>[])
         tag.name: core.Tag(
           name: tag.name,
+          summary: tag.summary,
           description: tag.description,
           nameOverride: tag.xDartName,
         ),
@@ -161,7 +162,12 @@ class OperationImporter({
         ?.map(
           (name) => _tagsByName.putIfAbsent(
             name,
-            () => core.Tag(name: name, description: null, nameOverride: null),
+            () => core.Tag(
+              name: name,
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
           ),
         )
         .toSet();
