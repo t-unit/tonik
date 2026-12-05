@@ -229,6 +229,7 @@ Tonik does not validate whether an implemented feature is allowed by the declare
 - Inline Example Object `dataValue` rendered in generated documentation.
 - Security scheme metadata rendered in generated documentation: the OAuth2 `deviceAuthorization` flow with its `deviceAuthorizationUrl`, `oauth2MetadataUrl`, and `deprecated` schemes.
 - Server Object `name`, used to name the generated server class (see [Servers](#servers)).
+- `query` operations on Path Item Objects, sent as HTTP `QUERY` requests.
 
 ---
 
@@ -367,7 +368,7 @@ See [Streaming Responses](streaming_responses.md) for usage and limitations.
 
 | Feature | Status |
 |---------|--------|
-| HTTP methods | GET, POST, PUT, DELETE, PATCH, HEAD, OPTIONS, TRACE |
+| HTTP methods | GET, POST, PUT, DELETE, PATCH, HEAD, OPTIONS, TRACE, QUERY |
 | `operationId` | ✅ (used for method naming) |
 | `tags` | ✅ (used for API class grouping) |
 | `deprecated` | ✅ |
