@@ -943,6 +943,10 @@ class ModelImporter._(
       }
     }
     shell.models = resolvedModels;
+    if (schema.isNullable == null &&
+        _schemaAllowsNull(schema, <Schema>{}) == true) {
+      shell.isNullable = true;
+    }
 
     // Nested composite members enter the global model set after resolution.
     for (final nestedModel in shell.models) {
@@ -1953,6 +1957,10 @@ class ModelImporter._(
     }
 
     oneOfModel.models = resolvedModels;
+    if (schema.isNullable == null &&
+        _schemaAllowsNull(schema, <Schema>{}) == true) {
+      oneOfModel.isNullable = true;
+    }
 
     // Nested composite members enter the global model set after resolution.
     for (final nestedModel in oneOfModel.models) {

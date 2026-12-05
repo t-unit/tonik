@@ -6097,24 +6097,24 @@ void main() {
 
   group('OneOfBooleanSchema', () {
     group('AnyModel variant (from boolean true schema)', () {
-      late OneOfBooleanSchema anyVariant;
+      late $RawOneOfBooleanSchema anyVariant;
 
       setUp(() {
-        anyVariant = const OneOfBooleanSchemaUnknown('hello');
+        anyVariant = const $RawOneOfBooleanSchemaUnknown('hello');
       });
 
       test('create with string value', () {
-        expect(anyVariant, isA<OneOfBooleanSchemaUnknown>());
-        expect((anyVariant as OneOfBooleanSchemaUnknown).value, 'hello');
+        expect(anyVariant, isA<$RawOneOfBooleanSchemaUnknown>());
+        expect((anyVariant as $RawOneOfBooleanSchemaUnknown).value, 'hello');
       });
 
       test('create with int value', () {
-        const variant = OneOfBooleanSchemaUnknown(42);
+        const variant = $RawOneOfBooleanSchemaUnknown(42);
         expect(variant.value, 42);
       });
 
       test('create with null value', () {
-        const variant = OneOfBooleanSchemaUnknown(null);
+        const variant = $RawOneOfBooleanSchemaUnknown(null);
         expect(variant.value, isNull);
       });
 
@@ -6123,7 +6123,7 @@ void main() {
       });
 
       test('toJson with map value', () {
-        const variant = OneOfBooleanSchemaUnknown(<String, String>{
+        const variant = $RawOneOfBooleanSchemaUnknown(<String, String>{
           'key': 'value',
         });
         expect(variant.toJson(), {'key': 'value'});
@@ -6131,35 +6131,35 @@ void main() {
 
       test('fromJson as catch-all', () {
         // Non-Class1 JSON goes to the AnyModel catch-all
-        final result = OneOfBooleanSchema.fromJson(42);
-        expect(result, isA<OneOfBooleanSchemaUnknown>());
-        expect((result as OneOfBooleanSchemaUnknown).value, 42);
+        final result = $RawOneOfBooleanSchema.fromJson(42);
+        expect(result, isA<$RawOneOfBooleanSchemaUnknown>());
+        expect((result as $RawOneOfBooleanSchemaUnknown).value, 42);
       });
 
       test('fromJson prefers Class1 when matching', () {
-        final result = OneOfBooleanSchema.fromJson(const <String, Object?>{
+        final result = $RawOneOfBooleanSchema.fromJson(const <String, Object?>{
           'name': 'test',
         });
-        expect(result, isA<OneOfBooleanSchemaClass1>());
+        expect(result, isA<$RawOneOfBooleanSchemaClass1>());
       });
 
       test('fromJson roundtrip with Class1', () {
-        const original = OneOfBooleanSchemaClass1(Class1(name: 'test'));
+        const original = $RawOneOfBooleanSchemaClass1(Class1(name: 'test'));
         final json = original.toJson();
-        final reconstructed = OneOfBooleanSchema.fromJson(json);
+        final reconstructed = $RawOneOfBooleanSchema.fromJson(json);
         expect(reconstructed, original);
       });
 
       test('fromJson roundtrip with catch-all primitive', () {
-        const original = OneOfBooleanSchemaUnknown('raw string');
+        const original = $RawOneOfBooleanSchemaUnknown('raw string');
         final json = original.toJson();
-        final reconstructed = OneOfBooleanSchema.fromJson(json);
+        final reconstructed = $RawOneOfBooleanSchema.fromJson(json);
         // AnyModel catches the string since it's not a Class1
         // But since fromJson tries Class1.fromJson first, and strings
         // can't be Class1, it falls through to AnyModel
-        expect(reconstructed, isA<OneOfBooleanSchemaUnknown>());
+        expect(reconstructed, isA<$RawOneOfBooleanSchemaUnknown>());
         expect(
-          (reconstructed as OneOfBooleanSchemaUnknown).value,
+          (reconstructed as $RawOneOfBooleanSchemaUnknown).value,
           'raw string',
         );
       });
@@ -6215,9 +6215,9 @@ void main() {
       });
 
       test('equality', () {
-        const a = OneOfBooleanSchemaUnknown('hello');
-        const b = OneOfBooleanSchemaUnknown('hello');
-        const c = OneOfBooleanSchemaUnknown('world');
+        const a = $RawOneOfBooleanSchemaUnknown('hello');
+        const b = $RawOneOfBooleanSchemaUnknown('hello');
+        const c = $RawOneOfBooleanSchemaUnknown('world');
 
         expect(a, b);
         expect(a, isNot(c));
@@ -6225,10 +6225,10 @@ void main() {
     });
 
     group('Class1 variant', () {
-      late OneOfBooleanSchema classVariant;
+      late $RawOneOfBooleanSchema classVariant;
 
       setUp(() {
-        classVariant = const OneOfBooleanSchemaClass1(Class1(name: 'test'));
+        classVariant = const $RawOneOfBooleanSchemaClass1(Class1(name: 'test'));
       });
 
       test('toJson', () {
@@ -6237,7 +6237,7 @@ void main() {
 
       test('json roundtrip', () {
         final json = classVariant.toJson();
-        final reconstructed = OneOfBooleanSchema.fromJson(json);
+        final reconstructed = $RawOneOfBooleanSchema.fromJson(json);
         expect(reconstructed, classVariant);
       });
     });

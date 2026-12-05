@@ -34,8 +34,8 @@ void main() {
     final secondJson = <String, Object?>{
       'items': [1, 2],
     };
-    final first = OneOfFreeformValue.fromJson(firstJson);
-    final second = OneOfFreeformValue.fromJson(secondJson);
+    final first = $RawOneOfFreeformValue.fromJson(firstJson);
+    final second = $RawOneOfFreeformValue.fromJson(secondJson);
 
     expect(identical(firstJson, secondJson), isFalse);
     expect(first.toJson(), {

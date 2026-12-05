@@ -828,6 +828,90 @@ void main() {
         );
       });
 
+      test('decodes nullable oneOf map values via fromSimple', () {
+        final model = MapModel(
+          valueModel: OneOfModel(
+            models: [
+              (discriminatorValue: null, model: StringModel(context: context)),
+              (discriminatorValue: null, model: BooleanModel(context: context)),
+            ],
+            context: context,
+            isDeprecated: false,
+            examples: const [],
+            name: 'FieldValue',
+            nameOverride: null,
+            description: null,
+            discriminator: null,
+            isNullable: true,
+            isReadOnly: false,
+            isWriteOnly: false,
+            defaultValue: null,
+          ),
+          isValueNullable: false,
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+
+        expect(
+          buildSimpleValueExpression(
+            refer('value'),
+            model: model,
+            isRequired: true,
+            nameManager: nameManager,
+            explode: literalBool(false),
+          ).accept(emitter).toString(),
+          'value.decodeSimpleMap((v) => FieldValue.fromSimple(v, '
+          'explode: false, ), explode: false, )',
+        );
+      });
+
+      test('decodes enum map values marked nullable via fromSimple', () {
+        final model = MapModel(
+          valueModel: EnumModel(
+            isDeprecated: false,
+            context: context,
+            name: 'UserRole',
+            values: {
+              const EnumEntry(value: 'admin', nameOverride: null),
+              const EnumEntry(value: 'user', nameOverride: null),
+            },
+            isNullable: false,
+            examples: const [],
+            nameOverride: null,
+            description: null,
+            defaultValue: null,
+            fallbackValue: null,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          isValueNullable: true,
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+
+        expect(
+          buildSimpleValueExpression(
+            refer('value'),
+            model: model,
+            isRequired: true,
+            nameManager: nameManager,
+            explode: literalBool(false),
+          ).accept(emitter).toString(),
+          'value.decodeSimpleMap((v) => UserRole.fromSimple(v, '
+          'explode: false, ), explode: false, )',
+        );
+      });
+
       test('rejects nested maps before recursively generating decoders', () {
         final model = MapModel(
           valueModel: MapModel(

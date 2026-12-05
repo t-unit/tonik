@@ -255,8 +255,10 @@ Expression _buildMapFromSimpleExpression(
   final decodeValue = _buildSimpleValueExpression(
     refer('v'),
     model: model.valueModel,
+    // Map values are never null strings; only primitives map empty to null.
     isRequired:
-        !model.isValueNullable && !model.valueModel.isEffectivelyNullable,
+        model.valueModel.resolved is NamedModel ||
+        (!model.isValueNullable && !model.valueModel.isEffectivelyNullable),
     nameManager: nameManager,
     explode: explode,
     package: package,
