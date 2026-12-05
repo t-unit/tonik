@@ -108,4 +108,5 @@ enum HttpMethod() {
   head,
   options,
   trace,
+  query,
 }

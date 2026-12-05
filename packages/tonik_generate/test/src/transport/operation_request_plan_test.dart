@@ -740,6 +740,7 @@ const Map<HttpMethod, String> _methodNames = {
   HttpMethod.head: 'HEAD',
   HttpMethod.options: 'OPTIONS',
   HttpMethod.trace: 'TRACE',
+  HttpMethod.query: 'QUERY',
 };
 
 const Map<ContentType, String> _rawContentTypes = {

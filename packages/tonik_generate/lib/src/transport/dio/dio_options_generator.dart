@@ -55,6 +55,7 @@ class const DioOptionsGenerator({
     HttpMethod.head => 'HEAD',
     HttpMethod.options => 'OPTIONS',
     HttpMethod.trace => 'TRACE',
+    HttpMethod.query => 'QUERY',
   };
 
   Expression _validateStatus() => Method(

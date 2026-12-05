@@ -2004,6 +2004,29 @@ paths:
           headers:
             X-State:
               $ref: '#/components/headers/SharedState'
+  /search:
+    query:
+      operationId: testQueryMethod
+      tags: [query]
+      parameters:
+        - name: limit
+          in: query
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
 
 components:
   parameters:
