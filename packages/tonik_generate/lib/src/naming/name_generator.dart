@@ -558,11 +558,34 @@ class NameGenerator() {
     return '$baseName$counter';
   }
 
-  /// Generates names for a list of servers based on their domains.
+  /// Generates names for a list of servers.
+  ///
+  /// Servers with a `name` are named after it; the rest are named based on
+  /// their domains.
   ///
   /// Returns a record with the server map and a custom server name.
   ({String baseName, Map<Server, String> serverMap, String customName})
   generateServerNames(List<Server> servers, Set<String> usedFileNames) {
+    final result = _generateUrlServerNames(
+      servers.where((server) => server.name == null).toList(),
+      usedFileNames,
+    );
+
+    for (final server in servers) {
+      final name = server.name;
+      if (name == null) continue;
+      final base = _sanitizeName(name.replaceAll(RegExp(r'\s+'), '_'));
+      result.serverMap[server] = _makeUniqueWithNumericSuffix(
+        base.endsWith('Server') ? base : '${base}Server',
+        usedFileNames,
+      );
+    }
+
+    return result;
+  }
+
+  ({String baseName, Map<Server, String> serverMap, String customName})
+  _generateUrlServerNames(List<Server> servers, Set<String> usedFileNames) {
     // Try to parse all server URLs
     final parsedUrls = <Uri>[];
     try {

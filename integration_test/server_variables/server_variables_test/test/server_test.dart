@@ -251,6 +251,10 @@ void main() {
     );
   });
 
+  test('named server class uses the server name', () {
+    expect(PrimaryServer().baseUrl, 'https://named.example.com/api/v1');
+  });
+
   group('CustomServer', () {
     test('CustomServer can use any base URL', () {
       final server = CustomServer(baseUrl: 'https://custom.example.com/api');

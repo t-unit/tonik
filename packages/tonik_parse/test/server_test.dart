@@ -58,6 +58,23 @@ void main() {
     expect(api.servers.first.description, 'Test server description');
   });
 
+  test('imports server name', () {
+    final api = Importer().import({
+      'openapi': '3.2.0',
+      'info': {'title': 'Test API', 'version': '1.0.0'},
+      'paths': <String, dynamic>{},
+      'servers': [
+        {'url': 'https://api.example.com', 'name': 'Production'},
+      ],
+    });
+    expect(api.servers.first.name, 'Production');
+  });
+
+  test('imports server without name as null name', () {
+    final api = Importer().import(simpleServer);
+    expect(api.servers.first.name, isNull);
+  });
+
   test('imports multiple servers', () {
     final api = Importer().import(complexServer);
     expect(api.servers, hasLength(2));

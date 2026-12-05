@@ -5,12 +5,13 @@ import 'package:tonik_core/src/model/server_variable.dart';
 @immutable
 class const Server({
   required final String url,
+  required final String? name,
   required final String? description,
   required final List<ServerVariable> variables,
 }) {
   @override
   String toString() =>
-      'Server{url: $url, description: $description, '
+      'Server{url: $url, name: $name, description: $description, '
       'variables: $variables}';
 
   @override
@@ -19,6 +20,7 @@ class const Server({
       other is Server &&
           runtimeType == other.runtimeType &&
           url == other.url &&
+          name == other.name &&
           description == other.description &&
           const ListEquality<ServerVariable>().equals(
             variables,
@@ -28,6 +30,7 @@ class const Server({
   @override
   int get hashCode => Object.hash(
     url,
+    name,
     description,
     const ListEquality<ServerVariable>().hash(variables),
   );

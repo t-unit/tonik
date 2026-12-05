@@ -21,6 +21,7 @@ class ServerImporter({required final OpenApiObject openApiObject}) {
 
     return Server(
       url: server.url,
+      name: server.name,
       description: server.description,
       variables: variables ?? [],
     );

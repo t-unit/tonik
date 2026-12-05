@@ -228,6 +228,7 @@ Tonik does not validate whether an implemented feature is allowed by the declare
 - Reusable Media Type Objects referenced within `#/components/mediaTypes`. External targets and other same-document media targets are unsupported.
 - Inline Example Object `dataValue` rendered in generated documentation.
 - Security scheme metadata rendered in generated documentation: the OAuth2 `deviceAuthorization` flow with its `deviceAuthorizationUrl`, `oauth2MetadataUrl`, and `deprecated` schemes.
+- Server Object `name`, used to name the generated server class (see [Servers](#servers)).
 
 ---
 
@@ -385,6 +386,7 @@ Tonik generates typed server classes from OpenAPI `servers` definitions, with fu
 | Feature | Status |
 |---------|--------|
 | Multiple servers | ✅ |
+| Server names | ✅ (`name: Production` → `ProductionServer`) |
 | Relative server URLs | ✅ (caller-supplied origin) |
 | Server descriptions | ✅ (preserved in docs) |
 | Server variables | ✅ |

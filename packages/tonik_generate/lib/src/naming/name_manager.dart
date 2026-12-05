@@ -353,7 +353,9 @@ class NameManager({
   /// Lists with equal content generate the same key.
   @visibleForTesting
   String createServerCacheKey(List<Server> servers) {
-    return servers.map((s) => '${s.url}|${s.description ?? "null"}').join(',');
+    return servers
+        .map((s) => '${s.url}|${s.name ?? "null"}|${s.description ?? "null"}')
+        .join(',');
   }
 
   /// Generates names for a list of servers at once, using a smart algorithm

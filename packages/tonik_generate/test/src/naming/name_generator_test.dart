@@ -2005,16 +2005,19 @@ void main() {
         final servers = [
           const Server(
             url: 'https://api.example.com',
+            name: null,
             description: null,
             variables: [],
           ),
           const Server(
             url: 'https://staging.example.com',
+            name: null,
             description: null,
             variables: [],
           ),
           const Server(
             url: 'https://dev.example.com',
+            name: null,
             description: null,
             variables: [],
           ),
@@ -2036,16 +2039,19 @@ void main() {
         final servers = [
           const Server(
             url: 'https://api.dev.example.com',
+            name: null,
             description: null,
             variables: [],
           ),
           const Server(
             url: 'https://api.staging.example.com',
+            name: null,
             description: null,
             variables: [],
           ),
           const Server(
             url: 'https://api.prod.example.com',
+            name: null,
             description: null,
             variables: [],
           ),
@@ -2069,16 +2075,19 @@ void main() {
           final servers = [
             const Server(
               url: 'https://api.example.com',
+              name: null,
               description: null,
               variables: [],
             ),
             const Server(
               url: 'https://api.acme.com',
+              name: null,
               description: null,
               variables: [],
             ),
             const Server(
               url: 'https://api.test.com',
+              name: null,
               description: null,
               variables: [],
             ),
@@ -2102,16 +2111,19 @@ void main() {
         final servers = [
           const Server(
             url: 'https://api.example.com/v1',
+            name: null,
             description: null,
             variables: [],
           ),
           const Server(
             url: 'https://api.example.com/v2',
+            name: null,
             description: null,
             variables: [],
           ),
           const Server(
             url: 'https://api.example.com/beta',
+            name: null,
             description: null,
             variables: [],
           ),
@@ -2135,16 +2147,19 @@ void main() {
           final servers = [
             const Server(
               url: 'https://api.example.com',
+              name: null,
               description: 'a',
               variables: [],
             ),
             const Server(
               url: 'https://api.example.com',
+              name: null,
               description: 'b',
               variables: [],
             ),
             const Server(
               url: 'https://api.example.com',
+              name: null,
               description: 'c',
               variables: [],
             ),
@@ -2167,6 +2182,7 @@ void main() {
         final servers = [
           const Server(
             url: 'https://custom.server.com',
+            name: null,
             description: 'Custom Server',
             variables: [],
           ),
@@ -2186,21 +2202,25 @@ void main() {
         final servers = [
           const Server(
             url: 'This is not a URI',
+            name: null,
             description: null,
             variables: [],
           ),
           const Server(
             url: 'https://staging.example.com/v1',
+            name: null,
             description: null,
             variables: [],
           ),
           const Server(
             url: 'https://api.acme.com/v1',
+            name: null,
             description: null,
             variables: [],
           ),
           const Server(
             url: 'https://api.example.com/v2',
+            name: null,
             description: null,
             variables: [],
           ),
@@ -2215,6 +2235,152 @@ void main() {
         expect(result.serverMap[servers[3]], 'Server5');
         expect(result.customName, 'CustomServer');
         expect(result.baseName, 'Server');
+      });
+
+      test('uses server name over URL-derived names', () {
+        final generator = NameGenerator();
+        final usedNames = <String>{};
+        final servers = [
+          const Server(
+            url: 'https://api.example.com',
+            name: 'production',
+            description: null,
+            variables: [],
+          ),
+          const Server(
+            url: 'https://staging.example.com',
+            name: 'Staging Env',
+            description: null,
+            variables: [],
+          ),
+        ];
+
+        final result = generator.generateServerNames(servers, usedNames);
+
+        expect(result.serverMap[servers[0]], 'ProductionServer');
+        expect(result.serverMap[servers[1]], 'StagingEnvServer');
+        expect(result.customName, 'CustomServer');
+        expect(result.baseName, 'Server');
+      });
+
+      test('does not repeat Server suffix already in server name', () {
+        final generator = NameGenerator();
+        final usedNames = <String>{};
+        final servers = [
+          const Server(
+            url: 'https://api.example.com',
+            name: 'Sandbox Server',
+            description: null,
+            variables: [],
+          ),
+        ];
+
+        final result = generator.generateServerNames(servers, usedNames);
+
+        expect(result.serverMap[servers[0]], 'SandboxServer');
+      });
+
+      test('derives unnamed server names from unnamed servers only', () {
+        final generator = NameGenerator();
+        final usedNames = <String>{};
+        final servers = [
+          const Server(
+            url: 'https://api.example.com',
+            name: null,
+            description: null,
+            variables: [],
+          ),
+          const Server(
+            url: 'https://api.acme.com',
+            name: 'Acme Prod',
+            description: null,
+            variables: [],
+          ),
+        ];
+
+        final result = generator.generateServerNames(servers, usedNames);
+
+        expect(result.serverMap[servers[0]], 'ApiServer');
+        expect(result.serverMap[servers[1]], 'AcmeProdServer');
+      });
+
+      test('keeps server name when unnamed servers use default names', () {
+        final generator = NameGenerator();
+        final usedNames = <String>{};
+        final servers = [
+          const Server(
+            url: 'https://api.example.com',
+            name: null,
+            description: 'First',
+            variables: [],
+          ),
+          const Server(
+            url: 'https://api.example.com',
+            name: null,
+            description: 'Second',
+            variables: [],
+          ),
+          const Server(
+            url: 'https://api.example.com',
+            name: 'Primary',
+            description: null,
+            variables: [],
+          ),
+        ];
+
+        final result = generator.generateServerNames(servers, usedNames);
+
+        expect(result.serverMap[servers[0]], 'Server2');
+        expect(result.serverMap[servers[1]], 'Server3');
+        expect(result.serverMap[servers[2]], 'PrimaryServer');
+      });
+
+      test('suffixes duplicate server names', () {
+        final generator = NameGenerator();
+        final usedNames = <String>{};
+        final servers = [
+          const Server(
+            url: 'https://eu.example.com',
+            name: 'Primary',
+            description: null,
+            variables: [],
+          ),
+          const Server(
+            url: 'https://us.example.com',
+            name: 'Primary',
+            description: null,
+            variables: [],
+          ),
+        ];
+
+        final result = generator.generateServerNames(servers, usedNames);
+
+        expect(result.serverMap[servers[0]], 'PrimaryServer');
+        expect(result.serverMap[servers[1]], 'PrimaryServer2');
+      });
+
+      test('names servers differing only by name separately', () {
+        final generator = NameGenerator();
+        final usedNames = <String>{};
+        final servers = [
+          const Server(
+            url: 'https://api.example.com',
+            name: 'Primary',
+            description: null,
+            variables: [],
+          ),
+          const Server(
+            url: 'https://api.example.com',
+            name: 'Secondary',
+            description: null,
+            variables: [],
+          ),
+        ];
+
+        final result = generator.generateServerNames(servers, usedNames);
+
+        expect(result.serverMap[servers[0]], 'PrimaryServer');
+        expect(result.serverMap[servers[1]], 'SecondaryServer');
       });
     });
 
