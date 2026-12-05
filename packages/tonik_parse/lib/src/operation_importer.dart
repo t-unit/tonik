@@ -93,6 +93,13 @@ class OperationImporter({
         pathItem,
         path,
       );
+      _addOperation(
+        pathItem.query,
+        context,
+        core.HttpMethod.query,
+        pathItem,
+        path,
+      );
     }
   }
 

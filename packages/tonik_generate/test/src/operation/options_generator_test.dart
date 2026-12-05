@@ -215,6 +215,47 @@ void main() {
       );
     });
 
+    test('returns Options with QUERY method for QUERY operation', () {
+      final operation = Operation(
+        operationId: 'searchUsers',
+        context: context,
+        summary: 'Search users',
+        description: 'Searches users',
+        tags: const {},
+        isDeprecated: false,
+        path: '/users',
+        method: HttpMethod.query,
+        headers: const {},
+        queryParameters: const {},
+        pathParameters: const {},
+        cookieParameters: const {},
+        responses: const {},
+        securitySchemes: const {},
+        nameOverride: null,
+        requestBody: null,
+      );
+
+      const expectedMethod = r'''
+        Options _options() {
+          final _$headers = <String, dynamic>{};
+          _$headers['Accept'] = r'*/*';
+          return Options(
+            method: 'QUERY',
+            headers: _$headers,
+            responseType: ResponseType.bytes,
+            validateStatus: (_) => true,
+          );
+        }
+      ''';
+      final method = generator.generateOptionsMethod(operation, [], []);
+
+      final methodString = format(method.accept(emitter).toString());
+      expect(
+        collapseWhitespace(methodString),
+        collapseWhitespace(expectedMethod),
+      );
+    });
+
     test('includes headers when operation has headers', () {
       final requestHeader = RequestHeaderObject(
         name: 'X-My-Header',
