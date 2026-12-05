@@ -31,10 +31,7 @@ void main() {
         ),
       );
 
-      final response = await api.testQueryMethod(
-        limit: 5,
-        body: 'red shoes',
-      );
+      final response = await api.testQueryMethod(limit: 5, body: 'red shoes');
 
       expect(requireSuccess(response).value, 'found');
       expect(requests, hasLength(1));
