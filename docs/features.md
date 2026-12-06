@@ -218,6 +218,7 @@ Tonik does not validate whether an implemented feature is allowed by the declare
 - `$defs` local definitions — inline schema definitions aligned with JSON Schema 2020-12. See [Data Types](data_types.md#defs-local-definitions-oas-31).
 - Boolean schemas — `schema: true` → `Object?`, `schema: false` → `Never`. See [Data Types](data_types.md#boolean-schemas-oas-31).
 - Nullable type arrays — `type: [string, "null"]` as the 3.1 replacement for `nullable: true`.
+- `const` — string and integer constants generate single-value Dart enums, so a different value fails to decode. `const` takes precedence over a sibling `enum`; other constants behave like enums of the same type. A string `const` on a member's discriminator property supplies that member's discriminator value when the `discriminator` has no `mapping` entry for it.
 - `contentEncoding` / `contentMediaType` — content-encoded strings with configurable media type mapping.
 - Multipart encoding — named `multipart/form-data` request parts. OAS 3.0 ignores multipart style fields and uses content-based encoding. Outside 3.0 documents, explicit `style`, `explode`, or `allowReserved` selects style-based encoding; absent style fields select content-based encoding. OAS 3.1 and 3.2 share this behavior. Content-based arrays produce one part per item; multipart styles send literal names and values without URI percent-encoding. See [Multipart](multipart.md).
 
@@ -274,6 +275,7 @@ See [Composite Data Types](composite_data_types.md) for usage examples.
 | String & integer enums | ✅ |
 | `x-dart-enum` | ✅ |
 | Unknown enum case | ✅ (configurable) |
+| `const` | ✅ (single-value enum, see [Supported OAS 3.1 Features](#supported-oas-31-features)) |
 | Boolean schemas (`true`/`false`) | ✅ (OAS 3.1, see [Data Types](data_types.md#boolean-schemas-oas-31)) |
 | `$ref` with siblings | ✅ (OAS 3.1, see [Data Types](data_types.md#ref-with-siblings-oas-31)) |
 | `$defs` local definitions | ✅ (OAS 3.1) |

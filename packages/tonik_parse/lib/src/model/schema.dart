@@ -28,6 +28,8 @@ class Schema({
   final Object? additionalProperties,
   final bool? isReadOnly,
   final bool? isWriteOnly,
+  final Object? rawConst,
+  final bool hasConst = false,
 
   /// Indicates if this schema is a boolean schema (true/false).
   ///
@@ -137,6 +139,8 @@ class Schema({
         isReadOnly: map['readOnly'] as bool?,
         isWriteOnly: map['writeOnly'] as bool?,
         rawDefault: map['default'],
+        rawConst: map['const'],
+        hasConst: map.containsKey('const'),
         example: map['example'],
         examples: map['examples'] as List<dynamic>?,
       ),
@@ -150,6 +154,8 @@ class Schema({
 
   List<String> get nonNullTypes =>
       type.nonNulls.where((t) => t != 'null').toList();
+
+  List<dynamic>? get enumValues => hasConst ? [rawConst] : enumerated;
 
   // We ignore externalDocs, xml, title, multipleOf, maximum,
   // exclusiveMaximum, minimum, exclusiveMinimum, maxLength, minLength, pattern,
@@ -167,7 +173,7 @@ class Schema({
       'additionalProperties: $additionalProperties, '
       'isReadOnly: $isReadOnly, '
       'isWriteOnly: $isWriteOnly, isBooleanSchema: $isBooleanSchema, '
-      'rawDefault: $rawDefault, '
+      'rawDefault: $rawDefault, rawConst: $rawConst, hasConst: $hasConst, '
       'example: $example, examples: $examples}';
 }
 

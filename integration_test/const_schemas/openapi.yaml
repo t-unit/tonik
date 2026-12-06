@@ -1,0 +1,169 @@
+openapi: 3.1.0
+info:
+  title: Const Schemas API
+  description: >-
+    OpenAPI specification exercising JSON Schema const values on properties,
+    oneOf members, and discriminated unions without a mapping.
+  version: 1.0.0
+
+servers:
+  - url: https://api.example.com/v1
+
+tags:
+  - name: consts
+    description: Operations exercising const schemas.
+
+paths:
+  /widgets/{variant}:
+    get:
+      operationId: getWidget
+      tags:
+        - consts
+      parameters:
+        - name: variant
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Widget'
+  /shapes/{variant}:
+    get:
+      operationId: getShape
+      tags:
+        - consts
+      parameters:
+        - name: variant
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shape'
+  /pets/{variant}:
+    get:
+      operationId: getPet
+      tags:
+        - consts
+      parameters:
+        - name: variant
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+  /pets:
+    post:
+      operationId: createPet
+      tags:
+        - consts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pet'
+      responses:
+        '204':
+          description: Created
+  /sizes/{variant}:
+    get:
+      operationId: getSize
+      tags:
+        - consts
+      parameters:
+        - name: variant
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SizeSetting'
+
+components:
+  schemas:
+    Widget:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          const: widget
+        version:
+          type: string
+          const: v1
+          default: v1
+
+    Circle:
+      type: object
+      required: [kind, size]
+      properties:
+        kind:
+          const: circle
+        size:
+          type: integer
+
+    Square:
+      type: object
+      required: [kind, size]
+      properties:
+        kind:
+          const: square
+        size:
+          type: integer
+
+    Shape:
+      oneOf:
+        - $ref: '#/components/schemas/Circle'
+        - $ref: '#/components/schemas/Square'
+
+    Dog:
+      type: object
+      required: [name]
+      properties:
+        petType:
+          const: dog
+        name:
+          type: string
+
+    Cat:
+      type: object
+      required: [name]
+      properties:
+        petType:
+          const: cat
+        name:
+          type: string
+
+    Pet:
+      oneOf:
+        - $ref: '#/components/schemas/Dog'
+        - $ref: '#/components/schemas/Cat'
+      discriminator:
+        propertyName: petType
+
+    SizeSetting:
+      oneOf:
+        - const: auto
+        - type: integer
