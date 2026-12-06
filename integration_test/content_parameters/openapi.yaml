@@ -86,6 +86,53 @@ paths:
         '204':
           description: No content
 
+  /nullable-text/{segment}:
+    get:
+      operationId: nullableText
+      tags: [content]
+      parameters:
+        - name: segment
+          in: path
+          required: true
+          content:
+            text/plain:
+              schema:
+                type: [string, 'null']
+        - name: q
+          in: query
+          required: true
+          content:
+            text/plain:
+              schema:
+                type: [string, 'null']
+        - name: X-Note
+          in: header
+          required: true
+          content:
+            text/plain:
+              schema:
+                type: [string, 'null']
+        - name: note
+          in: cookie
+          required: true
+          content:
+            text/plain:
+              schema:
+                type: [string, 'null']
+      responses:
+        '204':
+          description: No content
+
+  /query/ref:
+    get:
+      operationId: refJsonQuery
+      tags: [content]
+      parameters:
+        - $ref: '#/components/parameters/FilterQuery'
+      responses:
+        '204':
+          description: No content
+
   /query/json-array:
     get:
       operationId: jsonArrayQuery
@@ -246,6 +293,22 @@ paths:
         '204':
           description: No content
 
+  /headers/text-integer:
+    get:
+      operationId: textIntegerHeader
+      tags: [content]
+      parameters:
+        - name: X-Count
+          in: header
+          required: true
+          content:
+            text/plain:
+              schema:
+                type: integer
+      responses:
+        '204':
+          description: No content
+
   /cookies/json:
     get:
       operationId: jsonCookie
@@ -385,7 +448,32 @@ paths:
                   schema:
                     $ref: '#/components/schemas/Filter'
 
+  /response-headers/missing:
+    get:
+      operationId: missingResponseHeader
+      tags: [content]
+      responses:
+        '204':
+          description: Required json header the server omits
+          headers:
+            X-Filter:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    $ref: '#/components/schemas/Filter'
+
 components:
+  parameters:
+    FilterQuery:
+      name: filter
+      in: query
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Filter'
+
   headers:
     OptionalPerson:
       content:

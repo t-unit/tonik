@@ -70,6 +70,16 @@ void main() {
       );
     });
 
+    test('referenced json parameter is percent-encoded as one value', () async {
+      final response = await buildApi().refJsonQuery(
+        filter: const Filter(a: 'r s'),
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.query, 'filter=%7B%22a%22%3A%22r%20s%22%7D');
+    });
+
     test('OAS 3.0 json object is percent-encoded as one value', () async {
       final api = oas30.ContentApi(
         oas30.CustomServer(baseUrl: baseUrl, serverConfig: testServerConfig()),
@@ -111,6 +121,32 @@ void main() {
       final request = await imposterServer.takeRequest();
       expect(request.uri.query, 'filter=%22null%22');
       expect(request.headers['x-filter'], '"null"');
+    });
+  });
+
+  group('required nullable text', () {
+    test('null is omitted and leaves the path segment empty', () async {
+      final server = await RawRequestServer.start();
+      final api = ContentApi(
+        CustomServer(
+          baseUrl: '${server.baseUrl}/v1',
+          serverConfig: testServerConfig(),
+        ),
+      );
+
+      final response = await api.nullableText(
+        segment: null,
+        q: null,
+        noteHeader: null,
+        noteCookie: null,
+      );
+
+      requireSuccess(response);
+      final request = await server.takeRequest();
+      expect(request.uri.path, '/v1/nullable-text/');
+      expect(request.uri.query, isEmpty);
+      expect(request.headers.containsKey('x-note'), isFalse);
+      expect(request.headers.containsKey('cookie'), isFalse);
     });
   });
 
@@ -232,6 +268,14 @@ void main() {
       final request = await imposterServer.takeRequest();
       expect(request.headers['x-note'], 'a b,c;%41="d"');
     });
+
+    test('text with an integer schema is sent as the raw string', () async {
+      final response = await buildApi().textIntegerHeader(count: '0042');
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.headers['x-count'], '0042');
+    });
   });
 
   group('cookie', () {
@@ -319,9 +363,27 @@ void main() {
         isA<ResponseDecodingException>().having(
           (exception) => exception.message,
           'message',
-          'Invalid JSON in response header X-Filter: Unexpected end of input',
+          '''Invalid JSON in response header X-Filter: Unexpected end of input at offset 5''',
         ),
       );
     });
+
+    test(
+      'missing required json is a decoding error naming the header',
+      () async {
+        final response = await buildApi().missingResponseHeader();
+
+        final error = requireError(response);
+        expect(error.type, TonikErrorType.decoding);
+        expect(
+          error.error,
+          isA<InvalidTypeException>().having(
+            (exception) => exception.message,
+            'message',
+            'Cannot convert "null" to type String: X-Filter',
+          ),
+        );
+      },
+    );
   });
 }

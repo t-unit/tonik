@@ -14,15 +14,15 @@ void main() {
       expect(decodeJsonHeaderValue('null', context: 'X-Filter'), isNull);
     });
 
-    test('throws ResponseDecodingException naming the header for malformed '
-        'JSON', () {
+    test('throws ResponseDecodingException naming the header and error offset '
+        'for malformed JSON', () {
       expect(
-        () => decodeJsonHeaderValue('{"a":', context: 'X-Filter'),
+        () => decodeJsonHeaderValue('{"a":x}', context: 'X-Filter'),
         throwsA(
           isA<ResponseDecodingException>().having(
             (e) => e.message,
             'message',
-            'Invalid JSON in response header X-Filter: Unexpected end of input',
+            '''Invalid JSON in response header X-Filter: Unexpected character at offset 5''',
           ),
         ),
       );
@@ -35,7 +35,7 @@ void main() {
           isA<ResponseDecodingException>().having(
             (e) => e.message,
             'message',
-            'Invalid JSON in response header X-Filter: Unexpected end of input',
+            '''Invalid JSON in response header X-Filter: Unexpected end of input at offset 0''',
           ),
         ),
       );

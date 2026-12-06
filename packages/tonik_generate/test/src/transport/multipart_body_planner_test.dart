@@ -599,6 +599,115 @@ Object? test() {
         );
       });
 
+      test('sends json null for a required json content header with a '
+          'nullable model on an optional part', () {
+        final content = contentWithHeaders({
+          'X-Filter': contentHeader(
+            'X-Filter',
+            nullable('NullableFilter', filterModel()),
+            jsonContent,
+          ),
+        }, isPartRequired: false);
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$multipartParts = <TonikMultipartPart>[];
+              if (body.value != null) {
+                final _$valueHeaders = <String, String>{};
+                _$valueHeaders[r'X-Filter'] = encodeJsonHeaderValue(
+                  valueFilter?.toJson(),
+                );
+                for (final headerValue in _$valueHeaders.values) {
+                  if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                    throw EncodingException(
+                      'Multipart header values must not contain line breaks.',
+                    );
+                  }
+                }
+                _$multipartParts.add(
+                  TonikMultipartPart(
+                    name: r'value',
+                    bytes: utf8.encode(body.value!),
+                    contentType: r'text/plain',
+                    headers: _$valueHeaders,
+                  ),
+                );
+              }
+              if (_$multipartParts.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return TonikMultipartBody(_$multipartParts);
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('guards a required schema header with a nullable model against '
+          'null', () {
+        final content = contentWithHeaders({
+          'X-Count': ResponseHeaderObject(
+            name: 'X-Count',
+            context: context,
+            description: null,
+            explode: false,
+            model: nullable('NullableCount', IntegerModel(context: context)),
+            isRequired: true,
+            isDeprecated: false,
+            encoding: ResponseHeaderEncoding.simple,
+            examples: const [],
+            content: null,
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$multipartParts = <TonikMultipartPart>[];
+              final _$valueHeaders = <String, String>{};
+              if (valueCount != null) {
+                _$valueHeaders[r'X-Count'] = valueCount.toSimple(
+                  explode: false,
+                  allowEmpty: true,
+                  literal: true,
+                );
+              }
+              for (final headerValue in _$valueHeaders.values) {
+                if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                  throw EncodingException(
+                    'Multipart header values must not contain line breaks.',
+                  );
+                }
+              }
+              _$multipartParts.add(
+                TonikMultipartPart(
+                  name: r'value',
+                  bytes: utf8.encode(body.value),
+                  contentType: r'text/plain',
+                  headers: _$valueHeaders,
+                ),
+              );
+              if (_$multipartParts.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return TonikMultipartBody(_$multipartParts);
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
       test('HTTP sends json content as ASCII-safe JSON and text raw', () {
         final content = contentWithHeaders({
           'X-Filter': contentHeader('X-Filter', filterModel(), jsonContent),

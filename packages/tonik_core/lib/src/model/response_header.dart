@@ -75,6 +75,9 @@ class ResponseHeaderObject({
   required var bool isDeprecated,
   required var ResponseHeaderEncoding encoding,
   required var List<Example> examples,
+
+  /// When non-null, [encoding] and [explode] are placeholders and must not
+  /// be used.
   required var ContentSerialization? content,
 }) extends ResponseHeader {
   @override

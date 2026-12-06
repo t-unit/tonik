@@ -87,6 +87,9 @@ class CookieParameterObject({
   required var List<Example> examples,
   required var Object? defaultValue,
   required var String? nameOverride,
+
+  /// When non-null, [encoding] and [explode] are placeholders and must not
+  /// be used.
   required var ContentSerialization? content,
 }) extends CookieParameter {
   Object? get effectiveDefaultValue => effectiveDefault(defaultValue, model);

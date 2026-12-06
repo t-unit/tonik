@@ -102,6 +102,9 @@ class QueryParameterObject({
   required var List<Example> examples,
   required var Object? defaultValue,
   required var String? nameOverride,
+
+  /// When non-null, [encoding], [explode] and [allowReserved] are
+  /// placeholders and must not be used.
   required var ContentSerialization? content,
 }) extends QueryParameter {
   Object? get effectiveDefaultValue => effectiveDefault(defaultValue, model);

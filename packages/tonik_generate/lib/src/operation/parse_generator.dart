@@ -916,8 +916,8 @@ class const ParseGenerator({
       final normalizedName = norm.normalizedName;
       final resolvedHeader = norm.header!.resolve();
       final content = resolvedHeader.content;
-      // RFC 9110 combined field value: a header repeated across field
-      // lines is equivalent to the comma-joined single-line form.
+      // Repeated field lines are comma-joined as RFC 9110 combines them;
+      // that is only lossless for list-valued fields.
       final headerValue = backendGenerator.responseHeaderValue(
         refer('response'),
         rawHeaderName,

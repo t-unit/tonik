@@ -9,8 +9,9 @@ Object? decodeJsonHeaderValue(String value, {required String context}) {
   try {
     return jsonDecode(value);
   } on FormatException catch (e) {
+    final offset = e.offset == null ? '' : ' at offset ${e.offset}';
     throw ResponseDecodingException(
-      'Invalid JSON in response header $context: ${e.message}',
+      'Invalid JSON in response header $context: ${e.message}$offset',
     );
   }
 }

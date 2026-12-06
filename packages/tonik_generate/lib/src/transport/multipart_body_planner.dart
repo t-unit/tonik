@@ -874,7 +874,12 @@ class const MultipartBodyPlanner({
         model: header.model,
         content: header.content,
       );
-      final parameterValue = nullable && !guardNull
+      final sendsJsonNull =
+          header.isRequired &&
+          header.content?.contentType == ContentType.json &&
+          isNullableParameterType(header.model);
+      final promoteNonNull = nullable && !sendsJsonNull;
+      final parameterValue = promoteNonNull && !guardNull
           ? refer(parameter.name).nullChecked
           : refer(parameter.name);
       final serialized = switch (header.content) {
@@ -887,7 +892,7 @@ class const MultipartBodyPlanner({
           helperContext: InlineHelperContext(nameManager: names),
           contextClass: null,
           contextProperty: entry.key,
-          receiverIsPromotedNonNull: nullable || guardNull,
+          receiverIsPromotedNonNull: promoteNonNull || guardNull,
           useImmutableCollections: useImmutableCollections,
         ),
         null => buildSimpleValueExpression(
