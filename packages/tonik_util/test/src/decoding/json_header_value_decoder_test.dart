@@ -4,10 +4,10 @@ import 'package:tonik_util/tonik_util.dart';
 void main() {
   group('decodeJsonHeaderValue', () {
     test('decodes a JSON object', () {
-      expect(
-        decodeJsonHeaderValue('{"a":"x,y","n":1}', context: 'X-Filter'),
-        {'a': 'x,y', 'n': 1},
-      );
+      expect(decodeJsonHeaderValue('{"a":"x,y","n":1}', context: 'X-Filter'), {
+        'a': 'x,y',
+        'n': 1,
+      });
     });
 
     test('decodes the JSON null literal as null', () {

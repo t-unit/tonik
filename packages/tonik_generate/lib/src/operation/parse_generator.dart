@@ -932,9 +932,10 @@ class const ParseGenerator({
         }
 
         final jsonVar = '_\$${normalizedName}Json';
-        Expression decodeJson(Expression value) =>
-            refer('decodeJsonHeaderValue', 'package:tonik_util/tonik_util.dart')
-                .call([value], {'context': specLiteralString(rawHeaderName)});
+        Expression decodeJson(Expression value) => refer(
+          'decodeJsonHeaderValue',
+          'package:tonik_util/tonik_util.dart',
+        ).call([value], {'context': specLiteralString(rawHeaderName)});
         final Expression json;
         if (isRequired) {
           json = decodeJson(
@@ -1004,9 +1005,9 @@ class const ParseGenerator({
   Expression _requiredContentHeaderValue(
     Expression headerValue,
     String rawHeaderName,
-  ) => headerValue.parenthesized
-      .property('decodeSimpleString')
-      .call([], {'context': specLiteralString(rawHeaderName)});
+  ) => headerValue.parenthesized.property('decodeSimpleString').call([], {
+    'context': specLiteralString(rawHeaderName),
+  });
 
   Set<String?> _getContentTypes(Response response) {
     final contentTypes = <String?>{};

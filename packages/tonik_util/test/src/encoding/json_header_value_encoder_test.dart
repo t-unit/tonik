@@ -21,10 +21,7 @@ void main() {
     });
 
     test('escapes non-ASCII characters as lowercase unicode escapes', () {
-      expect(
-        encodeJsonHeaderValue({'name': 'Zoë'}),
-        r'{"name":"Zo\u00eb"}',
-      );
+      expect(encodeJsonHeaderValue({'name': 'Zoë'}), r'{"name":"Zo\u00eb"}');
     });
 
     test('escapes astral characters as surrogate-pair escapes', () {
