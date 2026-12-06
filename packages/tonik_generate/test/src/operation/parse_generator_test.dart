@@ -6119,5 +6119,527 @@ AnonymousResponse _parseResponse(Response response) {
         );
       });
     });
+
+    group('content response headers', () {
+      const jsonContent = (
+        contentType: ContentType.json,
+        rawContentType: 'application/json',
+        textEncoding: TextEncoding.utf8,
+      );
+      const textContent = (
+        contentType: ContentType.text,
+        rawContentType: 'text/plain',
+        textEncoding: TextEncoding.utf8,
+      );
+
+      ClassModel classModel(String name) => ClassModel(
+        isDeprecated: false,
+        context: context,
+        properties: const [],
+        examples: const [],
+        name: name,
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      ResponseHeaderObject contentHeader(
+        String name,
+        Model model,
+        ContentSerialization content, {
+        bool isRequired = true,
+      }) => ResponseHeaderObject(
+        name: name,
+        context: context,
+        description: '',
+        isRequired: isRequired,
+        isDeprecated: false,
+        model: model,
+        explode: false,
+        encoding: ResponseHeaderEncoding.simple,
+        examples: const [],
+        content: content,
+      );
+
+      ResponseObject response({
+        required Map<String, ResponseHeader> headers,
+        Model? jsonBody,
+      }) => ResponseObject(
+        name: null,
+        context: context,
+        headers: headers,
+        description: '',
+        bodies: {
+          if (jsonBody != null)
+            ResponseBody(
+              model: jsonBody,
+              rawContentType: 'application/json',
+              contentType: ContentType.json,
+              examples: const [],
+              delivery: ResponseDelivery.complete,
+            ),
+        },
+      );
+
+      String generate(Map<ResponseStatus, Response> responses) {
+        final method = generator.generateParseResponseMethod(
+          Operation(
+            operationId: 'contentHeaderOp',
+            context: context,
+            summary: '',
+            description: '',
+            tags: const {},
+            isDeprecated: false,
+            path: '/content-header',
+            method: HttpMethod.get,
+            headers: const {},
+            queryParameters: const {},
+            pathParameters: const {},
+            cookieParameters: const {},
+            responses: responses,
+            securitySchemes: const {},
+            nameOverride: null,
+            requestBody: null,
+          ),
+        );
+        final clazz = Class(
+          (b) => b
+            ..name = 'Temp'
+            ..methods.add(method),
+        );
+        final library = Library((b) => b..body.add(clazz));
+        return format(library.accept(emitter).toString());
+      }
+
+      test('decodes a required json content header with jsonDecode and '
+          'fromJson', () {
+        final code = generate({
+          const ExplicitResponseStatus(statusCode: 204): response(
+            headers: {
+              'X-Filter': contentHeader(
+                'X-Filter',
+                classModel('Filter'),
+                jsonContent,
+              ),
+            },
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            AnonymousResponse _parseResponse(Response<List<int>> response) {
+              final _$mediaType = extractMediaType(response.headers.value('content-type'));
+              switch ((response.statusCode, _$mediaType)) {
+                case (204, _):
+                  final Object? _$xFilterJson = jsonDecode(
+                    (response.headers[r'X-Filter']?.join(','))
+                        .decodeSimpleString(context: r'X-Filter'),
+                  );
+                  return AnonymousResponse(xFilter: Filter.fromJson(_$xFilterJson));
+                default:
+                  final _$content = response.headers.value('content-type') ?? 'not specified';
+                  final _$matched = _$mediaType ?? 'none';
+                  final _$status = response.statusCode;
+                  throw ResponseDecodingException(
+                    'Unexpected content type: ${_$content} (matched as: ${_$matched}) for status code: ${_$status}',
+                  );
+              }
+            }
+          }
+        ''';
+        expect(collapseWhitespace(code), collapseWhitespace(format(expected)));
+      });
+
+      test('decodes an absent optional json content header to null', () {
+        final code = generate({
+          const ExplicitResponseStatus(statusCode: 204): response(
+            headers: {
+              'X-Filter': contentHeader(
+                'X-Filter',
+                classModel('Filter'),
+                jsonContent,
+                isRequired: false,
+              ),
+            },
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            AnonymousResponse _parseResponse(Response<List<int>> response) {
+              final _$mediaType = extractMediaType(response.headers.value('content-type'));
+              switch ((response.statusCode, _$mediaType)) {
+                case (204, _):
+                  final _$xFilterHeader = response.headers[r'X-Filter']?.join(',');
+                  final Object? _$xFilterJson =
+                      _$xFilterHeader == null ? null : jsonDecode(_$xFilterHeader);
+                  return AnonymousResponse(
+                    xFilter: _$xFilterJson == null ? null : Filter.fromJson(_$xFilterJson),
+                  );
+                default:
+                  final _$content = response.headers.value('content-type') ?? 'not specified';
+                  final _$matched = _$mediaType ?? 'none';
+                  final _$status = response.statusCode;
+                  throw ResponseDecodingException(
+                    'Unexpected content type: ${_$content} (matched as: ${_$matched}) for status code: ${_$status}',
+                  );
+              }
+            }
+          }
+        ''';
+        expect(collapseWhitespace(code), collapseWhitespace(format(expected)));
+      });
+
+      test('passes text content headers through as the raw header string', () {
+        final code = generate({
+          const ExplicitResponseStatus(statusCode: 204): response(
+            headers: {
+              'X-Note': contentHeader(
+                'X-Note',
+                StringModel(context: context),
+                textContent,
+              ),
+              'X-Trace': contentHeader(
+                'X-Trace',
+                StringModel(context: context),
+                textContent,
+                isRequired: false,
+              ),
+            },
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            AnonymousResponse _parseResponse(Response<List<int>> response) {
+              final _$mediaType = extractMediaType(response.headers.value('content-type'));
+              switch ((response.statusCode, _$mediaType)) {
+                case (204, _):
+                  return AnonymousResponse(
+                    xNote: (response.headers[r'X-Note']?.join(','))
+                        .decodeSimpleString(context: r'X-Note'),
+                    xTrace: response.headers[r'X-Trace']?.join(','),
+                  );
+                default:
+                  final _$content = response.headers.value('content-type') ?? 'not specified';
+                  final _$matched = _$mediaType ?? 'none';
+                  final _$status = response.statusCode;
+                  throw ResponseDecodingException(
+                    'Unexpected content type: ${_$content} (matched as: ${_$matched}) for status code: ${_$status}',
+                  );
+              }
+            }
+          }
+        ''';
+        expect(collapseWhitespace(code), collapseWhitespace(format(expected)));
+      });
+
+      test('decodes list and map json content headers of classes', () {
+        final filter = classModel('Filter');
+        final code = generate({
+          const ExplicitResponseStatus(statusCode: 204): response(
+            headers: {
+              'X-Filters': contentHeader(
+                'X-Filters',
+                ListModel(
+                  content: filter,
+                  context: context,
+                  examples: const [],
+                  name: null,
+                  nameOverride: null,
+                  isNullable: false,
+                  isContentNullable: false,
+                  isReadOnly: false,
+                  isWriteOnly: false,
+                ),
+                jsonContent,
+              ),
+              'X-Filter-Map': contentHeader(
+                'X-Filter-Map',
+                MapModel(
+                  valueModel: filter,
+                  context: context,
+                  examples: const [],
+                  name: null,
+                  nameOverride: null,
+                  isNullable: false,
+                  isValueNullable: false,
+                  isReadOnly: false,
+                  isWriteOnly: false,
+                ),
+                jsonContent,
+              ),
+            },
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            AnonymousResponse _parseResponse(Response<List<int>> response) {
+              final _$mediaType = extractMediaType(response.headers.value('content-type'));
+              switch ((response.statusCode, _$mediaType)) {
+                case (204, _):
+                  final Object? _$xFiltersJson = jsonDecode(
+                    (response.headers[r'X-Filters']?.join(','))
+                        .decodeSimpleString(context: r'X-Filters'),
+                  );
+                  final Object? _$xFilterMapJson = jsonDecode(
+                    (response.headers[r'X-Filter-Map']?.join(','))
+                        .decodeSimpleString(context: r'X-Filter-Map'),
+                  );
+                  return AnonymousResponse(
+                    xFilters: _$xFiltersJson
+                        .decodeJsonList<Object?>(context: r'X-Filters')
+                        .map(Filter.fromJson)
+                        .toList(),
+                    xFilterMap: _$xFilterMapJson.decodeJsonMap(
+                      (v) => Filter.fromJson(v),
+                      context: r'X-Filter-Map',
+                    ),
+                  );
+                default:
+                  final _$content = response.headers.value('content-type') ?? 'not specified';
+                  final _$matched = _$mediaType ?? 'none';
+                  final _$status = response.statusCode;
+                  throw ResponseDecodingException(
+                    'Unexpected content type: ${_$content} (matched as: ${_$matched}) for status code: ${_$status}',
+                  );
+              }
+            }
+          }
+        ''';
+        expect(collapseWhitespace(code), collapseWhitespace(format(expected)));
+      });
+
+      test('decodes composite and any json content headers', () {
+        final members = [
+          (discriminatorValue: null, model: classModel('Cat')),
+          (discriminatorValue: null, model: classModel('Dog')),
+        ];
+        final code = generate({
+          const ExplicitResponseStatus(statusCode: 204): response(
+            headers: {
+              'X-One': contentHeader(
+                'X-One',
+                OneOfModel(
+                  models: members,
+                  context: context,
+                  isDeprecated: false,
+                  examples: const [],
+                  name: 'Pet',
+                  nameOverride: null,
+                  description: null,
+                  discriminator: null,
+                  isNullable: false,
+                  isReadOnly: false,
+                  isWriteOnly: false,
+                  defaultValue: null,
+                ),
+                jsonContent,
+              ),
+              'X-Any-Of': contentHeader(
+                'X-Any-Of',
+                AnyOfModel(
+                  models: members,
+                  context: context,
+                  isDeprecated: false,
+                  examples: const [],
+                  name: 'Animal',
+                  nameOverride: null,
+                  description: null,
+                  discriminator: null,
+                  isNullable: false,
+                  isReadOnly: false,
+                  isWriteOnly: false,
+                  defaultValue: null,
+                ),
+                jsonContent,
+              ),
+              'X-All': contentHeader(
+                'X-All',
+                AllOfModel(
+                  models: [classModel('Cat'), classModel('Dog')],
+                  context: context,
+                  isDeprecated: false,
+                  examples: const [],
+                  name: 'Hybrid',
+                  nameOverride: null,
+                  description: null,
+                  additionalPropertiesPolicy: null,
+                  isNullable: false,
+                  isReadOnly: false,
+                  isWriteOnly: false,
+                  defaultValue: null,
+                ),
+                jsonContent,
+              ),
+              'X-Anything': contentHeader(
+                'X-Anything',
+                AnyModel(context: context),
+                jsonContent,
+              ),
+            },
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            AnonymousResponse _parseResponse(Response<List<int>> response) {
+              final _$mediaType = extractMediaType(response.headers.value('content-type'));
+              switch ((response.statusCode, _$mediaType)) {
+                case (204, _):
+                  final Object? _$xOneJson = jsonDecode(
+                    (response.headers[r'X-One']?.join(','))
+                        .decodeSimpleString(context: r'X-One'),
+                  );
+                  final Object? _$xAnyOfJson = jsonDecode(
+                    (response.headers[r'X-Any-Of']?.join(','))
+                        .decodeSimpleString(context: r'X-Any-Of'),
+                  );
+                  final Object? _$xAllJson = jsonDecode(
+                    (response.headers[r'X-All']?.join(','))
+                        .decodeSimpleString(context: r'X-All'),
+                  );
+                  final Object? _$xAnythingJson = jsonDecode(
+                    (response.headers[r'X-Anything']?.join(','))
+                        .decodeSimpleString(context: r'X-Anything'),
+                  );
+                  return AnonymousResponse(
+                    xOne: Pet.fromJson(_$xOneJson),
+                    xAnyOf: Animal.fromJson(_$xAnyOfJson),
+                    xAll: Hybrid.fromJson(_$xAllJson),
+                    xAnything: _$xAnythingJson,
+                  );
+                default:
+                  final _$content = response.headers.value('content-type') ?? 'not specified';
+                  final _$matched = _$mediaType ?? 'none';
+                  final _$status = response.statusCode;
+                  throw ResponseDecodingException(
+                    'Unexpected content type: ${_$content} (matched as: ${_$matched}) for status code: ${_$status}',
+                  );
+              }
+            }
+          }
+        ''';
+        expect(collapseWhitespace(code), collapseWhitespace(format(expected)));
+      });
+
+      test('decodes json content headers in a multi-status response', () {
+        final code = generate({
+          const ExplicitResponseStatus(statusCode: 200): response(
+            headers: {
+              'X-Filter': contentHeader(
+                'X-Filter',
+                classModel('Filter'),
+                jsonContent,
+              ),
+            },
+            jsonBody: classModel('User'),
+          ),
+          const ExplicitResponseStatus(statusCode: 404): response(
+            headers: const {},
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            ContentHeaderOpResponse _parseResponse(Response<List<int>> response) {
+              final _$mediaType = extractMediaType(response.headers.value('content-type'));
+              switch ((response.statusCode, _$mediaType)) {
+                case (200, r'application/json'):
+                  final _$json = decodeResponseJson<Object?>(response.data);
+                  final _$body = User.fromJson(_$json);
+                  final Object? _$xFilterJson = jsonDecode(
+                    (response.headers[r'X-Filter']?.join(','))
+                        .decodeSimpleString(context: r'X-Filter'),
+                  );
+                  return ContentHeaderOpResponse200(
+                    body: AnonymousResponse(
+                      body: _$body,
+                      xFilter: Filter.fromJson(_$xFilterJson),
+                    ),
+                  );
+                case (200, _):
+                  final _$content = response.headers.value('content-type') ?? 'not specified';
+                  final _$matched = _$mediaType ?? 'none';
+                  final _$status = response.statusCode;
+                  throw ResponseDecodingException(
+                    'Unexpected content type: ${_$content} (matched as: ${_$matched}) for status code: ${_$status}',
+                  );
+                case (404, _):
+                  return ContentHeaderOpResponse404();
+                default:
+                  final _$content = response.headers.value('content-type') ?? 'not specified';
+                  final _$matched = _$mediaType ?? 'none';
+                  final _$status = response.statusCode;
+                  throw ResponseDecodingException(
+                    'Unexpected content type: ${_$content} (matched as: ${_$matched}) for status code: ${_$status}',
+                  );
+              }
+            }
+          }
+        ''';
+        expect(collapseWhitespace(code), collapseWhitespace(format(expected)));
+      });
+
+      test('shares a recursive decode helper between the json body and a '
+          'json content header', () {
+        final tree = ListModel(
+          content: StringModel(context: context),
+          context: context,
+          examples: const [],
+          name: 'Tree',
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        tree.content = tree;
+        final code = generate({
+          const ExplicitResponseStatus(statusCode: 200): response(
+            headers: {'X-Tree': contentHeader('X-Tree', tree, jsonContent)},
+            jsonBody: tree,
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            AnonymousResponse _parseResponse(Response<List<int>> response) {
+              final _$mediaType = extractMediaType(response.headers.value('content-type'));
+              switch ((response.statusCode, _$mediaType)) {
+                case (200, r'application/json'):
+                  final _$json = decodeResponseJson<Object?>(response.data);
+                  late final Tree Function(Object?) _$decodeTree;
+                  _$decodeTree = (Object? v) => v
+                      .decodeJsonList<Object?>(context: r'Tree')
+                      .map((e) => _$decodeTree(e))
+                      .toList();
+                  final _$body = _$decodeTree(_$json);
+                  final Object? _$xTreeJson = jsonDecode(
+                    (response.headers[r'X-Tree']?.join(','))
+                        .decodeSimpleString(context: r'X-Tree'),
+                  );
+                  return AnonymousResponse(
+                    body: _$body,
+                    xTree: _$decodeTree(_$xTreeJson),
+                  );
+                default:
+                  final _$content = response.headers.value('content-type') ?? 'not specified';
+                  final _$matched = _$mediaType ?? 'none';
+                  final _$status = response.statusCode;
+                  throw ResponseDecodingException(
+                    'Unexpected content type: ${_$content} (matched as: ${_$matched}) for status code: ${_$status}',
+                  );
+              }
+            }
+          }
+        ''';
+        expect(collapseWhitespace(code), collapseWhitespace(format(expected)));
+      });
+    });
   });
 }
