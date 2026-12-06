@@ -12,4 +12,5 @@ fi
 backend="$1"
 validate_integration_backend "$backend"
 discover_integration_packages "$backend"
-analyze_integration_packages "$backend" "${INTEGRATION_ANALYSIS_JOBS-4}"
+analyze_integration_packages "$backend" \
+  "${INTEGRATION_ANALYSIS_JOBS-$(default_integration_analysis_jobs)}"

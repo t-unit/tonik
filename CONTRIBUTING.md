@@ -27,9 +27,9 @@ melos run generate-integration-tests  # regenerate integration test packages
 ```
 
 Local and CI integration analysis check every generated client, test package,
-and the helper package using four parallel workers. Local runs wait for all
-analysis to pass before starting tests. Adjust the worker limit to suit
-available CPU and memory:
+and the helper package with one parallel worker per CPU, up to eight. Local
+runs wait for all analysis to pass before starting tests. Override the worker
+count if memory is short:
 
 ```bash
 INTEGRATION_ANALYSIS_JOBS=2 melos run test
