@@ -62,6 +62,19 @@ discover_integration_packages() {
   fi
 }
 
+# One analysis worker per CPU, up to eight. More is unmeasured, and every
+# worker holds a whole analysis server in memory.
+default_integration_analysis_jobs() {
+  local cpus=4
+  if command -v nproc >/dev/null 2>&1; then
+    cpus="$(nproc)"
+  elif command -v sysctl >/dev/null 2>&1; then
+    cpus="$(sysctl -n hw.ncpu)"
+  fi
+  [ "$cpus" -le 8 ] || cpus=8
+  echo "$cpus"
+}
+
 # Keep dependency resolution and analysis ordered within each package, while
 # allowing independent packages to use the available analysis workers.
 analyze_integration_packages() (
