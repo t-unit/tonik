@@ -208,6 +208,7 @@ void main() {
       final classCode = format(combinedClass.accept(emitter).toString());
 
       const expectedMethod = '''
+        @override
         Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) => throw EncodingException(
           r'ServerEvent is read-only and cannot be encoded.',
         );

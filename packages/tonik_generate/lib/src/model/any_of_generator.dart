@@ -173,6 +173,9 @@ class const AnyOfGenerator({
     final defaultCtor = Constructor(
       (b) => b
         ..constant = true
+        ..initializers.add(
+          Code('super(${specLiteralStringCode(actualClassName)})'),
+        )
         ..optionalParameters.addAll(
           normalized.map(
             (n) => Parameter(
@@ -222,11 +225,9 @@ class const AnyOfGenerator({
         ..name = actualClassName
         ..docs.addAll(formatDocsWithExamples(model.description, model.examples))
         ..annotations.add(refer('immutable', 'package:meta/meta.dart'))
-        ..implements.add(
-          refer('ParameterEncodable', 'package:tonik_util/tonik_util.dart'),
-        )
-        ..implements.add(
-          refer('UriEncodable', 'package:tonik_util/tonik_util.dart'),
+        ..extend = refer(
+          'ObjectParameterEncodable',
+          'package:tonik_util/tonik_util.dart',
         );
 
       if (model.isDeprecated) {
@@ -273,7 +274,7 @@ class const AnyOfGenerator({
           if (model.isReadOnly)
             buildReadOnlyParameterPropertiesMethod(encodingExceptionBody)
           else
-            _buildParameterPropertiesMethod(
+            ?_buildParameterPropertiesMethod(
               actualClassName,
               model,
               semanticProperties,
@@ -1698,7 +1699,7 @@ class const AnyOfGenerator({
     );
   }
 
-  Method _buildParameterPropertiesMethod(
+  Method? _buildParameterPropertiesMethod(
     String className,
     AnyOfModel model,
     List<({String normalizedName, Property property})> normalizedProperties,
@@ -1707,18 +1708,9 @@ class const AnyOfGenerator({
       (prop) => prop.property.model.encodingShape == EncodingShape.simple,
     );
 
+    // The inherited parameterProperties throws for simple-only models.
     if (hasOnlySimpleTypes) {
-      return Method(
-        (b) => b
-          ..name = 'parameterProperties'
-          ..returns = buildMapStringPropertyValueType()
-          ..optionalParameters.addAll(buildParameterPropertiesParameters())
-          ..body = generateEncodingExceptionExpression(
-            'parameterProperties not supported for $className: '
-            'contains only simple types',
-            raw: true,
-          ).statement,
-      );
+      return null;
     }
 
     final hasRuntimeChecks = normalizedProperties.any(
@@ -1864,6 +1856,7 @@ class const AnyOfGenerator({
 
     return Method(
       (b) => b
+        ..annotations.add(refer('override', 'dart:core'))
         ..name = 'parameterProperties'
         ..returns = buildMapStringPropertyValueType()
         ..optionalParameters.addAll(buildParameterPropertiesParameters())

@@ -314,37 +314,73 @@ void main() {
     });
   });
 
-  test(
-    'generates sealed class implementing ParameterEncodable & UriEncodable',
-    () {
-      final model = OneOfModel(
-        isDeprecated: false,
-        name: 'Value',
-        models: [
-          (discriminatorValue: null, model: StringModel(context: context)),
-          (discriminatorValue: null, model: IntegerModel(context: context)),
-        ],
-        context: context,
-        examples: const [],
-        nameOverride: null,
-        description: null,
-        discriminator: null,
-        isNullable: false,
-        isReadOnly: false,
-        isWriteOnly: false,
-        defaultValue: null,
-      );
+  test('generates sealed class extending ObjectParameterEncodable', () {
+    final model = OneOfModel(
+      isDeprecated: false,
+      name: 'Value',
+      models: [
+        (discriminatorValue: null, model: StringModel(context: context)),
+        (discriminatorValue: null, model: IntegerModel(context: context)),
+      ],
+      context: context,
+      examples: const [],
+      nameOverride: null,
+      description: null,
+      discriminator: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+      defaultValue: null,
+    );
 
-      final classes = generator.generateClasses(model);
-      final baseClass = classes.firstWhere((c) => c.name == 'Value');
+    final classes = generator.generateClasses(model);
+    final baseClass = classes.firstWhere((c) => c.name == 'Value');
 
-      expect(baseClass.implements.length, 2);
-      expect(
-        baseClass.implements.map((e) => e.accept(emitter).toString()).toSet(),
-        {'ParameterEncodable', 'UriEncodable'},
-      );
-    },
-  );
+    expect(baseClass.extend?.symbol, 'ObjectParameterEncodable');
+    expect(baseClass.extend?.url, 'package:tonik_util/tonik_util.dart');
+    expect(baseClass.implements, isEmpty);
+  });
+
+  test('sealed class passes its own name to the base class', () {
+    final model = OneOfModel(
+      isDeprecated: false,
+      name: 'Value',
+      models: [
+        (discriminatorValue: null, model: StringModel(context: context)),
+        (discriminatorValue: null, model: IntegerModel(context: context)),
+      ],
+      context: context,
+      examples: const [],
+      nameOverride: null,
+      description: null,
+      discriminator: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+      defaultValue: null,
+    );
+
+    final constructor = generator
+        .generateClasses(model)
+        .firstWhere((c) => c.name == 'Value')
+        .constructors
+        .singleWhere((c) => c.name == null);
+    final library = Library(
+      (b) => b.body.add(
+        Class(
+          (c) => c
+            ..name = 'Value'
+            ..constructors.add(constructor),
+        ),
+      ),
+    );
+
+    expect(format(library.accept(emitter).toString()), '''
+class Value {
+  const Value() : super(r'Value');
+}
+''');
+  });
 
   test('generates mixed encoding shape getter for mixed oneOf', () {
     final classA = ClassModel(
@@ -919,7 +955,22 @@ void main() {
         isDeprecated: false,
         name: 'Value',
         models: [
-          (discriminatorValue: null, model: StringModel(context: context)),
+          (
+            discriminatorValue: null,
+            model: ClassModel(
+              isDeprecated: false,
+              name: 'User',
+              properties: const [],
+              context: context,
+              examples: const [],
+              nameOverride: null,
+              description: null,
+              additionalPropertiesPolicy: null,
+              isNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+          ),
         ],
         context: context,
         examples: const [],
@@ -956,7 +1007,7 @@ void main() {
       expect(allowEmptyParam.type?.accept(emitter).toString(), 'bool');
     });
 
-    test('throws for primitive-only oneOf', () {
+    test('omits parameterProperties for primitive-only oneOf', () {
       final model = OneOfModel(
         isDeprecated: false,
         name: 'Value',
@@ -978,17 +1029,21 @@ void main() {
       final classes = generator.generateClasses(model);
       final baseClass = classes.firstWhere((c) => c.name == 'Value');
 
-      const expectedMethod = '''
-Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) => throw EncodingException( r'parameterProperties not supported for Value: only contains primitive types', );
-''';
-
-      expect(
-        collapseWhitespace(format(baseClass.accept(emitter).toString())),
-        contains(collapseWhitespace(expectedMethod)),
-      );
+      expect(baseClass.methods.map((m) => m.name), [
+        'currentEncodingShape',
+        'toSimple',
+        'toForm',
+        'toLabel',
+        'toMatrix',
+        'toDeepObject',
+        'toPipeDelimited',
+        'toSpaceDelimited',
+        'uriEncode',
+        'toJson',
+      ]);
     });
 
-    test('throws for alias-to-primitive-only oneOf', () {
+    test('omits parameterProperties for alias-to-primitive-only oneOf', () {
       final aliasModel = AliasModel(
         name: 'ErrorCode',
         model: StringModel(context: context),
@@ -1024,14 +1079,18 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) => thro
       final classes = generator.generateClasses(model);
       final baseClass = classes.firstWhere((c) => c.name == 'Value');
 
-      const expectedMethod = '''
-Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) => throw EncodingException( r'parameterProperties not supported for Value: only contains primitive types', );
-''';
-
-      expect(
-        collapseWhitespace(format(baseClass.accept(emitter).toString())),
-        contains(collapseWhitespace(expectedMethod)),
-      );
+      expect(baseClass.methods.map((m) => m.name), [
+        'currentEncodingShape',
+        'toSimple',
+        'toForm',
+        'toLabel',
+        'toMatrix',
+        'toDeepObject',
+        'toPipeDelimited',
+        'toSpaceDelimited',
+        'uriEncode',
+        'toJson',
+      ]);
     });
 
     test('delegates to value for complex variant without discriminator', () {
@@ -1082,6 +1141,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) => thro
       final baseClass = classes.firstWhere((c) => c.name == 'Response');
 
       const expectedMethod = '''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { return switch (this) { ResponseUser(:final value) => value.parameterProperties( allowEmpty: allowEmpty, ), }; }
 ''';
 
@@ -1170,6 +1230,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { retur
       final baseClass = classes.firstWhere((c) => c.name == 'Entity');
 
       const expectedMethod = '''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { return switch (this) { EntityUser(:final value) => { ...value.parameterProperties(allowEmpty: allowEmpty), r'type': PropertyValue.scalar(r'person'), }, EntityCompany(:final value) => { ...value.parameterProperties(allowEmpty: allowEmpty), r'type': PropertyValue.scalar(r'company'), }, }; }
 ''';
 
@@ -1232,6 +1293,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { retur
         final baseClass = classes.firstWhere((c) => c.name == 'Value');
 
         const expectedMethod = '''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { return switch (this) { ValueUser(:final value) => value.parameterProperties( allowEmpty: allowEmpty, ), ValueString() => throw EncodingException( r'parameterProperties not supported for Value: cannot determine properties at runtime', ), }; }
 ''';
 
@@ -1298,6 +1360,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { retur
         final baseClass = classes.firstWhere((c) => c.name == 'Response');
 
         const expectedMethod = '''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { return switch (this) { ResponseUser(:final value) => { ...value.parameterProperties(allowEmpty: allowEmpty), r'type': PropertyValue.scalar(r'user'), }, ResponseMessage() => throw EncodingException( r'parameterProperties not supported for Response: cannot determine properties at runtime', ), }; }
 ''';
 
@@ -1376,6 +1439,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { retur
       final baseClass = classes.firstWhere((c) => c.name == 'Outer');
 
       const expectedMethod = '''
+        @override
         Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
           return switch (this) {
             OuterInner(:final value) => value.currentEncodingShape == EncodingShape.complex
@@ -1461,6 +1525,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { retur
       final baseClass = classes.firstWhere((c) => c.name == 'Outer');
 
       const expectedMethod = '''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { return switch (this) { OuterInner(:final value) => value.currentEncodingShape == EncodingShape.complex ? { ...value.parameterProperties(allowEmpty: allowEmpty), r'type': PropertyValue.scalar(r'inner'), } : throw EncodingException( r'parameterProperties not supported for Outer: cannot determine properties at runtime', ), }; }
 ''';
 
@@ -2241,6 +2306,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { retur
         collapseWhitespace(generated),
         contains(
           collapseWhitespace('''
+            @override
             Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
               return switch (this) {
                 ValueList() => throw EncodingException(
@@ -2842,6 +2908,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { retur
         collapseWhitespace(generated),
         contains(
           collapseWhitespace('''
+              @override
               Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
                 return switch (this) {
                   ValueList() => throw EncodingException(
@@ -3041,6 +3108,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { retur
       final generated = format(baseClass.accept(emitter).toString());
 
       const expectedMethod = '''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { return switch (this) { ValueDetails(:final value) => value == null ? <String, PropertyValue>{} : value.parameterProperties(allowEmpty: allowEmpty), }; }
 ''';
 

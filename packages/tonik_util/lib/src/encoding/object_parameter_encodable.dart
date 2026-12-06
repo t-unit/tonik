@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:tonik_util/src/encoding/encodable.dart';
+import 'package:tonik_util/src/encoding/encoding_exception.dart';
 import 'package:tonik_util/src/encoding/form_field_encoding.dart';
 import 'package:tonik_util/src/encoding/parameter_entry.dart';
 import 'package:tonik_util/src/encoding/property_value.dart';
@@ -11,9 +12,27 @@ import 'package:tonik_util/src/encoding/property_value_style_encoders.dart';
 ///
 /// Subclasses supply their property values and JSON representation. Each
 /// encoding call obtains its property map through [parameterProperties].
-abstract class const ObjectParameterEncodable() implements ParameterEncodable {
+///
+/// [parameterProperties] and [uriEncode] throw an [EncodingException] unless
+/// the subclass overrides them. The message uses the type name the subclass
+/// passes in, so it stays readable in obfuscated builds.
+abstract class const ObjectParameterEncodable(final String _typeName)
+    implements ParameterEncodable, UriEncodable {
   /// Returns raw property values for the requested empty-value policy.
-  Map<String, PropertyValue> parameterProperties({bool allowEmpty = true});
+  Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) =>
+      throw EncodingException(
+        'parameterProperties not supported for $_typeName',
+      );
+
+  @override
+  String uriEncode({
+    required bool allowEmpty,
+    required Encoding textEncoding,
+    bool useQueryComponent = false,
+    bool allowReserved = false,
+  }) => throw EncodingException(
+    'Cannot uriEncode $_typeName: complex types cannot be URI-encoded',
+  );
 
   @override
   String toSimple({

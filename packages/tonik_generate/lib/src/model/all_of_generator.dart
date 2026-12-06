@@ -140,11 +140,9 @@ class const AllOfGenerator({
         ..name = actualClassName
         ..docs.addAll(formatDocsWithExamples(model.description, model.examples))
         ..annotations.add(refer('immutable', 'package:meta/meta.dart'))
-        ..implements.add(
-          refer('ParameterEncodable', 'package:tonik_util/tonik_util.dart'),
-        )
-        ..implements.add(
-          refer('UriEncodable', 'package:tonik_util/tonik_util.dart'),
+        ..extend = refer(
+          'ObjectParameterEncodable',
+          'package:tonik_util/tonik_util.dart',
         );
 
       if (model.isDeprecated) {
@@ -163,7 +161,11 @@ class const AllOfGenerator({
 
       b
         ..constructors.add(
-          _buildDefaultConstructor(normalizedProperties, model),
+          _buildDefaultConstructor(
+            actualClassName,
+            normalizedProperties,
+            model,
+          ),
         )
         ..constructors.addAll([
           if (model.isWriteOnly)
@@ -205,11 +207,7 @@ class const AllOfGenerator({
           if (model.isReadOnly)
             buildReadOnlyParameterPropertiesMethod(encodingExceptionBody)
           else
-            _buildParameterPropertiesMethod(
-              actualClassName,
-              semanticProperties,
-              model,
-            ),
+            ?_buildParameterPropertiesMethod(semanticProperties, model),
           if (model.isReadOnly)
             buildReadOnlyToSimpleMethod(encodingExceptionBody)
           else
@@ -241,7 +239,7 @@ class const AllOfGenerator({
           if (model.isReadOnly)
             buildReadOnlyUriEncodeMethod(encodingExceptionBody)
           else
-            _buildUriEncodeMethod(actualClassName, semanticProperties, model),
+            ?_buildUriEncodeMethod(actualClassName, semanticProperties, model),
           generateEqualsMethod(
             className: actualClassName,
             properties: properties,
@@ -364,12 +362,14 @@ class const AllOfGenerator({
   }
 
   Constructor _buildDefaultConstructor(
+    String className,
     List<({String normalizedName, Property property})> normalizedProperties,
     AllOfModel model,
   ) {
     return Constructor((b) {
       b
         ..constant = true
+        ..initializers.add(Code('super(${specLiteralStringCode(className)})'))
         ..optionalParameters.addAll(
           normalizedProperties.map((normalized) {
             return Parameter(
@@ -1236,8 +1236,7 @@ class const AllOfGenerator({
     );
   }
 
-  Method _buildParameterPropertiesMethod(
-    String className,
+  Method? _buildParameterPropertiesMethod(
     List<({String normalizedName, Property property})> normalizedProperties,
     AllOfModel model,
   ) {
@@ -1245,6 +1244,7 @@ class const AllOfGenerator({
         activeApPolicy(model.additionalPropertiesPolicy) == null) {
       return Method(
         (b) => b
+          ..annotations.add(refer('override', 'dart:core'))
           ..name = 'parameterProperties'
           ..returns = buildMapStringPropertyValueType()
           ..optionalParameters.addAll(buildParameterPropertiesParameters())
@@ -1252,65 +1252,15 @@ class const AllOfGenerator({
       );
     }
 
-    // Arrays need to be rejected before simple scalar handling.
-    final hasListProperties = normalizedProperties.any(
-      (prop) => prop.property.model.resolved is ListModel,
-    );
-    final allListProperties =
-        hasListProperties &&
-        normalizedProperties.every(
-          (prop) => prop.property.model.resolved is ListModel,
-        );
+    // Arrays, maps, and primitives have no flat property map. The inherited
+    // parameterProperties throws for them.
+    final hasUnsupportedProperties = normalizedProperties.any((prop) {
+      final resolved = prop.property.model.resolved;
+      return resolved is ListModel || resolved is MapModel;
+    });
 
-    if (hasListProperties) {
-      final message = allListProperties
-          ? 'parameterProperties not supported for $className: contains '
-                'array types'
-          : 'parameterProperties not supported for $className: allOf '
-                'mixing arrays with other types is not supported';
-
-      return Method(
-        (b) => b
-          ..name = 'parameterProperties'
-          ..returns = buildMapStringPropertyValueType()
-          ..optionalParameters.addAll(buildParameterPropertiesParameters())
-          ..lambda = true
-          ..body = generateEncodingExceptionExpression(message, raw: true).code,
-      );
-    }
-
-    // Maps cannot be represented as flat parameterProperties.
-    final hasMapProperties = normalizedProperties.any(
-      (prop) => prop.property.model.resolved is MapModel,
-    );
-
-    if (hasMapProperties) {
-      return Method(
-        (b) => b
-          ..name = 'parameterProperties'
-          ..returns = buildMapStringPropertyValueType()
-          ..optionalParameters.addAll(buildParameterPropertiesParameters())
-          ..lambda = true
-          ..body = generateEncodingExceptionExpression(
-            'parameterProperties not supported for $className: '
-            'contains map types',
-            raw: true,
-          ).code,
-      );
-    }
-
-    if (model.hasSimpleTypes) {
-      return Method(
-        (b) => b
-          ..name = 'parameterProperties'
-          ..returns = buildMapStringPropertyValueType()
-          ..optionalParameters.addAll(buildParameterPropertiesParameters())
-          ..body = generateEncodingExceptionExpression(
-            'parameterProperties not supported for $className: '
-            'contains primitive types',
-            raw: true,
-          ).statement,
-      );
+    if (hasUnsupportedProperties || model.hasSimpleTypes) {
+      return null;
     }
 
     final propertyMergingLines = [
@@ -1353,6 +1303,7 @@ class const AllOfGenerator({
 
     return Method(
       (b) => b
+        ..annotations.add(refer('override', 'dart:core'))
         ..name = 'parameterProperties'
         ..returns = buildMapStringPropertyValueType()
         ..optionalParameters.addAll(buildParameterPropertiesParameters())
@@ -2443,7 +2394,7 @@ class const AllOfGenerator({
     );
   }
 
-  Method _buildUriEncodeMethod(
+  Method? _buildUriEncodeMethod(
     String className,
     List<({String normalizedName, Property property})> normalizedProperties,
     AllOfModel model,
@@ -2516,19 +2467,9 @@ class const AllOfGenerator({
       return prop.property.model.encodingShape == EncodingShape.complex;
     });
 
+    // The inherited uriEncode throws for complex models.
     if (model.cannotBeSimplyEncoded || hasComplexProperties) {
-      return Method(
-        (b) => b
-          ..annotations.add(refer('override', 'dart:core'))
-          ..name = 'uriEncode'
-          ..returns = refer('String', 'dart:core')
-          ..optionalParameters.addAll(buildUriEncodeParameters())
-          ..lambda = false
-          ..body = generateEncodingExceptionExpression(
-            'Cannot uriEncode $className: contains complex types',
-            raw: true,
-          ).statement,
-      );
+      return null;
     }
 
     if (normalizedProperties.isEmpty) {

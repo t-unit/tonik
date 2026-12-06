@@ -244,7 +244,7 @@ void main() {
       expect(ctorParams.every((p) => p.toThis), isTrue);
     });
 
-    test('generates AnyOf class implementing ParameterEncodable', () {
+    test('generates AnyOf class extending ObjectParameterEncodable', () {
       final model = AnyOfModel(
         isDeprecated: false,
         name: 'FlexibleModel',
@@ -265,11 +265,49 @@ void main() {
 
       final klass = generator.generateClass(model);
 
-      expect(klass.implements.length, 2);
-      expect(
-        klass.implements.map((e) => e.accept(emitter).toString()).toSet(),
-        {'ParameterEncodable', 'UriEncodable'},
+      expect(klass.extend?.symbol, 'ObjectParameterEncodable');
+      expect(klass.extend?.url, 'package:tonik_util/tonik_util.dart');
+      expect(klass.implements, isEmpty);
+    });
+
+    test('default constructor passes the class name to the base class', () {
+      final model = AnyOfModel(
+        isDeprecated: false,
+        name: 'FlexibleModel',
+        models: [
+          (discriminatorValue: null, model: IntegerModel(context: context)),
+          (discriminatorValue: null, model: StringModel(context: context)),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        discriminator: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
       );
+
+      final constructor = generator
+          .generateClass(model)
+          .constructors
+          .singleWhere((c) => c.name == null);
+      final library = Library(
+        (b) => b.body.add(
+          Class(
+            (c) => c
+              ..name = 'FlexibleModel'
+              ..constructors.add(constructor),
+          ),
+        ),
+      );
+
+      expect(format(library.accept(emitter).toString()), '''
+class FlexibleModel {
+  const FlexibleModel({this.int, this.string}) : super(r'FlexibleModel');
+}
+''');
     });
 
     group('doc comments', () {
@@ -1511,6 +1549,7 @@ String toSimple({
       final generated = format(method.accept(emitter).toString());
 
       const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final _$mapValues = <Map<String, PropertyValue>>[]; if (this.user != null) { _$mapValues.add(this.user!.parameterProperties(allowEmpty: allowEmpty)); } final _$map = <String, PropertyValue>{}; for (final _$m in _$mapValues) { _$map.addAll(_$m); } return _$map; }
 ''';
 
@@ -1575,6 +1614,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
       final generated = format(method.accept(emitter).toString());
 
       const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final _$mapValues = <Map<String, PropertyValue>>[]; if (this.admin != null) { _$mapValues.add(this.admin!.parameterProperties(allowEmpty: allowEmpty)); } if (this.user != null) { _$mapValues.add(this.user!.parameterProperties(allowEmpty: allowEmpty)); } final _$map = <String, PropertyValue>{}; for (final _$m in _$mapValues) { _$map.addAll(_$m); } return _$map; }
 ''';
 
@@ -1636,6 +1676,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
       final generated = format(method.accept(emitter).toString());
 
       const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final _$mapValues = <Map<String, PropertyValue>>[]; String? _$discriminatorValue; if (this.data != null) { _$mapValues.add(this.data!.parameterProperties(allowEmpty: allowEmpty)); _$discriminatorValue ??= r'data'; } final _$map = <String, PropertyValue>{}; for (final _$m in _$mapValues) { _$map.addAll(_$m); } final _$discValue = _$discriminatorValue; if (_$discValue != null) { _$map.putIfAbsent(r'type', () => PropertyValue.scalar(_$discValue)); } return _$map; }
 ''';
 
@@ -1702,6 +1743,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
       final generated = format(method.accept(emitter).toString());
 
       const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
   final _$mapValues = <Map<String, PropertyValue>>[];
   if (this.innerChoice != null) {
@@ -1796,6 +1838,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
       final generated = format(method.accept(emitter).toString());
 
       const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final _$mapValues = <Map<String, PropertyValue>>[]; String? _$discriminatorValue; if (this.innerChoice != null) { switch (this.innerChoice!.currentEncodingShape) { case EncodingShape.simple: throw EncodingException( 'Cannot encode simple type to map in parameterProperties', ); case EncodingShape.complex: _$mapValues.add( this.innerChoice!.parameterProperties(allowEmpty: allowEmpty), ); _$discriminatorValue ??= r'inner'; break; case EncodingShape.mixed: throw EncodingException( 'Cannot encode field with mixed encoding shape', ); } } final _$map = <String, PropertyValue>{}; for (final _$m in _$mapValues) { _$map.addAll(_$m); } final _$discValue = _$discriminatorValue; if (_$discValue != null) { _$map.putIfAbsent(r'type', () => PropertyValue.scalar(_$discValue)); } return _$map; }
 ''';
 
@@ -1868,6 +1911,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
       final generated = format(method.accept(emitter).toString());
 
       const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final _$mapValues = <Map<String, PropertyValue>>[]; if (this.complexData != null) { _$mapValues.add(this.complexData!.parameterProperties(allowEmpty: allowEmpty)); } if (this.innerChoice != null) { throw EncodingException( 'Cannot encode anyOf with simple type to map in parameterProperties', ); } final _$map = <String, PropertyValue>{}; for (final _$m in _$mapValues) { _$map.addAll(_$m); } return _$map; }
 ''';
 
@@ -1922,6 +1966,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
       final generated = format(method.accept(emitter).toString());
 
       const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final _$mapValues = <Map<String, PropertyValue>>[]; if (this.complexData != null) { _$mapValues.add(this.complexData!.parameterProperties(allowEmpty: allowEmpty)); } if (this.string != null) { throw EncodingException( 'Cannot encode anyOf with simple type to map in parameterProperties', ); } final _$map = <String, PropertyValue>{}; for (final _$m in _$mapValues) { _$map.addAll(_$m); } return _$map; }
 ''';
 
@@ -1931,7 +1976,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
       );
     });
 
-    test('generates complete method for anyOf with only simple types', () {
+    test('omits parameterProperties for anyOf with only simple types', () {
       final model = AnyOfModel(
         isDeprecated: false,
         name: 'SimpleChoice',
@@ -1951,24 +1996,22 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
       );
 
       final klass = generator.generateClass(model);
-      final method = klass.methods.firstWhere(
-        (m) => m.name == 'parameterProperties',
-      );
 
-      final generated = format(method.accept(emitter).toString());
-
-      const expectedMethod = '''
-Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
-  throw EncodingException(
-    r'parameterProperties not supported for SimpleChoice: contains only simple types',
-  );
-}
-''';
-
-      expect(
-        collapseWhitespace(generated),
-        collapseWhitespace(format(expectedMethod)),
-      );
+      expect(klass.methods.map((m) => m.name), [
+        'currentEncodingShape',
+        'toJson',
+        'toSimple',
+        'toForm',
+        'toLabel',
+        'toMatrix',
+        'toDeepObject',
+        'toPipeDelimited',
+        'toSpaceDelimited',
+        'uriEncode',
+        'operator ==',
+        'hashCode',
+        'copyWith',
+      ]);
     });
 
     test('merges parameterProperties from nested complex types', () {
@@ -2025,6 +2068,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
       final generated = format(method.accept(emitter).toString());
 
       const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final _$mapValues = <Map<String, PropertyValue>>[]; if (this.admin != null) { _$mapValues.add(this.admin!.parameterProperties(allowEmpty: allowEmpty)); } if (this.user != null) { _$mapValues.add(this.user!.parameterProperties(allowEmpty: allowEmpty)); } final _$map = <String, PropertyValue>{}; for (final _$m in _$mapValues) { _$map.addAll(_$m); } return _$map; }
 ''';
 
@@ -2073,6 +2117,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
       final generated = format(method.accept(emitter).toString());
 
       const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final _$mapValues = <Map<String, PropertyValue>>[]; if (this.list != null) { throw EncodingException('Lists are not supported in parameterProperties'); } final _$map = <String, PropertyValue>{}; for (final _$m in _$mapValues) { _$map.addAll(_$m); } return _$map; }
 ''';
 
@@ -2139,6 +2184,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
       final generated = format(method.accept(emitter).toString());
 
       const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
   final _$mapValues = <Map<String, PropertyValue>>[];
   if (this.innerChoice != null) {
@@ -4123,6 +4169,7 @@ EncodingShape get currentEncodingShape {
       final generated = format(method.accept(emitter).toString());
 
       const expected = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
   final _$mapValues = <Map<String, PropertyValue>>[];
   if (this.object != null) {

@@ -476,7 +476,8 @@ void main() {
         collapseWhitespace(generated),
         contains(collapseWhitespace(expectedGetter)),
       );
-      const expectedCtor = 'const WithChild({required this.child});';
+      const expectedCtor =
+          "const WithChild({required this.child}) : super(r'WithChild');";
       expect(
         collapseWhitespace(generated),
         contains(collapseWhitespace(expectedCtor)),
@@ -576,7 +577,9 @@ factory WithChild.fromJson(Object? json) {
           collapseWhitespace(generated),
           contains(collapseWhitespace(expectedGetter)),
         );
-        const expectedCtor = 'const WithComposite({required this.union});';
+        const expectedCtor =
+            'const WithComposite({required this.union}) '
+            ": super(r'WithComposite');";
         expect(
           collapseWhitespace(generated),
           contains(collapseWhitespace(expectedCtor)),
