@@ -2,7 +2,10 @@ import 'package:code_builder/code_builder.dart';
 import 'package:collection/collection.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
+import 'package:tonik_generate/src/util/built_expression.dart';
+import 'package:tonik_generate/src/util/content_uri_value_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
+import 'package:tonik_generate/src/util/inline_helper_context.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
 import 'package:tonik_generate/src/util/to_label_path_parameter_expression_generator.dart';
 import 'package:tonik_generate/src/util/to_matrix_parameter_expression_generator.dart';
@@ -67,13 +70,23 @@ class const PathGenerator({
     }
 
     final pathPartExpressions = <Expression>[];
+    final helperContext = InlineHelperContext(nameManager: nameManager);
+    final inlineHelpers = <InlineHelper>[];
 
     // Split by '/' first to get proper URL segments, then handle parameters
     // within each segment. This ensures that suffixes like '.json' after a
     // parameter (e.g. '{Sid}.json') stay in the same segment rather than
     // becoming a separate path entry.
     for (final segment in operation.path.pathSegments) {
-      _processSegment(segment, pathParameters, pathPartExpressions, body);
+      _processSegment(
+        operation,
+        segment,
+        pathParameters,
+        pathPartExpressions,
+        body,
+        helperContext,
+        inlineHelpers,
+      );
     }
 
     final listExpr = literalList(pathPartExpressions);
@@ -90,16 +103,19 @@ class const PathGenerator({
         )
         ..optionalParameters.addAll(parameters)
         ..lambda = false
-        ..body = Block.of(body),
+        ..body = Block.of([...spliceInlineHelpers(inlineHelpers), ...body]),
     );
   }
 
   void _processSegment(
+    Operation operation,
     String segment,
     List<({String normalizedName, PathParameterObject parameter})>
     pathParameters,
     List<Expression> pathPartExpressions,
     List<Code> body,
+    InlineHelperContext helperContext,
+    List<InlineHelper> inlineHelpers,
   ) {
     final parts = segment.splitAndKeep(RegExp(r'\{[^}]+\}'));
 
@@ -125,6 +141,38 @@ class const PathGenerator({
 
       if (param == null) {
         currentConcatParts.add(specLiteralString(part));
+        continue;
+      }
+
+      Expression orEmptyWhenNull(Expression encoded, String emptyValue) =>
+          isNullableParameterType(param.parameter.model)
+          ? refer(param.normalizedName)
+                .equalTo(literalNull)
+                .conditional(specLiteralString(emptyValue), encoded)
+                .parenthesized
+          : encoded;
+
+      if (param.parameter.content case final content?) {
+        final value = buildContentUriValueExpression(
+          refer(param.normalizedName),
+          param.parameter.model,
+          content,
+          allowEmpty: param.parameter.allowEmptyValue,
+          nameManager: nameManager,
+          package: package,
+          helperContext: helperContext,
+          contextClass: operation.operationId,
+          contextProperty: param.parameter.rawName,
+          receiverIsPromotedNonNull: false,
+          useImmutableCollections: useImmutableCollections,
+        );
+        inlineHelpers.addAll(value.inlineFunctions);
+        // JSON has a literal for null; text does not.
+        currentConcatParts.add(
+          content.contentType == ContentType.json
+              ? value.unsafeRawBody
+              : orEmptyWhenNull(value.unsafeRawBody, ''),
+        );
         continue;
       }
 
@@ -194,14 +242,7 @@ class const PathGenerator({
           emptyValue = ';${param.parameter.rawName}';
       }
 
-      currentConcatParts.add(
-        isNullableParameterType(param.parameter.model)
-            ? refer(param.normalizedName)
-                  .equalTo(literalNull)
-                  .conditional(specLiteralString(emptyValue), encodedValue)
-                  .parenthesized
-            : encodedValue,
-      );
+      currentConcatParts.add(orEmptyWhenNull(encodedValue, emptyValue));
     }
 
     _flushConcatParts(currentConcatParts, pathPartExpressions);

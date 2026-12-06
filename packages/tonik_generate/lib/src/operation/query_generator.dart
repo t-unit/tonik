@@ -1,11 +1,18 @@
+import 'dart:convert';
+
 import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
+import 'package:tonik_generate/src/util/built_expression.dart';
+import 'package:tonik_generate/src/util/content_uri_value_expression.dart';
 import 'package:tonik_generate/src/util/form_entries_expression_builder.dart';
+import 'package:tonik_generate/src/util/inline_helper_context.dart';
+import 'package:tonik_generate/src/util/spec_literal_string.dart';
 import 'package:tonik_generate/src/util/to_deep_object_query_parameter_expression_generator.dart';
 import 'package:tonik_generate/src/util/to_delimited_query_parameter_expression_generator.dart';
 import 'package:tonik_generate/src/util/to_form_query_parameter_expression_generator.dart';
 import 'package:tonik_generate/src/util/type_reference_generator.dart';
+import 'package:tonik_util/tonik_util.dart';
 
 /// Generator for creating query parameters method for operations.
 class const QueryGenerator({
@@ -30,6 +37,8 @@ class const QueryGenerator({
           )
           .statement,
     ];
+    final helperContext = InlineHelperContext(nameManager: nameManager);
+    final inlineHelpers = <InlineHelper>[];
 
     for (final queryParam in queryParameters) {
       final paramName = queryParam.normalizedName;
@@ -53,8 +62,51 @@ class const QueryGenerator({
         ),
       );
 
-      final encodingCode = _generateEncodingCode(paramName, resolvedParam);
-      _addCodeWithNullCheck(body, encodingCode, paramName, resolvedParam);
+      final content = resolvedParam.content;
+      // JSON content has a literal for null, so a required nullable value is
+      // sent rather than dropped.
+      final guardNull =
+          !resolvedParam.isRequired ||
+          (content?.contentType != ContentType.json &&
+              isNullableParameterType(resolvedParam.model));
+
+      final List<Code> encodingCode;
+      if (content == null) {
+        encodingCode = _generateEncodingCode(paramName, resolvedParam);
+      } else {
+        final value = buildContentUriValueExpression(
+          refer(paramName),
+          resolvedParam.model,
+          content,
+          allowEmpty: resolvedParam.allowEmptyValue,
+          nameManager: nameManager,
+          package: package,
+          helperContext: helperContext,
+          contextClass: operation.operationId,
+          contextProperty: resolvedParam.rawName,
+          receiverIsPromotedNonNull: guardNull,
+          useImmutableCollections: useImmutableCollections,
+        );
+        inlineHelpers.addAll(value.inlineFunctions);
+        final encodedName = resolvedParam.rawName.uriEncode(
+          allowEmpty: true,
+          textEncoding: utf8,
+        );
+        encodingCode = [
+          refer(r'_$entries').property('add').call([
+            literalRecord([], {
+              'name': specLiteralString(encodedName),
+              'value': value.unsafeRawBody,
+            }),
+          ]).statement,
+        ];
+      }
+      _addCodeWithNullCheck(
+        body,
+        encodingCode,
+        paramName,
+        guardNull: guardNull,
+      );
     }
 
     body.add(_generateReturnStatement());
@@ -65,7 +117,7 @@ class const QueryGenerator({
         ..returns = refer('String?', 'dart:core')
         ..optionalParameters.addAll(parameters)
         ..lambda = false
-        ..body = Block.of(body),
+        ..body = Block.of([...spliceInlineHelpers(inlineHelpers), ...body]),
     );
   }
 
@@ -120,11 +172,10 @@ class const QueryGenerator({
   void _addCodeWithNullCheck(
     List<Code> body,
     List<Code> code,
-    String paramName,
-    QueryParameterObject resolvedParam,
-  ) {
-    if (!resolvedParam.isRequired ||
-        isNullableParameterType(resolvedParam.model)) {
+    String paramName, {
+    required bool guardNull,
+  }) {
+    if (guardNull) {
       body.add(
         Block.of([Code('if ($paramName != null) {'), ...code, const Code('}')]),
       );
