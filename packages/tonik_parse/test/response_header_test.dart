@@ -128,9 +128,13 @@ void main() {
     expect(valueProperty?.isRequired, isFalse);
   });
 
-  test('falls back to string model for header with content', () {
-    expect(withContent, isNotNull);
-    expect(withContent?.model, isA<StringModel>());
+  test('imports json content header with its schema model', () {
+    expect(withContent?.model, isA<ClassModel>());
+    expect(withContent?.content, (
+      contentType: ContentType.json,
+      rawContentType: 'application/json',
+      textEncoding: TextEncoding.utf8,
+    ));
   });
 
   test('imports reference', () {

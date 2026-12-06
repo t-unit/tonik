@@ -109,7 +109,7 @@ class RequestBodyImporter({
             contentTypes: contentTypes,
             log: log,
           );
-          final textEncoding = _resolveTextEncoding(
+          final textEncoding = resolveTextEncoding(
             rawContentType,
             applicable:
                 contentType == core.ContentType.text ||
@@ -331,7 +331,7 @@ class RequestBodyImporter({
         ? (_mapSerializationStyle(encoding.style) ?? core.EncodingStyle.form)
         : null;
     final rawContentType = encoding.contentType;
-    final textEncoding = _resolveTextEncoding(
+    final textEncoding = resolveTextEncoding(
       rawContentType ?? '',
       applicable: !useStyleMode && rawContentType != null,
     );
@@ -351,43 +351,6 @@ class RequestBodyImporter({
       allowReserved: useStyleMode ? (encoding.allowReserved ?? false) : null,
     );
   }
-
-  ({core.TextEncoding encoding, String wireContentType}) _resolveTextEncoding(
-    String rawContentType, {
-    required bool applicable,
-  }) {
-    if (!applicable) {
-      return (
-        encoding: core.TextEncoding.utf8,
-        wireContentType: rawContentType,
-      );
-    }
-
-    final match = _charsetPattern.firstMatch(rawContentType);
-    final charset = match?.group(3)?.toLowerCase();
-    final encoding = switch (charset) {
-      null || 'utf-8' || 'utf8' => core.TextEncoding.utf8,
-      'iso-8859-1' || 'latin1' => core.TextEncoding.latin1,
-      'us-ascii' || 'ascii' => core.TextEncoding.ascii,
-      _ => null,
-    };
-    if (encoding != null) {
-      return (encoding: encoding, wireContentType: rawContentType);
-    }
-
-    final quote = match!.group(2) == '"' ? '"' : '';
-    final wireContentType = rawContentType.replaceRange(
-      match.start,
-      match.end,
-      '${match.group(1)}${quote}utf-8$quote',
-    );
-    return (encoding: core.TextEncoding.utf8, wireContentType: wireContentType);
-  }
-
-  static final _charsetPattern = RegExp(
-    r'((?:^|;)\s*charset\s*=\s*)("?)([^";\s]+)("?)',
-    caseSensitive: false,
-  );
 
   static core.EncodingStyle? _mapSerializationStyle(SerializationStyle? style) {
     if (style == null) return null;

@@ -1,5 +1,5 @@
-import 'package:logging/logging.dart';
 import 'package:tonik_core/tonik_core.dart' as core;
+import 'package:tonik_parse/src/content_serialization_importer.dart';
 import 'package:tonik_parse/src/example_importer.dart';
 import 'package:tonik_parse/src/local_json_pointer.dart';
 import 'package:tonik_parse/src/model/open_api_object.dart';
@@ -12,9 +12,8 @@ class RequestParameterImporter({
   required final OpenApiObject openApiObject,
   required final ModelImporter modelImporter,
   required final ExampleImporter exampleImporter,
+  required final ContentSerializationImporter contentSerializationImporter,
 }) {
-  final log = Logger('RequestParameterImporter');
-
   late Set<core.RequestHeader> headers;
   late Set<core.QueryParameter> queryParameters;
   late Set<core.PathParameter> pathParameters;
@@ -202,16 +201,29 @@ class RequestParameterImporter({
           return null;
         }
 
-        if (parameter.schema == null) {
+        final schema = parameter.schema;
+        if (schema == null && (parameter.content?.isEmpty ?? true)) {
           throw ArgumentError(
-            'Parameter ${name ?? context.path} must have a schema. '
-            'Complex parameters via content are not supported.',
+            'Parameter ${name ?? context.path} must have either schema '
+            'or content',
           );
         }
 
-        final model = modelImporter.importSchema(parameter.schema!, context);
-
-        final rawDefault = parameter.schema!.rawDefault;
+        final imported = schema == null
+            ? contentSerializationImporter.importContent(
+                parameter.content!,
+                context,
+              )
+            : null;
+        final model =
+            imported?.model ?? modelImporter.importSchema(schema!, context);
+        final rawDefault = imported?.defaultValue ?? schema?.rawDefault;
+        final content = imported?.content;
+        // Style fields only apply to schema parameters; content parameters
+        // ignore them, so an invalid style must not fail the import.
+        final style = content == null ? parameter.style : null;
+        final explode = content == null ? parameter.explode : null;
+        final allowReserved = content == null ? parameter.allowReserved : null;
 
         switch (parameter.location) {
           case ParameterLocation.header:
@@ -219,8 +231,8 @@ class RequestParameterImporter({
               name: name,
               rawName: parameter.name,
               description: parameter.description,
-              encoding: _headerEncoding(parameter.style),
-              explode: parameter.explode ?? false,
+              encoding: _headerEncoding(style),
+              explode: explode ?? false,
               model: model,
               isRequired: parameter.isRequired ?? false,
               isDeprecated: parameter.isDeprecated ?? false,
@@ -229,7 +241,7 @@ class RequestParameterImporter({
               examples: exampleImporter.fromParameter(parameter),
               defaultValue: rawDefault,
               nameOverride: null,
-              content: null,
+              content: content,
             );
             if (parameter.xDartName != null) {
               header.nameOverride = parameter.xDartName;
@@ -241,20 +253,18 @@ class RequestParameterImporter({
               name: name,
               rawName: parameter.name,
               description: parameter.description,
-              encoding: _queryEncoding(parameter.style),
-              explode:
-                  parameter.explode ??
-                  _defaultExplodeForQueryParameter(parameter.style),
+              encoding: _queryEncoding(style),
+              explode: explode ?? _defaultExplodeForQueryParameter(style),
               model: model,
               isRequired: parameter.isRequired ?? false,
               isDeprecated: parameter.isDeprecated ?? false,
               allowEmptyValue: parameter.allowEmptyValue ?? false,
-              allowReserved: parameter.allowReserved ?? false,
+              allowReserved: allowReserved ?? false,
               context: context,
               examples: exampleImporter.fromParameter(parameter),
               defaultValue: rawDefault,
               nameOverride: null,
-              content: null,
+              content: content,
             );
             if (parameter.xDartName != null) {
               queryParam.nameOverride = parameter.xDartName;
@@ -266,8 +276,8 @@ class RequestParameterImporter({
               name: name,
               rawName: parameter.name,
               description: parameter.description,
-              encoding: _pathEncoding(parameter.style),
-              explode: parameter.explode ?? false,
+              encoding: _pathEncoding(style),
+              explode: explode ?? false,
               model: model,
               isRequired: parameter.isRequired ?? false,
               isDeprecated: parameter.isDeprecated ?? false,
@@ -276,7 +286,7 @@ class RequestParameterImporter({
               examples: exampleImporter.fromParameter(parameter),
               defaultValue: rawDefault,
               nameOverride: null,
-              content: null,
+              content: content,
             );
             if (parameter.xDartName != null) {
               pathParam.nameOverride = parameter.xDartName;
@@ -288,8 +298,8 @@ class RequestParameterImporter({
               name: name,
               rawName: parameter.name,
               description: parameter.description,
-              encoding: _cookieEncoding(parameter.style),
-              explode: parameter.explode ?? true,
+              encoding: _cookieEncoding(style),
+              explode: explode ?? true,
               model: model,
               isRequired: parameter.isRequired ?? false,
               isDeprecated: parameter.isDeprecated ?? false,
@@ -297,7 +307,7 @@ class RequestParameterImporter({
               examples: exampleImporter.fromParameter(parameter),
               defaultValue: rawDefault,
               nameOverride: null,
-              content: null,
+              content: content,
             );
             if (parameter.xDartName != null) {
               cookieParam.nameOverride = parameter.xDartName;

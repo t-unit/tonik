@@ -1,0 +1,234 @@
+openapi: 3.1.0
+info:
+  title: Content Parameters API
+  description: Parameters and headers serialized through a media type
+  version: 1.0.0
+
+servers:
+  - url: https://api.example.com/v1
+
+tags:
+  - name: content
+
+paths:
+  /query/json-object:
+    get:
+      operationId: jsonObjectQuery
+      tags: [content]
+      parameters:
+        - name: coordinates
+          in: query
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coordinates'
+      responses:
+        '204':
+          description: No content
+
+  /query/json-string:
+    get:
+      operationId: jsonStringQuery
+      tags: [content]
+      parameters:
+        - name: value
+          in: query
+          required: true
+          style: deepObject
+          explode: true
+          allowReserved: true
+          content:
+            application/json:
+              schema:
+                type: string
+      responses:
+        '204':
+          description: No content
+
+  /query/text:
+    get:
+      operationId: textQuery
+      tags: [content]
+      parameters:
+        - name: value
+          in: query
+          required: true
+          allowReserved: true
+          content:
+            text/plain:
+              schema:
+                type: string
+      responses:
+        '204':
+          description: No content
+
+  /query/nullable:
+    get:
+      operationId: nullableJsonQuery
+      tags: [content]
+      parameters:
+        - name: filter
+          in: query
+          required: true
+          content:
+            application/json:
+              schema:
+                type: [string, 'null']
+        - name: X-Filter
+          in: header
+          required: true
+          content:
+            application/json:
+              schema:
+                type: [string, 'null']
+      responses:
+        '204':
+          description: No content
+
+  /path/json-object/{coordinates}:
+    get:
+      operationId: jsonObjectPath
+      tags: [content]
+      parameters:
+        - name: coordinates
+          in: path
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coordinates'
+      responses:
+        '204':
+          description: No content
+
+  /path/json-string/{value}:
+    get:
+      operationId: jsonStringPath
+      tags: [content]
+      parameters:
+        - name: value
+          in: path
+          required: true
+          style: matrix
+          content:
+            application/json:
+              schema:
+                type: string
+      responses:
+        '204':
+          description: No content
+
+  /path/text/{value}:
+    get:
+      operationId: textPath
+      tags: [content]
+      parameters:
+        - name: value
+          in: path
+          required: true
+          content:
+            text/plain:
+              schema:
+                type: string
+      responses:
+        '204':
+          description: No content
+
+  /headers/json:
+    get:
+      operationId: jsonHeaders
+      tags: [content]
+      parameters:
+        - name: X-Filter
+          in: header
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filter'
+        - name: X-Person
+          in: header
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+      responses:
+        '204':
+          description: No content
+
+  /headers/text:
+    get:
+      operationId: textHeader
+      tags: [content]
+      parameters:
+        - name: X-Note
+          in: header
+          required: true
+          content:
+            text/plain:
+              schema:
+                type: string
+      responses:
+        '204':
+          description: No content
+
+  /cookies/json:
+    get:
+      operationId: jsonCookie
+      tags: [content]
+      parameters:
+        - name: prefs
+          in: cookie
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filter'
+      responses:
+        '204':
+          description: No content
+
+  /response-headers:
+    get:
+      operationId: responseHeaders
+      tags: [content]
+      responses:
+        '200':
+          description: Headers serialized through a media type
+          headers:
+            X-Filter:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    $ref: '#/components/schemas/Filter'
+            X-Note:
+              content:
+                text/plain:
+                  schema:
+                    type: string
+
+components:
+  schemas:
+    Coordinates:
+      type: object
+      required: [lat, long]
+      properties:
+        lat:
+          type: integer
+        long:
+          type: integer
+    Filter:
+      type: object
+      required: [a]
+      properties:
+        a:
+          type: string
+    Person:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string

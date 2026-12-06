@@ -1,0 +1,24 @@
+name: content_parameters_test
+description: Content-serialized parameter and header integration tests for Tonik
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: '>=3.13.0 <4.0.0'
+
+dependencies:
+  content_parameters_3_0_api:
+    path: ../content_parameters_3_0_api
+  content_parameters_api:
+    path: ../content_parameters_api
+  tonik_util: ^0.11.1
+
+dev_dependencies:
+  test: ^1.33.0
+  test_helpers:
+    path: ../../test_helpers
+  very_good_analysis: ^11.0.0
+
+dependency_overrides:
+  tonik_util:
+    path: ../../../packages/tonik_util

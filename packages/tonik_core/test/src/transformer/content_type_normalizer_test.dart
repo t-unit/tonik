@@ -2554,6 +2554,34 @@ void main() {
         );
       });
 
+      test('keeps nullable string model of text-content parameter', () {
+        final model = AliasModel(
+          model: StringModel(context: context),
+          context: context,
+          isNullable: true,
+          defaultValue: null,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          description: null,
+          isDeprecated: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        final parameter = queryParameter(textContent)..model = model;
+
+        normalizer.apply(
+          documentWithOperation(
+            context: context,
+            operationQueryParameters: {parameter},
+          ),
+        );
+
+        expect(parameter.model, same(model));
+        expect(parameter.model.isEffectivelyNullable, isTrue);
+        expect(logRecords, isEmpty);
+      });
+
       test('keeps models of json-content parameters and headers', () {
         final header = requestHeader(jsonContent);
         final query = queryParameter(jsonContent);
