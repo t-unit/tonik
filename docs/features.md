@@ -218,11 +218,7 @@ Tonik does not validate whether an implemented feature is allowed by the declare
 - `$defs` local definitions — inline schema definitions aligned with JSON Schema 2020-12. See [Data Types](data_types.md#defs-local-definitions-oas-31).
 - Boolean schemas — `schema: true` → `Object?`, `schema: false` → `Never`. See [Data Types](data_types.md#boolean-schemas-oas-31).
 - Nullable type arrays — `type: [string, "null"]` as the 3.1 replacement for `nullable: true`.
-- `const` — fixes a value to exactly one allowed value.
-  - A string or integer `const` becomes a Dart enum with that one value. A response with any other value fails to decode.
-  - If a schema has both `const` and `enum`, only the `const` value is allowed.
-  - A `const` of any other type, such as a boolean, generates the plain Dart type (`bool`, `num`, …) and the value is not checked.
-  - In a `oneOf` or `anyOf` with a `discriminator`, a string `const` on a member's discriminator property becomes that member's discriminator value, unless the `mapping` already lists the member. For example, `petType: {const: dog}` on `Dog` makes `"petType": "dog"` select `Dog`.
+- `const` — generates a single-value enum.
 - `contentEncoding` / `contentMediaType` — content-encoded strings with configurable media type mapping.
 - Multipart encoding — named `multipart/form-data` request parts. OAS 3.0 ignores multipart style fields and uses content-based encoding. Outside 3.0 documents, explicit `style`, `explode`, or `allowReserved` selects style-based encoding; absent style fields select content-based encoding. OAS 3.1 and 3.2 share this behavior. Content-based arrays produce one part per item; multipart styles send literal names and values without URI percent-encoding. See [Multipart](multipart.md).
 
