@@ -248,6 +248,40 @@ while :; do sleep 0.05; done
     timeout: const Timeout(Duration(seconds: 60)),
   );
 
+  test(
+    'a later package reuses the test runner compiled for an earlier one',
+    () async {
+      final first = path.join(
+        Directory.current.parent.path,
+        'simple_encoding',
+        'simple_encoding_test',
+      );
+      final second = path.join(
+        Directory.current.parent.path,
+        'petstore',
+        'petstore_test',
+      );
+      final secondRunner = Directory(
+        path.join(second, '.dart_tool', 'pub', 'bin', 'test'),
+      );
+      if (secondRunner.existsSync()) secondRunner.deleteSync(recursive: true);
+      final result = await Process.run(Platform.resolvedExecutable, [
+        path.join(Directory.current.path, 'bin', 'run_integration_tests.dart'),
+        first,
+        second,
+        '--',
+        '--help',
+      ]);
+      expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
+      expect(
+        result.stdout,
+        contains('Reusing the test runner compiled for simple_encoding_test'),
+      );
+      expect(secondRunner.listSync(), isNotEmpty);
+    },
+    timeout: const Timeout(Duration(seconds: 60)),
+  );
+
   test('relative package paths resolve before changing directories', () async {
     final result = await Process.run(Platform.resolvedExecutable, [
       'bin/run_integration_tests.dart',

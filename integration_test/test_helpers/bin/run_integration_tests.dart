@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as path;
@@ -26,18 +27,67 @@ Future<void> main(List<String> arguments) async {
     for (final package in packageArguments)
       path.normalize(path.absolute(package)),
   ];
+  String? runnerSource;
   try {
     for (final package in packages) {
       Directory.current = package;
       stdout.writeln(
         'Testing ${path.relative(package, from: initialDirectory.path)}',
       );
+      _reuseRunner(runnerSource, package);
       await _runPackage(testArguments);
       if (exitCode != 0) return;
+      if (Directory(path.join(package, _runnerDirectory)).existsSync()) {
+        runnerSource ??= package;
+      }
     }
   } finally {
     Directory.current = initialDirectory;
   }
+}
+
+/// Where pub keeps a package's compiled `dart test` runner.
+final _runnerDirectory = path.join('.dart_tool', 'pub', 'bin', 'test');
+
+/// Copies the runner an earlier package compiled, so pub does not compile an
+/// identical one for [package].
+void _reuseRunner(String? source, String package) {
+  if (source == null) return;
+  final compiled = Directory(path.join(source, _runnerDirectory));
+  final target = Directory(path.join(package, _runnerDirectory));
+  if (!compiled.existsSync() || target.existsSync()) return;
+  final versions = _runnerVersions(source);
+  if (versions.isEmpty || versions != _runnerVersions(package)) return;
+
+  // Rename into place so a cancelled copy never leaves a truncated runner.
+  final staging = Directory('${target.path}.$pid')..createSync(recursive: true);
+  for (final file in compiled.listSync().whereType<File>()) {
+    file.copySync(path.join(staging.path, path.basename(file.path)));
+  }
+  staging.renameSync(target.path);
+  stdout.writeln(
+    'Reusing the test runner compiled for ${path.basename(source)}',
+  );
+}
+
+/// The resolved packages a compiled runner must share with the test files it
+/// loads, or an empty string when [package] does not resolve them itself.
+String _runnerVersions(String package) {
+  final config = File(path.join(package, '.dart_tool', 'package_config.json'));
+  if (!config.existsSync()) return '';
+  if (jsonDecode(config.readAsStringSync()) case {
+    'packages': final List<Object?> packages,
+  }) {
+    return [
+      for (final entry in packages)
+        if (entry case {
+          'name': 'test' || 'test_api' || 'test_core',
+          'rootUri': final String location,
+        })
+          location,
+    ].join('\n');
+  }
+  return '';
 }
 
 /// Runs the current package with serial files and cleans up before returning.
