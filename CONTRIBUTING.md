@@ -60,6 +60,8 @@ unit suites and the complete integration suites on both backends with
 
 Complete integration runs use one Dart runner for all packages. It starts one
 fresh Imposter JVM per package and runs that package's test files sequentially.
+It copies the `dart test` runner compiled for an earlier package into later
+ones, so the same runner is not compiled once per package.
 Each file clears the fixture's request store before
 using that server; a failed reset fails the file. The runner stops the JVM when
 the package ends or the run is cancelled. Fixtures must finish their requests
