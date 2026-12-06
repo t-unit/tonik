@@ -12,8 +12,8 @@ fi
 
 JAVA_VERSION="$(java -version 2>&1 | awk -F '"' '/version/ {print $2}')"
 JAVA_MAJOR="$(printf '%s' "$JAVA_VERSION" | cut -d. -f1)"
-if [ "$JAVA_MAJOR" -lt 11 ]; then
-  echo "Error: Java 11 or higher is required. Found version $JAVA_VERSION" >&2
+if [ "$JAVA_MAJOR" -lt 17 ]; then
+  echo "Error: Java 17 or higher is required. Found version $JAVA_VERSION" >&2
   exit 1
 fi
 

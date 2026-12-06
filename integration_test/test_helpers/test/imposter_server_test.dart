@@ -115,6 +115,47 @@ void main() {
     expect(result.stdout, contains('+1: All tests passed!'));
   }, timeout: const Timeout(Duration(seconds: 60)));
 
+  final archive = imposterClassArchive(
+    path.join(Directory.current.parent.path, 'imposter.jar'),
+  );
+  test(
+    'a private server records a class-data archive and removes older ones',
+    () async {
+      if (archive!.existsSync()) archive.deleteSync();
+      final superseded = File(
+        path.join(archive.parent.path, 'imposter-superseded.jsa'),
+      )..writeAsStringSync('');
+      addTearDown(() {
+        if (superseded.existsSync()) superseded.deleteSync();
+      });
+      final result = await Process.run(
+        Platform.resolvedExecutable,
+        [
+          'test',
+          path.join(
+            Directory.current.path,
+            'test',
+            'fixtures',
+            'standalone.dart',
+          ),
+          '--reporter=expanded',
+        ],
+        workingDirectory: path.join(
+          Directory.current.parent.path,
+          'simple_encoding',
+          'simple_encoding_test',
+        ),
+      );
+      expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
+      expect(archive.existsSync(), isTrue);
+      expect(superseded.existsSync(), isFalse);
+    },
+    skip: archive == null
+        ? 'This JVM cannot record a class-data archive.'
+        : false,
+    timeout: const Timeout(Duration(seconds: 60)),
+  );
+
   test(
     'cancelling during failed-start cleanup prevents another JVM attempt',
     () async {
@@ -124,6 +165,7 @@ void main() {
       addTearDown(() => temporary.delete(recursive: true));
       final java = File(path.join(temporary.path, 'java'));
       await java.writeAsString(r'''#!/bin/sh
+[ "$1" = -version ] && exit 0
 printf 'start\n' >> "$TONIK_TEST_STARTS"
 trap 'touch "$TONIK_TEST_STOPPING"; sleep 1; exit 0' TERM
 while :; do sleep 0.05; done
