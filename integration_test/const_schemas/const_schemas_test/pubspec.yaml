@@ -1,0 +1,23 @@
+name: const_schemas_test
+description: Integration tests for JSON Schema const values.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: '>=3.13.0 <4.0.0'
+
+dependencies:
+  const_schemas_api:
+    path: ../const_schemas_api
+  path: ^1.9.1
+  tonik_util: ^0.11.1
+
+dev_dependencies:
+  test: ^1.33.0
+  test_helpers:
+    path: ../../test_helpers
+  very_good_analysis: ^11.0.0
+
+dependency_overrides:
+  tonik_util:
+    path: ../../../packages/tonik_util

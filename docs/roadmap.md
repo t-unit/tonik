@@ -15,7 +15,6 @@
   - Inline Example Object `serializedValue` rendering alongside existing `value` and `dataValue` support
 - Advanced OpenAPI 3.1 features (core 3.1 support is shipped — see [Features](features.md#supported-oas-31-features)):
   - Support for `if/then/else` schemas (via custom encoding/decoding checks)
-  - Support for `const` schemas
   - `prefixItems` for tuple validation
   - `dependentRequired` / `dependentSchemas`
   - `patternProperties` for regex-matched property schemas

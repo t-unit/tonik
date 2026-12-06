@@ -386,11 +386,11 @@ class ModelImporter._(
     }
 
     // Enum types.
-    if (firstType == 'string' && schema.enumerated != null) {
+    if (firstType == 'string' && schema.enumValues != null) {
       // Will be fully created during pass 2 since enums are self-contained.
       return;
     }
-    if (firstType == 'integer' && schema.enumerated != null) {
+    if (firstType == 'integer' && schema.enumValues != null) {
       return;
     }
 
@@ -432,9 +432,9 @@ class ModelImporter._(
 
   List<String> _schemaTypes(Schema schema) {
     final types = schema.nonNullTypes;
-    if (schema.type.isNotEmpty || schema.enumerated == null) return types;
+    if (schema.type.isNotEmpty || schema.enumValues == null) return types;
 
-    final values = schema.enumerated!.nonNulls;
+    final values = schema.enumValues!.nonNulls;
     if (values.isEmpty) return types;
     if (values.every((value) => value is String)) return const ['string'];
     if (values.every((value) => value is int)) return const ['integer'];
@@ -451,7 +451,7 @@ class ModelImporter._(
     }
     // Unsupported enum shapes and items without a type must still accept
     // scalar values. AnyModel approximates their constraints permissively.
-    if (schema.enumerated != null) return _schemaTypes(schema).isEmpty;
+    if (schema.enumValues != null) return _schemaTypes(schema).isEmpty;
     return schema.items != null &&
         (schema.properties == null || schema.properties!.isEmpty) &&
         schema.additionalProperties == null;
@@ -460,10 +460,10 @@ class ModelImporter._(
   /// Returns true if the type string represents a primitive type.
   bool _isPrimitiveType(String? type, Schema schema) {
     return switch (type) {
-      'string' when schema.enumerated != null => false,
+      'string' when schema.enumValues != null => false,
       'string' => true,
       'number' => true,
-      'integer' when schema.enumerated != null => false,
+      'integer' when schema.enumValues != null => false,
       'integer' => true,
       'boolean' => true,
       _ => false,
@@ -865,7 +865,7 @@ class ModelImporter._(
           schema.isNullable ?? (schema.type.isEmpty || schema.hasNullType);
       if (!allowsNullType ||
           schema.isBooleanSchema == false ||
-          schema.enumerated?.contains(null) == false) {
+          schema.enumValues?.contains(null) == false) {
         return false;
       }
       if (schema.not != null) return null;
@@ -937,6 +937,7 @@ class ModelImporter._(
           discriminatorValue: _getDiscriminatorValue(
             discriminator: effectiveDiscriminator,
             innerSchema: oneOfSchema,
+            context: modelContext,
           ),
           model: model,
         ));
@@ -986,6 +987,7 @@ class ModelImporter._(
           discriminatorValue: _getDiscriminatorValue(
             discriminator: effectiveDiscriminator,
             innerSchema: anyOfSchema,
+            context: modelContext,
           ),
           model: model,
         ));
@@ -1076,6 +1078,8 @@ class ModelImporter._(
         isReadOnly: schema.isReadOnly,
         isWriteOnly: schema.isWriteOnly,
         rawDefault: schema.rawDefault,
+        rawConst: schema.rawConst,
+        hasConst: schema.hasConst,
         example: schema.example,
         examples: schema.examples,
       );
@@ -1110,7 +1114,7 @@ class ModelImporter._(
 
   // Bare objects need maps to preserve unknown members.
   bool isOpenMapSchema(Schema schema, List<String> types) {
-    if (schema.type.isEmpty && schema.enumerated != null) return false;
+    if (schema.type.isEmpty && schema.enumValues != null) return false;
     if (schema.properties != null && schema.properties!.isNotEmpty) {
       return false;
     }
@@ -1680,9 +1684,9 @@ class ModelImporter._(
     }
 
     var model = switch (types.firstOrNull) {
-      'string' when schema.type.isEmpty && schema.enumerated != null =>
+      'string' when schema.type.isEmpty && schema.enumValues != null =>
         _parseStringEnum(name, schema, context),
-      'string' when schema.format == 'date-time' && schema.enumerated != null =>
+      'string' when schema.format == 'date-time' && schema.enumValues != null =>
         _parseStringEnum(name, schema, context),
       'string' when schema.format == 'date-time' => DateTimeModel(
         context: context,
@@ -1702,7 +1706,7 @@ class ModelImporter._(
         _resolveContentEncodedModel(schema, context),
       'string' when schema.format == 'binary' => BinaryModel(context: context),
       'string' when schema.format == 'byte' => Base64Model(context: context),
-      'string' when schema.enumerated != null => _parseStringEnum(
+      'string' when schema.enumValues != null => _parseStringEnum(
         name,
         schema,
         context,
@@ -1711,7 +1715,7 @@ class ModelImporter._(
       'number' when schema.format == 'float' || schema.format == 'double' =>
         DoubleModel(context: context),
       'number' => NumberModel(context: context),
-      'integer' when schema.enumerated != null => _parseIntegerEnum(
+      'integer' when schema.enumValues != null => _parseIntegerEnum(
         name,
         schema,
         context,
@@ -1950,6 +1954,7 @@ class ModelImporter._(
           discriminatorValue: _getDiscriminatorValue(
             discriminator: effectiveDiscriminator,
             innerSchema: oneOfSchema,
+            context: modelContext,
           ),
           model: member,
         ));
@@ -2025,6 +2030,7 @@ class ModelImporter._(
           discriminatorValue: _getDiscriminatorValue(
             discriminator: effectiveDiscriminator,
             innerSchema: anyOfSchema,
+            context: modelContext,
           ),
           model: member,
         ));
@@ -2067,21 +2073,51 @@ class ModelImporter._(
   String? _getDiscriminatorValue({
     required parse.Discriminator? discriminator,
     required Schema innerSchema,
+    required Context context,
   }) {
-    if (innerSchema.ref != null && discriminator?.propertyName != null) {
-      final ref = innerSchema.ref!;
-      final pointer = LocalJsonPointer.parse(ref);
+    final propertyName = discriminator?.propertyName;
+    if (propertyName == null) return null;
+    final ref = innerSchema.ref;
+    final pointer = ref == null ? null : LocalJsonPointer.parse(ref);
+    if (pointer != null) {
       final discriminatorEntry = discriminator?.mapping?.entries
           .firstWhereOrNull(
             (entry) => _discriminatorTarget(entry.value) == pointer.reference,
           );
       if (discriminatorEntry != null) return discriminatorEntry.key;
-      final implicitValue = pointer.tokens.lastOrNull;
-      // Explicit mappings take precedence over implicit schema-name lookup.
-      if (discriminator?.mapping?.containsKey(implicitValue) ?? false) {
-        return null;
-      }
-      return implicitValue;
+    }
+    final implicitValue =
+        _constDiscriminatorValue(innerSchema, propertyName, <Schema>{}) ??
+        pointer?.tokens.lastOrNull;
+    // Explicit mappings take precedence over implicit values.
+    if (discriminator?.mapping?.containsKey(implicitValue) ?? false) {
+      log.warning(
+        'Discriminator value $implicitValue of ${ref ?? 'an inline member'} '
+        'in $context is already an explicit $propertyName mapping key for '
+        'another member. The member gets no discriminator value.',
+      );
+      return null;
+    }
+    return implicitValue;
+  }
+
+  String? _constDiscriminatorValue(
+    Schema schema,
+    String propertyName,
+    Set<Schema> visited,
+  ) {
+    final resolved = resolveSchemaReference(schema);
+    if (resolved == null || !visited.add(_canonicalSchema(resolved))) {
+      return null;
+    }
+    final property = resolved.properties?[propertyName];
+    final constValue = property == null
+        ? null
+        : resolveSchemaReference(property)?.rawConst;
+    if (constValue is String) return constValue;
+    for (final member in resolved.allOf ?? const <Schema>[]) {
+      final value = _constDiscriminatorValue(member, propertyName, visited);
+      if (value != null) return value;
     }
     return null;
   }
@@ -2231,7 +2267,7 @@ class ModelImporter._(
     return schema.ref == null &&
         schema.type.isEmpty &&
         schema.format == null &&
-        schema.enumerated == null &&
+        schema.enumValues == null &&
         schema.allOf == null &&
         schema.anyOf == null &&
         schema.oneOf == null &&
@@ -2340,7 +2376,7 @@ class ModelImporter._(
     Context context, {
     required T emptyFallbackValue,
   }) {
-    final values = schema.enumerated!;
+    final values = schema.enumValues!;
     final xDartEnum = schema.xDartEnum;
     log.fine('Parsing enum $name<$T> for $context with values $values');
     final location = switch (name) {

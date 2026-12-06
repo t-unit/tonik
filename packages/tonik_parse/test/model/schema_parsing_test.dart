@@ -2,6 +2,17 @@ import 'package:test/test.dart';
 import 'package:tonik_parse/src/model/schema.dart';
 
 void main() {
+  group('Schema const parsing', () {
+    test('distinguishes an explicit null const from an absent const', () {
+      final nullConst = Schema.fromJson({'const': null});
+      final absentConst = Schema.fromJson({'type': 'string'});
+
+      expect(nullConst.hasConst, isTrue);
+      expect(nullConst.rawConst, isNull);
+      expect(absentConst.hasConst, isFalse);
+    });
+  });
+
   group('Schema contentEncoding parsing', () {
     test('parses contentEncoding field from JSON', () {
       final json = {'type': 'string', 'contentEncoding': 'base64'};
