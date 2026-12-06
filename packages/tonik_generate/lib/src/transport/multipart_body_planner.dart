@@ -5,7 +5,9 @@ import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/transport/multipart_header_plan.dart';
 import 'package:tonik_generate/src/transport/operation_request_plan.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
+import 'package:tonik_generate/src/util/content_value_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
+import 'package:tonik_generate/src/util/inline_helper_context.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
 import 'package:tonik_generate/src/util/text_encoding_expression.dart';
 import 'package:tonik_generate/src/util/to_json_value_expression_generator.dart';
@@ -854,6 +856,12 @@ class const MultipartBodyPlanner({
             .statement,
       ),
     );
+    final names =
+        nameManager ??
+        NameManager(
+          generator: NameGenerator(),
+          stableModelSorter: StableModelSorter(),
+        );
     for (final entry in headers ?? <MapEntry<String, ResponseHeader>>[]) {
       final header = entry.value.resolve();
       final parameter = parameters.firstWhere(
@@ -864,14 +872,28 @@ class const MultipartBodyPlanner({
       final parameterValue = nullable && header.isRequired
           ? refer(parameter.name).nullChecked
           : refer(parameter.name);
-      final serialized = buildSimpleValueExpression(
-        parameterValue,
-        header.model,
-        explode: header.explode,
-        allowEmpty: true,
-        literal: true,
-      );
-      final assignment =
+      final serialized = switch (header.content) {
+        final content? => buildContentHeaderValueExpression(
+          parameterValue,
+          header.model,
+          content,
+          nameManager: names,
+          package: package ?? '',
+          helperContext: InlineHelperContext(nameManager: names),
+          contextClass: null,
+          contextProperty: entry.key,
+          receiverIsPromotedNonNull: nullable || !header.isRequired,
+          useImmutableCollections: useImmutableCollections,
+        ),
+        null => buildSimpleValueExpression(
+          parameterValue,
+          header.model,
+          explode: header.explode,
+          allowEmpty: true,
+          literal: true,
+        ),
+      };
+      final headerStatement =
           base64 && entry.key.toLowerCase() == 'content-transfer-encoding'
           ? Block.of([
               const Code('if ('),
@@ -891,10 +913,18 @@ class const MultipartBodyPlanner({
                 .index(specLiteralString(entry.key))
                 .assign(
                   _dio
-                      ? literalList([serialized.expression])
+                      ? literalList([serialized.unsafeRawBody])
                       : serialized.unsafeRawBody,
                 )
                 .statement;
+      final assignment = serialized.inlineFunctions.isEmpty
+          ? headerStatement
+          : Block.of([
+              const Code('{'),
+              ...spliceInlineHelpers(serialized.inlineFunctions),
+              headerStatement,
+              const Code('}'),
+            ]);
       emissions.add(
         MultipartCode(
           header.isRequired

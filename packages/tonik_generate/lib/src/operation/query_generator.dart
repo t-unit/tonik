@@ -4,7 +4,7 @@ import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
-import 'package:tonik_generate/src/util/content_uri_value_expression.dart';
+import 'package:tonik_generate/src/util/content_value_expression.dart';
 import 'package:tonik_generate/src/util/form_entries_expression_builder.dart';
 import 'package:tonik_generate/src/util/inline_helper_context.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
@@ -63,12 +63,11 @@ class const QueryGenerator({
       );
 
       final content = resolvedParam.content;
-      // JSON content has a literal for null, so a required nullable value is
-      // sent rather than dropped.
-      final guardNull =
-          !resolvedParam.isRequired ||
-          (content?.contentType != ContentType.json &&
-              isNullableParameterType(resolvedParam.model));
+      final guardNull = contentParameterGuardsNull(
+        isRequired: resolvedParam.isRequired,
+        model: resolvedParam.model,
+        content: content,
+      );
 
       final List<Code> encodingCode;
       if (content == null) {

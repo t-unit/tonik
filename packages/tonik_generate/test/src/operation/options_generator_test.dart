@@ -5277,4 +5277,110 @@ void main() {
       );
     });
   });
+
+  group('content header generation', () {
+    RequestHeaderObject contentHeader({
+      required String rawName,
+      required Model model,
+      required ContentSerialization content,
+    }) => RequestHeaderObject(
+      name: rawName,
+      rawName: rawName,
+      description: null,
+      isRequired: true,
+      isDeprecated: false,
+      allowEmptyValue: false,
+      explode: false,
+      model: model,
+      encoding: HeaderParameterEncoding.simple,
+      context: context,
+      examples: const [],
+      defaultValue: null,
+      nameOverride: null,
+      content: content,
+    );
+
+    test('assigns json content as ASCII-safe JSON and text content raw', () {
+      final filter = contentHeader(
+        rawName: 'X-Filter',
+        model: ClassModel(
+          isDeprecated: false,
+          context: context,
+          properties: const [],
+          examples: const [],
+          name: 'Filter',
+          nameOverride: null,
+          description: null,
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        content: (
+          contentType: ContentType.json,
+          rawContentType: 'application/json',
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+      final note = contentHeader(
+        rawName: 'X-Note',
+        model: StringModel(context: context),
+        content: (
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+      final operation = Operation(
+        operationId: 'search',
+        context: context,
+        tags: const {},
+        isDeprecated: false,
+        path: '/search',
+        method: HttpMethod.get,
+        headers: {filter, note},
+        queryParameters: const {},
+        pathParameters: const {},
+        cookieParameters: const {},
+        responses: const {},
+        securitySchemes: const {},
+        nameOverride: null,
+        summary: null,
+        description: null,
+        requestBody: null,
+      );
+
+      final method = generator.generateOptionsMethod(operation, [
+        (normalizedName: 'xFilter', parameter: filter),
+        (normalizedName: 'xNote', parameter: note),
+      ], []);
+      final clazz = Class(
+        (b) => b
+          ..name = 'Temp'
+          ..methods.add(method),
+      );
+      final library = Library((b) => b..body.add(clazz));
+
+      const expected = r'''
+        class Temp {
+          Options _options({required Filter xFilter, required String xNote}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            _$headers[r'X-Filter'] = encodeJsonHeaderValue(xFilter.toJson());
+            _$headers[r'X-Note'] = xNote;
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(format(library.accept(emitter).toString())),
+        collapseWhitespace(format(expected)),
+      );
+    });
+  });
 }

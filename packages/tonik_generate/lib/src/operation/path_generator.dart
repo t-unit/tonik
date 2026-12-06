@@ -3,7 +3,7 @@ import 'package:collection/collection.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
-import 'package:tonik_generate/src/util/content_uri_value_expression.dart';
+import 'package:tonik_generate/src/util/content_value_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
 import 'package:tonik_generate/src/util/inline_helper_context.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
@@ -167,11 +167,14 @@ class const PathGenerator({
           useImmutableCollections: useImmutableCollections,
         );
         inlineHelpers.addAll(value.inlineFunctions);
-        // JSON has a literal for null; text does not.
         currentConcatParts.add(
-          content.contentType == ContentType.json
-              ? value.unsafeRawBody
-              : orEmptyWhenNull(value.unsafeRawBody, ''),
+          contentParameterGuardsNull(
+                isRequired: true,
+                model: param.parameter.model,
+                content: content,
+              )
+              ? orEmptyWhenNull(value.unsafeRawBody, '')
+              : value.unsafeRawBody,
         );
         continue;
       }

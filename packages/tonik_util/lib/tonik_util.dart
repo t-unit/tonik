@@ -22,6 +22,7 @@ export 'src/encoding/encoding_exception.dart';
 export 'src/encoding/enum_encodable.dart';
 export 'src/encoding/form_encoder_extensions.dart';
 export 'src/encoding/form_field_encoding.dart';
+export 'src/encoding/json_header_value_encoder.dart';
 export 'src/encoding/label_encoder_extensions.dart';
 export 'src/encoding/matrix_encoder_extensions.dart';
 export 'src/encoding/merge_json_object.dart';

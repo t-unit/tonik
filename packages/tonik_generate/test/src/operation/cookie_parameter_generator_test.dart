@@ -1238,6 +1238,491 @@ void main() {
       );
     });
   });
+
+  group('Content cookie generation in options', () {
+    const jsonContent = (
+      contentType: ContentType.json,
+      rawContentType: 'application/json',
+      textEncoding: TextEncoding.utf8,
+    );
+
+    ClassModel classModel(String name) => ClassModel(
+      isDeprecated: false,
+      context: context,
+      properties: const [],
+      examples: const [],
+      name: name,
+      nameOverride: null,
+      description: null,
+      additionalPropertiesPolicy: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    AliasModel nullable(Model model) => AliasModel(
+      name: null,
+      model: model,
+      context: context,
+      isNullable: true,
+      examples: const [],
+      defaultValue: null,
+      nameOverride: null,
+      description: null,
+      isDeprecated: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    CookieParameterObject contentCookie({
+      required String rawName,
+      required Model model,
+      required ContentSerialization? content,
+      bool isRequired = true,
+    }) => CookieParameterObject(
+      name: rawName,
+      rawName: rawName,
+      description: null,
+      isRequired: isRequired,
+      isDeprecated: false,
+      explode: true,
+      model: model,
+      encoding: CookieParameterEncoding.form,
+      context: context,
+      examples: const [],
+      defaultValue: null,
+      nameOverride: null,
+      content: content,
+    );
+
+    String generate(
+      List<({String normalizedName, CookieParameterObject parameter})> cookies,
+    ) {
+      final method = optionsGenerator.generateOptionsMethod(
+        Operation(
+          operationId: 'testOp',
+          context: context,
+          tags: const {},
+          isDeprecated: false,
+          path: '/test',
+          method: HttpMethod.get,
+          headers: const {},
+          queryParameters: const {},
+          pathParameters: const {},
+          cookieParameters: {for (final c in cookies) c.parameter},
+          responses: const {},
+          securitySchemes: const {},
+          nameOverride: null,
+          summary: null,
+          description: null,
+          requestBody: null,
+        ),
+        [],
+        cookies,
+      );
+      final clazz = Class(
+        (b) => b
+          ..name = 'Temp'
+          ..methods.add(method),
+      );
+      final library = Library((b) => b..body.add(clazz));
+      return format(library.accept(emitter).toString());
+    }
+
+    test('percent-encodes json content and joins it with other cookies', () {
+      final filter = contentCookie(
+        rawName: 'filter',
+        model: classModel('Filter'),
+        content: jsonContent,
+      );
+      final session = contentCookie(
+        rawName: 'session',
+        model: StringModel(context: context),
+        content: null,
+      );
+
+      const expected = r'''
+        class Temp {
+          Options _options({required Filter filter, required String session}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            _$cookieParts.add(
+              r'filter=' +
+                  jsonEncode(
+                    filter.toJson(),
+                  ).uriEncode(allowEmpty: true, textEncoding: utf8),
+            );
+            _$cookieParts.addAll(
+              session
+                  .toForm(
+                    r'session',
+                    explode: true,
+                    allowEmpty: true,
+                    textEncoding: utf8,
+                  )
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}'),
+            );
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(
+          generate([
+            (normalizedName: 'filter', parameter: filter),
+            (normalizedName: 'session', parameter: session),
+          ]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('percent-encodes text content with its declared charset', () {
+      final note = contentCookie(
+        rawName: 'note',
+        model: StringModel(context: context),
+        content: (
+          contentType: ContentType.text,
+          rawContentType: 'text/plain; charset=iso-8859-1',
+          textEncoding: TextEncoding.latin1,
+        ),
+      );
+
+      const expected = r'''
+        class Temp {
+          Options _options({required String note}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            _$cookieParts.add(
+              r'note=' + note.uriEncode(allowEmpty: true, textEncoding: latin1),
+            );
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(
+          generate([(normalizedName: 'note', parameter: note)]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('omits an optional json content cookie passed null', () {
+      final filter = contentCookie(
+        rawName: 'filter',
+        model: classModel('Filter'),
+        content: jsonContent,
+        isRequired: false,
+      );
+
+      const expected = r'''
+        class Temp {
+          Options _options({Filter? filter}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            if (filter != null) {
+              _$cookieParts.add(
+                r'filter=' +
+                    jsonEncode(
+                      filter.toJson(),
+                    ).uriEncode(allowEmpty: true, textEncoding: utf8),
+              );
+            }
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(
+          generate([(normalizedName: 'filter', parameter: filter)]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('sends JSON null for a required nullable json content cookie', () {
+      final filter = contentCookie(
+        rawName: 'filter',
+        model: nullable(classModel('Filter')),
+        content: jsonContent,
+      );
+
+      const expected = r'''
+        class Temp {
+          Options _options({required Filter? filter}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            _$cookieParts.add(
+              r'filter=' +
+                  jsonEncode(
+                    filter?.toJson(),
+                  ).uriEncode(allowEmpty: true, textEncoding: utf8),
+            );
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(
+          generate([(normalizedName: 'filter', parameter: filter)]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('omits a required nullable text content cookie passed null', () {
+      final note = contentCookie(
+        rawName: 'note',
+        model: nullable(StringModel(context: context)),
+        content: (
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+
+      const expected = r'''
+        class Temp {
+          Options _options({required String? note}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            if (note != null) {
+              _$cookieParts.add(
+                r'note=' + note.uriEncode(allowEmpty: true, textEncoding: utf8),
+              );
+            }
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(
+          generate([(normalizedName: 'note', parameter: note)]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('encodes json content of models the style path rejects', () {
+      final pet = classModel('Pet');
+      final choice = contentCookie(
+        rawName: 'choice',
+        model: AnyOfModel(
+          isDeprecated: false,
+          context: context,
+          models: [
+            (discriminatorValue: null, model: StringModel(context: context)),
+            (discriminatorValue: null, model: pet),
+          ],
+          name: 'Choice',
+          discriminator: null,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+          defaultValue: null,
+        ),
+        content: jsonContent,
+      );
+      final pets = contentCookie(
+        rawName: 'pets',
+        model: ListModel(
+          context: context,
+          content: pet,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        content: jsonContent,
+      );
+      final petsByName = contentCookie(
+        rawName: 'petsByName',
+        model: MapModel(
+          name: null,
+          valueModel: pet,
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          isNullable: false,
+          isValueNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        content: jsonContent,
+      );
+      final extra = contentCookie(
+        rawName: 'extra',
+        model: AnyModel(context: context),
+        content: jsonContent,
+      );
+
+      const expected = r'''
+        class Temp {
+          Options _options({
+            required Choice choice,
+            required List<Pet> pets,
+            required Map<String, Pet> petsByName,
+            required Object? extra,
+          }) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            _$cookieParts.add(
+              r'choice=' +
+                  jsonEncode(
+                    choice.toJson(),
+                  ).uriEncode(allowEmpty: true, textEncoding: utf8),
+            );
+            _$cookieParts.add(
+              r'pets=' +
+                  jsonEncode(
+                    pets.map((e) => e.toJson()).toList(),
+                  ).uriEncode(allowEmpty: true, textEncoding: utf8),
+            );
+            _$cookieParts.add(
+              r'petsByName=' +
+                  jsonEncode(
+                    petsByName.map((k, v) => MapEntry(k, v.toJson())),
+                  ).uriEncode(allowEmpty: true, textEncoding: utf8),
+            );
+            _$cookieParts.add(
+              r'extra=' +
+                  jsonEncode(
+                    encodeUnknownJson(extra, context: r'testOp.extra'),
+                  ).uriEncode(allowEmpty: true, textEncoding: utf8),
+            );
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(
+          generate([
+            (normalizedName: 'choice', parameter: choice),
+            (normalizedName: 'pets', parameter: pets),
+            (normalizedName: 'petsByName', parameter: petsByName),
+            (normalizedName: 'extra', parameter: extra),
+          ]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('uses json serialization for binary and never json content', () {
+      final data = contentCookie(
+        rawName: 'data',
+        model: BinaryModel(context: context),
+        content: jsonContent,
+      );
+      final impossible = contentCookie(
+        rawName: 'impossible',
+        model: NeverModel(context: context, isNullable: false),
+        content: jsonContent,
+      );
+
+      const expected = r'''
+        class Temp {
+          Options _options({required TonikFile data, required Never impossible}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            _$cookieParts.add(
+              r'data=' +
+                  jsonEncode(
+                    data.toBytes().decodeToString(),
+                  ).uriEncode(allowEmpty: true, textEncoding: utf8),
+            );
+            _$cookieParts.add(
+              r'impossible=' +
+                  jsonEncode(
+                    throw EncodingException(
+                      'Cannot encode NeverModel - this type does not permit any value.',
+                    ),
+                  ).uriEncode(allowEmpty: true, textEncoding: utf8),
+            );
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(
+          generate([
+            (normalizedName: 'data', parameter: data),
+            (normalizedName: 'impossible', parameter: impossible),
+          ]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+  });
 }
 
 // Helper functions to create test parameters

@@ -359,6 +359,259 @@ Object? test() {
       );
     });
 
+    group('content part headers', () {
+      const jsonContent = (
+        contentType: ContentType.json,
+        rawContentType: 'application/json',
+        textEncoding: TextEncoding.utf8,
+      );
+
+      ResponseHeaderObject contentHeader(
+        String name,
+        Model model,
+        ContentSerialization content, {
+        bool isRequired = true,
+      }) => ResponseHeaderObject(
+        name: name,
+        context: context,
+        description: null,
+        explode: true,
+        model: model,
+        isRequired: isRequired,
+        isDeprecated: false,
+        encoding: ResponseHeaderEncoding.simple,
+        examples: const [],
+        content: content,
+      );
+
+      MultipartRequestContent contentWithHeaders(
+        Map<String, ResponseHeader> headers,
+      ) => multipartContentFixture(context, [
+        multipartPartFixture(
+          name: 'value',
+          model: StringModel(context: context),
+          encoding: PartEncoding(
+            contentType: ContentType.text,
+            rawContentType: 'text/plain',
+            style: null,
+            explode: null,
+            allowReserved: null,
+            headers: headers,
+            wireContentType: null,
+            textEncoding: TextEncoding.utf8,
+          ),
+        ),
+      ]);
+
+      String emitInClass(
+        MultipartRequestContent content, {
+        TransportBackend backend = TransportBackend.http,
+      }) {
+        final plan = MultipartBodyPlanner(backend: backend)
+            .plan(content, bodyAccessor: 'body', isRequired: true);
+        final method = Method(
+          (builder) => builder
+            ..name = 'test'
+            ..returns = refer('Object?', 'dart:core')
+            ..body = Block.of(
+              backend == TransportBackend.http
+                  ? buildHttpMultipartBodyStatements(plan)
+                  : buildMultipartBodyStatements(plan).statements,
+            ),
+        );
+        final clazz = Class(
+          (b) => b
+            ..name = 'Temp'
+            ..methods.add(method),
+        );
+        final library = Library((b) => b..body.add(clazz));
+        return format(library.accept(emitter).toString());
+      }
+
+      ClassModel filterModel() => ClassModel(
+        isDeprecated: false,
+        context: context,
+        properties: const [],
+        examples: const [],
+        name: 'Filter',
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      test('HTTP sends json content as ASCII-safe JSON and text raw', () {
+        final content = contentWithHeaders({
+          'X-Filter': contentHeader('X-Filter', filterModel(), jsonContent),
+          'X-Note': contentHeader('X-Note', StringModel(context: context), (
+            contentType: ContentType.text,
+            rawContentType: 'text/plain',
+            textEncoding: TextEncoding.utf8,
+          ), isRequired: false),
+        });
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$multipartParts = <TonikMultipartPart>[];
+              final _$valueHeaders = <String, String>{};
+              _$valueHeaders[r'X-Filter'] = encodeJsonHeaderValue(
+                valueFilter.toJson(),
+              );
+              if (valueNote != null) {
+                _$valueHeaders[r'X-Note'] = valueNote;
+              }
+              for (final headerValue in _$valueHeaders.values) {
+                if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                  throw EncodingException(
+                    'Multipart header values must not contain line breaks.',
+                  );
+                }
+              }
+              _$multipartParts.add(
+                TonikMultipartPart(
+                  name: r'value',
+                  bytes: utf8.encode(body.value),
+                  contentType: r'text/plain',
+                  headers: _$valueHeaders,
+                ),
+              );
+              if (_$multipartParts.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return TonikMultipartBody(_$multipartParts);
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('Dio sends json content as ASCII-safe JSON', () {
+        final content = contentWithHeaders({
+          'X-Filter': contentHeader('X-Filter', filterModel(), jsonContent),
+        });
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$formData = FormData();
+              final _$valueHeaders = <String, List<String>>{};
+              _$valueHeaders[r'X-Filter'] = [
+                encodeJsonHeaderValue(valueFilter.toJson()),
+              ];
+              for (final headerValue in _$valueHeaders.values.expand(
+                (values) => values,
+              )) {
+                if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                  throw EncodingException(
+                    'Multipart header values must not contain line breaks.',
+                  );
+                }
+              }
+              _$formData.files.add(
+                MapEntry(
+                  (r'value').replaceAll(r'\', r'\\'),
+                  MultipartFile.fromString(
+                    body.value,
+                    contentType: DioMediaType.parse(r'text/plain'),
+                    headers: _$valueHeaders,
+                  ),
+                ),
+              );
+              if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return _$formData;
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(
+            emitInClass(content, backend: TransportBackend.dio),
+          ),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('declares a recursive encode helper beside the json content '
+          'header', () {
+        final tree = MapModel(
+          name: 'Tree',
+          valueModel: AnyModel(context: context),
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          isNullable: false,
+          isValueNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        tree.valueModel = tree;
+        final content = contentWithHeaders({
+          'X-Tree': contentHeader('X-Tree', tree, jsonContent),
+        });
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$multipartParts = <TonikMultipartPart>[];
+              final _$valueHeaders = <String, String>{};
+              {
+                late final Object? Function(Object?) _$encodeTree;
+                _$encodeTree = (Object? raw) {
+                  if (raw is! Tree) {
+                    throw EncodingException(
+                      'Cannot encode value as Tree (at \'X-Tree\'); got: '
+                      '${raw.runtimeType}',
+                    );
+                  }
+                  final v = raw;
+                  return v.map((k, v) => MapEntry(k, _$encodeTree(v)));
+                };
+                _$valueHeaders[r'X-Tree'] = encodeJsonHeaderValue(
+                  _$encodeTree(valueTree),
+                );
+              }
+              for (final headerValue in _$valueHeaders.values) {
+                if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                  throw EncodingException(
+                    'Multipart header values must not contain line breaks.',
+                  );
+                }
+              }
+              _$multipartParts.add(
+                TonikMultipartPart(
+                  name: r'value',
+                  bytes: utf8.encode(body.value),
+                  contentType: r'text/plain',
+                  headers: _$valueHeaders,
+                ),
+              );
+              if (_$multipartParts.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return TonikMultipartBody(_$multipartParts);
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+    });
+
     test('rejects a cyclic alias', () {
       final model = AliasModel(
         name: 'CyclicValue',
