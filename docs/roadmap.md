@@ -20,7 +20,6 @@
   - `prefixItems` for tuple validation
   - `dependentRequired` / `dependentSchemas`
   - `patternProperties` for regex-matched property schemas
-  - `propertyNames` for property name validation
 - Supporting the `not` keyword
 - `server` overrides in operations and paths
 
@@ -46,6 +45,7 @@
 
 **Advanced JSON Schema:**
 - `unevaluatedProperties`, `unevaluatedItems`
+- `propertyNames`
 
 **Examples:**
 - Example Object `externalValue` URL fetching - external example resolution requires network access at build time; inline `value` and `dataValue` examples are supported
