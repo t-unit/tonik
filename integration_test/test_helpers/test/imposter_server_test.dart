@@ -116,6 +116,40 @@ void main() {
   }, timeout: const Timeout(Duration(seconds: 60)));
 
   test(
+    'a private server leaves a class-data archive for later starts',
+    () async {
+      final archive = File(
+        path.join(Directory.current.parent.path, 'imposter.jsa'),
+      );
+      if (archive.existsSync()) archive.deleteSync();
+      final result = await Process.run(
+        Platform.resolvedExecutable,
+        [
+          'test',
+          path.join(
+            Directory.current.path,
+            'test',
+            'fixtures',
+            'standalone.dart',
+          ),
+          '--reporter=expanded',
+        ],
+        workingDirectory: path.join(
+          Directory.current.parent.path,
+          'simple_encoding',
+          'simple_encoding_test',
+        ),
+      );
+      expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
+      expect(archive.existsSync(), isTrue);
+    },
+    skip: Platform.isWindows
+        ? 'The JVM records the archive only on a graceful exit.'
+        : false,
+    timeout: const Timeout(Duration(seconds: 60)),
+  );
+
+  test(
     'cancelling during failed-start cleanup prevents another JVM attempt',
     () async {
       final temporary = await Directory.systemTemp.createTemp(

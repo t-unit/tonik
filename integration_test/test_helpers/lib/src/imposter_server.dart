@@ -25,6 +25,8 @@ class ImposterServer({final int? sharedPort}) {
   int _port = sharedPort ?? 0;
   Completer<void> _readyCompleter = Completer<void>();
   bool _stopRequested = false;
+  bool _ready = false;
+  ({File temporary, File archive})? _archiveRecording;
 
   int get port => _port;
 
@@ -186,8 +188,17 @@ class ImposterServer({final int? sharedPort}) {
     required List<String> jvmArgs,
     required int timeoutSec,
   }) async {
+    _ready = false;
     _port = await _findAvailablePort();
     if (_stopRequested) throw Exception('Imposter startup was cancelled.');
+
+    // shortcut: the JVM ignores an archive from another JDK or jar but it is
+    // never rebuilt; delete imposter.jsa after upgrading either.
+    final archive = File(path.join(path.dirname(imposterJar), 'imposter.jsa'));
+    final recording = archive.existsSync()
+        ? null
+        : (temporary: File('${archive.path}.$_port.tmp'), archive: archive);
+    _archiveRecording = recording;
 
     // Full upstream YAML fixtures exceed both parsers' default size limit.
     final yamlCodePointLimit =
@@ -197,6 +208,12 @@ class ImposterServer({final int? sharedPort}) {
       'java',
       [
         ...jvmArgs,
+        // Java 11 and 12 cannot record an archive and must still start.
+        '-XX:+IgnoreUnrecognizedVMOptions',
+        if (recording == null)
+          '-XX:SharedArchiveFile=${archive.path}'
+        else
+          '-XX:ArchiveClassesAtExit=${recording.temporary.path}',
         '-DmaxYamlCodePoints=$yamlCodePointLimit',
         '-jar',
         imposterJar,
@@ -239,6 +256,7 @@ class ImposterServer({final int? sharedPort}) {
         'on port $_port. Check Java/Imposter logs above for details.',
       );
     }
+    _ready = true;
   }
 
   /// Waits for the Imposter server to be fully ready.
@@ -305,14 +323,29 @@ class ImposterServer({final int? sharedPort}) {
   Future<void> _stopProcess() async {
     final process = _process;
     if (process != null) {
+      final recording = _archiveRecording;
+      var exitedCleanly = true;
       process.kill();
       try {
-        await process.exitCode.timeout(const Duration(seconds: 5));
+        // The JVM writes the archive while it exits.
+        await process.exitCode.timeout(
+          Duration(seconds: recording == null ? 5 : 30),
+        );
       } on TimeoutException {
+        exitedCleanly = false;
         process.kill(ProcessSignal.sigkill);
         await process.exitCode;
       }
       _process = null;
+      _archiveRecording = null;
+      if (recording != null && recording.temporary.existsSync()) {
+        // Only a server that came up and exited cleanly recorded every class.
+        if (_ready && exitedCleanly && !recording.archive.existsSync()) {
+          recording.temporary.renameSync(recording.archive.path);
+        } else {
+          recording.temporary.deleteSync();
+        }
+      }
     }
   }
 }
