@@ -217,6 +217,12 @@ class RequestParameterImporter({
         final Object? rawDefault;
         core.ContentSerialization? content;
         if (schema != null) {
+          if (rawContent != null) {
+            log.warning(
+              'Parameter at $context declares both schema and content; '
+              'using schema and ignoring content.',
+            );
+          }
           model = modelImporter.importSchema(schema, context);
           rawDefault = schema.rawDefault;
         } else if (rawContent!.isEmpty) {

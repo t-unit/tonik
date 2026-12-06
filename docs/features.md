@@ -347,10 +347,10 @@ A parameter or header may declare `content` with one media type instead of `sche
 - `style`, `explode` and `allowReserved` are ignored for `content` parameters.
 - A required parameter with a nullable JSON schema sends the JSON literal `null` when passed `null` (`?filter=null`, `X-Filter: null`), while the string `'null'` is sent as a JSON string (`?filter=%22null%22`). Optional parameters passed `null` are omitted.
 - Any other media type (`application/octet-stream`, `application/x-www-form-urlencoded`, `multipart/form-data`, or an unknown type) makes the parameter or header a `String` holding the already-serialized value, and Tonik logs a generation warning. The location's escaping still applies.
-- A `content` media type that is an external `$ref` uses the default type, `Object?` for JSON and `String` for text, with a generation warning. If `content` declares more than one media type, Tonik uses the first and logs a warning.
+- If a parameter or header declares both `schema` and `content`, Tonik uses `schema`, ignores `content` and logs a generation warning.
 - The behavior is the same in OpenAPI 3.0, 3.1 and 3.2 documents.
 
-See [URI Encoding](uri_encoding.md#content-parameters) for the query string details.
+See [URI Encoding](uri_encoding.md#content-parameters) for the percent-encoding details.
 
 ---
 

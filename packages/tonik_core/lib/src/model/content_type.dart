@@ -17,8 +17,7 @@ enum StreamingContentType() implements ContentTypeMapping {
   sse,
 }
 
-/// A parameter or header's `content` media type; the parser only produces
-/// json or text.
+/// Only json or text; generators treat every non-json value as text.
 typedef ContentSerialization = ({
   ContentType contentType,
   TextEncoding textEncoding,

@@ -377,6 +377,7 @@ void main() {
                   'description': 'OK',
                   'headers': {
                     'X-Note': {
+                      'schema': {'type': 'string'},
                       'content': {
                         'application/json': {
                           r'$ref': 'other.yaml#/IgnoredMedia',
@@ -425,23 +426,8 @@ void main() {
           .bodies
           .single
           .model;
-      final note =
-          api
-                  .operations
-                  .first
-                  .responses
-                  .values
-                  .single
-                  .resolved
-                  .headers['X-Note']!
-              as ResponseHeaderObject;
       expect(source, isA<StringModel>());
       expect(alias, same(source));
-      expect(note.model, isA<AnyModel>());
-      expect(note.content, (
-        contentType: ContentType.json,
-        textEncoding: TextEncoding.utf8,
-      ));
     },
   );
 }

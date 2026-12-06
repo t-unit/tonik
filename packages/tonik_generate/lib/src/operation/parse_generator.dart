@@ -932,12 +932,14 @@ class const ParseGenerator({
         }
 
         final jsonVar = '_\$${normalizedName}Json';
-        final decodeJson = refer('jsonDecode', 'dart:convert');
+        Expression decodeJson(Expression value) =>
+            refer('decodeJsonHeaderValue', 'package:tonik_util/tonik_util.dart')
+                .call([value], {'context': specLiteralString(rawHeaderName)});
         final Expression json;
         if (isRequired) {
-          json = decodeJson.call([
+          json = decodeJson(
             _requiredContentHeaderValue(headerValue, rawHeaderName),
-          ]);
+          );
         } else {
           final headerVar = '_\$${normalizedName}Header';
           contentStatements.add(
@@ -945,16 +947,9 @@ class const ParseGenerator({
           );
           json = refer(headerVar)
               .equalTo(literalNull)
-              .conditional(literalNull, decodeJson.call([refer(headerVar)]));
+              .conditional(literalNull, decodeJson(refer(headerVar)));
         }
-        // jsonDecode returns dynamic, on which the decodeJson* extension
-        // methods would not resolve.
-        contentStatements.add(
-          declareFinal(
-            jsonVar,
-            type: refer('Object?', 'dart:core'),
-          ).assign(json).statement,
-        );
+        contentStatements.add(declareFinal(jsonVar).assign(json).statement);
 
         final built = buildFromJsonValueExpression(
           jsonVar,

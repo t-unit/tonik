@@ -63,7 +63,7 @@ BuiltExpression buildContentUriValueExpression(
   );
 }
 
-/// Headers are literal, so nothing is percent-encoded.
+// Headers are literal, so nothing is percent-encoded.
 BuiltExpression buildContentHeaderValueExpression(
   Expression value,
   Model model,

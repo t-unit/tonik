@@ -11,14 +11,8 @@ import 'package:tonik_core/tonik_core.dart';
 class const ContentTypeNormalizer() {
   static final log = Logger('ContentTypeNormalizer');
 
-  /// Applies content type normalization to an API document.
-  ///
-  /// Walks through all ResponseBody and RequestContent objects and normalizes
-  /// their models based on content type.
-  ///
-  /// Returns a new document with normalized responses and request bodies.
-  /// Text-content parameter and header models are replaced in place on the
-  /// original objects.
+  /// Parameter and header models are replaced in place on the original
+  /// objects; responses and request bodies are returned as new objects.
   ApiDocument apply(ApiDocument document) {
     _normalizeParameterAndHeaderModels(document);
 
@@ -199,8 +193,8 @@ class const ContentTypeNormalizer() {
     }
   }
 
-  // Unlike a body, a parameter or header can be null, so any alias of a
-  // string, nullable or named, is kept rather than collapsed to a string.
+  // Parameter nullability lives on the model, so string aliases are kept
+  // rather than collapsed to a bare StringModel.
   Model _normalizeContentModel(
     Model model,
     ContentSerialization? content,

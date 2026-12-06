@@ -2552,6 +2552,38 @@ void main() {
         );
       });
 
+      test('replaces models of operation-only text-content parameter and '
+          'response header with StringModel', () {
+        final parameter = queryParameter(textContent);
+        final header = responseHeader(textContent);
+
+        normalizer.apply(
+          documentWithOperation(
+            context: context,
+            operationQueryParameters: {parameter},
+            operationResponses: {
+              const ExplicitResponseStatus(statusCode: 429): responseWithHeader(
+                header,
+              ),
+            },
+          ),
+        );
+
+        expect(parameter.model, isA<StringModel>());
+        expect(header.model, isA<StringModel>());
+        expect(logRecords, hasLength(2));
+        expect(
+          logRecords.first.message,
+          'Replacing IntegerModel with StringModel for ContentType.text '
+          'at components/parameters/Filter',
+        );
+        expect(
+          logRecords.last.message,
+          'Replacing IntegerModel with StringModel for ContentType.text '
+          'at components/headers/Rate',
+        );
+      });
+
       test('keeps nullable string model of text-content parameter', () {
         final model = AliasModel(
           model: StringModel(context: context),

@@ -3,6 +3,7 @@ import 'package:content_parameters_3_0_api/content_parameters_3_0_api.dart'
 import 'package:content_parameters_api/content_parameters_api.dart';
 import 'package:test/test.dart';
 import 'package:test_helpers/test_helpers.dart';
+import 'package:tonik_util/tonik_util.dart';
 
 const _reservedValue = 'a&b=c+d#e/f?g h é';
 
@@ -246,6 +247,30 @@ void main() {
         'prefs=%7B%22a%22%3A%22b%2Cc%3B%20d%22%7D',
       );
     });
+
+    test('text with delimiters and non-ASCII is percent-encoded', () async {
+      final response = await buildApi().textCookie(note: 'a;b,c é');
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.headers['cookie'], 'note=a%3Bb%2Cc%20%C3%A9');
+    });
+
+    test('required nullable json sends the json null literal', () async {
+      final response = await buildApi().nullableJsonCookie(prefs: null);
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.headers['cookie'], 'prefs=null');
+    });
+
+    test('optional json is omitted when null', () async {
+      final response = await buildApi().optionalJsonCookie();
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.headers.containsKey('cookie'), isFalse);
+    });
   });
 
   group('response header', () {
@@ -282,6 +307,21 @@ void main() {
 
       final success = requireSuccess(response);
       expect(success.value.xFilter, isNull);
+    });
+
+    test('malformed json is a decoding error naming the header', () async {
+      final response = await buildApi().malformedResponseHeader();
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.decoding);
+      expect(
+        error.error,
+        isA<ResponseDecodingException>().having(
+          (exception) => exception.message,
+          'message',
+          'Invalid JSON in response header X-Filter: Unexpected end of input',
+        ),
+      );
     });
   });
 }

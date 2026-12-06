@@ -134,6 +134,12 @@ class ResponseHeaderImporter({
         final core.Model model;
         core.ContentSerialization? contentSerialization;
         if (schema != null) {
+          if (content != null) {
+            log.warning(
+              'Header at $context declares both schema and content; '
+              'using schema and ignoring content.',
+            );
+          }
           model = modelImporter.importSchema(schema, context);
         } else if (content!.isEmpty) {
           log.warning(

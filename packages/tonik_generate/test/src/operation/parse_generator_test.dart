@@ -6212,8 +6212,8 @@ AnonymousResponse _parseResponse(Response response) {
         return format(library.accept(emitter).toString());
       }
 
-      test('decodes a required json content header with jsonDecode and '
-          'fromJson', () {
+      test('decodes a required json content header with '
+          'decodeJsonHeaderValue and fromJson', () {
         final code = generate({
           const ExplicitResponseStatus(statusCode: 204): response(
             headers: {
@@ -6232,9 +6232,10 @@ AnonymousResponse _parseResponse(Response response) {
               final _$mediaType = extractMediaType(response.headers.value('content-type'));
               switch ((response.statusCode, _$mediaType)) {
                 case (204, _):
-                  final Object? _$xFilterJson = jsonDecode(
+                  final _$xFilterJson = decodeJsonHeaderValue(
                     (response.headers[r'X-Filter']?.join(','))
                         .decodeSimpleString(context: r'X-Filter'),
+                    context: r'X-Filter',
                   );
                   return AnonymousResponse(xFilter: Filter.fromJson(_$xFilterJson));
                 default:
@@ -6283,9 +6284,10 @@ AnonymousResponse _parseResponse(Response response) {
               final _$mediaType = extractMediaType(response.headers.value('content-type'));
               switch ((response.statusCode, _$mediaType)) {
                 case (204, _):
-                  final Object? _$xFilterJson = jsonDecode(
+                  final _$xFilterJson = decodeJsonHeaderValue(
                     (response.headers[r'X-Filter']?.join(','))
                         .decodeSimpleString(context: r'X-Filter'),
+                    context: r'X-Filter',
                   );
                   return AnonymousResponse(
                     xFilter: _$xFilterJson == null ? null : Filter.fromJson(_$xFilterJson),
@@ -6325,8 +6327,9 @@ AnonymousResponse _parseResponse(Response response) {
               switch ((response.statusCode, _$mediaType)) {
                 case (204, _):
                   final _$xFilterHeader = response.headers[r'X-Filter']?.join(',');
-                  final Object? _$xFilterJson =
-                      _$xFilterHeader == null ? null : jsonDecode(_$xFilterHeader);
+                  final _$xFilterJson = _$xFilterHeader == null
+                      ? null
+                      : decodeJsonHeaderValue(_$xFilterHeader, context: r'X-Filter');
                   return AnonymousResponse(
                     xFilter: _$xFilterJson == null ? null : Filter.fromJson(_$xFilterJson),
                   );
@@ -6433,13 +6436,15 @@ AnonymousResponse _parseResponse(Response response) {
               final _$mediaType = extractMediaType(response.headers.value('content-type'));
               switch ((response.statusCode, _$mediaType)) {
                 case (204, _):
-                  final Object? _$xFiltersJson = jsonDecode(
+                  final _$xFiltersJson = decodeJsonHeaderValue(
                     (response.headers[r'X-Filters']?.join(','))
                         .decodeSimpleString(context: r'X-Filters'),
+                    context: r'X-Filters',
                   );
-                  final Object? _$xFilterMapJson = jsonDecode(
+                  final _$xFilterMapJson = decodeJsonHeaderValue(
                     (response.headers[r'X-Filter-Map']?.join(','))
                         .decodeSimpleString(context: r'X-Filter-Map'),
+                    context: r'X-Filter-Map',
                   );
                   return AnonymousResponse(
                     xFilters: _$xFiltersJson
@@ -6542,21 +6547,25 @@ AnonymousResponse _parseResponse(Response response) {
               final _$mediaType = extractMediaType(response.headers.value('content-type'));
               switch ((response.statusCode, _$mediaType)) {
                 case (204, _):
-                  final Object? _$xOneJson = jsonDecode(
+                  final _$xOneJson = decodeJsonHeaderValue(
                     (response.headers[r'X-One']?.join(','))
                         .decodeSimpleString(context: r'X-One'),
+                    context: r'X-One',
                   );
-                  final Object? _$xAnyOfJson = jsonDecode(
+                  final _$xAnyOfJson = decodeJsonHeaderValue(
                     (response.headers[r'X-Any-Of']?.join(','))
                         .decodeSimpleString(context: r'X-Any-Of'),
+                    context: r'X-Any-Of',
                   );
-                  final Object? _$xAllJson = jsonDecode(
+                  final _$xAllJson = decodeJsonHeaderValue(
                     (response.headers[r'X-All']?.join(','))
                         .decodeSimpleString(context: r'X-All'),
+                    context: r'X-All',
                   );
-                  final Object? _$xAnythingJson = jsonDecode(
+                  final _$xAnythingJson = decodeJsonHeaderValue(
                     (response.headers[r'X-Anything']?.join(','))
                         .decodeSimpleString(context: r'X-Anything'),
+                    context: r'X-Anything',
                   );
                   return AnonymousResponse(
                     xOne: Pet.fromJson(_$xOneJson),
@@ -6603,9 +6612,10 @@ AnonymousResponse _parseResponse(Response response) {
                 case (200, r'application/json'):
                   final _$json = decodeResponseJson<Object?>(response.data);
                   final _$body = User.fromJson(_$json);
-                  final Object? _$xFilterJson = jsonDecode(
+                  final _$xFilterJson = decodeJsonHeaderValue(
                     (response.headers[r'X-Filter']?.join(','))
                         .decodeSimpleString(context: r'X-Filter'),
+                    context: r'X-Filter',
                   );
                   return ContentHeaderOpResponse200(
                     body: AnonymousResponse(
@@ -6670,14 +6680,66 @@ AnonymousResponse _parseResponse(Response response) {
                       .map((e) => _$decodeTree(e))
                       .toList();
                   final _$body = _$decodeTree(_$json);
-                  final Object? _$xTreeJson = jsonDecode(
+                  final _$xTreeJson = decodeJsonHeaderValue(
                     (response.headers[r'X-Tree']?.join(','))
                         .decodeSimpleString(context: r'X-Tree'),
+                    context: r'X-Tree',
                   );
                   return AnonymousResponse(
                     body: _$body,
                     xTree: _$decodeTree(_$xTreeJson),
                   );
+                default:
+                  final _$content = response.headers.value('content-type') ?? 'not specified';
+                  final _$matched = _$mediaType ?? 'none';
+                  final _$status = response.statusCode;
+                  throw ResponseDecodingException(
+                    'Unexpected content type: ${_$content} (matched as: ${_$matched}) for status code: ${_$status}',
+                  );
+              }
+            }
+          }
+        ''';
+        expect(collapseWhitespace(code), collapseWhitespace(format(expected)));
+      });
+
+      test('declares the recursive decode helper of a json content header '
+          'in a response without body', () {
+        final tree = ListModel(
+          content: StringModel(context: context),
+          context: context,
+          examples: const [],
+          name: 'Tree',
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        tree.content = tree;
+        final code = generate({
+          const ExplicitResponseStatus(statusCode: 204): response(
+            headers: {'X-Tree': contentHeader('X-Tree', tree, jsonContent)},
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            AnonymousResponse _parseResponse(Response<List<int>> response) {
+              final _$mediaType = extractMediaType(response.headers.value('content-type'));
+              switch ((response.statusCode, _$mediaType)) {
+                case (204, _):
+                  late final Tree Function(Object?) _$decodeTree;
+                  _$decodeTree = (Object? v) => v
+                      .decodeJsonList<Object?>(context: r"Tree (at 'X-Tree')")
+                      .map((e) => _$decodeTree(e))
+                      .toList();
+                  final _$xTreeJson = decodeJsonHeaderValue(
+                    (response.headers[r'X-Tree']?.join(','))
+                        .decodeSimpleString(context: r'X-Tree'),
+                    context: r'X-Tree',
+                  );
+                  return AnonymousResponse(xTree: _$decodeTree(_$xTreeJson));
                 default:
                   final _$content = response.headers.value('content-type') ?? 'not specified';
                   final _$matched = _$mediaType ?? 'none';

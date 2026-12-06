@@ -22,6 +22,11 @@ if (context.request.path.endsWith('/response-headers')) {
         .withStatusCode(204)
         .withHeader('X-Filter', 'null')
         .skipDefaultBehaviour()
+} else if (context.request.path.endsWith('/response-headers/malformed')) {
+    respond()
+        .withStatusCode(204)
+        .withHeader('X-Filter', '{"a":')
+        .skipDefaultBehaviour()
 } else {
     respond()
         .withStatusCode(204)

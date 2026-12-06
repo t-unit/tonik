@@ -4,7 +4,6 @@ import 'package:tonik_parse/src/content_type_resolver.dart';
 import 'package:tonik_parse/src/media_type_resolver.dart';
 import 'package:tonik_parse/src/model/media_type.dart';
 import 'package:tonik_parse/src/model/reference.dart';
-import 'package:tonik_parse/src/model/schema.dart';
 import 'package:tonik_parse/src/model_importer.dart';
 
 class ContentSerializationImporter({
@@ -32,21 +31,11 @@ class ContentSerializationImporter({
       );
     }
 
-    final Schema? schema;
-    if (wrapper case Reference<MediaType>(:final ref)
-        when isExternalReference(ref)) {
-      log.warning(
-        'Content media type reference $ref at $context is external and not '
-        'supported. Using the default model for $rawContentType.',
-      );
-      schema = null;
-    } else {
-      final mediaType = mediaTypeResolver.resolve(wrapper);
-      if (wrapper is Reference<MediaType>) {
-        modelImporter.registerReferencedMediaType(mediaType);
-      }
-      schema = mediaType.schema;
+    final mediaType = mediaTypeResolver.resolve(wrapper);
+    if (wrapper is Reference<MediaType>) {
+      modelImporter.registerReferencedMediaType(mediaType);
     }
+    final schema = mediaType.schema;
 
     final core.ContentType contentType;
     final core.Model model;

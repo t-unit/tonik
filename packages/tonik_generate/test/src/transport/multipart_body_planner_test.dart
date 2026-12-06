@@ -384,11 +384,13 @@ Object? test() {
       );
 
       MultipartRequestContent contentWithHeaders(
-        Map<String, ResponseHeader> headers,
-      ) => multipartContentFixture(context, [
+        Map<String, ResponseHeader> headers, {
+        bool isPartRequired = true,
+      }) => multipartContentFixture(context, [
         multipartPartFixture(
           name: 'value',
           model: StringModel(context: context),
+          isRequired: isPartRequired,
           encoding: PartEncoding(
             contentType: ContentType.text,
             rawContentType: 'text/plain',
@@ -440,6 +442,162 @@ Object? test() {
         isReadOnly: false,
         isWriteOnly: false,
       );
+
+      AliasModel nullable(String name, Model model) => AliasModel(
+        name: name,
+        model: model,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+        description: null,
+        isDeprecated: false,
+        isNullable: true,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      test('guards a required text content header with a nullable string '
+          'model against null', () {
+        final content = contentWithHeaders({
+          'X-Note': contentHeader(
+            'X-Note',
+            nullable('NullableNote', StringModel(context: context)),
+            (contentType: ContentType.text, textEncoding: TextEncoding.utf8),
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$multipartParts = <TonikMultipartPart>[];
+              final _$valueHeaders = <String, String>{};
+              if (valueNote != null) {
+                _$valueHeaders[r'X-Note'] = valueNote;
+              }
+              for (final headerValue in _$valueHeaders.values) {
+                if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                  throw EncodingException(
+                    'Multipart header values must not contain line breaks.',
+                  );
+                }
+              }
+              _$multipartParts.add(
+                TonikMultipartPart(
+                  name: r'value',
+                  bytes: utf8.encode(body.value),
+                  contentType: r'text/plain',
+                  headers: _$valueHeaders,
+                ),
+              );
+              if (_$multipartParts.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return TonikMultipartBody(_$multipartParts);
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('null-checks a required json content header of an optional '
+          'part', () {
+        final content = contentWithHeaders({
+          'X-Filter': contentHeader('X-Filter', filterModel(), jsonContent),
+        }, isPartRequired: false);
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$multipartParts = <TonikMultipartPart>[];
+              if (body.value != null) {
+                final _$valueHeaders = <String, String>{};
+                _$valueHeaders[r'X-Filter'] = encodeJsonHeaderValue(
+                  valueFilter!.toJson(),
+                );
+                for (final headerValue in _$valueHeaders.values) {
+                  if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                    throw EncodingException(
+                      'Multipart header values must not contain line breaks.',
+                    );
+                  }
+                }
+                _$multipartParts.add(
+                  TonikMultipartPart(
+                    name: r'value',
+                    bytes: utf8.encode(body.value!),
+                    contentType: r'text/plain',
+                    headers: _$valueHeaders,
+                  ),
+                );
+              }
+              if (_$multipartParts.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return TonikMultipartBody(_$multipartParts);
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('sends json null for a required json content header with a '
+          'nullable model', () {
+        final content = contentWithHeaders({
+          'X-Filter': contentHeader(
+            'X-Filter',
+            nullable('NullableFilter', filterModel()),
+            jsonContent,
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$multipartParts = <TonikMultipartPart>[];
+              final _$valueHeaders = <String, String>{};
+              _$valueHeaders[r'X-Filter'] = encodeJsonHeaderValue(
+                valueFilter?.toJson(),
+              );
+              for (final headerValue in _$valueHeaders.values) {
+                if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                  throw EncodingException(
+                    'Multipart header values must not contain line breaks.',
+                  );
+                }
+              }
+              _$multipartParts.add(
+                TonikMultipartPart(
+                  name: r'value',
+                  bytes: utf8.encode(body.value),
+                  contentType: r'text/plain',
+                  headers: _$valueHeaders,
+                ),
+              );
+              if (_$multipartParts.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return TonikMultipartBody(_$multipartParts);
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
 
       test('HTTP sends json content as ASCII-safe JSON and text raw', () {
         final content = contentWithHeaders({

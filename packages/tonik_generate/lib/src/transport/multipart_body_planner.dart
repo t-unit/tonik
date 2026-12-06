@@ -869,7 +869,12 @@ class const MultipartBodyPlanner({
             parameter.normalizedPropertyName == normalizedName &&
             parameter.rawHeaderName == entry.key,
       );
-      final parameterValue = nullable && header.isRequired
+      final guardNull = contentParameterGuardsNull(
+        isRequired: header.isRequired,
+        model: header.model,
+        content: header.content,
+      );
+      final parameterValue = nullable && !guardNull
           ? refer(parameter.name).nullChecked
           : refer(parameter.name);
       final serialized = switch (header.content) {
@@ -882,7 +887,7 @@ class const MultipartBodyPlanner({
           helperContext: InlineHelperContext(nameManager: names),
           contextClass: null,
           contextProperty: entry.key,
-          receiverIsPromotedNonNull: nullable || !header.isRequired,
+          receiverIsPromotedNonNull: nullable || guardNull,
           useImmutableCollections: useImmutableCollections,
         ),
         null => buildSimpleValueExpression(
@@ -927,13 +932,13 @@ class const MultipartBodyPlanner({
             ]);
       emissions.add(
         MultipartCode(
-          header.isRequired
-              ? assignment
-              : Block.of([
+          guardNull
+              ? Block.of([
                   Code('if (${parameter.name} != null) {'),
                   assignment,
                   const Code('}'),
-                ]),
+                ])
+              : assignment,
         ),
       );
     }

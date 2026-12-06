@@ -262,6 +262,55 @@ paths:
         '204':
           description: No content
 
+  /cookies/text:
+    get:
+      operationId: textCookie
+      tags: [content]
+      parameters:
+        - name: note
+          in: cookie
+          required: true
+          content:
+            text/plain:
+              schema:
+                type: string
+      responses:
+        '204':
+          description: No content
+
+  /cookies/nullable:
+    get:
+      operationId: nullableJsonCookie
+      tags: [content]
+      parameters:
+        - name: prefs
+          in: cookie
+          required: true
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/Filter'
+                  - type: 'null'
+      responses:
+        '204':
+          description: No content
+
+  /cookies/optional:
+    get:
+      operationId: optionalJsonCookie
+      tags: [content]
+      parameters:
+        - name: prefs
+          in: cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filter'
+      responses:
+        '204':
+          description: No content
+
   /response-headers:
     get:
       operationId: responseHeaders
@@ -320,6 +369,21 @@ paths:
                     oneOf:
                       - $ref: '#/components/schemas/Filter'
                       - type: 'null'
+
+  /response-headers/malformed:
+    get:
+      operationId: malformedResponseHeader
+      tags: [content]
+      responses:
+        '204':
+          description: Required json header with malformed JSON
+          headers:
+            X-Filter:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    $ref: '#/components/schemas/Filter'
 
 components:
   headers:

@@ -174,6 +174,8 @@ await api.postUpload(
 
 Parameter names follow the pattern `{fieldName}{HeaderName}` in camelCase.
 
+Part headers declared with `content` instead of `schema` are serialized like request headers; see [Content-Based Parameters and Headers](features.md#content-based-parameters-and-headers).
+
 ---
 
 ## Custom Content Types

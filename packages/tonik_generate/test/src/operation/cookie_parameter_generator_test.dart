@@ -1295,8 +1295,11 @@ void main() {
     );
 
     String generate(
-      List<({String normalizedName, CookieParameterObject parameter})> cookies,
-    ) {
+      List<({String normalizedName, CookieParameterObject parameter})>
+      cookies, {
+      List<({String normalizedName, RequestHeaderObject parameter})> headers =
+          const [],
+    }) {
       final method = optionsGenerator.generateOptionsMethod(
         Operation(
           operationId: 'testOp',
@@ -1305,7 +1308,7 @@ void main() {
           isDeprecated: false,
           path: '/test',
           method: HttpMethod.get,
-          headers: const {},
+          headers: {for (final h in headers) h.parameter},
           queryParameters: const {},
           pathParameters: const {},
           cookieParameters: {for (final c in cookies) c.parameter},
@@ -1316,7 +1319,7 @@ void main() {
           description: null,
           requestBody: null,
         ),
-        [],
+        headers,
         cookies,
       );
       final clazz = Class(
@@ -1660,6 +1663,89 @@ void main() {
             (normalizedName: 'petsByName', parameter: petsByName),
             (normalizedName: 'extra', parameter: extra),
           ]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('declares a recursive encode helper shared by a json content header '
+        'and cookie once', () {
+      final tree = MapModel(
+        name: 'Tree',
+        valueModel: AnyModel(context: context),
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isValueNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      tree.valueModel = tree;
+      final treeCookie = contentCookie(
+        rawName: 'tree',
+        model: tree,
+        content: jsonContent,
+      );
+      final treeHeader = RequestHeaderObject(
+        name: 'X-Tree',
+        rawName: 'X-Tree',
+        description: null,
+        encoding: HeaderParameterEncoding.simple,
+        explode: false,
+        model: tree,
+        isRequired: true,
+        isDeprecated: false,
+        allowEmptyValue: false,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+        content: jsonContent,
+      );
+
+      const expected = r'''
+        class Temp {
+          Options _options({required Tree xTree, required Tree tree}) {
+            late final Object? Function(Object?) _$encodeTree;
+            _$encodeTree = (Object? raw) {
+              if (raw is! Tree) {
+                throw EncodingException(
+                  'Cannot encode value as Tree (at \'testOp.X-Tree\'); got: '
+                  '${raw.runtimeType}',
+                );
+              }
+              final v = raw;
+              return v.map((k, v) => MapEntry(k, _$encodeTree(v)));
+            };
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            _$headers[r'X-Tree'] = encodeJsonHeaderValue(_$encodeTree(xTree));
+            final _$cookieParts = <String>[];
+            _$cookieParts.add(
+              r'tree=' +
+                  jsonEncode(
+                    _$encodeTree(tree),
+                  ).uriEncode(allowEmpty: true, textEncoding: utf8),
+            );
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(
+          generate(
+            [(normalizedName: 'tree', parameter: treeCookie)],
+            headers: [(normalizedName: 'xTree', parameter: treeHeader)],
+          ),
         ),
         collapseWhitespace(format(expected)),
       );

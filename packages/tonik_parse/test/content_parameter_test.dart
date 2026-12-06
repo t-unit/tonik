@@ -459,6 +459,49 @@ void main() {
     final parameter = _single<QueryParameterObject>(api.queryParameters);
     expect(parameter.content, isNull);
     expect(parameter.model, isA<IntegerModel>());
+    expect(
+      warnings.single.message,
+      'Parameter at components/parameters/Value declares both schema and '
+      'content; using schema and ignoring content.',
+    );
+  });
+
+  test('prefers schema over content for response header with a warning', () {
+    final api = _import(
+      headers: {
+        'Note': {
+          'schema': {'type': 'integer'},
+          'content': _pointContent,
+        },
+      },
+    );
+
+    final header = _single<ResponseHeaderObject>(api.responseHeaders);
+    expect(header.content, isNull);
+    expect(header.model, isA<IntegerModel>());
+    expect(
+      warnings.single.message,
+      'Header at components/headers/Note declares both schema and content; '
+      'using schema and ignoring content.',
+    );
+  });
+
+  test('imports json content query parameter with invalid matrix style', () {
+    final api = _import(
+      parameters: {
+        'Coordinates': {
+          'name': 'coordinates',
+          'in': 'query',
+          'style': 'matrix',
+          'content': _pointContent,
+        },
+      },
+    );
+
+    final parameter = _single<QueryParameterObject>(api.queryParameters);
+    expect(parameter.content, _jsonContent);
+    expect((parameter.model as ClassModel).name, 'Point');
+    expect(parameter.encoding, QueryParameterEncoding.form);
   });
 
   test('imports parameter with empty content as string model', () {
@@ -565,30 +608,6 @@ void main() {
       warnings.single.message,
       'Header at components/requestBodies/Upload/encoding/file/X-Meta has no '
       'schema and empty content, using string model.',
-    );
-  });
-
-  test('imports external content media type reference as default model', () {
-    final api = _import(
-      parameters: {
-        'Coordinates': {
-          'name': 'coordinates',
-          'in': 'query',
-          'content': {
-            'application/json': {r'$ref': 'other.yaml#/PointJson'},
-          },
-        },
-      },
-    );
-
-    final parameter = _single<QueryParameterObject>(api.queryParameters);
-    expect(parameter.content, _jsonContent);
-    expect(parameter.model, isA<AnyModel>());
-    expect(
-      warnings.single.message,
-      'Content media type reference other.yaml#/PointJson at '
-      'components/parameters/Coordinates is external and not supported. '
-      'Using the default model for application/json.',
     );
   });
 
