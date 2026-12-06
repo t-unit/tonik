@@ -1035,9 +1035,6 @@ class Value {
         'toForm',
         'toLabel',
         'toMatrix',
-        'toDeepObject',
-        'toPipeDelimited',
-        'toSpaceDelimited',
         'uriEncode',
         'toJson',
       ]);
@@ -1085,9 +1082,6 @@ class Value {
         'toForm',
         'toLabel',
         'toMatrix',
-        'toDeepObject',
-        'toPipeDelimited',
-        'toSpaceDelimited',
         'uriEncode',
         'toJson',
       ]);
@@ -1819,7 +1813,6 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { retur
       'toForm',
       'toLabel',
       'toMatrix',
-      'toDeepObject',
       'toJson',
     ];
 

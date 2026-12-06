@@ -239,27 +239,6 @@ void main() {
     });
   });
 
-  group('schema-level readOnly toDeepObject', () {
-    test('toDeepObject threads allowReserved into the read-only '
-        'parameterProperties stub', () {
-      final model = buildSchemaReadOnlyModel(context);
-      final specs = generator.generateClasses(model);
-      final baseClass = specs.whereType<Class>().firstWhere(
-        (c) => c.name == 'ServerEvent',
-      );
-      final classCode = format(baseClass.accept(emitter).toString());
-
-      const expectedMethod = '''
-List<ParameterEntry> toDeepObject( String paramName, { required bool explode, required bool allowEmpty, bool allowReserved = false, }) { return parameterProperties(allowEmpty: allowEmpty).toDeepObject( paramName, explode: explode, allowEmpty: allowEmpty, allowReserved: allowReserved, ); }
-''';
-
-      expect(
-        collapseWhitespace(classCode),
-        contains(collapseWhitespace(expectedMethod)),
-      );
-    });
-  });
-
   group('schema-level readOnly uriEncode', () {
     test('uriEncode throws EncodingException when model is readOnly', () {
       final model = buildSchemaReadOnlyModel(context);

@@ -176,48 +176,6 @@ Method buildReadOnlyToPipeDelimitedMethod(Code exceptionBody) =>
 Method buildReadOnlyToSpaceDelimitedMethod(Code exceptionBody) =>
     _buildReadOnlyToDelimitedMethod('toSpaceDelimited', exceptionBody);
 
-/// Builds a delimited method ([methodName]) delegating to
-/// `parameterProperties`.
-Method _buildToDelimitedMethod(String methodName) {
-  return Method(
-    (b) => b
-      ..annotations.add(refer('override', 'dart:core'))
-      ..name = methodName
-      ..returns = buildParameterEntryListType()
-      ..requiredParameters.add(
-        Parameter(
-          (b) => b
-            ..name = 'paramName'
-            ..type = refer('String', 'dart:core'),
-        ),
-      )
-      ..optionalParameters.addAll(buildDelimitedEncodingParameters())
-      ..body = Block.of([
-        refer('parameterProperties')
-            .call([], {'allowEmpty': refer('allowEmpty')})
-            .property(methodName)
-            .call(
-              [refer('paramName')],
-              {
-                'allowEmpty': refer('allowEmpty'),
-                'allowReserved': refer('allowReserved'),
-              },
-            )
-            .returned
-            .statement,
-      ]),
-  );
-}
-
-/// Builds the `toPipeDelimited` method that delegates to `parameterProperties`.
-Method buildToPipeDelimitedMethod() =>
-    _buildToDelimitedMethod('toPipeDelimited');
-
-/// Builds the `toSpaceDelimited` method that delegates to
-/// `parameterProperties`.
-Method buildToSpaceDelimitedMethod() =>
-    _buildToDelimitedMethod('toSpaceDelimited');
-
 /// Builds a write-only `fromJson` factory constructor that throws.
 Constructor buildWriteOnlyFromJsonConstructor(String className) {
   return Constructor(
@@ -283,45 +241,5 @@ Constructor buildWriteOnlyFromFormConstructor(String className) {
         '$className is write-only and cannot be decoded.',
         raw: true,
       ).code,
-  );
-}
-
-/// Builds the `toDeepObject` method that delegates to `parameterProperties`.
-Method buildToDeepObjectMethod() {
-  return Method(
-    (b) => b
-      ..annotations.add(refer('override', 'dart:core'))
-      ..name = 'toDeepObject'
-      ..returns = TypeReference(
-        (b) => b
-          ..symbol = 'List'
-          ..url = 'dart:core'
-          ..types.add(
-            refer('ParameterEntry', 'package:tonik_util/tonik_util.dart'),
-          ),
-      )
-      ..requiredParameters.add(
-        Parameter(
-          (b) => b
-            ..name = 'paramName'
-            ..type = refer('String', 'dart:core'),
-        ),
-      )
-      ..optionalParameters.addAll(buildDeepObjectEncodingParameters())
-      ..body = Block.of([
-        refer('parameterProperties')
-            .call([], {'allowEmpty': refer('allowEmpty')})
-            .property('toDeepObject')
-            .call(
-              [refer('paramName')],
-              {
-                'explode': refer('explode'),
-                'allowEmpty': refer('allowEmpty'),
-                'allowReserved': refer('allowReserved'),
-              },
-            )
-            .returned
-            .statement,
-      ]),
   );
 }

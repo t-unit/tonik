@@ -224,18 +224,11 @@ class const AllOfGenerator({
             buildReadOnlyToMatrixMethod(encodingExceptionBody)
           else
             _buildToMatrixMethod(actualClassName, semanticProperties, model),
-          if (model.isReadOnly)
-            buildReadOnlyToDeepObjectMethod(encodingExceptionBody)
-          else
-            buildToDeepObjectMethod(),
-          if (model.isReadOnly)
-            buildReadOnlyToPipeDelimitedMethod(encodingExceptionBody)
-          else
-            buildToPipeDelimitedMethod(),
-          if (model.isReadOnly)
-            buildReadOnlyToSpaceDelimitedMethod(encodingExceptionBody)
-          else
-            buildToSpaceDelimitedMethod(),
+          if (model.isReadOnly) ...[
+            buildReadOnlyToDeepObjectMethod(encodingExceptionBody),
+            buildReadOnlyToPipeDelimitedMethod(encodingExceptionBody),
+            buildReadOnlyToSpaceDelimitedMethod(encodingExceptionBody),
+          ],
           if (model.isReadOnly)
             buildReadOnlyUriEncodeMethod(encodingExceptionBody)
           else
