@@ -5,12 +5,14 @@
 Use `set_version.sh` to update all package versions, inter-dependencies, and create git commit/tags. Then push changes and use `publish.sh` to publish to pub.dev:
 
 ```bash
-./scripts/set_version.sh 0.0.9
+./scripts/set_version.sh 0.12.0
 git push origin main && git push origin --tags
 ./scripts/publish.sh
 ```
 
-Both scripts include safety checks, run tests, and prompt for confirmation before making changes. The `set_version.sh` script uses melos to handle versioning and automatically updates the root workspace dependencies. The `publish.sh` script runs a dry-run first and publishes packages in dependency order.
+`set_version.sh` runs the tests, bumps versions with melos, regenerates the integration clients, and tags the release. Add `--dry-run` to see what it would do without committing or tagging.
+
+`publish.sh` warns about uncommitted changes or a branch other than `main`, runs a publish dry-run, and asks before publishing the packages in dependency order.
 
 ## Package Dependency Chain
 
