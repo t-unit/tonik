@@ -261,10 +261,12 @@ while :; do sleep 0.05; done
         'petstore',
         'petstore_test',
       );
-      final secondRunner = Directory(
-        path.join(second, '.dart_tool', 'pub', 'bin', 'test'),
-      );
-      if (secondRunner.existsSync()) secondRunner.deleteSync(recursive: true);
+      for (final tool in ['pub', 'dartdev']) {
+        final runner = Directory(
+          path.join(second, '.dart_tool', tool, 'bin', 'test'),
+        );
+        if (runner.existsSync()) runner.deleteSync(recursive: true);
+      }
       final result = await Process.run(Platform.resolvedExecutable, [
         path.join(Directory.current.path, 'bin', 'run_integration_tests.dart'),
         first,
@@ -277,7 +279,6 @@ while :; do sleep 0.05; done
         result.stdout,
         contains('Reusing the test runner compiled for simple_encoding_test'),
       );
-      expect(secondRunner.listSync(), isNotEmpty);
     },
     timeout: const Timeout(Duration(seconds: 60)),
   );

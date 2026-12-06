@@ -37,37 +37,50 @@ Future<void> main(List<String> arguments) async {
       _reuseRunner(runnerSource, package);
       await _runPackage(testArguments);
       if (exitCode != 0) return;
-      if (Directory(path.join(package, _runnerDirectory)).existsSync()) {
-        runnerSource ??= package;
-      }
+      final compiledRunner = _runnerDirectories.any(
+        (directory) => Directory(path.join(package, directory)).existsSync(),
+      );
+      if (compiledRunner) runnerSource ??= package;
     }
   } finally {
     Directory.current = initialDirectory;
   }
 }
 
-/// Where pub keeps a package's compiled `dart test` runner.
-final _runnerDirectory = path.join('.dart_tool', 'pub', 'bin', 'test');
+/// Where a package's compiled `dart test` runner is cached: by pub up to Dart
+/// 3.13, by the `dart` tool itself from 3.14.
+final _runnerDirectories = [
+  path.join('.dart_tool', 'pub', 'bin', 'test'),
+  path.join('.dart_tool', 'dartdev', 'bin', 'test'),
+];
 
-/// Copies the runner an earlier package compiled, so pub does not compile an
-/// identical one for [package].
+/// Copies the runner an earlier package compiled, so an identical one is not
+/// compiled again for [package].
 void _reuseRunner(String? source, String package) {
   if (source == null) return;
-  final compiled = Directory(path.join(source, _runnerDirectory));
-  final target = Directory(path.join(package, _runnerDirectory));
-  if (!compiled.existsSync() || target.existsSync()) return;
   final versions = _runnerVersions(source);
   if (versions.isEmpty || versions != _runnerVersions(package)) return;
 
-  // Rename into place so a cancelled copy never leaves a truncated runner.
-  final staging = Directory('${target.path}.$pid')..createSync(recursive: true);
-  for (final file in compiled.listSync().whereType<File>()) {
-    file.copySync(path.join(staging.path, path.basename(file.path)));
+  for (final directory in _runnerDirectories) {
+    final compiled = Directory(path.join(source, directory));
+    final target = Directory(path.join(package, directory));
+    if (!compiled.existsSync() || target.existsSync()) continue;
+
+    // Rename into place so a cancelled copy never leaves a truncated runner.
+    final staging = Directory('${target.path}.$pid')
+      ..createSync(recursive: true);
+    for (final file in compiled.listSync(recursive: true).whereType<File>()) {
+      final copy = File(
+        path.join(staging.path, path.relative(file.path, from: compiled.path)),
+      );
+      copy.parent.createSync(recursive: true);
+      file.copySync(copy.path);
+    }
+    staging.renameSync(target.path);
+    stdout.writeln(
+      'Reusing the test runner compiled for ${path.basename(source)}',
+    );
   }
-  staging.renameSync(target.path);
-  stdout.writeln(
-    'Reusing the test runner compiled for ${path.basename(source)}',
-  );
 }
 
 /// The resolved packages a compiled runner must share with the test files it
