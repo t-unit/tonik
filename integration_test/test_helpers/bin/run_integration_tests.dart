@@ -40,6 +40,32 @@ Future<void> main(List<String> arguments) async {
   }
 }
 
+/// Writes one entry point that runs every test file of the current package.
+///
+/// Each test file loaded on its own compiles and loads the whole generated
+/// API again, which takes most of the run for the largest fixtures.
+String _writeMergedEntryPoint() {
+  final files = [
+    for (final file in Directory('test').listSync(recursive: true))
+      if (file.path.endsWith('_test.dart')) path.split(file.path).join('/'),
+  ]..sort();
+  final entry = File(path.join('.dart_tool', 'test_helpers', 'all_tests.dart'))
+    ..createSync(recursive: true)
+    ..writeAsStringSync(
+      [
+        "import 'package:test/test.dart';",
+        for (final (index, file) in files.indexed)
+          "import r'../../$file' as t$index;",
+        'void main() {',
+        for (final (index, file) in files.indexed)
+          "  group(r'$file', t$index.main);",
+        '}',
+        '',
+      ].join('\n'),
+    );
+  return entry.path;
+}
+
 /// Runs the current package with serial files and cleans up before returning.
 Future<void> _runPackage(List<String> arguments) async {
   final server = ImposterServer();
@@ -85,7 +111,11 @@ Future<void> _runPackage(List<String> arguments) async {
     }
     tests = await Process.start(
       Platform.resolvedExecutable,
-      ['test', ...arguments, '--concurrency=1'],
+      [
+        'test',
+        if (arguments.isEmpty) _writeMergedEntryPoint() else ...arguments,
+        '--concurrency=1',
+      ],
       environment: environment,
       mode: ProcessStartMode.inheritStdio,
     );
