@@ -206,6 +206,41 @@ while :; do sleep 0.05; done
     timeout: const Timeout(Duration(seconds: 60)),
   );
 
+  test(
+    'a run without test arguments loads every test file through one entry',
+    () async {
+      final fixture = path.join(
+        Directory.current.parent.path,
+        'petstore',
+        'petstore_test',
+      );
+      final entry = File(
+        path.join(fixture, '.dart_tool', 'test_helpers', 'all_tests.dart'),
+      );
+      if (entry.existsSync()) entry.deleteSync();
+      final result = await Process.run(Platform.resolvedExecutable, [
+        path.join(Directory.current.path, 'bin', 'run_integration_tests.dart'),
+        fixture,
+      ]);
+      expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
+      // Explicit line feeds: a Windows checkout turns the line breaks of a
+      // multi-line literal into CRLF.
+      expect(
+        entry.readAsStringSync(),
+        "import 'package:test/test.dart';\n"
+        "import r'../../test/pet_test.dart' as t0;\n"
+        "import r'../../test/store_test.dart' as t1;\n"
+        "import r'../../test/user_test.dart' as t2;\n"
+        'void main() {\n'
+        "  group(r'test/pet_test.dart', t0.main);\n"
+        "  group(r'test/store_test.dart', t1.main);\n"
+        "  group(r'test/user_test.dart', t2.main);\n"
+        '}\n',
+      );
+    },
+    timeout: const Timeout(Duration(seconds: 60)),
+  );
+
   test('runner preserves a failing test exit status', () async {
     final fixture = path.join(
       Directory.current.parent.path,
