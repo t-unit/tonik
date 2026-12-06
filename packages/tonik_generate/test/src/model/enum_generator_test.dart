@@ -15,8 +15,6 @@ void main() {
     languageVersion: DartFormatter.latestLanguageVersion,
   ).format;
 
-  String formatBody(String body) => format('void test() {$body}');
-
   String formatConstructor(Constructor constructor, String className) {
     final clazz = Class(
       (b) => b
@@ -24,6 +22,13 @@ void main() {
         ..constructors.add(constructor),
     );
     final library = Library((b) => b..body.add(clazz));
+    return format(
+      library.accept(DartEmitter(useNullSafetySyntax: true)).toString(),
+    );
+  }
+
+  String formatEnum(Enum enumValue) {
+    final library = Library((b) => b..body.add(enumValue));
     return format(
       library.accept(DartEmitter(useNullSafetySyntax: true)).toString(),
     );
@@ -51,39 +56,6 @@ void main() {
   });
 
   group('EnumGenerator', () {
-    test('generates currentEncodingShape getter', () {
-      final model = EnumModel<String>(
-        isDeprecated: false,
-        name: 'Color',
-        values: {
-          const EnumEntry(value: 'red', nameOverride: null),
-          const EnumEntry(value: 'green', nameOverride: null),
-          const EnumEntry(value: 'blue', nameOverride: null),
-        },
-        isNullable: false,
-        context: Context.initial().push('test'),
-        examples: const [],
-        nameOverride: null,
-        description: null,
-        defaultValue: null,
-        fallbackValue: null,
-        isReadOnly: false,
-        isWriteOnly: false,
-      );
-
-      final generated = generator.generateEnum(model, 'Color');
-      final emitter = DartEmitter(useNullSafetySyntax: true);
-
-      final getter = generated.enumValue.methods.firstWhere(
-        (m) => m.name == 'currentEncodingShape',
-      );
-
-      expect(getter.type, MethodType.getter);
-      expect(getter.returns?.accept(emitter).toString(), 'EncodingShape');
-      expect(getter.lambda, isTrue);
-      expect(getter.body?.accept(emitter).toString(), 'EncodingShape.simple');
-    });
-
     test('generates enum with string values', () {
       final model = EnumModel<String>(
         isDeprecated: false,
@@ -139,7 +111,7 @@ void main() {
       );
 
       final rawValueField = generated.enumValue.fields.firstWhere(
-        (f) => f.name == r'_$rawValue',
+        (f) => f.name == r'$rawValue',
       );
       expect(rawValueField.modifier, FieldModifier.final$);
       expect(rawValueField.type?.accept(DartEmitter()).toString(), 'String');
@@ -149,11 +121,11 @@ void main() {
       );
       expect(mainConstructor.constant, isTrue);
       expect(mainConstructor.requiredParameters, hasLength(1));
-      expect(mainConstructor.requiredParameters[0].name, r'_$rawValue');
+      expect(mainConstructor.requiredParameters[0].name, r'$rawValue');
       expect(mainConstructor.requiredParameters[0].toThis, isTrue);
     });
 
-    test('keeps rawValue as an enum case and uses private storage', () {
+    test(r'keeps rawValue as an enum case next to the $rawValue field', () {
       final model = EnumModel<String>(
         isDeprecated: false,
         name: 'Status',
@@ -178,16 +150,36 @@ void main() {
             .toString(),
         "r'rawValue'",
       );
-      expect(generated.enumValue.fields.single.name, r'_$rawValue');
+      expect(generated.enumValue.fields.single.name, r'$rawValue');
       expect(
         generated.enumValue.constructors.first.requiredParameters.single.name,
-        r'_$rawValue',
+        r'$rawValue',
+      );
+    });
+
+    test(r'escapes an enum case named $rawValue', () {
+      final model = EnumModel<String>(
+        isDeprecated: false,
+        name: 'Status',
+        values: {
+          const EnumEntry(value: r'$rawValue', nameOverride: null),
+          const EnumEntry(value: 'active', nameOverride: r'$rawValue'),
+        },
+        isNullable: false,
+        context: Context.initial(),
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        defaultValue: null,
+        fallbackValue: null,
+        isReadOnly: false,
+        isWriteOnly: false,
       );
 
-      final toJson = generated.enumValue.methods.firstWhere(
-        (method) => method.name == 'toJson',
-      );
-      expect(toJson.body?.accept(DartEmitter()).toString(), r'this._$rawValue');
+      final generated = generator.generateEnum(model, 'Status');
+
+      expect(generated.enumValue.values[0].name, r'$$rawValue');
+      expect(generated.enumValue.values[1].name, r'$$rawValue2');
     });
 
     test(
@@ -238,7 +230,7 @@ void main() {
           format(r'''
         class Timestamp {
           DateTime toDateTime() {
-            return OffsetDateTime.parse(this._$rawValue);
+            return OffsetDateTime.parse(this.$rawValue);
           }
         }'''),
         );
@@ -307,7 +299,7 @@ void main() {
             if (this == Timestamp.$toDateTime) {
               throw StateError('Cannot convert unknown enum value to DateTime');
             }
-            return OffsetDateTime.parse(this._$rawValue);
+            return OffsetDateTime.parse(this.$rawValue);
           }
         }'''),
         );
@@ -480,7 +472,7 @@ void main() {
       );
 
       final rawValueField = generated.enumValue.fields.firstWhere(
-        (f) => f.name == r'_$rawValue',
+        (f) => f.name == r'$rawValue',
       );
       expect(rawValueField.modifier, FieldModifier.final$);
       expect(rawValueField.type?.accept(DartEmitter()).toString(), 'int');
@@ -490,7 +482,7 @@ void main() {
       );
       expect(mainConstructor.constant, isTrue);
       expect(mainConstructor.requiredParameters, hasLength(1));
-      expect(mainConstructor.requiredParameters[0].name, r'_$rawValue');
+      expect(mainConstructor.requiredParameters[0].name, r'$rawValue');
       expect(mainConstructor.requiredParameters[0].toThis, isTrue);
     });
 
@@ -548,7 +540,7 @@ void main() {
         );
 
         final rawValueField = generated.enumValue.fields.firstWhere(
-          (f) => f.name == r'_$rawValue',
+          (f) => f.name == r'$rawValue',
         );
         expect(rawValueField.modifier, FieldModifier.final$);
         expect(rawValueField.type?.accept(DartEmitter()).toString(), 'String');
@@ -558,7 +550,7 @@ void main() {
         );
         expect(mainConstructor.constant, isTrue);
         expect(mainConstructor.requiredParameters, hasLength(1));
-        expect(mainConstructor.requiredParameters[0].name, r'_$rawValue');
+        expect(mainConstructor.requiredParameters[0].name, r'$rawValue');
         expect(mainConstructor.requiredParameters[0].toThis, isTrue);
       },
     );
@@ -868,36 +860,6 @@ void main() {
     });
 
     group('JSON serialization', () {
-      test('generates toJson method', () {
-        final model = EnumModel<String>(
-          isDeprecated: false,
-          name: 'Color',
-          values: {
-            const EnumEntry(value: 'red', nameOverride: null),
-            const EnumEntry(value: 'green', nameOverride: null),
-            const EnumEntry(value: 'blue', nameOverride: null),
-          },
-          isNullable: false,
-          context: Context.initial().push('test'),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Color');
-        final toJson = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toJson',
-        );
-
-        final body = toJson.body?.accept(DartEmitter()).toString() ?? '';
-        expect(body, r'this._$rawValue');
-        expect(toJson.returns?.accept(DartEmitter()).toString(), 'String');
-      });
-
       test('generates fromJson factory for string enums', () {
         final model = EnumModel<String>(
           isDeprecated: false,
@@ -940,7 +902,7 @@ void main() {
               );
             }
             return values.firstWhere(
-              (e) => e._$rawValue == value,
+              (e) => e.$rawValue == value,
               orElse: () =>
                   throw JsonDecodingException(r'No matching Color for value: ' '$value'),
             );
@@ -990,7 +952,7 @@ void main() {
           factory Status.fromJson(dynamic value) {
             final decoded = (value as Object?).decodeJsonInt(context: r'Status');
             return values.firstWhere(
-              (e) => e._$rawValue == decoded,
+              (e) => e.$rawValue == decoded,
               orElse: () => throw JsonDecodingException(
                 r'No matching Status for value: ' '$decoded',
               ),
@@ -1036,7 +998,7 @@ void main() {
               );
             }
             return values.firstWhere(
-              (e) => e._$rawValue == value,
+              (e) => e.$rawValue == value,
               orElse: () =>
                   throw JsonDecodingException(r'No matching $2fa for value: ' '$value'),
             );
@@ -1077,7 +1039,7 @@ void main() {
           factory $2fa.fromJson(dynamic value) {
             final decoded = (value as Object?).decodeJsonInt(context: r'$2fa');
             return values.firstWhere(
-              (e) => e._$rawValue == decoded,
+              (e) => e.$rawValue == decoded,
               orElse: () =>
                   throw JsonDecodingException(r'No matching $2fa for value: ' '$decoded'),
             );
@@ -1130,7 +1092,7 @@ void main() {
               );
             }
             return values.firstWhere(
-              (e) => e._$rawValue == value,
+              (e) => e.$rawValue == value,
               orElse: () =>
                   throw JsonDecodingException(r'No matching Status for value: ' '$value'),
             );
@@ -1195,7 +1157,7 @@ void main() {
 
         final body = fromSimple.body?.accept(DartEmitter()).toString() ?? '';
         const expectedBody = '''
-          return Color.fromJson(value.decodeSimpleString(context: context));
+          Color.fromJson(value.decodeSimpleString(context: context))
         ''';
         expect(collapseWhitespace(body), collapseWhitespace(expectedBody));
       });
@@ -1251,7 +1213,7 @@ void main() {
 
         final body = fromSimple.body?.accept(DartEmitter()).toString() ?? '';
         const expectedBody = '''
-          return Status.fromJson(value.decodeSimpleInt(context: context));
+          Status.fromJson(value.decodeSimpleInt(context: context))
         ''';
         expect(collapseWhitespace(body), collapseWhitespace(expectedBody));
       });
@@ -1282,7 +1244,7 @@ void main() {
 
         final body = fromSimple.body?.accept(DartEmitter()).toString() ?? '';
         const expectedBody = r'''
-          return $RawStatus.fromJson(value.decodeSimpleString(context: context));
+          $RawStatus.fromJson(value.decodeSimpleString(context: context))
         ''';
         expect(collapseWhitespace(body), collapseWhitespace(expectedBody));
       });
@@ -1323,220 +1285,9 @@ void main() {
 
         final body = fromSimple.body?.accept(DartEmitter()).toString() ?? '';
         const expectedBody = r'''
-          return $RawStatus.fromJson(value.decodeSimpleInt(context: context));
+          $RawStatus.fromJson(value.decodeSimpleInt(context: context))
         ''';
         expect(collapseWhitespace(body), collapseWhitespace(expectedBody));
-      });
-    });
-
-    group('toSimple method generation', () {
-      test('generates toSimple method for string enum', () {
-        final model = EnumModel<String>(
-          isDeprecated: false,
-          name: 'Color',
-          values: {
-            const EnumEntry(value: 'red', nameOverride: null),
-            const EnumEntry(value: 'green', nameOverride: null),
-            const EnumEntry(value: 'blue', nameOverride: null),
-          },
-          isNullable: false,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Color');
-        final toSimple = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toSimple',
-        );
-
-        expect(toSimple.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(toSimple.optionalParameters, hasLength(3));
-
-        final explodeParam = toSimple.optionalParameters.firstWhere(
-          (p) => p.name == 'explode',
-        );
-        expect(explodeParam.type?.accept(DartEmitter()).toString(), 'bool');
-        expect(explodeParam.named, isTrue);
-        expect(explodeParam.required, isTrue);
-
-        final allowEmptyParam = toSimple.optionalParameters.firstWhere(
-          (p) => p.name == 'allowEmpty',
-        );
-        expect(allowEmptyParam.type?.accept(DartEmitter()).toString(), 'bool');
-        expect(allowEmptyParam.named, isTrue);
-        expect(allowEmptyParam.required, isTrue);
-
-        const expected = r'''
-          class Status {
-            @override
-            String toSimple({
-              required bool explode,
-              required bool allowEmpty,
-              bool literal = false,
-            }) => this._$rawValue.toSimple(
-              explode: explode,
-              allowEmpty: allowEmpty,
-              literal: literal,
-            );
-          }
-        ''';
-        expect(
-          collapseWhitespace(formatMethod(toSimple, 'Status')),
-          collapseWhitespace(format(expected)),
-        );
-        expect(toSimple.lambda, isTrue);
-      });
-
-      test('generates toSimple method for int enum', () {
-        final model = EnumModel<int>(
-          isDeprecated: false,
-          name: 'Status',
-          values: {
-            const EnumEntry(value: 1, nameOverride: null),
-            const EnumEntry(value: 2, nameOverride: null),
-            const EnumEntry(value: 3, nameOverride: null),
-          },
-          isNullable: false,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Status');
-        final toSimple = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toSimple',
-        );
-
-        expect(toSimple.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(toSimple.optionalParameters, hasLength(3));
-
-        const expected = r'''
-          class Status {
-            @override
-            String toSimple({
-              required bool explode,
-              required bool allowEmpty,
-              bool literal = false,
-            }) => this._$rawValue.toSimple(
-              explode: explode,
-              allowEmpty: allowEmpty,
-              literal: literal,
-            );
-          }
-        ''';
-        expect(
-          collapseWhitespace(formatMethod(toSimple, 'Status')),
-          collapseWhitespace(format(expected)),
-        );
-        expect(toSimple.lambda, isTrue);
-      });
-
-      test('generates toSimple method for nullable string enum', () {
-        final model = EnumModel<String>(
-          isDeprecated: false,
-          name: 'Status',
-          values: {
-            const EnumEntry(value: 'active', nameOverride: null),
-            const EnumEntry(value: 'inactive', nameOverride: null),
-          },
-          isNullable: true,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Status');
-        final toSimple = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toSimple',
-        );
-
-        expect(toSimple.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(toSimple.optionalParameters, hasLength(3));
-
-        const expected = r'''
-          class Status {
-            @override
-            String toSimple({
-              required bool explode,
-              required bool allowEmpty,
-              bool literal = false,
-            }) => this._$rawValue.toSimple(
-              explode: explode,
-              allowEmpty: allowEmpty,
-              literal: literal,
-            );
-          }
-        ''';
-        expect(
-          collapseWhitespace(formatMethod(toSimple, 'Status')),
-          collapseWhitespace(format(expected)),
-        );
-        expect(toSimple.lambda, isTrue);
-      });
-
-      test('generates toSimple method for nullable int enum', () {
-        final model = EnumModel<int>(
-          isDeprecated: false,
-          name: 'Status',
-          values: {
-            const EnumEntry(value: 100, nameOverride: null),
-            const EnumEntry(value: 200, nameOverride: null),
-            const EnumEntry(value: 300, nameOverride: null),
-          },
-          isNullable: true,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Status');
-        final toSimple = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toSimple',
-        );
-
-        expect(toSimple.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(toSimple.optionalParameters, hasLength(3));
-
-        const expected = r'''
-          class Status {
-            @override
-            String toSimple({
-              required bool explode,
-              required bool allowEmpty,
-              bool literal = false,
-            }) => this._$rawValue.toSimple(
-              explode: explode,
-              allowEmpty: allowEmpty,
-              literal: literal,
-            );
-          }
-        ''';
-        expect(
-          collapseWhitespace(formatMethod(toSimple, 'Status')),
-          collapseWhitespace(format(expected)),
-        );
-        expect(toSimple.lambda, isTrue);
       });
     });
 
@@ -1592,7 +1343,7 @@ void main() {
 
         final body = fromForm.body?.accept(DartEmitter()).toString() ?? '';
         const expectedBody = '''
-          return Color.fromJson(value.decodeFormString(context: context));
+          Color.fromJson(value.decodeFormString(context: context))
         ''';
         expect(collapseWhitespace(body), collapseWhitespace(expectedBody));
       });
@@ -1648,7 +1399,7 @@ void main() {
 
         final body = fromForm.body?.accept(DartEmitter()).toString() ?? '';
         const expectedBody = '''
-          return Status.fromJson(value.decodeFormInt(context: context));
+          Status.fromJson(value.decodeFormInt(context: context))
         ''';
         expect(collapseWhitespace(body), collapseWhitespace(expectedBody));
       });
@@ -1679,7 +1430,7 @@ void main() {
 
         final body = fromForm.body?.accept(DartEmitter()).toString() ?? '';
         const expectedBody = r'''
-          return $RawStatus.fromJson(value.decodeFormString(context: context));
+          $RawStatus.fromJson(value.decodeFormString(context: context))
         ''';
         expect(collapseWhitespace(body), collapseWhitespace(expectedBody));
       });
@@ -1720,697 +1471,9 @@ void main() {
 
         final body = fromForm.body?.accept(DartEmitter()).toString() ?? '';
         const expectedBody = r'''
-          return $RawStatus.fromJson(value.decodeFormInt(context: context));
+          $RawStatus.fromJson(value.decodeFormInt(context: context))
         ''';
         expect(collapseWhitespace(body), collapseWhitespace(expectedBody));
-      });
-    });
-
-    group('toForm method generation', () {
-      test('generates toForm method for string enum', () {
-        final model = EnumModel<String>(
-          isDeprecated: false,
-          name: 'Color',
-          values: {
-            const EnumEntry(value: 'red', nameOverride: null),
-            const EnumEntry(value: 'green', nameOverride: null),
-            const EnumEntry(value: 'blue', nameOverride: null),
-          },
-          isNullable: false,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Color');
-        final toForm = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toForm',
-        );
-
-        expect(
-          toForm.returns?.accept(DartEmitter()).toString(),
-          'List<ParameterEntry>',
-        );
-        expect(toForm.requiredParameters, hasLength(1));
-        expect(toForm.requiredParameters.single.name, 'paramName');
-        expect(toForm.optionalParameters, hasLength(6));
-
-        final explodeParam = toForm.optionalParameters.firstWhere(
-          (p) => p.name == 'explode',
-        );
-        expect(explodeParam.type?.accept(DartEmitter()).toString(), 'bool');
-        expect(explodeParam.named, isTrue);
-        expect(explodeParam.required, isTrue);
-
-        final allowEmptyParam = toForm.optionalParameters.firstWhere(
-          (p) => p.name == 'allowEmpty',
-        );
-        expect(allowEmptyParam.type?.accept(DartEmitter()).toString(), 'bool');
-        expect(allowEmptyParam.named, isTrue);
-        expect(allowEmptyParam.required, isTrue);
-
-        final useQueryComponentParam = toForm.optionalParameters.firstWhere(
-          (p) => p.name == 'useQueryComponent',
-        );
-        expect(
-          useQueryComponentParam.type?.accept(DartEmitter()).toString(),
-          'bool',
-        );
-        expect(useQueryComponentParam.named, isTrue);
-        expect(useQueryComponentParam.required, isFalse);
-        expect(
-          useQueryComponentParam.defaultTo?.accept(DartEmitter()).toString(),
-          'false',
-        );
-
-        final body = toForm.body?.accept(DartEmitter()).toString() ?? '';
-        expect(
-          body,
-          r'this._$rawValue.toForm(paramName, explode: explode, '
-          'allowEmpty: allowEmpty, useQueryComponent: useQueryComponent, '
-          'allowReserved: allowReserved, textEncoding: textEncoding)',
-        );
-        expect(toForm.lambda, isTrue);
-      });
-
-      test('generates toForm method for int enum', () {
-        final model = EnumModel<int>(
-          isDeprecated: false,
-          name: 'Status',
-          values: {
-            const EnumEntry(value: 1, nameOverride: null),
-            const EnumEntry(value: 2, nameOverride: null),
-            const EnumEntry(value: 3, nameOverride: null),
-          },
-          isNullable: false,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Status');
-        final toForm = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toForm',
-        );
-
-        expect(
-          toForm.returns?.accept(DartEmitter()).toString(),
-          'List<ParameterEntry>',
-        );
-        expect(toForm.requiredParameters.single.name, 'paramName');
-        expect(toForm.optionalParameters, hasLength(6));
-
-        final body = toForm.body?.accept(DartEmitter()).toString() ?? '';
-        expect(
-          body,
-          r'this._$rawValue.toForm(paramName, explode: explode, '
-          'allowEmpty: allowEmpty, useQueryComponent: useQueryComponent, '
-          'allowReserved: allowReserved, textEncoding: textEncoding)',
-        );
-        expect(toForm.lambda, isTrue);
-      });
-
-      test('generates toForm method for nullable string enum', () {
-        final model = EnumModel<String>(
-          isDeprecated: false,
-          name: 'Status',
-          values: {
-            const EnumEntry(value: 'active', nameOverride: null),
-            const EnumEntry(value: 'inactive', nameOverride: null),
-          },
-          isNullable: true,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Status');
-        final toForm = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toForm',
-        );
-
-        expect(
-          toForm.returns?.accept(DartEmitter()).toString(),
-          'List<ParameterEntry>',
-        );
-        expect(toForm.requiredParameters.single.name, 'paramName');
-        expect(toForm.optionalParameters, hasLength(6));
-
-        final body = toForm.body?.accept(DartEmitter()).toString() ?? '';
-        expect(
-          body,
-          r'this._$rawValue.toForm(paramName, explode: explode, '
-          'allowEmpty: allowEmpty, useQueryComponent: useQueryComponent, '
-          'allowReserved: allowReserved, textEncoding: textEncoding)',
-        );
-        expect(toForm.lambda, isTrue);
-      });
-
-      test('generates toForm method for nullable int enum', () {
-        final model = EnumModel<int>(
-          isDeprecated: false,
-          name: 'Status',
-          values: {
-            const EnumEntry(value: 100, nameOverride: null),
-            const EnumEntry(value: 200, nameOverride: null),
-            const EnumEntry(value: 300, nameOverride: null),
-          },
-          isNullable: true,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Status');
-        final toForm = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toForm',
-        );
-
-        expect(
-          toForm.returns?.accept(DartEmitter()).toString(),
-          'List<ParameterEntry>',
-        );
-        expect(toForm.requiredParameters.single.name, 'paramName');
-        expect(toForm.optionalParameters, hasLength(6));
-
-        final body = toForm.body?.accept(DartEmitter()).toString() ?? '';
-        expect(
-          body,
-          r'this._$rawValue.toForm(paramName, explode: explode, '
-          'allowEmpty: allowEmpty, useQueryComponent: useQueryComponent, '
-          'allowReserved: allowReserved, textEncoding: textEncoding)',
-        );
-        expect(toForm.lambda, isTrue);
-      });
-    });
-
-    group('toLabel method generation', () {
-      test('generates toLabel method for string enum', () {
-        final model = EnumModel<String>(
-          isDeprecated: false,
-          name: 'Color',
-          values: {
-            const EnumEntry(value: 'red', nameOverride: null),
-            const EnumEntry(value: 'green', nameOverride: null),
-            const EnumEntry(value: 'blue', nameOverride: null),
-          },
-          isNullable: false,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Color');
-        final toLabel = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toLabel',
-        );
-
-        expect(toLabel.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(toLabel.optionalParameters, hasLength(2));
-
-        final explodeParam = toLabel.optionalParameters.firstWhere(
-          (p) => p.name == 'explode',
-        );
-        expect(explodeParam.type?.accept(DartEmitter()).toString(), 'bool');
-        expect(explodeParam.named, isTrue);
-        expect(explodeParam.required, isTrue);
-
-        final allowEmptyParam = toLabel.optionalParameters.firstWhere(
-          (p) => p.name == 'allowEmpty',
-        );
-        expect(allowEmptyParam.type?.accept(DartEmitter()).toString(), 'bool');
-        expect(allowEmptyParam.named, isTrue);
-        expect(allowEmptyParam.required, isTrue);
-
-        final body = toLabel.body?.accept(DartEmitter()).toString() ?? '';
-        expect(
-          body,
-          r'this._$rawValue.toLabel(explode: explode, allowEmpty: allowEmpty)',
-        );
-      });
-
-      test('generates toLabel method for int enum', () {
-        final model = EnumModel<int>(
-          isDeprecated: false,
-          name: 'Status',
-          values: {
-            const EnumEntry(value: 1, nameOverride: null),
-            const EnumEntry(value: 2, nameOverride: null),
-            const EnumEntry(value: 3, nameOverride: null),
-          },
-          isNullable: false,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Status');
-        final toLabel = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toLabel',
-        );
-
-        expect(toLabel.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(toLabel.optionalParameters, hasLength(2));
-
-        final body = toLabel.body?.accept(DartEmitter()).toString() ?? '';
-        expect(
-          body,
-          r'this._$rawValue.toLabel(explode: explode, allowEmpty: allowEmpty)',
-        );
-      });
-
-      test('generates toLabel method for nullable enum', () {
-        final model = EnumModel<String>(
-          isDeprecated: false,
-          name: 'Priority',
-          values: {
-            const EnumEntry(value: 'low', nameOverride: null),
-            const EnumEntry(value: 'medium', nameOverride: null),
-            const EnumEntry(value: 'high', nameOverride: null),
-          },
-          isNullable: true,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Priority');
-        final toLabel = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toLabel',
-        );
-
-        expect(toLabel.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(toLabel.optionalParameters, hasLength(2));
-
-        final body = toLabel.body?.accept(DartEmitter()).toString() ?? '';
-        expect(
-          body,
-          r'this._$rawValue.toLabel(explode: explode, allowEmpty: allowEmpty)',
-        );
-      });
-    });
-
-    group('toMatrix method generation', () {
-      test('generates toMatrix method for string enum', () {
-        final model = EnumModel<String>(
-          isDeprecated: false,
-          name: 'Color',
-          values: {
-            const EnumEntry(value: 'red', nameOverride: null),
-            const EnumEntry(value: 'green', nameOverride: null),
-            const EnumEntry(value: 'blue', nameOverride: null),
-          },
-          isNullable: false,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Color');
-        final toMatrix = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toMatrix',
-        );
-
-        expect(toMatrix.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(toMatrix.requiredParameters, hasLength(1));
-        expect(toMatrix.requiredParameters.first.name, 'paramName');
-        expect(
-          toMatrix.requiredParameters.first.type
-              ?.accept(DartEmitter())
-              .toString(),
-          'String',
-        );
-        expect(toMatrix.optionalParameters, hasLength(2));
-
-        final explodeParam = toMatrix.optionalParameters.firstWhere(
-          (p) => p.name == 'explode',
-        );
-        expect(explodeParam.type?.accept(DartEmitter()).toString(), 'bool');
-        expect(explodeParam.named, isTrue);
-        expect(explodeParam.required, isTrue);
-
-        final allowEmptyParam = toMatrix.optionalParameters.firstWhere(
-          (p) => p.name == 'allowEmpty',
-        );
-        expect(allowEmptyParam.type?.accept(DartEmitter()).toString(), 'bool');
-        expect(allowEmptyParam.named, isTrue);
-        expect(allowEmptyParam.required, isTrue);
-
-        final body = toMatrix.body?.accept(DartEmitter()).toString() ?? '';
-        expect(
-          body,
-          r'this._$rawValue.toMatrix(paramName, explode: explode, '
-          'allowEmpty: allowEmpty)',
-        );
-        expect(toMatrix.lambda, isTrue);
-      });
-
-      test('generates toMatrix method for int enum', () {
-        final model = EnumModel<int>(
-          isDeprecated: false,
-          name: 'Status',
-          values: {
-            const EnumEntry(value: 1, nameOverride: null),
-            const EnumEntry(value: 2, nameOverride: null),
-            const EnumEntry(value: 3, nameOverride: null),
-          },
-          isNullable: false,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Status');
-        final toMatrix = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toMatrix',
-        );
-
-        expect(toMatrix.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(toMatrix.requiredParameters, hasLength(1));
-        expect(toMatrix.requiredParameters.first.name, 'paramName');
-        expect(
-          toMatrix.requiredParameters.first.type
-              ?.accept(DartEmitter())
-              .toString(),
-          'String',
-        );
-        expect(toMatrix.optionalParameters, hasLength(2));
-
-        final body = toMatrix.body?.accept(DartEmitter()).toString() ?? '';
-        expect(
-          body,
-          r'this._$rawValue.toMatrix(paramName, explode: explode, '
-          'allowEmpty: allowEmpty)',
-        );
-        expect(toMatrix.lambda, isTrue);
-      });
-
-      test('generates toMatrix method for nullable string enum', () {
-        final model = EnumModel<String>(
-          isDeprecated: false,
-          name: 'Status',
-          values: {
-            const EnumEntry(value: 'active', nameOverride: null),
-            const EnumEntry(value: 'inactive', nameOverride: null),
-          },
-          isNullable: true,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Status');
-        final toMatrix = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toMatrix',
-        );
-
-        expect(toMatrix.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(toMatrix.requiredParameters, hasLength(1));
-        expect(toMatrix.requiredParameters.first.name, 'paramName');
-        expect(
-          toMatrix.requiredParameters.first.type
-              ?.accept(DartEmitter())
-              .toString(),
-          'String',
-        );
-        expect(toMatrix.optionalParameters, hasLength(2));
-
-        final body = toMatrix.body?.accept(DartEmitter()).toString() ?? '';
-        expect(
-          body,
-          r'this._$rawValue.toMatrix(paramName, explode: explode, '
-          'allowEmpty: allowEmpty)',
-        );
-        expect(toMatrix.lambda, isTrue);
-      });
-
-      test('generates toMatrix method for nullable int enum', () {
-        final model = EnumModel<int>(
-          isDeprecated: false,
-          name: 'Status',
-          values: {
-            const EnumEntry(value: 100, nameOverride: null),
-            const EnumEntry(value: 200, nameOverride: null),
-            const EnumEntry(value: 300, nameOverride: null),
-          },
-          isNullable: true,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Status');
-        final toMatrix = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toMatrix',
-        );
-
-        expect(toMatrix.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(toMatrix.requiredParameters, hasLength(1));
-        expect(toMatrix.requiredParameters.first.name, 'paramName');
-        expect(
-          toMatrix.requiredParameters.first.type
-              ?.accept(DartEmitter())
-              .toString(),
-          'String',
-        );
-        expect(toMatrix.optionalParameters, hasLength(2));
-
-        final body = toMatrix.body?.accept(DartEmitter()).toString() ?? '';
-        expect(
-          body,
-          r'this._$rawValue.toMatrix(paramName, explode: explode, '
-          'allowEmpty: allowEmpty)',
-        );
-        expect(toMatrix.lambda, isTrue);
-      });
-    });
-
-    group('uriEncode method generation', () {
-      test('generates uriEncode method for string enum', () {
-        final model = EnumModel<String>(
-          isDeprecated: false,
-          name: 'Color',
-          values: {
-            const EnumEntry(value: 'red', nameOverride: null),
-            const EnumEntry(value: 'green', nameOverride: null),
-            const EnumEntry(value: 'blue', nameOverride: null),
-          },
-          isNullable: false,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Color');
-        final uriEncode = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'uriEncode',
-        );
-
-        expect(uriEncode.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(uriEncode.optionalParameters, hasLength(4));
-
-        final allowEmptyParam = uriEncode.optionalParameters.firstWhere(
-          (p) => p.name == 'allowEmpty',
-        );
-        expect(allowEmptyParam.type?.accept(DartEmitter()).toString(), 'bool');
-        expect(allowEmptyParam.named, isTrue);
-        expect(allowEmptyParam.required, isTrue);
-
-        final textEncodingParam = uriEncode.optionalParameters.firstWhere(
-          (p) => p.name == 'textEncoding',
-        );
-        expect(
-          textEncodingParam.type?.accept(DartEmitter()).toString(),
-          'Encoding',
-        );
-        expect(textEncodingParam.named, isTrue);
-        expect(textEncodingParam.required, isTrue);
-
-        final useQueryComponentParam = uriEncode.optionalParameters.firstWhere(
-          (p) => p.name == 'useQueryComponent',
-        );
-        expect(
-          useQueryComponentParam.type?.accept(DartEmitter()).toString(),
-          'bool',
-        );
-        expect(useQueryComponentParam.named, isTrue);
-        expect(useQueryComponentParam.required, isFalse);
-        expect(
-          useQueryComponentParam.defaultTo?.accept(DartEmitter()).toString(),
-          'false',
-        );
-
-        final body = uriEncode.body?.accept(DartEmitter()).toString() ?? '';
-        expect(
-          body,
-          r'this._$rawValue.uriEncode(allowEmpty: allowEmpty, '
-          'textEncoding: textEncoding, '
-          'useQueryComponent: useQueryComponent, allowReserved: allowReserved)',
-        );
-        expect(uriEncode.lambda, isTrue);
-      });
-
-      test('generates uriEncode method for int enum', () {
-        final model = EnumModel<int>(
-          isDeprecated: false,
-          name: 'Status',
-          values: {
-            const EnumEntry(value: 1, nameOverride: null),
-            const EnumEntry(value: 2, nameOverride: null),
-            const EnumEntry(value: 3, nameOverride: null),
-          },
-          isNullable: false,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Status');
-        final uriEncode = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'uriEncode',
-        );
-
-        expect(uriEncode.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(uriEncode.optionalParameters, hasLength(4));
-
-        final useQueryComponentParam = uriEncode.optionalParameters.firstWhere(
-          (p) => p.name == 'useQueryComponent',
-        );
-        expect(
-          useQueryComponentParam.type?.accept(DartEmitter()).toString(),
-          'bool',
-        );
-        expect(useQueryComponentParam.named, isTrue);
-        expect(useQueryComponentParam.required, isFalse);
-        expect(
-          useQueryComponentParam.defaultTo?.accept(DartEmitter()).toString(),
-          'false',
-        );
-
-        final body = uriEncode.body?.accept(DartEmitter()).toString() ?? '';
-        expect(
-          body,
-          r'this._$rawValue.uriEncode(allowEmpty: allowEmpty, '
-          'textEncoding: textEncoding, '
-          'useQueryComponent: useQueryComponent, allowReserved: allowReserved)',
-        );
-        expect(uriEncode.lambda, isTrue);
-      });
-
-      test('generates uriEncode method for nullable string enum', () {
-        final model = EnumModel<String>(
-          isDeprecated: false,
-          name: 'Status',
-          values: {
-            const EnumEntry(value: 'active', nameOverride: null),
-            const EnumEntry(value: 'inactive', nameOverride: null),
-          },
-          isNullable: true,
-          context: Context.initial(),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          fallbackValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Status');
-        final uriEncode = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'uriEncode',
-        );
-
-        expect(uriEncode.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(uriEncode.optionalParameters, hasLength(4));
-
-        final useQueryComponentParam = uriEncode.optionalParameters.firstWhere(
-          (p) => p.name == 'useQueryComponent',
-        );
-        expect(
-          useQueryComponentParam.type?.accept(DartEmitter()).toString(),
-          'bool',
-        );
-        expect(useQueryComponentParam.named, isTrue);
-        expect(useQueryComponentParam.required, isFalse);
-        expect(
-          useQueryComponentParam.defaultTo?.accept(DartEmitter()).toString(),
-          'false',
-        );
-
-        final body = uriEncode.body?.accept(DartEmitter()).toString() ?? '';
-        expect(
-          body,
-          r'this._$rawValue.uriEncode(allowEmpty: allowEmpty, '
-          'textEncoding: textEncoding, '
-          'useQueryComponent: useQueryComponent, allowReserved: allowReserved)',
-        );
-        expect(uriEncode.lambda, isTrue);
       });
     });
 
@@ -2607,7 +1670,8 @@ void main() {
         );
       });
 
-      test('toJson throws when encoding fallback case', () {
+      test('string fallback enum stores the value privately and guards '
+          r'$rawValue', () {
         final model = EnumModel<String>(
           isDeprecated: false,
           name: 'Status',
@@ -2627,125 +1691,29 @@ void main() {
         );
 
         final generated = generator.generateEnum(model, 'Status');
-        final toJson = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toJson',
+        final field = generated.enumValue.fields.single;
+        final getter = generated.enumValue.methods.firstWhere(
+          (m) => m.name == r'$rawValue',
         );
 
-        expect(toJson.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(toJson.lambda, isFalse);
-
-        final body = toJson.body?.accept(DartEmitter()).toString() ?? '';
-        const expectedBody = r'''
-          if (this == Status.unknown) {
-            throw EncodingException(r'Cannot encode unknown enum value');
-          }
-          return this._$rawValue;
-        ''';
-        expect(collapseWhitespace(body), collapseWhitespace(expectedBody));
-      });
-
-      test('toSimple throws when encoding fallback case', () {
-        final model = EnumModel<String>(
-          isDeprecated: false,
-          name: 'Status',
-          values: {const EnumEntry(value: 'active', nameOverride: null)},
-          isNullable: false,
-          context: Context.initial().push('test'),
-          fallbackValue: const EnumEntry(
-            value: 'unknown',
-            nameOverride: 'unknown',
-          ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Status');
-        final toSimple = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toSimple',
-        );
-
-        expect(toSimple.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(toSimple.lambda, isFalse);
-        expect(toSimple.optionalParameters, hasLength(3));
-
-        const expected = r'''
-          class Status {
-            @override
-            String toSimple({
-              required bool explode,
-              required bool allowEmpty,
-              bool literal = false,
-            }) {
-              if (this == Status.unknown) {
-                throw EncodingException(r'Cannot encode unknown enum value');
+        expect(field.name, r'_$rawValue');
+        expect(field.annotations, isEmpty);
+        expect(field.type?.accept(DartEmitter()).toString(), 'String');
+        expect(
+          collapseWhitespace(formatMethod(getter, 'Status')),
+          collapseWhitespace(
+            format(r'''
+              class Status {
+                @override
+                String get $rawValue {
+                  if (this == Status.unknown) {
+                    throw EncodingException(r'Cannot encode unknown enum value');
+                  }
+                  return this._$rawValue;
+                }
               }
-              return this._$rawValue.toSimple(
-                explode: explode,
-                allowEmpty: allowEmpty,
-                literal: literal,
-              );
-            }
-          }
-        ''';
-        expect(
-          collapseWhitespace(formatMethod(toSimple, 'Status')),
-          collapseWhitespace(format(expected)),
-        );
-      });
-
-      test('toForm throws when encoding fallback case', () {
-        final model = EnumModel<String>(
-          isDeprecated: false,
-          name: 'Status',
-          values: {const EnumEntry(value: 'active', nameOverride: null)},
-          isNullable: false,
-          context: Context.initial().push('test'),
-          fallbackValue: const EnumEntry(
-            value: 'unknown',
-            nameOverride: 'unknown',
+            '''),
           ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Status');
-        final toForm = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toForm',
-        );
-
-        expect(
-          toForm.returns?.accept(DartEmitter()).toString(),
-          'List<ParameterEntry>',
-        );
-        expect(toForm.requiredParameters.single.name, 'paramName');
-        expect(toForm.lambda, isFalse);
-        expect(toForm.optionalParameters, hasLength(6));
-
-        final body = toForm.body?.accept(DartEmitter()).toString() ?? '';
-        const expectedBody = r'''
-          if (this == Status.unknown) {
-            throw EncodingException(r'Cannot encode unknown enum value');
-          }
-          return this._$rawValue.toForm(
-            paramName,
-            explode: explode,
-            allowEmpty: allowEmpty,
-            useQueryComponent: useQueryComponent,
-            allowReserved: allowReserved,
-            textEncoding: textEncoding,
-          );
-        ''';
-        expect(
-          collapseWhitespace(formatBody(body)),
-          collapseWhitespace(formatBody(expectedBody)),
         );
       });
 
@@ -2806,150 +1774,6 @@ void main() {
         expect(generated.enumValue.values[1].name, 'inactive');
       });
 
-      test('toLabel throws when encoding fallback case', () {
-        final model = EnumModel<String>(
-          isDeprecated: false,
-          name: 'Status',
-          values: {const EnumEntry(value: 'active', nameOverride: null)},
-          isNullable: false,
-          context: Context.initial().push('test'),
-          fallbackValue: const EnumEntry(
-            value: 'unknown',
-            nameOverride: 'unknown',
-          ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Status');
-        final toLabel = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toLabel',
-        );
-
-        expect(toLabel.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(toLabel.lambda, isFalse);
-        expect(toLabel.optionalParameters, hasLength(2));
-
-        final body = toLabel.body?.accept(DartEmitter()).toString() ?? '';
-        const expectedBody = r'''
-          if (this == Status.unknown) {
-            throw EncodingException(r'Cannot encode unknown enum value');
-          }
-          return this._$rawValue.toLabel(explode: explode, allowEmpty: allowEmpty);
-        ''';
-        expect(collapseWhitespace(body), collapseWhitespace(expectedBody));
-      });
-
-      test('uriEncode throws when encoding fallback case', () {
-        final model = EnumModel<String>(
-          isDeprecated: false,
-          name: 'Status',
-          values: {const EnumEntry(value: 'active', nameOverride: null)},
-          isNullable: false,
-          context: Context.initial().push('test'),
-          fallbackValue: const EnumEntry(
-            value: 'unknown',
-            nameOverride: 'unknown',
-          ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Status');
-        final uriEncode = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'uriEncode',
-        );
-
-        expect(uriEncode.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(uriEncode.lambda, isFalse);
-        expect(uriEncode.optionalParameters, hasLength(4));
-
-        final allowEmptyParam = uriEncode.optionalParameters.firstWhere(
-          (p) => p.name == 'allowEmpty',
-        );
-        expect(allowEmptyParam.type?.accept(DartEmitter()).toString(), 'bool');
-        expect(allowEmptyParam.named, isTrue);
-        expect(allowEmptyParam.required, isTrue);
-
-        final useQueryComponentParam = uriEncode.optionalParameters.firstWhere(
-          (p) => p.name == 'useQueryComponent',
-        );
-        expect(
-          useQueryComponentParam.type?.accept(DartEmitter()).toString(),
-          'bool',
-        );
-        expect(useQueryComponentParam.named, isTrue);
-        expect(useQueryComponentParam.required, isFalse);
-        expect(
-          useQueryComponentParam.defaultTo?.accept(DartEmitter()).toString(),
-          'false',
-        );
-
-        final body = uriEncode.body?.accept(DartEmitter()).toString() ?? '';
-        const expectedBody = r'''
-          if (this == Status.unknown) {
-            throw EncodingException(r'Cannot encode unknown enum value');
-          }
-          return this._$rawValue.uriEncode(
-            allowEmpty: allowEmpty,
-            textEncoding: textEncoding,
-            useQueryComponent: useQueryComponent,
-            allowReserved: allowReserved,
-          );
-        ''';
-        expect(
-          collapseWhitespace(formatBody(body)),
-          collapseWhitespace(formatBody(expectedBody)),
-        );
-      });
-
-      test('toMatrix throws when encoding fallback case', () {
-        final model = EnumModel<String>(
-          isDeprecated: false,
-          name: 'Status',
-          values: {const EnumEntry(value: 'active', nameOverride: null)},
-          isNullable: false,
-          context: Context.initial().push('test'),
-          fallbackValue: const EnumEntry(
-            value: 'unknown',
-            nameOverride: 'unknown',
-          ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          defaultValue: null,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final generated = generator.generateEnum(model, 'Status');
-        final toMatrix = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toMatrix',
-        );
-
-        expect(toMatrix.returns?.accept(DartEmitter()).toString(), 'String');
-        expect(toMatrix.lambda, isFalse);
-        expect(toMatrix.requiredParameters, hasLength(1));
-        expect(toMatrix.optionalParameters, hasLength(2));
-
-        final body = toMatrix.body?.accept(DartEmitter()).toString() ?? '';
-        const expectedBody = r'''
-          if (this == Status.unknown) {
-            throw EncodingException(r'Cannot encode unknown enum value');
-          }
-          return this._$rawValue.toMatrix(paramName, explode: explode, allowEmpty: allowEmpty);
-        ''';
-        expect(collapseWhitespace(body), collapseWhitespace(expectedBody));
-      });
-
       test('fromJson throws when no fallback and value does not match', () {
         final model = EnumModel<String>(
           isDeprecated: false,
@@ -2980,7 +1804,7 @@ void main() {
               );
             }
             return values.firstWhere(
-              (e) => e._$rawValue == value,
+              (e) => e.$rawValue == value,
               orElse: () =>
                   throw JsonDecodingException(r'No matching Status for value: ' '$value'),
             );
@@ -3225,7 +2049,7 @@ void main() {
         },
       );
 
-      test('encoding methods throw for fallback even when name collides', () {
+      test(r'$rawValue guards the fallback even when its name collides', () {
         final model = EnumModel<String>(
           isDeprecated: false,
           name: 'Status',
@@ -3248,18 +2072,26 @@ void main() {
         );
 
         final generated = generator.generateEnum(model, 'Status');
-        final toJson = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toJson',
+        final getter = generated.enumValue.methods.firstWhere(
+          (m) => m.name == r'$rawValue',
         );
 
-        final body = toJson.body?.accept(DartEmitter()).toString() ?? '';
-        const expectedBody = r'''
-            if (this == Status.unknown2) {
-              throw EncodingException(r'Cannot encode unknown enum value');
-            }
-            return this._$rawValue;
-          ''';
-        expect(collapseWhitespace(body), collapseWhitespace(expectedBody));
+        expect(
+          collapseWhitespace(formatMethod(getter, 'Status')),
+          collapseWhitespace(
+            format(r'''
+              class Status {
+                @override
+                String get $rawValue {
+                  if (this == Status.unknown2) {
+                    throw EncodingException(r'Cannot encode unknown enum value');
+                  }
+                  return this._$rawValue;
+                }
+              }
+            '''),
+          ),
+        );
       });
 
       test('handles fallback name with reserved keyword (enum)', () {
@@ -3483,7 +2315,7 @@ void main() {
         );
       });
 
-      test('encoding methods use normalized fallback name in comparison', () {
+      test(r'$rawValue guard uses the normalized fallback name', () {
         final model = EnumModel<String>(
           isDeprecated: false,
           name: 'Status',
@@ -3503,102 +2335,220 @@ void main() {
         );
 
         final generated = generator.generateEnum(model, 'Status');
-        final toJson = generated.enumValue.methods.firstWhere(
-          (m) => m.name == 'toJson',
+        final getter = generated.enumValue.methods.firstWhere(
+          (m) => m.name == r'$rawValue',
         );
 
-        final body = toJson.body?.accept(DartEmitter()).toString() ?? '';
-        const expectedBody = r'''
-            if (this == Status.unKnown) {
-              throw EncodingException(r'Cannot encode unknown enum value');
-            }
-            return this._$rawValue;
-          ''';
-        expect(collapseWhitespace(body), collapseWhitespace(expectedBody));
+        expect(
+          collapseWhitespace(formatMethod(getter, 'Status')),
+          collapseWhitespace(
+            format(r'''
+              class Status {
+                @override
+                String get $rawValue {
+                  if (this == Status.unKnown) {
+                    throw EncodingException(r'Cannot encode unknown enum value');
+                  }
+                  return this._$rawValue;
+                }
+              }
+            '''),
+          ),
+        );
       });
     });
 
-    test('generates enum implementing encoding interfaces '
-        'except DeepObjectEncodable', () {
-      final model = EnumModel<String>(
-        isDeprecated: false,
-        name: 'Color',
-        values: {
-          const EnumEntry(value: 'red', nameOverride: null),
-          const EnumEntry(value: 'green', nameOverride: null),
-        },
-        isNullable: false,
-        context: Context.initial().push('test'),
-        examples: const [],
-        nameOverride: null,
-        description: null,
-        defaultValue: null,
-        fallbackValue: null,
-        isReadOnly: false,
-        isWriteOnly: false,
-      );
-
-      final generated = generator.generateEnum(model, 'Color');
-
-      final implementedInterfaces = generated.enumValue.implements
-          .map((i) => i.accept(DartEmitter()).toString())
-          .toList();
-
-      expect(implementedInterfaces, hasLength(6));
-      expect(implementedInterfaces, contains('MatrixEncodable'));
-      expect(implementedInterfaces, contains('LabelEncodable'));
-      expect(implementedInterfaces, contains('SimpleEncodable'));
-      expect(implementedInterfaces, contains('FormEncodable'));
-      expect(implementedInterfaces, contains('JsonEncodable'));
-      expect(implementedInterfaces, contains('UriEncodable'));
-      expect(implementedInterfaces, isNot(contains('DeepObjectEncodable')));
-      expect(implementedInterfaces, isNot(contains('ParameterEncodable')));
-    });
-
-    test('encoding methods have @override annotation', () {
-      final model = EnumModel<String>(
-        isDeprecated: false,
-        name: 'Color',
-        values: {
-          const EnumEntry(value: 'red', nameOverride: null),
-          const EnumEntry(value: 'green', nameOverride: null),
-        },
-        isNullable: false,
-        context: Context.initial().push('test'),
-        examples: const [],
-        nameOverride: null,
-        description: null,
-        defaultValue: null,
-        fallbackValue: null,
-        isReadOnly: false,
-        isWriteOnly: false,
-      );
-
-      final generated = generator.generateEnum(model, 'Color');
-
-      final encodingMethods = [
-        'toJson',
-        'toSimple',
-        'toForm',
-        'toLabel',
-        'toMatrix',
-      ];
-      for (final methodName in encodingMethods) {
-        final method = generated.enumValue.methods.firstWhere(
-          (m) => m.name == methodName,
-          orElse: () => throw StateError('Method $methodName not found'),
+    group('full enum', () {
+      test('string enum mixes in StringEnumEncodable and exposes '
+          r'$rawValue as a field', () {
+        final model = EnumModel<String>(
+          isDeprecated: false,
+          name: 'Color',
+          values: {
+            const EnumEntry(value: 'red', nameOverride: null),
+            const EnumEntry(value: 'green', nameOverride: null),
+          },
+          isNullable: false,
+          context: Context.initial().push('test'),
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          defaultValue: null,
+          fallbackValue: null,
+          isReadOnly: false,
+          isWriteOnly: false,
         );
+
+        final generated = generator.generateEnum(model, 'Color');
+
         expect(
-          method.annotations,
-          hasLength(1),
-          reason: '$methodName should have @override annotation',
+          collapseWhitespace(formatEnum(generated.enumValue)),
+          collapseWhitespace(
+            format(r'''
+              enum Color with StringEnumEncodable {
+                red(r'red'),
+                green(r'green');
+
+                const Color(this.$rawValue);
+
+                factory Color.fromJson(dynamic value) {
+                  if (value is! String) {
+                    throw JsonDecodingException(
+                      r'Expected String for Color, got ' '${value.runtimeType}',
+                    );
+                  }
+                  return values.firstWhere(
+                    (e) => e.$rawValue == value,
+                    orElse: () => throw JsonDecodingException(
+                      r'No matching Color for value: ' '$value',
+                    ),
+                  );
+                }
+
+                factory Color.fromSimple(
+                  String? value, {
+                  required bool explode,
+                  String? context,
+                }) => Color.fromJson(value.decodeSimpleString(context: context));
+
+                factory Color.fromForm(
+                  String? value, {
+                  required bool explode,
+                  String? context,
+                }) => Color.fromJson(value.decodeFormString(context: context));
+
+                @override
+                final String $rawValue;
+              }
+            '''),
+          ),
         );
+      });
+
+      test('int enum with fallback mixes in IntEnumEncodable and guards '
+          r'$rawValue for the fallback value', () {
+        final model = EnumModel<int>(
+          isDeprecated: false,
+          name: 'Code',
+          values: {
+            const EnumEntry(value: 0, nameOverride: null),
+            const EnumEntry(value: 1, nameOverride: null),
+          },
+          isNullable: false,
+          context: Context.initial().push('test'),
+          fallbackValue: const EnumEntry(value: -1, nameOverride: 'unknown'),
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          defaultValue: null,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+
+        final generated = generator.generateEnum(model, 'Code');
+
         expect(
-          method.annotations.first.accept(DartEmitter()).toString(),
-          'override',
-          reason: '$methodName should have @override annotation',
+          collapseWhitespace(formatEnum(generated.enumValue)),
+          collapseWhitespace(
+            format(r'''
+              enum Code with IntEnumEncodable {
+                zero(0),
+                one(1),
+                unknown(-1);
+
+                const Code(this._$rawValue);
+
+                factory Code.fromJson(dynamic value) {
+                  final decoded = (value as Object?).decodeJsonInt(context: r'Code');
+                  return values.firstWhere(
+                    (e) => e._$rawValue == decoded,
+                    orElse: () => Code.unknown,
+                  );
+                }
+
+                factory Code.fromSimple(
+                  String? value, {
+                  required bool explode,
+                  String? context,
+                }) => Code.fromJson(value.decodeSimpleInt(context: context));
+
+                factory Code.fromForm(
+                  String? value, {
+                  required bool explode,
+                  String? context,
+                }) => Code.fromJson(value.decodeFormInt(context: context));
+
+                final int _$rawValue;
+
+                @override
+                int get $rawValue {
+                  if (this == Code.unknown) {
+                    throw EncodingException(r'Cannot encode unknown enum value');
+                  }
+                  return this._$rawValue;
+                }
+              }
+            '''),
+          ),
         );
-      }
+      });
+
+      test('nullable enum mixes the encoding into the raw enum', () {
+        final model = EnumModel<int>(
+          isDeprecated: false,
+          name: 'Level',
+          values: {const EnumEntry(value: 1, nameOverride: null)},
+          isNullable: true,
+          context: Context.initial().push('test'),
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          defaultValue: null,
+          fallbackValue: null,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+
+        final generated = generator.generateEnum(model, 'Level');
+
+        expect(
+          collapseWhitespace(formatEnum(generated.enumValue)),
+          collapseWhitespace(
+            format(r'''
+              enum $RawLevel with IntEnumEncodable {
+                one(1);
+
+                const $RawLevel(this.$rawValue);
+
+                factory $RawLevel.fromJson(dynamic value) {
+                  final decoded = (value as Object?).decodeJsonInt(context: r'Level');
+                  return values.firstWhere(
+                    (e) => e.$rawValue == decoded,
+                    orElse: () => throw JsonDecodingException(
+                      r'No matching Level for value: ' '$decoded',
+                    ),
+                  );
+                }
+
+                factory $RawLevel.fromSimple(
+                  String? value, {
+                  required bool explode,
+                  String? context,
+                }) => $RawLevel.fromJson(value.decodeSimpleInt(context: context));
+
+                factory $RawLevel.fromForm(
+                  String? value, {
+                  required bool explode,
+                  String? context,
+                }) => $RawLevel.fromJson(value.decodeFormInt(context: context));
+
+                @override
+                final int $rawValue;
+              }
+            '''),
+          ),
+        );
+      });
     });
   });
 }
