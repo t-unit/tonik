@@ -14,8 +14,8 @@ permissions:
   contents: read
 
 jobs:
-  generate-integration:
-    name: Generate (${{ matrix.backend }}, ${{ matrix.os }}, Dart ${{ matrix.sdk }})
+  test:
+    name: Test (${{ matrix.backend }}, ${{ matrix.os }}, Dart ${{ matrix.sdk }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -58,80 +58,6 @@ jobs:
         run: ./scripts/setup_integration_tests.sh --backend "${{ matrix.backend }}" --skip-imposter
         shell: bash
 
-      - name: Archive generated code (${{ matrix.backend }})
-        shell: bash
-        run: ./scripts/archive_generated_integration_packages.sh "${{ matrix.backend }}"
-
-      - name: Upload generated code (${{ matrix.backend }})
-        uses: actions/upload-artifact@v7
-        with:
-          name: generated-integration-code-${{ matrix.backend }}-${{ matrix.os }}-${{ matrix.sdk }}
-          path: generated-integration-code.tar.gz
-          compression-level: 0
-          retention-days: 1
-
-  analyze-generated:
-    name: Analyze (${{ matrix.backend }})
-    needs: generate-integration
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        backend: [dio, http]
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Setup Dart
-        uses: dart-lang/setup-dart@v1
-        with:
-          sdk: stable
-
-      - name: Download generated code (${{ matrix.backend }})
-        uses: actions/download-artifact@v8
-        with:
-          name: generated-integration-code-${{ matrix.backend }}-ubuntu-latest-stable
-
-      - name: Extract generated code (${{ matrix.backend }})
-        run: tar -xzf generated-integration-code.tar.gz
-
-      - name: Analyze packages (${{ matrix.backend }})
-        shell: bash
-        run: ./scripts/analyze_integration_packages.sh "${{ matrix.backend }}"
-
-  test:
-    name: Test (${{ matrix.backend }}, ${{ matrix.os }}, Dart ${{ matrix.sdk }})
-    needs: generate-integration
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        backend: [dio, http]
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        sdk: [stable, beta]
-        exclude:
-          - os: macos-latest
-            sdk: beta
-          - os: windows-latest
-            sdk: beta
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Setup Dart
-        uses: dart-lang/setup-dart@v1
-        with:
-          sdk: ${{ matrix.sdk }}
-
-      - name: Download generated code (${{ matrix.backend }})
-        uses: actions/download-artifact@v8
-        with:
-          name: generated-integration-code-${{ matrix.backend }}-${{ matrix.os }}-${{ matrix.sdk }}
-
-      - name: Extract generated code (${{ matrix.backend }})
-        run: tar -xzf generated-integration-code.tar.gz
-        shell: bash
-
       - name: Set up Java for Imposter
         uses: actions/setup-java@v6
         with:
@@ -142,23 +68,12 @@ jobs:
         run: bash ./scripts/setup_imposter.sh
         shell: bash
 
-      - name: Cache Dart pub dependencies
-        uses: actions/cache@v6
-        with:
-          path: ~/.pub-cache
-          key: ${{ runner.os }}-dart-${{ matrix.sdk }}-${{ matrix.backend }}-${{ hashFiles('**/pubspec.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-dart-${{ matrix.sdk }}-${{ matrix.backend }}-
-            ${{ runner.os }}-dart-${{ matrix.sdk }}-
-            ${{ runner.os }}-dart-
-
       - name: Run integration tests (${{ matrix.backend }})
         shell: bash
         run: ./scripts/test_integration_packages.sh "${{ matrix.backend }}"
 
-  dependencies:
-    name: Dependencies (${{ matrix.backend }}, ubuntu-latest, Dart stable)
-    needs: generate-integration
+  analyze-generated:
+    name: Analyze (${{ matrix.backend }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -173,13 +88,67 @@ jobs:
         with:
           sdk: stable
 
-      - name: Download generated code (${{ matrix.backend }})
-        uses: actions/download-artifact@v8
+      - name: Cache Dart pub dependencies
+        uses: actions/cache@v6
         with:
-          name: generated-integration-code-${{ matrix.backend }}-ubuntu-latest-stable
+          path: |
+            ~/.pub-cache
+            ${{ github.workspace }}/.dart_tool
+          key: ${{ runner.os }}-dart-stable-${{ matrix.backend }}-${{ hashFiles('**/pubspec.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-dart-stable-${{ matrix.backend }}-
+            ${{ runner.os }}-dart-stable-
+            ${{ runner.os }}-dart-
 
-      - name: Extract generated code (${{ matrix.backend }})
-        run: tar -xzf generated-integration-code.tar.gz
+      - name: Install dependencies
+        run: |
+          dart pub global activate melos
+          melos bootstrap
+
+      - name: Generate integration test code (${{ matrix.backend }})
+        run: ./scripts/setup_integration_tests.sh --backend "${{ matrix.backend }}" --skip-imposter
+        shell: bash
+
+      - name: Analyze packages (${{ matrix.backend }})
+        shell: bash
+        run: ./scripts/analyze_integration_packages.sh "${{ matrix.backend }}"
+
+  dependencies:
+    name: Dependencies (${{ matrix.backend }}, ubuntu-latest, Dart stable)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [dio, http]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Cache Dart pub dependencies
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.pub-cache
+            ${{ github.workspace }}/.dart_tool
+          key: ${{ runner.os }}-dart-stable-${{ matrix.backend }}-${{ hashFiles('**/pubspec.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-dart-stable-${{ matrix.backend }}-
+            ${{ runner.os }}-dart-stable-
+            ${{ runner.os }}-dart-
+
+      - name: Install dependencies
+        run: |
+          dart pub global activate melos
+          melos bootstrap
+
+      - name: Generate integration test code (${{ matrix.backend }})
+        run: ./scripts/setup_integration_tests.sh --backend "${{ matrix.backend }}" --skip-imposter
+        shell: bash
 
       - name: Verify dependency isolation (${{ matrix.backend }})
         shell: bash
