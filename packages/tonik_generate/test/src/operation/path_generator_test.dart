@@ -89,6 +89,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -159,6 +160,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -234,6 +236,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -309,6 +312,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -386,6 +390,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -462,6 +467,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -539,6 +545,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -604,6 +611,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final labelParam = PathParameterObject(
@@ -620,6 +628,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final matrixParam = PathParameterObject(
@@ -646,6 +655,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -764,6 +774,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final classParam = PathParameterObject(
@@ -780,6 +791,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final oneOfParam = PathParameterObject(
@@ -796,6 +808,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -863,6 +876,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final animalIdParam = PathParameterObject(
@@ -879,6 +893,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -945,6 +960,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -1041,6 +1057,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -1144,6 +1161,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -1224,6 +1242,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -1301,6 +1320,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -1408,6 +1428,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -1511,6 +1532,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -1600,6 +1622,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -1666,6 +1689,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final param2 = PathParameterObject(
@@ -1682,6 +1706,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final param3 = PathParameterObject(
@@ -1698,6 +1723,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -1800,6 +1826,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -1856,6 +1883,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -1913,6 +1941,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -1971,6 +2000,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final bParam = PathParameterObject(
@@ -1987,6 +2017,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2045,6 +2076,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -2101,6 +2133,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -2157,6 +2190,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -2213,6 +2247,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -2269,6 +2304,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final operation = Operation(
@@ -2363,6 +2399,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2456,6 +2493,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2554,6 +2592,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       const expectedMethod = '''
@@ -2648,6 +2687,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       final operation = Operation(
         operationId: 'getR',
@@ -2721,6 +2761,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2798,6 +2839,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2896,6 +2938,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2999,6 +3042,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -3074,6 +3118,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -3145,6 +3190,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -3248,6 +3294,7 @@ void main() {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -3340,6 +3387,7 @@ void main() {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -3442,6 +3490,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -3541,6 +3590,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -3627,6 +3677,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -3702,6 +3753,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       final operation = Operation(
         operationId: 'getR',
@@ -3786,6 +3838,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -3876,6 +3929,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -3955,6 +4009,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -4009,6 +4064,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -4063,6 +4119,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -4129,6 +4186,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -4195,6 +4253,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -4263,6 +4322,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -4353,6 +4413,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -4467,6 +4528,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -4530,6 +4592,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final classModel = ClassModel(
@@ -4570,6 +4633,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -4652,6 +4716,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(

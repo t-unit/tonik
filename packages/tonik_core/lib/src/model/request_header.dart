@@ -34,6 +34,7 @@ sealed class const RequestHeader({required final Context context}) {
           encoding: header.encoding,
           context: context,
           examples: header.examples,
+          content: header.content,
           defaultValue: header.defaultValue,
         );
       case final RequestHeaderAlias alias:
@@ -88,6 +89,7 @@ class RequestHeaderObject({
   required var List<Example> examples,
   required var Object? defaultValue,
   required var String? nameOverride,
+  required var ContentSerialization? content,
 }) extends RequestHeader {
   Object? get effectiveDefaultValue => effectiveDefault(defaultValue, model);
 
@@ -97,5 +99,5 @@ class RequestHeaderObject({
       'rawName: $rawName, description: $description, isRequired: $isRequired, '
       'isDeprecated: $isDeprecated, allowEmptyValue: $allowEmptyValue, '
       'explode: $explode, model: $model, encoding: $encoding, '
-      'defaultValue: $defaultValue, examples: $examples}';
+      'defaultValue: $defaultValue, examples: $examples, content: $content}';
 }

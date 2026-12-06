@@ -88,6 +88,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -155,6 +156,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       final operation = Operation(
         operationId: 'getItem',
@@ -235,6 +237,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -324,6 +327,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -403,6 +407,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -481,6 +486,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -560,6 +566,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -644,6 +651,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -725,6 +733,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final tagsParam = QueryParameterObject(
@@ -752,6 +761,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final sortParam = QueryParameterObject(
@@ -779,6 +789,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -882,6 +893,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final tagsParam = QueryParameterObject(
@@ -909,6 +921,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -1006,6 +1019,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -1092,6 +1106,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -1168,6 +1183,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final listParam = QueryParameterObject(
@@ -1195,6 +1211,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final numberParam = QueryParameterObject(
@@ -1212,6 +1229,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final boolParam = QueryParameterObject(
@@ -1229,6 +1247,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -1350,6 +1369,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final classWithNumberParam = QueryParameterObject(
@@ -1379,6 +1399,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -1547,6 +1568,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final oneOfParam = QueryParameterObject(
@@ -1564,6 +1586,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final intListParam = QueryParameterObject(
@@ -1581,6 +1604,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final enumListParam = QueryParameterObject(
@@ -1598,6 +1622,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -1740,6 +1765,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -1856,6 +1882,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -1928,6 +1955,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2043,6 +2071,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2162,6 +2191,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2267,6 +2297,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2346,6 +2377,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2445,6 +2477,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2522,6 +2555,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2612,6 +2646,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2690,6 +2725,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2780,6 +2816,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       const expectedMethod = r'''
@@ -2827,6 +2864,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       const expectedMethod = r'''
@@ -2879,6 +2917,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       const expectedMethod = r'''
@@ -2933,6 +2972,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       const expectedMethod = r'''
@@ -2995,6 +3035,7 @@ String? _queryParameters({required String? q}) {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         const expectedMethod = r'''
@@ -3058,6 +3099,7 @@ String? _queryParameters({required String? q}) {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         const expectedMethod = r'''
@@ -3111,6 +3153,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       const expectedMethod = r'''
@@ -3170,6 +3213,7 @@ String? _queryParameters({required String? q}) {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       const expectedMethod = r'''
@@ -3226,6 +3270,7 @@ String? _queryParameters({required String? q}) {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     test('emits allowReserved for spaceDelimited string list when set', () {
@@ -3397,6 +3442,7 @@ String? _queryParameters({required String? q}) {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     test('emits allowReserved for deepObject Map when set', () {
@@ -3482,6 +3528,7 @@ String? _queryParameters({required String? q}) {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
     test('emits allowReserved for deepObject AnyModel when set', () {
@@ -3570,6 +3617,7 @@ String? _queryParameters({required String? q}) {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     test('encodes pipeDelimited AnyModel via encodeAnyToPipeDelimited', () {

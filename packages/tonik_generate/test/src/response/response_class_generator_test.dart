@@ -46,6 +46,7 @@ void main() {
             explode: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
           'X-Optional': ResponseHeaderObject(
             name: 'X-Optional',
@@ -57,6 +58,7 @@ void main() {
             explode: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
         },
         bodies: {
@@ -140,6 +142,7 @@ void main() {
             explode: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
         },
         bodies: {
@@ -204,6 +207,7 @@ void main() {
               explode: false,
               encoding: ResponseHeaderEncoding.simple,
               examples: const [],
+              content: null,
             ),
           },
           bodies: {
@@ -262,6 +266,7 @@ void main() {
                 explode: false,
                 encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
+                content: null,
               ),
             },
             bodies: {
@@ -312,6 +317,7 @@ void main() {
               explode: false,
               encoding: ResponseHeaderEncoding.simple,
               examples: const [],
+              content: null,
             ),
           },
           bodies: {
@@ -355,6 +361,7 @@ void main() {
               explode: false,
               encoding: ResponseHeaderEncoding.simple,
               examples: const [],
+              content: null,
             ),
             'X-Other': ResponseHeaderObject(
               name: 'X-Other',
@@ -366,6 +373,7 @@ void main() {
               explode: false,
               encoding: ResponseHeaderEncoding.simple,
               examples: const [],
+              content: null,
             ),
           },
           bodies: {
@@ -420,6 +428,7 @@ void main() {
               explode: false,
               encoding: ResponseHeaderEncoding.simple,
               examples: const [],
+              content: null,
             ),
           },
           bodies: {
@@ -466,6 +475,7 @@ void main() {
               explode: false,
               encoding: ResponseHeaderEncoding.simple,
               examples: const [],
+              content: null,
             ),
             'X-Optional': ResponseHeaderObject(
               name: 'X-Optional',
@@ -477,6 +487,7 @@ void main() {
               explode: false,
               encoding: ResponseHeaderEncoding.simple,
               examples: const [],
+              content: null,
             ),
           },
           bodies: {
@@ -526,6 +537,7 @@ void main() {
               explode: false,
               encoding: ResponseHeaderEncoding.simple,
               examples: const [],
+              content: null,
             ),
           },
           bodies: {

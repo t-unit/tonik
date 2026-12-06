@@ -21,6 +21,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
     final header = RequestHeaderObject(
       name: null,
@@ -36,6 +37,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     final paths = <PathParameter>{path};
@@ -71,6 +73,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
     final firstAlias = QueryParameterAlias(
       name: 'LimitParam',
@@ -116,6 +119,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
     final alias = QueryParameterAlias(
       name: 'LimitParam',
@@ -149,6 +153,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: 'petStatus',
+      content: null,
     );
     final component = QueryParameterObject(
       name: 'LimitParam',
@@ -165,6 +170,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: 'pageSize',
+      content: null,
     );
     final alias = QueryParameterAlias(
       name: 'LimitParam',
@@ -198,6 +204,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
     final alias = CookieParameterAlias(
       name: 'SessionParam',
@@ -234,6 +241,7 @@ void main() {
       ],
       defaultValue: 10,
       nameOverride: null,
+      content: null,
     );
     final first = <QueryParameter>{shared};
     final second = <QueryParameter>{shared};
@@ -283,6 +291,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
     final first = <PathParameter>{shared};
     final second = <PathParameter>{shared};
@@ -321,6 +330,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
     final first = <RequestHeader>{shared};
     final second = <RequestHeader>{shared};
@@ -364,6 +374,7 @@ void main() {
         examples: const [],
         defaultValue: 10,
         nameOverride: null,
+        content: null,
       );
       final alias = QueryParameterAlias(
         name: 'LimitAlias',
@@ -402,6 +413,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
     final first = <CookieParameter>{shared};
     final second = <CookieParameter>{shared};
@@ -425,5 +437,107 @@ void main() {
     expect(third.single, same(shared));
     expect(first.single.resolve().rawName, 'session_id');
     expect(first.single.resolve().description, 'Session identifier');
+  });
+
+  test('overridden parameters and headers keep their content', () {
+    const content = (
+      contentType: ContentType.json,
+      rawContentType: 'application/json',
+      textEncoding: TextEncoding.utf8,
+    );
+    final query = QueryParameterObject(
+      name: 'FilterParam',
+      rawName: 'filter',
+      description: null,
+      isRequired: false,
+      isDeprecated: false,
+      allowEmptyValue: false,
+      allowReserved: false,
+      explode: true,
+      model: AnyModel(context: context),
+      encoding: QueryParameterEncoding.form,
+      context: context,
+      examples: const [],
+      defaultValue: null,
+      nameOverride: null,
+      content: content,
+    );
+    final path = PathParameterObject(
+      name: null,
+      rawName: 'selector',
+      description: null,
+      isRequired: true,
+      isDeprecated: false,
+      allowEmptyValue: false,
+      explode: false,
+      model: AnyModel(context: context),
+      encoding: PathParameterEncoding.simple,
+      context: context,
+      examples: const [],
+      defaultValue: null,
+      nameOverride: null,
+      content: content,
+    );
+    final header = RequestHeaderObject(
+      name: null,
+      rawName: 'X-Filter',
+      description: null,
+      isRequired: false,
+      isDeprecated: false,
+      allowEmptyValue: false,
+      explode: false,
+      model: AnyModel(context: context),
+      encoding: HeaderParameterEncoding.simple,
+      context: context,
+      examples: const [],
+      defaultValue: null,
+      nameOverride: null,
+      content: content,
+    );
+    final cookie = CookieParameterObject(
+      name: null,
+      rawName: 'prefs',
+      description: null,
+      isRequired: false,
+      isDeprecated: false,
+      explode: true,
+      model: AnyModel(context: context),
+      encoding: CookieParameterEncoding.form,
+      context: context,
+      examples: const [],
+      defaultValue: null,
+      nameOverride: null,
+      content: content,
+    );
+    final queries = <QueryParameter>{
+      QueryParameterAlias(
+        name: 'FilterParam',
+        parameter: query,
+        context: context,
+        description: null,
+      ),
+    };
+    final paths = <PathParameter>{path};
+    final headers = <RequestHeader>{header};
+    final cookies = <CookieParameter>{cookie};
+
+    applier
+      ..applyQueryParameterOverrides(queries, 'search', {
+        'search.filter': 'criteria',
+      })
+      ..applyPathParameterOverrides(paths, 'search', {'search.selector': 'key'})
+      ..applyHeaderOverrides(headers, 'search', {'search.X-Filter': 'xFilter'})
+      ..applyCookieParameterOverrides(cookies, 'search', {
+        'search.prefs': 'preferences',
+      });
+
+    expect(queries.single.resolve().nameOverride, 'criteria');
+    expect(queries.single.resolve().content, content);
+    expect(paths.single.resolve().nameOverride, 'key');
+    expect(paths.single.resolve().content, content);
+    expect(headers.single.resolve().nameOverride, 'xFilter');
+    expect(headers.single.resolve().content, content);
+    expect(cookies.single.resolve().nameOverride, 'preferences');
+    expect(cookies.single.resolve().content, content);
   });
 }

@@ -229,6 +229,7 @@ class RequestParameterImporter({
               examples: exampleImporter.fromParameter(parameter),
               defaultValue: rawDefault,
               nameOverride: null,
+              content: null,
             );
             if (parameter.xDartName != null) {
               header.nameOverride = parameter.xDartName;
@@ -253,6 +254,7 @@ class RequestParameterImporter({
               examples: exampleImporter.fromParameter(parameter),
               defaultValue: rawDefault,
               nameOverride: null,
+              content: null,
             );
             if (parameter.xDartName != null) {
               queryParam.nameOverride = parameter.xDartName;
@@ -274,6 +276,7 @@ class RequestParameterImporter({
               examples: exampleImporter.fromParameter(parameter),
               defaultValue: rawDefault,
               nameOverride: null,
+              content: null,
             );
             if (parameter.xDartName != null) {
               pathParam.nameOverride = parameter.xDartName;
@@ -294,6 +297,7 @@ class RequestParameterImporter({
               examples: exampleImporter.fromParameter(parameter),
               defaultValue: rawDefault,
               nameOverride: null,
+              content: null,
             );
             if (parameter.xDartName != null) {
               cookieParam.nameOverride = parameter.xDartName;

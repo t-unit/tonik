@@ -52,6 +52,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToSimplePathParameterExpression('userId', parameter)),
@@ -74,6 +75,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(
@@ -103,6 +105,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToSimplePathParameterExpression('timestamp', parameter)),
@@ -135,6 +138,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final built = buildToSimplePathParameterExpression(
@@ -186,6 +190,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         collapseWhitespace(
@@ -219,6 +224,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToSimplePathParameterExpression('neverParam', parameter)),
@@ -242,6 +248,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
 
     for (final model in <Model>[
@@ -1549,6 +1556,7 @@ void main() {
               examples: const [],
               defaultValue: null,
               nameOverride: null,
+              content: null,
             ),
           );
 
@@ -1742,6 +1750,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToSimplePathParameterExpression('loaDocumentId', parameter)),
@@ -1764,6 +1773,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToSimplePathParameterExpression('userId', parameter)),
@@ -1800,6 +1810,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(
@@ -1838,6 +1849,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(
@@ -1880,6 +1892,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(
@@ -1923,6 +1936,7 @@ void main() {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
         expect(
           emit(
@@ -1969,6 +1983,7 @@ void main() {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         ),
       );
       final pathBuilt = buildToSimplePathParameterExpression(
@@ -1987,6 +2002,7 @@ void main() {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         ),
       );
       expect(

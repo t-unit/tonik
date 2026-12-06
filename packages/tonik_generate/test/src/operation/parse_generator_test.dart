@@ -92,6 +92,7 @@ void main() {
                   explode: true,
                   encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
+                  content: null,
                 ),
                 'X-Optional': ResponseHeaderObject(
                   name: 'X-Optional',
@@ -115,6 +116,7 @@ void main() {
                   explode: false,
                   encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
+                  content: null,
                 ),
               },
             ),
@@ -920,6 +922,7 @@ String _parseResponse(Response<List<int>> response) {
           explode: false,
           encoding: ResponseHeaderEncoding.simple,
           examples: const [],
+          content: null,
         ),
         'x-expires-after': ResponseHeaderObject(
           name: 'x-expires-after',
@@ -931,6 +934,7 @@ String _parseResponse(Response<List<int>> response) {
           explode: false,
           encoding: ResponseHeaderEncoding.simple,
           examples: const [],
+          content: null,
         ),
       };
       final operation = Operation(
@@ -1072,6 +1076,7 @@ String _parseResponse(Response<List<int>> response) {
                 isDeprecated: false,
                 encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
+                content: null,
               ),
             },
             description: '',
@@ -1641,6 +1646,7 @@ String _parseResponse(Response<List<int>> response) {
             explode: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
         },
         bodies: {
@@ -1747,6 +1753,7 @@ String _parseResponse(Response<List<int>> response) {
         explode: false,
         encoding: ResponseHeaderEncoding.simple,
         examples: const [],
+        content: null,
       );
 
       // The alias header
@@ -1860,6 +1867,7 @@ String _parseResponse(Response<List<int>> response) {
             explode: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
         },
         bodies: {
@@ -1961,6 +1969,7 @@ String _parseResponse(Response<List<int>> response) {
               explode: false,
               encoding: ResponseHeaderEncoding.simple,
               examples: const [],
+              content: null,
             ),
           },
           bodies: {
@@ -2116,6 +2125,7 @@ String _parseResponse(Response<List<int>> response) {
               explode: false,
               encoding: ResponseHeaderEncoding.simple,
               examples: const [],
+              content: null,
             ),
           },
           bodies: {
@@ -2356,6 +2366,7 @@ String _parseResponse(Response<List<int>> response) {
                   explode: false,
                   encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
+                  content: null,
                 ),
               },
             ),
@@ -3461,6 +3472,7 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
             explode: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
           'X-Never-Header': ResponseHeaderObject(
             name: 'X-Never-Header',
@@ -3472,6 +3484,7 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
             explode: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
         };
         final operation = Operation(
@@ -3583,6 +3596,7 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
             explode: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
           'X-Never-Header': ResponseHeaderObject(
             name: 'X-Never-Header',
@@ -3606,6 +3620,7 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
             explode: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
         };
         final operation = Operation(
@@ -3717,6 +3732,7 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
               explode: false,
               encoding: ResponseHeaderEncoding.simple,
               examples: const [],
+              content: null,
             ),
           };
           final operation = Operation(
@@ -4264,6 +4280,7 @@ MultiNeverBodyOpResponse _parseResponse(Response<List<int>> response) {
             explode: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
         };
         final operation = Operation(
@@ -4343,6 +4360,7 @@ AnonymousResponse _parseResponse(Response<List<int>> response) {
             explode: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
         };
         final operation = Operation(
@@ -6060,6 +6078,7 @@ String _parseResponse(Response response) {
                   explode: false,
                   encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
+                  content: null,
                 ),
               },
               description: '',

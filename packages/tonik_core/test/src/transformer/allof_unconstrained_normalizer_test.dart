@@ -146,6 +146,7 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
     document.models = {map, holder, compound};
     document.cookieParameters.add(cookie);

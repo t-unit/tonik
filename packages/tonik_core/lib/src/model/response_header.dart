@@ -29,6 +29,7 @@ sealed class const ResponseHeader({
           encoding: header.encoding,
           context: context,
           examples: header.examples,
+          content: header.content,
         );
       case final ResponseHeaderAlias alias:
         return alias.header.resolve(
@@ -74,11 +75,12 @@ class ResponseHeaderObject({
   required var bool isDeprecated,
   required var ResponseHeaderEncoding encoding,
   required var List<Example> examples,
+  required var ContentSerialization? content,
 }) extends ResponseHeader {
   @override
   String toString() =>
       'HeaderObject{name: $name, description: $description, '
       'explode: $explode, model: $model, isRequired: $isRequired, '
       'isDeprecated: $isDeprecated, encoding: $encoding, context: $context, '
-      'examples: $examples}';
+      'examples: $examples, content: $content}';
 }

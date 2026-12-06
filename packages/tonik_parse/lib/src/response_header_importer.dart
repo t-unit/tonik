@@ -146,6 +146,7 @@ class ResponseHeaderImporter({
           encoding: core.ResponseHeaderEncoding.simple,
           context: context,
           examples: exampleImporter.fromHeader(header),
+          content: null,
         );
     }
   }

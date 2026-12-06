@@ -153,6 +153,7 @@ void main() {
             explode: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
         },
         bodies: {

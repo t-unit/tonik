@@ -41,6 +41,7 @@ void main() {
           explode: false,
           encoding: ResponseHeaderEncoding.simple,
           examples: const [],
+          content: null,
         ),
         'body_': ResponseHeaderObject(
           name: 'body_',
@@ -52,6 +53,7 @@ void main() {
           explode: false,
           encoding: ResponseHeaderEncoding.simple,
           examples: const [],
+          content: null,
         ),
       },
       bodies: {

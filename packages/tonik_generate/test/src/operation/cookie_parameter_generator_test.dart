@@ -153,6 +153,7 @@ void main() {
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
           CookieParameterObject(
             name: 'optionalCookie',
@@ -167,6 +168,7 @@ void main() {
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
         },
         responses: const {},
@@ -221,6 +223,7 @@ void main() {
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
         },
         responses: const {},
@@ -277,6 +280,7 @@ void main() {
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
         },
         responses: const {},
@@ -346,6 +350,7 @@ void main() {
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
           CookieParameterObject(
             name: 'userId',
@@ -360,6 +365,7 @@ void main() {
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
         },
         responses: const {},
@@ -447,6 +453,7 @@ void main() {
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
         },
         responses: const {},
@@ -523,6 +530,7 @@ void main() {
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
         },
         responses: const {},
@@ -602,6 +610,7 @@ void main() {
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
         },
         responses: const {},
@@ -709,6 +718,7 @@ void main() {
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
         },
         responses: const {},
@@ -790,6 +800,7 @@ void main() {
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
         },
         responses: const {},
@@ -868,6 +879,7 @@ void main() {
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
         },
         responses: const {},
@@ -998,6 +1010,7 @@ void main() {
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
         },
         responses: const {},
@@ -1111,6 +1124,7 @@ void main() {
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
         },
         responses: const {},
@@ -1181,6 +1195,7 @@ void main() {
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
         },
         responses: const {},
@@ -1245,6 +1260,7 @@ CookieParameterObject createCookieParameter(
     examples: const [],
     defaultValue: null,
     nameOverride: null,
+    content: null,
   );
 }
 
@@ -1268,6 +1284,7 @@ PathParameterObject createPathParameter(
     examples: const [],
     defaultValue: null,
     nameOverride: null,
+    content: null,
   );
 }
 
@@ -1292,6 +1309,7 @@ QueryParameterObject createQueryParameter(
     examples: const [],
     defaultValue: null,
     nameOverride: null,
+    content: null,
   );
 }
 
@@ -1315,5 +1333,6 @@ RequestHeaderObject createHeader(
     examples: const [],
     defaultValue: null,
     nameOverride: null,
+    content: null,
   );
 }

@@ -39,6 +39,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -87,6 +88,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -134,6 +136,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -188,6 +191,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -233,6 +237,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -279,6 +284,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -326,6 +332,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final cookieParam = CookieParameterObject(
@@ -341,6 +348,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -390,6 +398,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final queryParam = QueryParameterObject(
@@ -407,6 +416,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final headerParam = RequestHeaderObject(
@@ -423,6 +433,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final cookieParam = CookieParameterObject(
@@ -438,6 +449,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -516,6 +528,7 @@ void main() {
                   isDeprecated: false,
                   encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
+                  content: null,
                 ),
               },
               style: null,
@@ -603,6 +616,7 @@ void main() {
                   isDeprecated: false,
                   encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
+                  content: null,
                 ),
                 'X-Custom-Tag': ResponseHeaderObject(
                   name: 'X-Custom-Tag',
@@ -614,6 +628,7 @@ void main() {
                   isDeprecated: false,
                   encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
+                  content: null,
                 ),
               },
               style: null,
@@ -709,6 +724,7 @@ void main() {
                     isDeprecated: false,
                     encoding: ResponseHeaderEncoding.simple,
                     examples: const [],
+                    content: null,
                   ),
                 },
                 style: null,
@@ -795,6 +811,7 @@ void main() {
                   isDeprecated: false,
                   encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
+                  content: null,
                 ),
                 'X-Custom': ResponseHeaderObject(
                   name: 'X-Custom',
@@ -806,6 +823,7 @@ void main() {
                   isDeprecated: false,
                   encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
+                  content: null,
                 ),
               },
               style: null,
@@ -965,6 +983,7 @@ void main() {
                   isDeprecated: false,
                   encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
+                  content: null,
                 ),
               },
               style: null,
@@ -992,6 +1011,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -1071,6 +1091,7 @@ void main() {
                   isDeprecated: false,
                   encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
+                  content: null,
                 ),
               },
               style: null,
@@ -1145,6 +1166,7 @@ void main() {
             isDeprecated: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
       };
       final requestBody = RequestBodyObject(
@@ -1240,6 +1262,7 @@ void main() {
                   isDeprecated: true,
                   encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
+                  content: null,
                 ),
               },
               style: null,
@@ -1296,6 +1319,7 @@ void main() {
         isDeprecated: false,
         encoding: ResponseHeaderEncoding.simple,
         examples: const [],
+        content: null,
       );
 
       final bodyModel = _multipartContent(
@@ -1437,6 +1461,7 @@ void main() {
                   isDeprecated: false,
                   encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
+                  content: null,
                 ),
               },
               style: null,
@@ -1498,6 +1523,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final requestBody = RequestBodyObject(
@@ -1581,6 +1607,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final requestBody = RequestBodyObject(
@@ -1663,6 +1690,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final requestBody = RequestBodyObject(
@@ -1748,6 +1776,7 @@ void main() {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -1798,6 +1827,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -1849,6 +1879,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -1900,6 +1931,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -1950,6 +1982,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2003,6 +2036,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final requestBody = RequestBodyObject(
@@ -2086,6 +2120,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2135,6 +2170,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = Operation(
@@ -2211,6 +2247,7 @@ void main() {
         examples: const [],
         defaultValue: 'us',
         nameOverride: null,
+        content: null,
       );
 
       final operation = operationWith(queryParameters: {region});
@@ -2251,6 +2288,7 @@ void main() {
         examples: const [],
         defaultValue: 1,
         nameOverride: null,
+        content: null,
       );
 
       final operation = operationWith(queryParameters: {page});
@@ -2287,6 +2325,7 @@ void main() {
         examples: const [],
         defaultValue: 5,
         nameOverride: null,
+        content: null,
       );
 
       final operation = operationWith(headers: {retries});
@@ -2323,6 +2362,7 @@ void main() {
         examples: const [],
         defaultValue: false,
         nameOverride: null,
+        content: null,
       );
 
       final operation = operationWith(cookieParameters: {tracking});
@@ -2360,6 +2400,7 @@ void main() {
         examples: const [],
         defaultValue: 'x',
         nameOverride: null,
+        content: null,
       );
 
       final operation = operationWith(
@@ -2398,6 +2439,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final operation = operationWith(queryParameters: {region});
@@ -2430,6 +2472,7 @@ void main() {
         examples: const [],
         defaultValue: '2024-01-01T00:00:00Z',
         nameOverride: null,
+        content: null,
       );
 
       final operation = operationWith(
@@ -2475,6 +2518,7 @@ void main() {
           examples: const [],
           defaultValue: '2024-01-01T00:00:00Z',
           nameOverride: null,
+          content: null,
         );
 
         final operation = operationWith(queryParameters: {since});

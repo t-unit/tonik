@@ -42,6 +42,7 @@ sealed class const PathParameter({required final Context context}) {
           encoding: param.encoding,
           context: context,
           examples: param.examples,
+          content: param.content,
           defaultValue: param.defaultValue,
         );
       case final PathParameterAlias alias:
@@ -94,6 +95,7 @@ class PathParameterObject({
   required var List<Example> examples,
   required var Object? defaultValue,
   required var String? nameOverride,
+  required var ContentSerialization? content,
 }) extends PathParameter {
   Object? get effectiveDefaultValue => effectiveDefault(defaultValue, model);
 
@@ -103,5 +105,5 @@ class PathParameterObject({
       'description: $description, isRequired: $isRequired, '
       'isDeprecated: $isDeprecated, allowEmptyValue: $allowEmptyValue, '
       'explode: $explode, model: $model, encoding: $encoding, '
-      'defaultValue: $defaultValue, examples: $examples}';
+      'defaultValue: $defaultValue, examples: $examples, content: $content}';
 }

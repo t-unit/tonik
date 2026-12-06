@@ -1350,6 +1350,7 @@ Future<Object?> _data({required UnsupportedTextUpload body}) async {
                     context: context,
                     encoding: ResponseHeaderEncoding.simple,
                     examples: const [],
+                    content: null,
                   ),
                 },
                 style: null,

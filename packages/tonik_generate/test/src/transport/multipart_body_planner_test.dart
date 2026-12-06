@@ -319,6 +319,7 @@ Object? test() {
                 isDeprecated: false,
                 encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
+                content: null,
               ),
             },
             wireContentType: null,

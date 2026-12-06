@@ -802,6 +802,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       normalQuery = QueryParameterObject(
@@ -819,6 +820,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       deprecatedPath = PathParameterObject(
@@ -835,6 +837,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       normalPath = PathParameterObject(
@@ -851,6 +854,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       deprecatedHeader = RequestHeaderObject(
@@ -867,6 +871,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       normalHeader = RequestHeaderObject(
@@ -883,6 +888,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       deprecatedCookie = CookieParameterObject(
@@ -898,6 +904,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       normalCookie = CookieParameterObject(
         name: 'sessionCookie',
@@ -912,6 +919,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       deprecatedCookieAlias = CookieParameterAlias(
         name: 'legacySession',
@@ -1115,6 +1123,184 @@ void main() {
       expect(ignoredAlias.rawName, 'legacy-cookie');
       expect(ignoredAlias.description, 'Alias description');
       expect(deprecatedCookieAlias.resolve().isDeprecated, isTrue);
+    });
+
+    test('ignore mode keeps content of undeprecated aliased parameters', () {
+      const content = (
+        contentType: ContentType.json,
+        rawContentType: 'application/json',
+        textEncoding: TextEncoding.utf8,
+      );
+      final model = AnyModel(context: ctx);
+      final queryAlias = QueryParameterAlias(
+        name: 'filterAlias',
+        parameter: QueryParameterObject(
+          name: 'filter',
+          rawName: 'filter',
+          description: null,
+          isRequired: false,
+          isDeprecated: true,
+          allowEmptyValue: false,
+          allowReserved: false,
+          explode: true,
+          model: model,
+          encoding: QueryParameterEncoding.form,
+          context: ctx,
+          examples: const [],
+          defaultValue: null,
+          nameOverride: null,
+          content: content,
+        ),
+        context: ctx,
+        description: null,
+      );
+      final pathAlias = PathParameterAlias(
+        name: 'selectorAlias',
+        parameter: PathParameterObject(
+          name: 'selector',
+          rawName: 'selector',
+          description: null,
+          isRequired: true,
+          isDeprecated: true,
+          allowEmptyValue: false,
+          explode: false,
+          model: model,
+          encoding: PathParameterEncoding.simple,
+          context: ctx,
+          examples: const [],
+          defaultValue: null,
+          nameOverride: null,
+          content: content,
+        ),
+        context: ctx,
+        description: null,
+      );
+      final headerAlias = RequestHeaderAlias(
+        name: 'filterHeaderAlias',
+        header: RequestHeaderObject(
+          name: 'X-Filter',
+          rawName: 'X-Filter',
+          description: null,
+          isRequired: false,
+          isDeprecated: true,
+          allowEmptyValue: false,
+          explode: false,
+          model: model,
+          encoding: HeaderParameterEncoding.simple,
+          context: ctx,
+          examples: const [],
+          defaultValue: null,
+          nameOverride: null,
+          content: content,
+        ),
+        context: ctx,
+        description: null,
+      );
+      final cookieAlias = CookieParameterAlias(
+        name: 'prefsAlias',
+        parameter: CookieParameterObject(
+          name: 'prefs',
+          rawName: 'prefs',
+          description: null,
+          isRequired: false,
+          isDeprecated: true,
+          explode: true,
+          model: model,
+          encoding: CookieParameterEncoding.form,
+          context: ctx,
+          examples: const [],
+          defaultValue: null,
+          nameOverride: null,
+          content: content,
+        ),
+        context: ctx,
+        description: null,
+      );
+      final aliasedDocument = ApiDocument(
+        title: 'Test API',
+        version: '1.0.0',
+        models: const {},
+        responseHeaders: const {},
+        requestHeaders: const {},
+        servers: const {},
+        operations: {
+          Operation(
+            operationId: 'search',
+            context: ctx,
+            path: '/search/{selector}',
+            method: HttpMethod.get,
+            tags: {tag},
+            isDeprecated: false,
+            headers: {headerAlias},
+            queryParameters: {queryAlias},
+            pathParameters: {pathAlias},
+            cookieParameters: {cookieAlias},
+            responses: const {},
+            securitySchemes: const {},
+            nameOverride: null,
+            summary: null,
+            description: null,
+            requestBody: null,
+          ),
+        },
+        responses: const {},
+        queryParameters: const {},
+        pathParameters: const {},
+        cookieParameters: const {},
+        requestBodies: const {},
+        summary: null,
+        description: null,
+        contact: null,
+        license: null,
+        termsOfService: null,
+        externalDocs: null,
+      );
+      const config = TonikConfig(
+        deprecated: DeprecatedConfig(
+          parameters: DeprecatedHandling.ignore,
+          operations: DeprecatedHandling.annotate,
+          schemas: DeprecatedHandling.annotate,
+          properties: DeprecatedHandling.annotate,
+        ),
+        nameOverrides: NameOverridesConfig(
+          schemas: {},
+          properties: {},
+          operations: {},
+          parameters: {},
+          enums: {},
+          tags: {},
+        ),
+        contentTypes: {},
+        contentMediaTypes: {},
+        filter: FilterConfig(
+          includeTags: [],
+          excludeTags: [],
+          excludeOperations: [],
+          excludeSchemas: [],
+        ),
+        enums: EnumConfig(
+          generateUnknownCase: false,
+          unknownCaseName: 'unknown',
+        ),
+        transport: TransportConfig(backend: TransportBackend.dio),
+        useImmutableCollections: false,
+        workerCount: 0,
+      );
+
+      final op = transformer.apply(aliasedDocument, config).operations.single;
+
+      final query = op.queryParameters.single as QueryParameterObject;
+      final path = op.pathParameters.single as PathParameterObject;
+      final header = op.headers.single as RequestHeaderObject;
+      final cookie = op.cookieParameters.single as CookieParameterObject;
+      expect(query.isDeprecated, isFalse);
+      expect(query.content, content);
+      expect(path.isDeprecated, isFalse);
+      expect(path.content, content);
+      expect(header.isDeprecated, isFalse);
+      expect(header.content, content);
+      expect(cookie.isDeprecated, isFalse);
+      expect(cookie.content, content);
     });
   });
 

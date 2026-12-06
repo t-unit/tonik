@@ -3496,6 +3496,7 @@ Future<Object?> _data({required Upload body}) async {
                           isDeprecated: false,
                           encoding: ResponseHeaderEncoding.simple,
                           examples: const [],
+                          content: null,
                         ),
                       },
                       wireContentType: null,
@@ -3550,6 +3551,7 @@ Future<Object?> _data({required Upload body}) async {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
         final operation = Operation(
           operationId: 'uploadFile',
@@ -3582,6 +3584,7 @@ Future<Object?> _data({required Upload body}) async {
                         isDeprecated: false,
                         encoding: ResponseHeaderEncoding.simple,
                         examples: const [],
+                        content: null,
                       ),
                     },
                     wireContentType: null,
@@ -4257,6 +4260,7 @@ Future<Object?> _data({Payload? body}) async {
                           isDeprecated: false,
                           encoding: ResponseHeaderEncoding.simple,
                           examples: const [],
+                          content: null,
                         ),
                       },
                       wireContentType: null,

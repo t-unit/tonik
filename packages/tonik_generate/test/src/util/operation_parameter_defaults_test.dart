@@ -46,6 +46,7 @@ void main() {
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
         },
         queryParameters: const {},
@@ -86,6 +87,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -123,6 +125,7 @@ void main() {
         examples: const [],
         defaultValue: 'x',
         nameOverride: null,
+        content: null,
       );
       final qRegion = QueryParameterObject(
         name: 'region',
@@ -139,6 +142,7 @@ void main() {
         examples: const [],
         defaultValue: 'us',
         nameOverride: null,
+        content: null,
       );
       final hRetries = RequestHeaderObject(
         name: 'retries',
@@ -154,6 +158,7 @@ void main() {
         examples: const [],
         defaultValue: 5,
         nameOverride: null,
+        content: null,
       );
       final cTracking = CookieParameterObject(
         name: 'tracking',
@@ -168,6 +173,7 @@ void main() {
         examples: const [],
         defaultValue: false,
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -234,6 +240,7 @@ void main() {
         examples: const [],
         defaultValue: 'not-a-number',
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -286,6 +293,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -335,6 +343,7 @@ void main() {
         examples: const [],
         defaultValue: 'eu',
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -371,6 +380,7 @@ void main() {
         examples: const [],
         defaultValue: 'us',
         nameOverride: null,
+        content: null,
       );
       final preExisting = QueryParameterObject(
         name: 'regionDefault',
@@ -387,6 +397,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -433,6 +444,7 @@ void main() {
         examples: const [],
         defaultValue: '2024-01-01T00:00:00Z',
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -493,6 +505,7 @@ void main() {
         examples: const [],
         defaultValue: const <String, Object?>{},
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -554,6 +567,7 @@ void main() {
           examples: const [],
           defaultValue: const <String, Object?>{},
           nameOverride: null,
+          content: null,
         );
 
         final normalized = normalizeRequestParameters(
@@ -631,6 +645,7 @@ void main() {
           examples: const [],
           defaultValue: const <String, Object?>{},
           nameOverride: null,
+          content: null,
         );
 
         final normalized = normalizeRequestParameters(
@@ -675,6 +690,7 @@ void main() {
         examples: const [],
         defaultValue: 1.5,
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -714,6 +730,7 @@ void main() {
         examples: const [],
         defaultValue: 2,
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -774,6 +791,7 @@ void main() {
         examples: const [],
         defaultValue: 'desc',
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -836,6 +854,7 @@ void main() {
         examples: const [],
         defaultValue: 'slow',
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -900,6 +919,7 @@ void main() {
         examples: const [],
         defaultValue: 'big',
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -963,6 +983,7 @@ void main() {
         examples: const [],
         defaultValue: 'salty',
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -1030,6 +1051,7 @@ void main() {
         examples: const [],
         defaultValue: 2,
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -1095,6 +1117,7 @@ void main() {
         examples: const [],
         defaultValue: 'archived',
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -1169,6 +1192,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -1214,6 +1238,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final normalized = normalizeRequestParameters(

@@ -18,6 +18,59 @@ MultipartRequestContent multipartRequestContentForTest({
   textEncoding: textEncoding,
 );
 
+ApiDocument documentWithOperation({
+  required Context context,
+  Set<RequestHeader> requestHeaders = const {},
+  Set<QueryParameter> queryParameters = const {},
+  Set<PathParameter> pathParameters = const {},
+  Set<CookieParameter> cookieParameters = const {},
+  Set<ResponseHeader> responseHeaders = const {},
+  Set<Response> responses = const {},
+  Set<RequestHeader> operationHeaders = const {},
+  Set<QueryParameter> operationQueryParameters = const {},
+  Set<PathParameter> operationPathParameters = const {},
+  Set<CookieParameter> operationCookieParameters = const {},
+  Map<ResponseStatus, Response> operationResponses = const {},
+}) => ApiDocument(
+  title: 'Test API',
+  version: '1.0.0',
+  summary: null,
+  description: null,
+  contact: null,
+  license: null,
+  termsOfService: null,
+  externalDocs: null,
+  models: const {},
+  responseHeaders: responseHeaders,
+  requestHeaders: requestHeaders,
+  servers: const {},
+  operations: {
+    Operation(
+      operationId: 'search',
+      context: context,
+      path: '/search',
+      method: HttpMethod.get,
+      tags: const {},
+      isDeprecated: false,
+      headers: operationHeaders,
+      queryParameters: operationQueryParameters,
+      pathParameters: operationPathParameters,
+      cookieParameters: operationCookieParameters,
+      responses: operationResponses,
+      securitySchemes: const {},
+      nameOverride: null,
+      summary: null,
+      description: null,
+      requestBody: null,
+    ),
+  },
+  responses: responses,
+  queryParameters: queryParameters,
+  pathParameters: pathParameters,
+  cookieParameters: cookieParameters,
+  requestBodies: const {},
+);
+
 void main() {
   group('ContentTypeNormalizer', () {
     late ContentTypeNormalizer normalizer;
@@ -2246,6 +2299,333 @@ void main() {
           bodies.where((b) => b.contentType == ContentType.json).first.model,
           isA<StringModel>(),
         );
+      });
+    });
+
+    group('parameter and header content normalization', () {
+      const textContent = (
+        contentType: ContentType.text,
+        rawContentType: 'text/plain',
+        textEncoding: TextEncoding.utf8,
+      );
+      const jsonContent = (
+        contentType: ContentType.json,
+        rawContentType: 'application/json',
+        textEncoding: TextEncoding.utf8,
+      );
+
+      RequestHeaderObject requestHeader(ContentSerialization? content) =>
+          RequestHeaderObject(
+            name: 'Trace',
+            rawName: 'X-Trace',
+            description: null,
+            isRequired: true,
+            isDeprecated: false,
+            allowEmptyValue: false,
+            explode: false,
+            model: IntegerModel(context: context),
+            encoding: HeaderParameterEncoding.simple,
+            context: context.pushAll(['components', 'headers', 'Trace']),
+            examples: const [],
+            defaultValue: null,
+            nameOverride: null,
+            content: content,
+          );
+
+      QueryParameterObject queryParameter(ContentSerialization? content) =>
+          QueryParameterObject(
+            name: 'Filter',
+            rawName: 'filter',
+            description: null,
+            isRequired: true,
+            isDeprecated: false,
+            allowEmptyValue: false,
+            allowReserved: false,
+            explode: true,
+            model: IntegerModel(context: context),
+            encoding: QueryParameterEncoding.form,
+            context: context.pushAll(['components', 'parameters', 'Filter']),
+            examples: const [],
+            defaultValue: null,
+            nameOverride: null,
+            content: content,
+          );
+
+      PathParameterObject pathParameter(ContentSerialization? content) =>
+          PathParameterObject(
+            name: 'Selector',
+            rawName: 'selector',
+            description: null,
+            isRequired: true,
+            isDeprecated: false,
+            allowEmptyValue: false,
+            explode: false,
+            model: IntegerModel(context: context),
+            encoding: PathParameterEncoding.simple,
+            context: context.pushAll(['components', 'parameters', 'Selector']),
+            examples: const [],
+            defaultValue: null,
+            nameOverride: null,
+            content: content,
+          );
+
+      CookieParameterObject cookieParameter(ContentSerialization? content) =>
+          CookieParameterObject(
+            name: 'Prefs',
+            rawName: 'prefs',
+            description: null,
+            isRequired: true,
+            isDeprecated: false,
+            explode: true,
+            model: IntegerModel(context: context),
+            encoding: CookieParameterEncoding.form,
+            context: context.pushAll(['components', 'parameters', 'Prefs']),
+            examples: const [],
+            defaultValue: null,
+            nameOverride: null,
+            content: content,
+          );
+
+      ResponseHeaderObject responseHeader(ContentSerialization? content) =>
+          ResponseHeaderObject(
+            name: 'Rate',
+            context: context.pushAll(['components', 'headers', 'Rate']),
+            description: null,
+            explode: false,
+            model: IntegerModel(context: context),
+            isRequired: true,
+            isDeprecated: false,
+            encoding: ResponseHeaderEncoding.simple,
+            examples: const [],
+            content: content,
+          );
+
+      ResponseObject responseWithHeader(ResponseHeader header) =>
+          ResponseObject(
+            name: 'RateLimited',
+            context: context,
+            description: '',
+            headers: {'X-Rate': header},
+            bodies: const {},
+          );
+
+      test('replaces text-content request header model with StringModel', () {
+        final header = requestHeader(textContent);
+
+        normalizer.apply(
+          documentWithOperation(
+            context: context,
+            requestHeaders: {header},
+            operationHeaders: {
+              RequestHeaderAlias(
+                name: 'Trace',
+                header: header,
+                context: context,
+                description: null,
+              ),
+            },
+          ),
+        );
+
+        expect(header.model, isA<StringModel>());
+        expect(header.model.context, header.context);
+        expect(logRecords.single.level, Level.WARNING);
+        expect(
+          logRecords.single.message,
+          'Replacing IntegerModel with StringModel for ContentType.text '
+          'at components/headers/Trace',
+        );
+      });
+
+      test('replaces text-content query parameter model with StringModel', () {
+        final parameter = queryParameter(textContent);
+
+        normalizer.apply(
+          documentWithOperation(
+            context: context,
+            queryParameters: {parameter},
+            operationQueryParameters: {
+              QueryParameterAlias(
+                name: 'Filter',
+                parameter: parameter,
+                context: context,
+                description: null,
+              ),
+            },
+          ),
+        );
+
+        expect(parameter.model, isA<StringModel>());
+        expect(logRecords.single.level, Level.WARNING);
+        expect(
+          logRecords.single.message,
+          'Replacing IntegerModel with StringModel for ContentType.text '
+          'at components/parameters/Filter',
+        );
+      });
+
+      test('replaces text-content path parameter model with StringModel', () {
+        final parameter = pathParameter(textContent);
+
+        normalizer.apply(
+          documentWithOperation(
+            context: context,
+            pathParameters: {parameter},
+            operationPathParameters: {
+              PathParameterAlias(
+                name: 'Selector',
+                parameter: parameter,
+                context: context,
+                description: null,
+              ),
+            },
+          ),
+        );
+
+        expect(parameter.model, isA<StringModel>());
+        expect(logRecords.single.level, Level.WARNING);
+        expect(
+          logRecords.single.message,
+          'Replacing IntegerModel with StringModel for ContentType.text '
+          'at components/parameters/Selector',
+        );
+      });
+
+      test('replaces text-content cookie parameter model with StringModel', () {
+        final parameter = cookieParameter(textContent);
+
+        normalizer.apply(
+          documentWithOperation(
+            context: context,
+            cookieParameters: {parameter},
+            operationCookieParameters: {
+              CookieParameterAlias(
+                name: 'Prefs',
+                parameter: parameter,
+                context: context,
+                description: null,
+              ),
+            },
+          ),
+        );
+
+        expect(parameter.model, isA<StringModel>());
+        expect(logRecords.single.level, Level.WARNING);
+        expect(
+          logRecords.single.message,
+          'Replacing IntegerModel with StringModel for ContentType.text '
+          'at components/parameters/Prefs',
+        );
+      });
+
+      test('replaces text-content response header model with StringModel', () {
+        final header = responseHeader(textContent);
+        final response = responseWithHeader(
+          ResponseHeaderAlias(
+            name: 'Rate',
+            header: header,
+            context: context,
+            description: null,
+          ),
+        );
+
+        normalizer.apply(
+          documentWithOperation(
+            context: context,
+            responseHeaders: {header},
+            responses: {response},
+            operationResponses: {
+              const ExplicitResponseStatus(statusCode: 429): ResponseAlias(
+                name: 'RateLimited',
+                context: context,
+                description: null,
+                response: response,
+              ),
+            },
+          ),
+        );
+
+        expect(header.model, isA<StringModel>());
+        expect(logRecords.single.level, Level.WARNING);
+        expect(
+          logRecords.single.message,
+          'Replacing IntegerModel with StringModel for ContentType.text '
+          'at components/headers/Rate',
+        );
+      });
+
+      test('keeps models of json-content parameters and headers', () {
+        final header = requestHeader(jsonContent);
+        final query = queryParameter(jsonContent);
+        final path = pathParameter(jsonContent);
+        final cookie = cookieParameter(jsonContent);
+        final response = responseHeader(jsonContent);
+        final models = [
+          header.model,
+          query.model,
+          path.model,
+          cookie.model,
+          response.model,
+        ];
+
+        normalizer.apply(
+          documentWithOperation(
+            context: context,
+            operationHeaders: {header},
+            operationQueryParameters: {query},
+            operationPathParameters: {path},
+            operationCookieParameters: {cookie},
+            operationResponses: {
+              const ExplicitResponseStatus(statusCode: 200): responseWithHeader(
+                response,
+              ),
+            },
+          ),
+        );
+
+        expect(header.model, same(models[0]));
+        expect(query.model, same(models[1]));
+        expect(path.model, same(models[2]));
+        expect(cookie.model, same(models[3]));
+        expect(response.model, same(models[4]));
+        expect(logRecords, isEmpty);
+      });
+
+      test('keeps models of parameters and headers without content', () {
+        final header = requestHeader(null);
+        final query = queryParameter(null);
+        final path = pathParameter(null);
+        final cookie = cookieParameter(null);
+        final response = responseHeader(null);
+        final models = [
+          header.model,
+          query.model,
+          path.model,
+          cookie.model,
+          response.model,
+        ];
+
+        normalizer.apply(
+          documentWithOperation(
+            context: context,
+            operationHeaders: {header},
+            operationQueryParameters: {query},
+            operationPathParameters: {path},
+            operationCookieParameters: {cookie},
+            operationResponses: {
+              const ExplicitResponseStatus(statusCode: 200): responseWithHeader(
+                response,
+              ),
+            },
+          ),
+        );
+
+        expect(header.model, same(models[0]));
+        expect(query.model, same(models[1]));
+        expect(path.model, same(models[2]));
+        expect(cookie.model, same(models[3]));
+        expect(response.model, same(models[4]));
+        expect(logRecords, isEmpty);
       });
     });
   });

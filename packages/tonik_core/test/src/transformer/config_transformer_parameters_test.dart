@@ -22,6 +22,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final limitParam = QueryParameterObject(
@@ -39,6 +40,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final sessionParam = CookieParameterObject(
@@ -54,6 +56,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final tag = Tag(

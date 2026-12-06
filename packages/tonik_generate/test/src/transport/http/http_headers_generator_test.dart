@@ -202,6 +202,7 @@ Map<String, String> _options() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
     final firstCookie = _cookie(context, 'session', isRequired: true);
     final secondCookie = _cookie(context, 'theme', isRequired: false);
@@ -293,6 +294,7 @@ Map<String, String> _options({
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
     final trace = RequestHeaderObject(
       name: 'X-Trace',
@@ -308,6 +310,7 @@ Map<String, String> _options({
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
     final cookie = CookieParameterObject(
       name: 'c',
@@ -322,6 +325,7 @@ Map<String, String> _options({
       examples: const [],
       defaultValue: null,
       nameOverride: null,
+      content: null,
     );
     final method = generator.generateHeadersMethod(
       _operation(context, headers: {accept, trace}, cookies: {cookie}),
@@ -422,4 +426,5 @@ CookieParameterObject _cookie(
   examples: const [],
   defaultValue: null,
   nameOverride: null,
+  content: null,
 );

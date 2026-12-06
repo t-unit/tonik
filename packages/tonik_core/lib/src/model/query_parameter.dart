@@ -48,6 +48,7 @@ sealed class const QueryParameter({required final Context context}) {
           encoding: param.encoding,
           context: context,
           examples: param.examples,
+          content: param.content,
           defaultValue: param.defaultValue,
         );
       case final QueryParameterAlias alias:
@@ -101,6 +102,7 @@ class QueryParameterObject({
   required var List<Example> examples,
   required var Object? defaultValue,
   required var String? nameOverride,
+  required var ContentSerialization? content,
 }) extends QueryParameter {
   Object? get effectiveDefaultValue => effectiveDefault(defaultValue, model);
 
@@ -111,5 +113,5 @@ class QueryParameterObject({
       'isDeprecated: $isDeprecated, allowEmptyValue: $allowEmptyValue, '
       'allowReserved: $allowReserved, explode: $explode, '
       'model: $model, encoding: $encoding, defaultValue: $defaultValue, '
-      'examples: $examples}';
+      'examples: $examples, content: $content}';
 }

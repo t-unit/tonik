@@ -27,6 +27,7 @@ void main() {
           context: context,
           examples: const [],
           defaultValue: null,
+          content: null,
         );
 
         final resolved = param.resolve();
@@ -51,6 +52,7 @@ void main() {
         context: context,
         examples: const [],
         defaultValue: null,
+        content: null,
       );
 
       final resolved = param.resolve(nameOverride: 'newOverride');
@@ -74,6 +76,7 @@ void main() {
         context: context,
         examples: const [],
         defaultValue: null,
+        content: null,
       );
 
       final alias = QueryParameterAlias(
@@ -104,6 +107,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final alias = QueryParameterAlias(
@@ -137,6 +141,7 @@ void main() {
           context: context,
           examples: const [],
           defaultValue: null,
+          content: null,
         );
 
         final resolved = param.resolve();
@@ -160,6 +165,7 @@ void main() {
         context: context,
         examples: const [],
         defaultValue: null,
+        content: null,
       );
 
       final resolved = param.resolve(nameOverride: 'newOverride');
@@ -182,6 +188,7 @@ void main() {
         context: context,
         examples: const [],
         defaultValue: null,
+        content: null,
       );
 
       final alias = PathParameterAlias(
@@ -213,6 +220,7 @@ void main() {
         context: context,
         examples: const [],
         defaultValue: null,
+        content: null,
       );
 
       final resolved = header.resolve();
@@ -235,6 +243,7 @@ void main() {
         context: context,
         examples: const [],
         defaultValue: null,
+        content: null,
       );
 
       final resolved = header.resolve(nameOverride: 'newOverride');
@@ -257,6 +266,7 @@ void main() {
         context: context,
         examples: const [],
         defaultValue: null,
+        content: null,
       );
 
       final alias = RequestHeaderAlias(

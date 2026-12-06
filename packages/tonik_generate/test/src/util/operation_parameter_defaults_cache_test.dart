@@ -60,6 +60,7 @@ void main() {
     examples: const [],
     defaultValue: defaultValue,
     nameOverride: null,
+    content: null,
   );
 
   QueryParameterObject queryDateTime({
@@ -80,6 +81,7 @@ void main() {
     examples: const [],
     defaultValue: defaultValue,
     nameOverride: null,
+    content: null,
   );
 
   NormalizedRequestParameters normalizeQuery(

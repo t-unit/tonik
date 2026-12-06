@@ -110,6 +110,7 @@ ResponseHeaderObject _header(String name, Context context) {
     explode: false,
     encoding: ResponseHeaderEncoding.simple,
     examples: const [],
+    content: null,
   );
 }
 

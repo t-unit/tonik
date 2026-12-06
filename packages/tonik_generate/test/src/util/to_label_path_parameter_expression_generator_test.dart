@@ -57,6 +57,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       expect(
@@ -80,6 +81,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('userId', parameter)),
@@ -113,6 +115,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('ids', parameter)),
@@ -147,6 +150,7 @@ void main() {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
         expect(
           emit(buildToLabelPathParameterExpression('ids', parameter)),
@@ -170,6 +174,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('filter', parameter)),
@@ -208,6 +213,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('status', parameter)),
@@ -230,6 +236,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('id', parameter)),
@@ -252,6 +259,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('price', parameter)),
@@ -274,6 +282,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('enabled', parameter)),
@@ -296,6 +305,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('timestamp', parameter)),
@@ -357,6 +367,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('filter', parameter)),
@@ -390,6 +401,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('ids', explodeTrueParameter)),
@@ -440,6 +452,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('statuses', parameter)),
@@ -472,6 +485,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('values', parameter)),
@@ -505,6 +519,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('ids', parameter)),
@@ -554,6 +569,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('statuses', parameter)),
@@ -587,6 +603,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('prices', parameter)),
@@ -620,6 +637,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('flags', parameter)),
@@ -653,6 +671,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('timestamps', parameter)),
@@ -702,6 +721,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('values', parameter)),
@@ -751,6 +771,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('values', parameter)),
@@ -784,6 +805,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('amounts', parameter)),
@@ -817,6 +839,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('anyValues', parameter)),
@@ -851,6 +874,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       final built = buildToLabelPathParameterExpression('tags', parameter);
       expect(
@@ -892,6 +916,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       final result = methodBody(
         buildToLabelPathParameterExpression('counts', parameter),
@@ -949,6 +974,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         collapseWhitespace(
@@ -980,6 +1006,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       final result = emit(
         buildToLabelPathParameterExpression('fileData', parameter),
@@ -1048,6 +1075,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         collapseWhitespace(
@@ -1099,6 +1127,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       final result = methodBody(
         buildToLabelPathParameterExpression('items', parameter),
@@ -1178,6 +1207,7 @@ void main() {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
         expect(
           collapseWhitespace(
@@ -1219,6 +1249,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       final result = emit(
         buildToLabelPathParameterExpression('files', parameter),
@@ -1260,6 +1291,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       final result = emit(
         buildToLabelPathParameterExpression('files', parameter),
@@ -1306,6 +1338,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('loaDocumentId', parameter)),
@@ -1328,6 +1361,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('userId', parameter)),
@@ -1361,6 +1395,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(buildToLabelPathParameterExpression('tags', parameter)),

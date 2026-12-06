@@ -138,6 +138,7 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -238,6 +239,7 @@ Future<TonikResult<void, Response<Object?>>> call({
               examples: const [],
               defaultValue: null,
               nameOverride: null,
+              content: null,
             ),
           },
           responses: const {},
@@ -283,6 +285,7 @@ Future<TonikResult<void, Response<Object?>>> call({
                 examples: const [],
                 defaultValue: null,
                 nameOverride: null,
+                content: null,
               ),
             ),
           ],
@@ -397,6 +400,7 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final queryParam2 = QueryParameterObject(
@@ -414,6 +418,7 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -944,6 +949,7 @@ Future<TonikResult<void, Response<Object?>>> call({
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           );
 
           final queryParam = QueryParameterObject(
@@ -961,6 +967,7 @@ Future<TonikResult<void, Response<Object?>>> call({
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           );
 
           final pathParam = PathParameterObject(
@@ -977,6 +984,7 @@ Future<TonikResult<void, Response<Object?>>> call({
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           );
 
           final operation = Operation(
@@ -1374,6 +1382,7 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           );
 
           final operation = Operation(
@@ -1483,6 +1492,7 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -1572,6 +1582,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -1642,6 +1653,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -1711,6 +1723,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -1779,6 +1792,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -1849,6 +1863,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -1919,6 +1934,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -2008,6 +2024,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final queryParam = QueryParameterObject(
@@ -2025,6 +2042,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -2081,6 +2099,7 @@ Future<TonikResult<void, Response<Object?>>> call({
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
           context: context,
           description: null,
@@ -2103,6 +2122,7 @@ Future<TonikResult<void, Response<Object?>>> call({
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
           context: context,
           description: null,
@@ -2124,6 +2144,7 @@ Future<TonikResult<void, Response<Object?>>> call({
             examples: const [],
             defaultValue: null,
             nameOverride: null,
+            content: null,
           ),
           context: context,
           description: null,
@@ -2294,6 +2315,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -2338,6 +2360,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: 'x',
           nameOverride: null,
+          content: null,
         );
         final queryParam = QueryParameterObject(
           name: 'region',
@@ -2354,6 +2377,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: 'us',
           nameOverride: null,
+          content: null,
         );
         final header = RequestHeaderObject(
           name: 'retries',
@@ -2369,6 +2393,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: 5,
           nameOverride: null,
+          content: null,
         );
         final cookie = CookieParameterObject(
           name: 'tracking',
@@ -2383,6 +2408,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: false,
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -2477,6 +2503,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -2528,6 +2555,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: 'us',
           nameOverride: null,
+          content: null,
         );
         final preExisting = QueryParameterObject(
           name: 'regionDefault',
@@ -2544,6 +2572,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -2626,6 +2655,7 @@ Future<TonikResult<void, Response<Object?>>> call({
                       isDeprecated: false,
                       encoding: ResponseHeaderEncoding.simple,
                       examples: const [],
+                      content: null,
                     ),
                   },
                   wireContentType: null,
@@ -2678,6 +2708,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: 'us',
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -2749,6 +2780,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: 'true',
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -2813,6 +2845,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           examples: const [],
           defaultValue: 'active',
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -2902,6 +2935,7 @@ Future<TonikResult<void, Response<Object?>>> call({
             examples: const [],
             defaultValue: '2024-01-01T00:00:00Z',
             nameOverride: null,
+            content: null,
           );
 
           final operation = Operation(

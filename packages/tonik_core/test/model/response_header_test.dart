@@ -17,6 +17,7 @@ void main() {
         encoding: ResponseHeaderEncoding.simple,
         context: context,
         examples: const [],
+        content: null,
       );
 
       final resolved = header.resolve(name: 'newName');
@@ -45,6 +46,7 @@ void main() {
         encoding: ResponseHeaderEncoding.simple,
         context: context,
         examples: const [],
+        content: null,
       );
 
       final resolved = header.resolve();
@@ -66,6 +68,7 @@ void main() {
         encoding: ResponseHeaderEncoding.simple,
         context: context,
         examples: const [],
+        content: null,
       );
 
       final alias = ResponseHeaderAlias(
@@ -97,6 +100,7 @@ void main() {
           encoding: ResponseHeaderEncoding.simple,
           context: context,
           examples: const [],
+          content: null,
         );
 
         final alias = ResponseHeaderAlias(
@@ -126,6 +130,7 @@ void main() {
         encoding: ResponseHeaderEncoding.simple,
         context: context,
         examples: const [],
+        content: null,
       );
 
       final firstAlias = ResponseHeaderAlias(
@@ -163,6 +168,7 @@ void main() {
           encoding: ResponseHeaderEncoding.simple,
           context: context,
           examples: const [],
+          content: null,
         );
 
         final alias = ResponseHeaderAlias(
@@ -204,6 +210,7 @@ void main() {
           encoding: ResponseHeaderEncoding.simple,
           context: context,
           examples: const [],
+          content: null,
         );
 
         final alias = ResponseHeaderAlias(
@@ -216,6 +223,41 @@ void main() {
         expect(alias.description, isNull);
         expect(alias.resolve().description, 'Original description');
       });
+    });
+
+    test('resolve preserves content directly and through nested aliases', () {
+      final context = Context.initial();
+      const content = (
+        contentType: ContentType.json,
+        rawContentType: 'application/json',
+        textEncoding: TextEncoding.utf8,
+      );
+      final header = ResponseHeaderObject(
+        name: 'X-Filter',
+        context: context,
+        description: null,
+        explode: false,
+        model: AnyModel(context: context),
+        isRequired: true,
+        isDeprecated: false,
+        encoding: ResponseHeaderEncoding.simple,
+        examples: const [],
+        content: content,
+      );
+      final alias = ResponseHeaderAlias(
+        name: 'outer',
+        header: ResponseHeaderAlias(
+          name: 'inner',
+          header: header,
+          context: context,
+          description: null,
+        ),
+        context: context,
+        description: null,
+      );
+
+      expect(header.resolve().content, content);
+      expect(alias.resolve().content, content);
     });
   });
 }

@@ -520,6 +520,7 @@ void main() {
                 examples: const [],
                 defaultValue: null,
                 nameOverride: null,
+                content: null,
               ),
             },
             responses: const {},
@@ -610,6 +611,7 @@ void main() {
                 examples: const [],
                 defaultValue: null,
                 nameOverride: null,
+                content: null,
               ),
               QueryParameterObject(
                 name: 'offset',
@@ -626,6 +628,7 @@ void main() {
                 examples: const [],
                 defaultValue: null,
                 nameOverride: null,
+                content: null,
               ),
             },
             pathParameters: const {},
@@ -848,6 +851,7 @@ void main() {
                   examples: const [],
                   defaultValue: null,
                   nameOverride: null,
+                  content: null,
                 ),
                 context: testContext,
                 description: null,
@@ -1176,6 +1180,7 @@ void main() {
               examples: const [],
               defaultValue: null,
               nameOverride: null,
+              content: null,
             ),
           },
           pathParameters: {
@@ -1193,6 +1198,7 @@ void main() {
               examples: const [],
               defaultValue: null,
               nameOverride: null,
+              content: null,
             ),
           },
           responses: const {},
@@ -1211,6 +1217,7 @@ void main() {
               examples: const [],
               defaultValue: null,
               nameOverride: null,
+              content: null,
             ),
           },
           nameOverride: null,
@@ -1273,6 +1280,7 @@ void main() {
               examples: const [],
               defaultValue: null,
               nameOverride: null,
+              content: null,
             ),
           },
           pathParameters: const {},
@@ -1337,6 +1345,7 @@ void main() {
               examples: const [],
               defaultValue: null,
               nameOverride: null,
+              content: null,
             ),
           },
           cookieParameters: const {},
@@ -1398,6 +1407,7 @@ void main() {
               examples: const [],
               defaultValue: null,
               nameOverride: null,
+              content: null,
             ),
           },
           queryParameters: const {},
@@ -1446,6 +1456,7 @@ void main() {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final aliasParam = QueryParameterAlias(
@@ -1534,6 +1545,7 @@ void main() {
                 examples: const [],
                 defaultValue: null,
                 nameOverride: null,
+                content: null,
               ),
             },
             pathParameters: const {},
@@ -2090,6 +2102,7 @@ void main() {
               ],
               defaultValue: null,
               nameOverride: null,
+              content: null,
             ),
           },
           pathParameters: {
@@ -2114,6 +2127,7 @@ void main() {
               ],
               defaultValue: null,
               nameOverride: null,
+              content: null,
             ),
           },
           cookieParameters: const {},
@@ -2198,6 +2212,7 @@ void main() {
                 ],
                 defaultValue: null,
                 nameOverride: null,
+                content: null,
               ),
             },
             cookieParameters: const {},
@@ -2268,6 +2283,7 @@ void main() {
                 examples: const [],
                 defaultValue: null,
                 nameOverride: null,
+                content: null,
               ),
             },
             cookieParameters: const {},
@@ -2585,6 +2601,7 @@ void main() {
               examples: const [],
               defaultValue: null,
               nameOverride: null,
+              content: null,
             ),
           },
           pathParameters: const {},
@@ -2864,6 +2881,7 @@ getUser({
             examples: const [],
             defaultValue: 'us',
             nameOverride: null,
+            content: null,
           );
 
           final operation = Operation(
@@ -2936,6 +2954,7 @@ getUser({
           examples: const [],
           defaultValue: 'us',
           nameOverride: null,
+          content: null,
         );
 
         final operation = Operation(
@@ -3010,6 +3029,7 @@ Future<TonikResult<void, Response<Object?>>> listThings({
             examples: const [],
             defaultValue: '2024-01-01T00:00:00Z',
             nameOverride: null,
+            content: null,
           );
 
           final operation = Operation(

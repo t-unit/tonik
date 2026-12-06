@@ -552,6 +552,7 @@ PathParameterObject createPathParameter(
     examples: const [],
     defaultValue: null,
     nameOverride: null,
+    content: null,
   );
 }
 
@@ -576,6 +577,7 @@ QueryParameterObject createQueryParameter(
     examples: const [],
     defaultValue: null,
     nameOverride: null,
+    content: null,
   );
 }
 
@@ -599,6 +601,7 @@ RequestHeaderObject createHeader(
     examples: const [],
     defaultValue: null,
     nameOverride: null,
+    content: null,
   );
 }
 
@@ -621,5 +624,6 @@ CookieParameterObject createCookieParameter(
     examples: const [],
     defaultValue: null,
     nameOverride: null,
+    content: null,
   );
 }

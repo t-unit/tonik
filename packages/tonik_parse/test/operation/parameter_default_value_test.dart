@@ -137,6 +137,7 @@ void main() {
         examples: const [],
         defaultValue: 10,
         nameOverride: null,
+        content: null,
       );
       final alias = QueryParameterAlias(
         name: 'limitAlias',
@@ -165,6 +166,7 @@ void main() {
         examples: const [],
         defaultValue: 'main',
         nameOverride: null,
+        content: null,
       );
       final alias = PathParameterAlias(
         name: 'idAlias',
@@ -193,6 +195,7 @@ void main() {
         examples: const [],
         defaultValue: 'en',
         nameOverride: null,
+        content: null,
       );
       final alias = RequestHeaderAlias(
         name: 'LocaleAlias',
@@ -220,6 +223,7 @@ void main() {
         examples: const [],
         defaultValue: 'anonymous',
         nameOverride: null,
+        content: null,
       );
       final alias = CookieParameterAlias(
         name: 'sessionAlias',

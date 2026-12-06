@@ -1,3 +1,5 @@
+import 'package:tonik_core/src/model/text_encoding.dart';
+
 sealed class const ContentTypeMapping();
 
 enum ContentType() implements ContentTypeMapping {
@@ -14,3 +16,12 @@ enum StreamingContentType() implements ContentTypeMapping {
   jsonSequence,
   sse,
 }
+
+/// Serializes a parameter or header value as a media type instead of by
+/// style, as declared through the OpenAPI `content` field. The parser only
+/// produces json or text content types.
+typedef ContentSerialization = ({
+  ContentType contentType,
+  String rawContentType,
+  TextEncoding textEncoding,
+});

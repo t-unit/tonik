@@ -77,6 +77,7 @@ void main() {
                 explode: false,
                 encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
+                content: null,
               ),
             },
             bodies: {
@@ -113,6 +114,7 @@ void main() {
               explode: false,
               encoding: ResponseHeaderEncoding.simple,
               examples: const [],
+              content: null,
             ),
           },
           bodies: {
@@ -151,6 +153,7 @@ void main() {
                 explode: false,
                 encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
+                content: null,
               ),
             },
             bodies: const {},
@@ -183,6 +186,7 @@ void main() {
                 explode: false,
                 encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
+                content: null,
               ),
             },
             bodies: {
@@ -276,6 +280,7 @@ void main() {
               explode: false,
               encoding: ResponseHeaderEncoding.simple,
               examples: const [],
+              content: null,
             ),
             'X-User-Name': ResponseHeaderObject(
               name: 'X-User-Name',
@@ -287,6 +292,7 @@ void main() {
               explode: false,
               encoding: ResponseHeaderEncoding.simple,
               examples: const [],
+              content: null,
             ),
           },
           bodies: const {},
@@ -329,6 +335,7 @@ void main() {
                 explode: false,
                 encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
+                content: null,
               ),
               'X-Optional': ResponseHeaderObject(
                 name: 'X-Optional',
@@ -340,6 +347,7 @@ void main() {
                 explode: false,
                 encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
+                content: null,
               ),
             },
             bodies: const {},

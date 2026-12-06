@@ -33,6 +33,7 @@ sealed class const CookieParameter({required final Context context}) {
           encoding: param.encoding,
           context: context,
           examples: param.examples,
+          content: param.content,
           defaultValue: param.defaultValue,
         );
       case final CookieParameterAlias alias:
@@ -86,6 +87,7 @@ class CookieParameterObject({
   required var List<Example> examples,
   required var Object? defaultValue,
   required var String? nameOverride,
+  required var ContentSerialization? content,
 }) extends CookieParameter {
   Object? get effectiveDefaultValue => effectiveDefault(defaultValue, model);
 
@@ -95,5 +97,5 @@ class CookieParameterObject({
       'rawName: $rawName, description: $description, isRequired: $isRequired, '
       'isDeprecated: $isDeprecated, explode: $explode, '
       'model: $model, encoding: $encoding, defaultValue: $defaultValue, '
-      'examples: $examples}';
+      'examples: $examples, content: $content}';
 }

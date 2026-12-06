@@ -21,6 +21,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final resolved = header.resolve(name: 'newName');
@@ -55,6 +56,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final resolved = header.resolve();
@@ -80,6 +82,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final alias = RequestHeaderAlias(
@@ -115,6 +118,7 @@ void main() {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final alias = RequestHeaderAlias(
@@ -148,6 +152,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
 
       final firstAlias = RequestHeaderAlias(
@@ -189,6 +194,7 @@ void main() {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final alias = RequestHeaderAlias(
@@ -234,6 +240,7 @@ void main() {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
+          content: null,
         );
 
         final alias = RequestHeaderAlias(
@@ -246,6 +253,45 @@ void main() {
         expect(alias.description, isNull);
         expect(alias.resolve().description, 'Original description');
       });
+    });
+
+    test('resolve preserves content directly and through nested aliases', () {
+      final context = Context.initial();
+      const content = (
+        contentType: ContentType.json,
+        rawContentType: 'application/json',
+        textEncoding: TextEncoding.utf8,
+      );
+      final header = RequestHeaderObject(
+        name: 'filter',
+        rawName: 'X-Filter',
+        description: null,
+        isRequired: true,
+        isDeprecated: false,
+        allowEmptyValue: false,
+        explode: false,
+        model: AnyModel(context: context),
+        encoding: HeaderParameterEncoding.simple,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+        content: content,
+      );
+      final alias = RequestHeaderAlias(
+        name: 'outer',
+        header: RequestHeaderAlias(
+          name: 'inner',
+          header: header,
+          context: context,
+          description: null,
+        ),
+        context: context,
+        description: null,
+      );
+
+      expect(header.resolve().content, content);
+      expect(alias.resolve().content, content);
     });
   });
 }

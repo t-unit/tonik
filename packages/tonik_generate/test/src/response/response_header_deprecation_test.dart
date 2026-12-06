@@ -43,6 +43,7 @@ void main() {
               explode: false,
               encoding: ResponseHeaderEncoding.simple,
               examples: const [],
+              content: null,
             ),
           },
           bodies: {
@@ -86,6 +87,7 @@ void main() {
             explode: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
         },
         bodies: {
@@ -129,6 +131,7 @@ void main() {
             explode: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
           'X-Current': ResponseHeaderObject(
             name: 'X-Current',
@@ -140,6 +143,7 @@ void main() {
             explode: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
         },
         bodies: {
@@ -191,6 +195,7 @@ void main() {
             explode: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
         },
         bodies: {
@@ -245,6 +250,7 @@ void main() {
             explode: false,
             encoding: ResponseHeaderEncoding.simple,
             examples: const [],
+            content: null,
           ),
         },
         bodies: {

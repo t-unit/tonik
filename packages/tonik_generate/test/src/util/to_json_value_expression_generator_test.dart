@@ -2182,6 +2182,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(
@@ -2210,6 +2211,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(
@@ -2238,6 +2240,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(
@@ -2283,6 +2286,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(
@@ -2314,6 +2318,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(
@@ -2343,6 +2348,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(
@@ -2372,6 +2378,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(
@@ -2418,6 +2425,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         emit(
@@ -2642,6 +2650,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         scopedEmit(
@@ -2673,6 +2682,7 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
+        content: null,
       );
       expect(
         scopedEmit(

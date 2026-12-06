@@ -41,6 +41,7 @@ void main() {
       examples: const [],
       defaultValue: defaultValue,
       nameOverride: null,
+      content: null,
     );
 
     test('returns local default when set', () {
@@ -85,6 +86,7 @@ void main() {
       examples: const [],
       defaultValue: defaultValue,
       nameOverride: null,
+      content: null,
     );
 
     test('returns local default when set', () {
@@ -124,6 +126,7 @@ void main() {
       examples: const [],
       defaultValue: defaultValue,
       nameOverride: null,
+      content: null,
     );
 
     test('returns local default when set', () {
@@ -159,6 +162,7 @@ void main() {
       examples: const [],
       defaultValue: defaultValue,
       nameOverride: null,
+      content: null,
     );
 
     test('returns local default when set', () {

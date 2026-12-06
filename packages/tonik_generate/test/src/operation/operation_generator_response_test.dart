@@ -176,6 +176,7 @@ void main() {
                 encoding: ResponseHeaderEncoding.simple,
                 context: context,
                 examples: const [],
+                content: null,
               ),
             },
             description: '',
