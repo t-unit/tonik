@@ -2004,9 +2004,6 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
         'toForm',
         'toLabel',
         'toMatrix',
-        'toDeepObject',
-        'toPipeDelimited',
-        'toSpaceDelimited',
         'uriEncode',
         'operator ==',
         'hashCode',
@@ -2850,7 +2847,6 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
         'toForm',
         'toLabel',
         'toMatrix',
-        'toDeepObject',
       ];
       for (final methodName in encodingMethods) {
         final method = klass.methods.firstWhere(

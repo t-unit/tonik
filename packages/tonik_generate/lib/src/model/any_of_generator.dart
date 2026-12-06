@@ -283,9 +283,6 @@ class const AnyOfGenerator({
           _buildToFormMethod(actualClassName, model, semanticProperties),
           _buildToLabelMethod(actualClassName, model, semanticProperties),
           _buildToMatrixMethod(actualClassName, model, semanticProperties),
-          buildToDeepObjectMethod(),
-          buildToPipeDelimitedMethod(),
-          buildToSpaceDelimitedMethod(),
           if (model.isReadOnly)
             buildReadOnlyUriEncodeMethod(encodingExceptionBody)
           else

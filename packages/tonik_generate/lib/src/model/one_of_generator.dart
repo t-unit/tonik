@@ -174,18 +174,11 @@ class const OneOfGenerator({
             buildReadOnlyToMatrixMethod(throwBody)
           else
             _generateToMatrixMethod(className, model, variantNames),
-          if (useThrowBody)
-            buildReadOnlyToDeepObjectMethod(throwBody)
-          else
-            buildToDeepObjectMethod(),
-          if (useThrowBody)
-            buildReadOnlyToPipeDelimitedMethod(throwBody)
-          else
-            buildToPipeDelimitedMethod(),
-          if (useThrowBody)
-            buildReadOnlyToSpaceDelimitedMethod(throwBody)
-          else
-            buildToSpaceDelimitedMethod(),
+          if (useThrowBody) ...[
+            buildReadOnlyToDeepObjectMethod(throwBody),
+            buildReadOnlyToPipeDelimitedMethod(throwBody),
+            buildReadOnlyToSpaceDelimitedMethod(throwBody),
+          ],
           if (useThrowBody)
             buildReadOnlyUriEncodeMethod(throwBody)
           else

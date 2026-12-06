@@ -33,54 +33,6 @@ void main() {
       emitter = DartEmitter(useNullSafetySyntax: true);
     });
 
-    OneOfModel simpleModel() => OneOfModel(
-      isDeprecated: false,
-      name: 'OneOfPrimitive',
-      models: [
-        (discriminatorValue: 'string', model: StringModel(context: context)),
-        (discriminatorValue: 'int', model: IntegerModel(context: context)),
-      ],
-      context: context,
-      examples: const [],
-      nameOverride: null,
-      description: null,
-      discriminator: null,
-      isNullable: false,
-      isReadOnly: false,
-      isWriteOnly: false,
-      defaultValue: null,
-    );
-
-    test('toPipeDelimited delegates to the parameterProperties encoder', () {
-      final classes = generator.generateClasses(simpleModel());
-      final baseClass = classes.firstWhere((c) => c.name == 'OneOfPrimitive');
-      final generated = format(baseClass.accept(emitter).toString());
-
-      const expectedMethod = '''
-List<ParameterEntry> toPipeDelimited( String paramName, { required bool allowEmpty, bool allowReserved = false, }) { return parameterProperties(allowEmpty: allowEmpty).toPipeDelimited( paramName, allowEmpty: allowEmpty, allowReserved: allowReserved, ); }
-''';
-
-      expect(
-        collapseWhitespace(generated),
-        contains(collapseWhitespace(expectedMethod)),
-      );
-    });
-
-    test('toSpaceDelimited delegates to the parameterProperties encoder', () {
-      final classes = generator.generateClasses(simpleModel());
-      final baseClass = classes.firstWhere((c) => c.name == 'OneOfPrimitive');
-      final generated = format(baseClass.accept(emitter).toString());
-
-      const expectedMethod = '''
-List<ParameterEntry> toSpaceDelimited( String paramName, { required bool allowEmpty, bool allowReserved = false, }) { return parameterProperties(allowEmpty: allowEmpty).toSpaceDelimited( paramName, allowEmpty: allowEmpty, allowReserved: allowReserved, ); }
-''';
-
-      expect(
-        collapseWhitespace(generated),
-        contains(collapseWhitespace(expectedMethod)),
-      );
-    });
-
     test('empty oneOf emits a throwing toPipeDelimited variant', () {
       final model = OneOfModel(
         isDeprecated: false,
