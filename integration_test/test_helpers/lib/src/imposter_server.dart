@@ -192,10 +192,8 @@ class ImposterServer({final int? sharedPort}) {
     _port = await _findAvailablePort();
     if (_stopRequested) throw Exception('Imposter startup was cancelled.');
 
-    // shortcut: the JVM ignores an archive from another JDK or jar but it is
-    // never rebuilt; delete imposter.jsa after upgrading either.
-    final archive = File(path.join(path.dirname(imposterJar), 'imposter.jsa'));
-    final recording = archive.existsSync()
+    final archive = imposterClassArchive(imposterJar);
+    final recording = archive == null || archive.existsSync()
         ? null
         : (temporary: File('${archive.path}.$_port.tmp'), archive: archive);
     _archiveRecording = recording;
@@ -208,12 +206,10 @@ class ImposterServer({final int? sharedPort}) {
       'java',
       [
         ...jvmArgs,
-        // Java 11 and 12 cannot record an archive and must still start.
-        '-XX:+IgnoreUnrecognizedVMOptions',
-        if (recording == null)
-          '-XX:SharedArchiveFile=${archive.path}'
-        else
-          '-XX:ArchiveClassesAtExit=${recording.temporary.path}',
+        if (recording != null)
+          '-XX:ArchiveClassesAtExit=${recording.temporary.path}'
+        else if (archive != null)
+          '-XX:SharedArchiveFile=${archive.path}',
         '-DmaxYamlCodePoints=$yamlCodePointLimit',
         '-jar',
         imposterJar,
@@ -342,6 +338,15 @@ class ImposterServer({final int? sharedPort}) {
         // Only a server that came up and exited cleanly recorded every class.
         if (_ready && exitedCleanly && !recording.archive.existsSync()) {
           recording.temporary.renameSync(recording.archive.path);
+          for (final file in recording.archive.parent.listSync()) {
+            final name = path.basename(file.path);
+            if (file is File &&
+                name.startsWith('imposter-') &&
+                name.endsWith('.jsa') &&
+                file.path != recording.archive.path) {
+              file.deleteSync();
+            }
+          }
         } else {
           recording.temporary.deleteSync();
         }
@@ -386,4 +391,33 @@ int? sharedImposterPort(Map<String, String> environment, String directory) {
     throw StateError('Invalid shared Imposter server configuration.');
   }
   return port;
+}
+
+/// The archive of loaded classes that Imposter's JVM starts from, or null
+/// where the JVM cannot record one.
+///
+/// The name changes with the Java build and the jar, so a JVM is never handed
+/// an archive it would reject.
+File? imposterClassArchive(String imposterJar) {
+  // Killing a process on Windows skips the JVM exit that writes the archive.
+  if (Platform.isWindows) return null;
+  final String java;
+  try {
+    java = '${Process.runSync('java', ['-version']).stderr}';
+  } on ProcessException {
+    return null;
+  }
+
+  final jar = File(imposterJar).statSync();
+  final identity = '$java|${jar.size}|${jar.modified.millisecondsSinceEpoch}';
+  var hash = 0x811c9dc5;
+  for (final unit in identity.codeUnits) {
+    hash = ((hash ^ unit) * 0x01000193) & 0xffffffff;
+  }
+  return File(
+    path.join(
+      path.dirname(imposterJar),
+      'imposter-${hash.toRadixString(16)}.jsa',
+    ),
+  );
 }

@@ -66,6 +66,11 @@ the package ends or the run is cancelled. Fixtures must finish their requests
 before completing a test. Individual `dart test` and VS Code runs continue to
 start their own servers and need no wrapper or extra setup.
 
+On macOS and Linux, the first Imposter server that starts and stops cleanly
+records the classes it loaded in `integration_test/imposter-<id>.jsa`. Later
+servers start faster from that archive. It is recorded again whenever Java or
+`imposter.jar` changes, and is safe to delete. Imposter needs Java 17 or newer.
+
 Streaming integration tests use Imposter for finite NDJSON, JSONL, JSON-seq, SSE, and
 complete response alternatives. A small transport suite checks abort forwarding,
 caller-owned clients, and injected errors. Native timing tests use a loopback

@@ -102,11 +102,11 @@ if ! command -v java &> /dev/null; then
     exit 1
 fi
 
-# Check Java version (Imposter requires Java 11 or higher)
+# Check Java version (Imposter requires Java 17 or higher)
 JAVA_VERSION=$(java -version 2>&1 | awk -F '"' '/version/ {print $2}')
 JAVA_MAJOR=$(echo "$JAVA_VERSION" | cut -d. -f1)
-if [[ "$JAVA_MAJOR" -lt 11 ]]; then
-    print_error "Java 11 or higher is required. Found version $JAVA_VERSION"
+if [[ "$JAVA_MAJOR" -lt 17 ]]; then
+    print_error "Java 17 or higher is required. Found version $JAVA_VERSION"
     exit 1
 fi
 print_success "Java found: version $JAVA_VERSION"
