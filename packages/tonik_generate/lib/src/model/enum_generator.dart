@@ -8,9 +8,9 @@ import 'package:tonik_generate/src/util/example_doc_formatter.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
 import 'package:tonik_generate/src/util/format_with_header.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
-import 'package:tonik_generate/src/util/type_reference_generator.dart';
 
 const _rawValueFieldName = r'_$rawValue';
+const _rawValueGetterName = r'$rawValue';
 
 /// A generator for creating Dart enum files from enum model definitions.
 @immutable
@@ -70,18 +70,22 @@ class const EnumGenerator({required final NameManager nameManager}) {
         ? nameManager.rawModelName(model)
         : enumName;
 
+    // An unknown fallback must throw on encoding, so its public getter guards
+    // a private field. Without a fallback the field itself is the getter.
+    final storageName = fallbackNormalizedName == null
+        ? _rawValueGetterName
+        : _rawValueFieldName;
+
     final enumValue = Enum((b) {
       b
         ..name = actualEnumName
         ..docs.addAll(formatDocsWithExamples(model.description, model.examples))
-        ..implements.addAll([
-          refer('MatrixEncodable', 'package:tonik_util/tonik_util.dart'),
-          refer('LabelEncodable', 'package:tonik_util/tonik_util.dart'),
-          refer('SimpleEncodable', 'package:tonik_util/tonik_util.dart'),
-          refer('FormEncodable', 'package:tonik_util/tonik_util.dart'),
-          refer('JsonEncodable', 'package:tonik_util/tonik_util.dart'),
-          refer('UriEncodable', 'package:tonik_util/tonik_util.dart'),
-        ]);
+        ..mixins.add(
+          refer(
+            T == String ? 'StringEnumEncodable' : 'IntEnumEncodable',
+            'package:tonik_util/tonik_util.dart',
+          ),
+        );
 
       if (model.isDeprecated) {
         b.annotations.add(
@@ -100,7 +104,7 @@ class const EnumGenerator({required final NameManager nameManager}) {
               ..requiredParameters.add(
                 Parameter(
                   (b) => b
-                    ..name = _rawValueFieldName
+                    ..name = storageName
                     ..toThis = true,
                 ),
               ),
@@ -112,6 +116,7 @@ class const EnumGenerator({required final NameManager nameManager}) {
             actualEnumName,
             model,
             fallbackNormalizedName,
+            storageName,
           ),
         )
         ..constructors.add(
@@ -120,49 +125,28 @@ class const EnumGenerator({required final NameManager nameManager}) {
         ..constructors.add(
           _generateFromFormConstructor<T>(enumName, actualEnumName),
         )
-        ..methods.add(
-          _generateToJsonMethod<T>(actualEnumName, fallbackNormalizedName),
-        )
-        ..methods.add(
-          Method(
-            (b) => b
-              ..name = 'currentEncodingShape'
-              ..type = MethodType.getter
-              ..returns = refer(
-                'EncodingShape',
-                'package:tonik_util/tonik_util.dart',
-              )
-              ..lambda = true
-              ..body = refer(
-                'EncodingShape',
-                'package:tonik_util/tonik_util.dart',
-              ).property('simple').code,
-          ),
-        )
-        ..methods.add(
-          _generateToSimpleMethod<T>(actualEnumName, fallbackNormalizedName),
-        )
-        ..methods.add(
-          _generateToFormMethod<T>(actualEnumName, fallbackNormalizedName),
-        )
-        ..methods.add(
-          _generateToLabelMethod<T>(actualEnumName, fallbackNormalizedName),
-        )
-        ..methods.add(
-          _generateUriEncodeMethod<T>(actualEnumName, fallbackNormalizedName),
-        )
-        ..methods.add(
-          _generateToMatrixMethod<T>(actualEnumName, fallbackNormalizedName),
-        )
         ..fields.add(
           Field(
             (b) => b
-              ..name = _rawValueFieldName
+              ..annotations.addAll([
+                if (fallbackNormalizedName == null)
+                  refer('override', 'dart:core'),
+              ])
+              ..name = storageName
               ..modifier = FieldModifier.final$
               ..type = refer(T.toString(), 'dart:core'),
           ),
         )
         ..values.addAll(enumValues);
+
+      if (fallbackNormalizedName != null) {
+        b.methods.add(
+          _generateGuardedRawValueGetter<T>(
+            actualEnumName,
+            fallbackNormalizedName,
+          ),
+        );
+      }
 
       if (model is DateTimeEnumModel) {
         b.methods.add(
@@ -217,17 +201,12 @@ class const EnumGenerator({required final NameManager nameManager}) {
               ..named = true,
           ),
         ])
-        ..body = Block.of([
-          refer(actualEnumName)
-              .property('fromJson')
-              .call([
-                refer(valueParam)
-                    .property(decodeMethod)
-                    .call([], {contextParam: refer(contextParam)}, []),
-              ])
-              .returned
-              .statement,
-        ]),
+        ..lambda = true
+        ..body = refer(actualEnumName).property('fromJson').call([
+          refer(valueParam)
+              .property(decodeMethod)
+              .call([], {contextParam: refer(contextParam)}),
+        ]).code,
     );
   }
 
@@ -266,17 +245,12 @@ class const EnumGenerator({required final NameManager nameManager}) {
               ..named = true,
           ),
         ])
-        ..body = Block.of([
-          refer(actualEnumName)
-              .property('fromJson')
-              .call([
-                refer(valueParam)
-                    .property(decodeMethod)
-                    .call([], {contextParam: refer(contextParam)}, []),
-              ])
-              .returned
-              .statement,
-        ]),
+        ..lambda = true
+        ..body = refer(actualEnumName).property('fromJson').call([
+          refer(valueParam)
+              .property(decodeMethod)
+              .call([], {contextParam: refer(contextParam)}),
+        ]).code,
     );
   }
 
@@ -285,6 +259,7 @@ class const EnumGenerator({required final NameManager nameManager}) {
     String actualEnumName,
     EnumModel<T> model,
     String? fallbackNormalizedName,
+    String storageName,
   ) {
     const valueParam = 'value';
     final matchVariable = T == int ? 'decoded' : valueParam;
@@ -365,7 +340,7 @@ class const EnumGenerator({required final NameManager nameManager}) {
                         Parameter((pb) => pb..name = 'e'),
                       )
                       ..body = refer('e')
-                          .property(_rawValueFieldName)
+                          .property(storageName)
                           .equalTo(refer(matchVariable))
                           .code,
                   ).closure,
@@ -412,34 +387,23 @@ class const EnumGenerator({required final NameManager nameManager}) {
           ],
           refer('OffsetDateTime', 'package:tonik_util/tonik_util.dart')
               .property('parse')
-              .call([refer('this').property(_rawValueFieldName)])
+              .call([refer('this').property(_rawValueGetterName)])
               .returned
               .statement,
         ]),
     );
   }
 
-  Method _generateToJsonMethod<T>(
+  Method _generateGuardedRawValueGetter<T>(
     String actualEnumName,
-    String? fallbackNormalizedName,
+    String fallbackNormalizedName,
   ) {
-    if (fallbackNormalizedName == null) {
-      return Method(
-        (b) => b
-          ..annotations.add(refer('override', 'dart:core'))
-          ..name = 'toJson'
-          ..returns = refer(T.toString(), 'dart:core')
-          ..lambda = true
-          ..body = refer('this').property(_rawValueFieldName).code,
-      );
-    }
-
     return Method(
       (b) => b
         ..annotations.add(refer('override', 'dart:core'))
-        ..name = 'toJson'
+        ..name = _rawValueGetterName
+        ..type = MethodType.getter
         ..returns = refer(T.toString(), 'dart:core')
-        ..lambda = false
         ..body = Block.of([
           Code('if (this == $actualEnumName.$fallbackNormalizedName) {'),
           generateEncodingExceptionExpression(
@@ -448,247 +412,6 @@ class const EnumGenerator({required final NameManager nameManager}) {
           ).statement,
           const Code('}'),
           refer('this').property(_rawValueFieldName).returned.statement,
-        ]),
-    );
-  }
-
-  Method _generateToSimpleMethod<T>(
-    String actualEnumName,
-    String? fallbackNormalizedName,
-  ) {
-    if (fallbackNormalizedName == null) {
-      return Method(
-        (b) => b
-          ..annotations.add(refer('override', 'dart:core'))
-          ..name = 'toSimple'
-          ..returns = refer('String', 'dart:core')
-          ..lambda = true
-          ..optionalParameters.addAll(buildSimpleEncodingParameters())
-          ..body = const Code(
-            'this.$_rawValueFieldName.toSimple(explode: explode, '
-            'allowEmpty: allowEmpty, '
-            'literal: literal)',
-          ),
-      );
-    }
-
-    return Method(
-      (b) => b
-        ..annotations.add(refer('override', 'dart:core'))
-        ..name = 'toSimple'
-        ..returns = refer('String', 'dart:core')
-        ..lambda = false
-        ..optionalParameters.addAll(buildSimpleEncodingParameters())
-        ..body = Block.of([
-          Code('if (this == $actualEnumName.$fallbackNormalizedName) {'),
-          generateEncodingExceptionExpression(
-            'Cannot encode unknown enum value',
-            raw: true,
-          ).statement,
-          const Code('}'),
-          const Code(
-            'return this.$_rawValueFieldName.toSimple(explode: explode, '
-            'allowEmpty: allowEmpty, literal: literal);',
-          ),
-        ]),
-    );
-  }
-
-  Method _generateToFormMethod<T>(
-    String actualEnumName,
-    String? fallbackNormalizedName,
-  ) {
-    if (fallbackNormalizedName == null) {
-      return Method(
-        (b) => b
-          ..annotations.add(refer('override', 'dart:core'))
-          ..name = 'toForm'
-          ..returns = buildParameterEntryListType()
-          ..lambda = true
-          ..requiredParameters.add(
-            Parameter(
-              (b) => b
-                ..name = 'paramName'
-                ..type = refer('String', 'dart:core'),
-            ),
-          )
-          ..optionalParameters.addAll(buildFormEncodingParameters())
-          ..body = const Code(
-            'this.$_rawValueFieldName.toForm(paramName, explode: explode, '
-            'allowEmpty: allowEmpty, useQueryComponent: useQueryComponent, '
-            'allowReserved: allowReserved, textEncoding: textEncoding)',
-          ),
-      );
-    }
-
-    return Method(
-      (b) => b
-        ..annotations.add(refer('override', 'dart:core'))
-        ..name = 'toForm'
-        ..returns = buildParameterEntryListType()
-        ..lambda = false
-        ..requiredParameters.add(
-          Parameter(
-            (b) => b
-              ..name = 'paramName'
-              ..type = refer('String', 'dart:core'),
-          ),
-        )
-        ..optionalParameters.addAll(buildFormEncodingParameters())
-        ..body = Block.of([
-          Code('if (this == $actualEnumName.$fallbackNormalizedName) {'),
-          generateEncodingExceptionExpression(
-            'Cannot encode unknown enum value',
-            raw: true,
-          ).statement,
-          const Code('}'),
-          const Code(
-            'return this.$_rawValueFieldName.toForm(paramName, '
-            'explode: explode, '
-            'allowEmpty: allowEmpty, useQueryComponent: useQueryComponent, '
-            'allowReserved: allowReserved, textEncoding: textEncoding);',
-          ),
-        ]),
-    );
-  }
-
-  Method _generateToLabelMethod<T>(
-    String actualEnumName,
-    String? fallbackNormalizedName,
-  ) {
-    if (fallbackNormalizedName == null) {
-      return Method(
-        (b) => b
-          ..annotations.add(refer('override', 'dart:core'))
-          ..name = 'toLabel'
-          ..returns = refer('String', 'dart:core')
-          ..lambda = true
-          ..optionalParameters.addAll(buildEncodingParameters())
-          ..body = const Code(
-            'this.$_rawValueFieldName.toLabel(explode: explode, '
-            'allowEmpty: allowEmpty)',
-          ),
-      );
-    }
-
-    return Method(
-      (b) => b
-        ..annotations.add(refer('override', 'dart:core'))
-        ..name = 'toLabel'
-        ..returns = refer('String', 'dart:core')
-        ..lambda = false
-        ..optionalParameters.addAll(buildEncodingParameters())
-        ..body = Block.of([
-          Code('if (this == $actualEnumName.$fallbackNormalizedName) {'),
-          generateEncodingExceptionExpression(
-            'Cannot encode unknown enum value',
-            raw: true,
-          ).statement,
-          const Code('}'),
-          const Code(
-            'return this.$_rawValueFieldName.toLabel(explode: explode, '
-            'allowEmpty: allowEmpty);',
-          ),
-        ]),
-    );
-  }
-
-  Method _generateUriEncodeMethod<T>(
-    String actualEnumName,
-    String? fallbackNormalizedName,
-  ) {
-    if (fallbackNormalizedName == null) {
-      return Method(
-        (b) => b
-          ..name = 'uriEncode'
-          ..annotations.add(refer('override', 'dart:core'))
-          ..returns = refer('String', 'dart:core')
-          ..lambda = true
-          ..optionalParameters.addAll(buildUriEncodeParameters())
-          ..body = const Code(
-            'this.$_rawValueFieldName.uriEncode(allowEmpty: allowEmpty, '
-            'textEncoding: textEncoding, '
-            'useQueryComponent: useQueryComponent, '
-            'allowReserved: allowReserved)',
-          ),
-      );
-    }
-
-    return Method(
-      (b) => b
-        ..name = 'uriEncode'
-        ..annotations.add(refer('override', 'dart:core'))
-        ..returns = refer('String', 'dart:core')
-        ..lambda = false
-        ..optionalParameters.addAll(buildUriEncodeParameters())
-        ..body = Block.of([
-          Code('if (this == $actualEnumName.$fallbackNormalizedName) {'),
-          generateEncodingExceptionExpression(
-            'Cannot encode unknown enum value',
-            raw: true,
-          ).statement,
-          const Code('}'),
-          const Code(
-            'return this.$_rawValueFieldName.uriEncode(allowEmpty: allowEmpty, '
-            'textEncoding: textEncoding, '
-            'useQueryComponent: useQueryComponent, '
-            'allowReserved: allowReserved);',
-          ),
-        ]),
-    );
-  }
-
-  Method _generateToMatrixMethod<T>(
-    String actualEnumName,
-    String? fallbackNormalizedName,
-  ) {
-    if (fallbackNormalizedName == null) {
-      return Method(
-        (b) => b
-          ..annotations.add(refer('override', 'dart:core'))
-          ..name = 'toMatrix'
-          ..returns = refer('String', 'dart:core')
-          ..lambda = true
-          ..requiredParameters.add(
-            Parameter(
-              (b) => b
-                ..name = 'paramName'
-                ..type = refer('String', 'dart:core'),
-            ),
-          )
-          ..optionalParameters.addAll(buildEncodingParameters())
-          ..body = const Code(
-            'this.$_rawValueFieldName.toMatrix(paramName, explode: explode, '
-            'allowEmpty: allowEmpty)',
-          ),
-      );
-    }
-
-    return Method(
-      (b) => b
-        ..annotations.add(refer('override', 'dart:core'))
-        ..name = 'toMatrix'
-        ..returns = refer('String', 'dart:core')
-        ..lambda = false
-        ..requiredParameters.add(
-          Parameter(
-            (b) => b
-              ..name = 'paramName'
-              ..type = refer('String', 'dart:core'),
-          ),
-        )
-        ..optionalParameters.addAll(buildEncodingParameters())
-        ..body = Block.of([
-          Code('if (this == $actualEnumName.$fallbackNormalizedName) {'),
-          generateEncodingExceptionExpression(
-            'Cannot encode unknown enum value',
-            raw: true,
-          ).statement,
-          const Code('}'),
-          const Code(
-            'return this.$_rawValueFieldName.toMatrix(paramName, '
-            'explode: explode, allowEmpty: allowEmpty);',
-          ),
         ]),
     );
   }
