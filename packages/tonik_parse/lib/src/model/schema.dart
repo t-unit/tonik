@@ -173,7 +173,7 @@ class Schema({
       'additionalProperties: $additionalProperties, '
       'isReadOnly: $isReadOnly, '
       'isWriteOnly: $isWriteOnly, isBooleanSchema: $isBooleanSchema, '
-      'rawDefault: $rawDefault, rawConst: $rawConst, hasConst: $hasConst, '
+      'rawDefault: $rawDefault, '
       'example: $example, examples: $examples}';
 }
 
