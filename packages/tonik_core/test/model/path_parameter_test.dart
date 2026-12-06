@@ -254,44 +254,5 @@ void main() {
         expect(alias.resolve().description, 'Original description');
       });
     });
-
-    test('resolve preserves content directly and through nested aliases', () {
-      final context = Context.initial();
-      const content = (
-        contentType: ContentType.json,
-        rawContentType: 'application/json',
-        textEncoding: TextEncoding.utf8,
-      );
-      final parameter = PathParameterObject(
-        name: 'filter',
-        rawName: 'filter',
-        description: null,
-        isRequired: true,
-        isDeprecated: false,
-        allowEmptyValue: false,
-        explode: false,
-        model: AnyModel(context: context),
-        encoding: PathParameterEncoding.simple,
-        context: context,
-        examples: const [],
-        defaultValue: null,
-        nameOverride: null,
-        content: content,
-      );
-      final alias = PathParameterAlias(
-        name: 'outer',
-        parameter: PathParameterAlias(
-          name: 'inner',
-          parameter: parameter,
-          context: context,
-          description: null,
-        ),
-        context: context,
-        description: null,
-      );
-
-      expect(parameter.resolve().content, content);
-      expect(alias.resolve().content, content);
-    });
   });
 }

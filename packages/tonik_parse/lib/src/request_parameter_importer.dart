@@ -1,3 +1,4 @@
+import 'package:logging/logging.dart';
 import 'package:tonik_core/tonik_core.dart' as core;
 import 'package:tonik_parse/src/content_serialization_importer.dart';
 import 'package:tonik_parse/src/example_importer.dart';
@@ -14,6 +15,8 @@ class RequestParameterImporter({
   required final ExampleImporter exampleImporter,
   required final ContentSerializationImporter contentSerializationImporter,
 }) {
+  final log = Logger('RequestParameterImporter');
+
   late Set<core.RequestHeader> headers;
   late Set<core.QueryParameter> queryParameters;
   late Set<core.PathParameter> pathParameters;
@@ -202,23 +205,36 @@ class RequestParameterImporter({
         }
 
         final schema = parameter.schema;
-        if (schema == null && (parameter.content?.isEmpty ?? true)) {
+        final rawContent = parameter.content;
+        if (schema == null && rawContent == null) {
           throw ArgumentError(
             'Parameter ${name ?? context.path} must have either schema '
             'or content',
           );
         }
 
-        final imported = schema == null
-            ? contentSerializationImporter.importContent(
-                parameter.content!,
-                context,
-              )
-            : null;
-        final model =
-            imported?.model ?? modelImporter.importSchema(schema!, context);
-        final rawDefault = imported?.defaultValue ?? schema?.rawDefault;
-        final content = imported?.content;
+        final core.Model model;
+        final Object? rawDefault;
+        core.ContentSerialization? content;
+        if (schema != null) {
+          model = modelImporter.importSchema(schema, context);
+          rawDefault = schema.rawDefault;
+        } else if (rawContent!.isEmpty) {
+          log.warning(
+            'Parameter at $context has no schema and empty content, '
+            'using string model.',
+          );
+          model = core.StringModel(context: context);
+          rawDefault = null;
+        } else {
+          final imported = contentSerializationImporter.importContent(
+            rawContent,
+            context,
+          );
+          model = imported.model;
+          rawDefault = imported.defaultValue;
+          content = imported.content;
+        }
         // Style fields only apply to schema parameters; content parameters
         // ignore them, so an invalid style must not fail the import.
         final style = content == null ? parameter.style : null;

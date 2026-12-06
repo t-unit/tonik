@@ -334,7 +334,7 @@ Examples render on every class, enum, typedef, composite, and property, and on a
 A parameter or header may declare `content` with one media type instead of `schema` and `style`. Tonik serializes the value like a request body of that media type, then escapes the result for its location:
 
 - **JSON** (`application/json`, `+json` types, and types mapped to `json` via [config](configuration.md#content-type-mapping)): the schema's Dart type, sent as JSON text.
-- **Text** (`text/plain`, and types mapped to `text` via [config](configuration.md#content-type-mapping)): a `String`, sent as is. A declared `charset` of UTF-8, ISO-8859-1 or US-ASCII is supported; any other charset logs a generation warning and falls back to UTF-8. The charset only affects query, path and cookie values, where it selects the bytes that are percent-encoded.
+- **Text** (`text/plain`, and types mapped to `text` via [config](configuration.md#content-type-mapping)): a `String`; the string itself is the value. A declared `charset` of UTF-8, ISO-8859-1 or US-ASCII is supported; any other charset logs a generation warning and falls back to UTF-8. The charset only affects query, path and cookie values, where it selects the bytes that are percent-encoded.
 
 | Location | Wire form | Example |
 |----------|-----------|---------|

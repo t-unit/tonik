@@ -1242,7 +1242,6 @@ void main() {
   group('Content cookie generation in options', () {
     const jsonContent = (
       contentType: ContentType.json,
-      rawContentType: 'application/json',
       textEncoding: TextEncoding.utf8,
     );
 
@@ -1392,7 +1391,6 @@ void main() {
         model: StringModel(context: context),
         content: (
           contentType: ContentType.text,
-          rawContentType: 'text/plain; charset=iso-8859-1',
           textEncoding: TextEncoding.latin1,
         ),
       );
@@ -1513,7 +1511,6 @@ void main() {
         model: nullable(StringModel(context: context)),
         content: (
           contentType: ContentType.text,
-          rawContentType: 'text/plain',
           textEncoding: TextEncoding.utf8,
         ),
       );

@@ -6123,12 +6123,10 @@ AnonymousResponse _parseResponse(Response response) {
     group('content response headers', () {
       const jsonContent = (
         contentType: ContentType.json,
-        rawContentType: 'application/json',
         textEncoding: TextEncoding.utf8,
       );
       const textContent = (
         contentType: ContentType.text,
-        rawContentType: 'text/plain',
         textEncoding: TextEncoding.utf8,
       );
 
@@ -6239,6 +6237,59 @@ AnonymousResponse _parseResponse(Response response) {
                         .decodeSimpleString(context: r'X-Filter'),
                   );
                   return AnonymousResponse(xFilter: Filter.fromJson(_$xFilterJson));
+                default:
+                  final _$content = response.headers.value('content-type') ?? 'not specified';
+                  final _$matched = _$mediaType ?? 'none';
+                  final _$status = response.statusCode;
+                  throw ResponseDecodingException(
+                    'Unexpected content type: ${_$content} (matched as: ${_$matched}) for status code: ${_$status}',
+                  );
+              }
+            }
+          }
+        ''';
+        expect(collapseWhitespace(code), collapseWhitespace(format(expected)));
+      });
+
+      test('decodes a json null in a required nullable json content header '
+          'to null', () {
+        final code = generate({
+          const ExplicitResponseStatus(statusCode: 204): response(
+            headers: {
+              'X-Filter': contentHeader(
+                'X-Filter',
+                AliasModel(
+                  name: 'NullableFilter',
+                  model: classModel('Filter'),
+                  context: context,
+                  examples: const [],
+                  defaultValue: null,
+                  nameOverride: null,
+                  description: null,
+                  isDeprecated: false,
+                  isNullable: true,
+                  isReadOnly: false,
+                  isWriteOnly: false,
+                ),
+                jsonContent,
+              ),
+            },
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            AnonymousResponse _parseResponse(Response<List<int>> response) {
+              final _$mediaType = extractMediaType(response.headers.value('content-type'));
+              switch ((response.statusCode, _$mediaType)) {
+                case (204, _):
+                  final Object? _$xFilterJson = jsonDecode(
+                    (response.headers[r'X-Filter']?.join(','))
+                        .decodeSimpleString(context: r'X-Filter'),
+                  );
+                  return AnonymousResponse(
+                    xFilter: _$xFilterJson == null ? null : Filter.fromJson(_$xFilterJson),
+                  );
                 default:
                   final _$content = response.headers.value('content-type') ?? 'not specified';
                   final _$matched = _$mediaType ?? 'none';

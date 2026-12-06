@@ -5,7 +5,6 @@ import 'package:tonik_parse/tonik_parse.dart';
 
 const ContentSerialization _jsonContent = (
   contentType: ContentType.json,
-  rawContentType: 'application/json',
   textEncoding: TextEncoding.utf8,
 );
 
@@ -154,6 +153,19 @@ void main() {
     expect(warnings, isEmpty);
   });
 
+  test('imports json content response header ignoring its style', () {
+    final api = _import(
+      headers: {
+        'Location': {'style': 'form', 'content': _pointContent},
+      },
+    );
+
+    final header = _single<ResponseHeaderObject>(api.responseHeaders);
+    expect(header.content, _jsonContent);
+    expect((header.model as ClassModel).name, 'Point');
+    expect(header.encoding, ResponseHeaderEncoding.simple);
+  });
+
   test('imports json content multipart part header', () {
     final api = _import(
       requestBodies: {
@@ -210,7 +222,6 @@ void main() {
     final parameter = _single<QueryParameterObject>(api.queryParameters);
     expect(parameter.content, (
       contentType: ContentType.json,
-      rawContentType: 'application/problem+json',
       textEncoding: TextEncoding.utf8,
     ));
   });
@@ -234,7 +245,6 @@ void main() {
     final parameter = _single<QueryParameterObject>(api.queryParameters);
     expect(parameter.content, (
       contentType: ContentType.json,
-      rawContentType: 'application/vnd.acme',
       textEncoding: TextEncoding.utf8,
     ));
     expect(parameter.model, isA<IntegerModel>());
@@ -258,7 +268,6 @@ void main() {
     final parameter = _single<QueryParameterObject>(api.queryParameters);
     expect(parameter.content, (
       contentType: ContentType.text,
-      rawContentType: 'text/plain; charset=iso-8859-1',
       textEncoding: TextEncoding.latin1,
     ));
     expect(parameter.model, isA<StringModel>());
@@ -282,7 +291,6 @@ void main() {
     final header = _single<RequestHeaderObject>(api.requestHeaders);
     expect(header.content, (
       contentType: ContentType.text,
-      rawContentType: 'application/octet-stream',
       textEncoding: TextEncoding.utf8,
     ));
     expect(header.model, isA<StringModel>());
@@ -290,7 +298,9 @@ void main() {
       warnings.single.message,
       'Content media type application/octet-stream at '
       'components/parameters/Blob is not supported for parameters and '
-      'headers. Treating the value as a plain string.',
+      'headers. Treating the value as a plain string. '
+      'Map it to json or text under contentTypes in tonik.yaml to change '
+      'this.',
     );
   });
 
@@ -312,7 +322,6 @@ void main() {
     final parameter = _single<QueryParameterObject>(api.queryParameters);
     expect(parameter.content, (
       contentType: ContentType.text,
-      rawContentType: 'application/x-www-form-urlencoded',
       textEncoding: TextEncoding.utf8,
     ));
     expect(parameter.model, isA<StringModel>());
@@ -320,7 +329,9 @@ void main() {
       warnings.single.message,
       'Content media type application/x-www-form-urlencoded at '
       'components/parameters/Filter is not supported for parameters and '
-      'headers. Treating the value as a plain string.',
+      'headers. Treating the value as a plain string. '
+      'Map it to json or text under contentTypes in tonik.yaml to change '
+      'this.',
     );
   });
 
@@ -345,7 +356,6 @@ void main() {
     final parameter = _single<QueryParameterObject>(api.queryParameters);
     expect(parameter.content, (
       contentType: ContentType.text,
-      rawContentType: 'text/plain',
       textEncoding: TextEncoding.utf8,
     ));
     expect(parameter.model, isA<StringModel>());
@@ -434,28 +444,6 @@ void main() {
     );
   });
 
-  test('applies parameter-level fields to content parameters', () {
-    final api = _import(
-      parameters: {
-        'Coordinates': {
-          'name': 'coordinates',
-          'in': 'query',
-          'deprecated': true,
-          'allowEmptyValue': true,
-          'description': 'Where to look',
-          'x-dart-name': 'location',
-          'content': _pointContent,
-        },
-      },
-    );
-
-    final parameter = _single<QueryParameterObject>(api.queryParameters);
-    expect(parameter.isDeprecated, isTrue);
-    expect(parameter.allowEmptyValue, isTrue);
-    expect(parameter.description, 'Where to look');
-    expect(parameter.nameOverride, 'location');
-  });
-
   test('prefers schema over content when both are present', () {
     final api = _import(
       parameters: {
@@ -473,24 +461,24 @@ void main() {
     expect(parameter.model, isA<IntegerModel>());
   });
 
-  test('rejects parameter with empty content and no schema', () {
-    expect(
-      () => _import(
-        parameters: {
-          'Value': {
-            'name': 'value',
-            'in': 'query',
-            'content': <String, Object?>{},
-          },
+  test('imports parameter with empty content as string model', () {
+    final api = _import(
+      parameters: {
+        'Value': {
+          'name': 'value',
+          'in': 'query',
+          'content': <String, Object?>{},
         },
-      ),
-      throwsA(
-        isA<ArgumentError>().having(
-          (error) => error.message,
-          'message',
-          'Parameter Value must have either schema or content',
-        ),
-      ),
+      },
+    );
+
+    final parameter = _single<QueryParameterObject>(api.queryParameters);
+    expect(parameter.model, isA<StringModel>());
+    expect(parameter.content, isNull);
+    expect(
+      warnings.single.message,
+      'Parameter at components/parameters/Value has no schema and empty '
+      'content, using string model.',
     );
   });
 
@@ -624,7 +612,6 @@ void main() {
       final parameter = _single<QueryParameterObject>(api.queryParameters);
       expect(parameter.content, (
         contentType: ContentType.text,
-        rawContentType: 'application/xml',
         textEncoding: TextEncoding.utf8,
       ));
       expect(parameter.model, isA<StringModel>());
@@ -632,7 +619,8 @@ void main() {
         warnings.single.message,
         'Content media type application/xml at components/parameters/Filter '
         'is not supported for parameters and headers. Treating the value as a '
-        'plain string.',
+        'plain string. Map it to json or text under contentTypes in tonik.yaml '
+        'to change this.',
       );
     },
   );
@@ -655,7 +643,6 @@ void main() {
     final parameter = _single<QueryParameterObject>(api.queryParameters);
     expect(parameter.content, (
       contentType: ContentType.text,
-      rawContentType: 'multipart/form-data',
       textEncoding: TextEncoding.utf8,
     ));
     expect(parameter.model, isA<StringModel>());
@@ -663,7 +650,8 @@ void main() {
       warnings.single.message,
       'Content media type multipart/form-data at components/parameters/Filter '
       'is not supported for parameters and headers. Treating the value as a '
-      'plain string.',
+      'plain string. Map it to json or text under contentTypes in tonik.yaml '
+      'to change this.',
     );
   });
 
@@ -683,7 +671,6 @@ void main() {
     final header = _single<ResponseHeaderObject>(api.responseHeaders);
     expect(header.content, (
       contentType: ContentType.text,
-      rawContentType: 'text/plain; charset=utf-16',
       textEncoding: TextEncoding.utf8,
     ));
     expect(

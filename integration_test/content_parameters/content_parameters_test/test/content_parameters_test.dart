@@ -52,6 +52,23 @@ void main() {
       expect(request.uri.query, 'value=a%26b%3Dc%2Bd%23e%2Ff%3Fg%20h%20%C3%A9');
     });
 
+    test('json array of objects is percent-encoded as one value', () async {
+      final response = await buildApi().jsonArrayQuery(
+        points: const [
+          Coordinates(lat: 1, long: 2),
+          Coordinates(lat: 3, long: 4),
+        ],
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(
+        request.uri.query,
+        'points=%5B%7B%22lat%22%3A1%2C%22long%22%3A2%7D%2C'
+        '%7B%22lat%22%3A3%2C%22long%22%3A4%7D%5D',
+      );
+    });
+
     test('OAS 3.0 json object is percent-encoded as one value', () async {
       final api = oas30.ContentApi(
         oas30.CustomServer(baseUrl: baseUrl, serverConfig: testServerConfig()),
@@ -93,6 +110,67 @@ void main() {
       final request = await imposterServer.takeRequest();
       expect(request.uri.query, 'filter=%22null%22');
       expect(request.headers['x-filter'], '"null"');
+    });
+  });
+
+  group('optional json', () {
+    test('null query and header are omitted', () async {
+      final response = await buildApi().optionalJson();
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.query, isEmpty);
+      expect(request.headers.containsKey('x-filter'), isFalse);
+    });
+
+    test('present query and header are sent', () async {
+      final response = await buildApi().optionalJson(
+        filterQuery: const Filter(a: 'q'),
+        filterHeader: const Filter(a: 'h'),
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.query, 'filter=%7B%22a%22%3A%22q%22%7D');
+      expect(request.headers['x-filter'], '{"a":"h"}');
+    });
+  });
+
+  group('multipart part header', () {
+    late RawRequestServer server;
+
+    setUp(() async {
+      server = await RawRequestServer.start();
+    });
+
+    ContentApi buildRawApi() => ContentApi(
+      CustomServer(baseUrl: server.baseUrl, serverConfig: testServerConfig()),
+    );
+
+    test('required json is sent literally with non-ASCII escaped', () async {
+      final response = await buildRawApi().multipartPartHeaders(
+        body: const MultipartPartHeadersPostBodyBodyModel(doc: 'text'),
+        docMeta: const Person(name: 'Zoë'),
+        docNote: 'a b,c;%41',
+      );
+
+      requireSuccess(response);
+      final wire = MultipartWire(await server.takeRequest());
+      expect(wire.parts.single.name, 'doc');
+      expect(wire.parts.single.header('x-meta'), r'{"name":"Zo\u00eb"}');
+      expect(wire.parts.single.header('x-note'), 'a b,c;%41');
+    });
+
+    test('optional text is omitted when null', () async {
+      final response = await buildRawApi().multipartPartHeaders(
+        body: const MultipartPartHeadersPostBodyBodyModel(doc: 'text'),
+        docMeta: const Person(name: 'Ann'),
+      );
+
+      requireSuccess(response);
+      final wire = MultipartWire(await server.takeRequest());
+      expect(wire.parts.single.header('x-meta'), '{"name":"Ann"}');
+      expect(wire.parts.single.header('x-note'), isNull);
     });
   });
 
@@ -183,6 +261,27 @@ void main() {
 
       final success = requireSuccess(response);
       expect(success.value.xNote, 'plain, text;%41=b');
+    });
+
+    test('optional json decodes when present', () async {
+      final response = await buildApi().optionalResponseHeaderPresent();
+
+      final success = requireSuccess(response);
+      expect(success.value.xPerson, const Person(name: 'Zoë'));
+    });
+
+    test('optional json decodes to null when absent', () async {
+      final response = await buildApi().optionalResponseHeaderAbsent();
+
+      final success = requireSuccess(response);
+      expect(success.value.xPerson, isNull);
+    });
+
+    test('required nullable json decodes a json null to null', () async {
+      final response = await buildApi().nullableResponseHeader();
+
+      final success = requireSuccess(response);
+      expect(success.value.xFilter, isNull);
     });
   });
 }

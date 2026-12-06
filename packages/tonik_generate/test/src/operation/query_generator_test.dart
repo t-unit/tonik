@@ -3693,7 +3693,6 @@ String? _queryParameters({required String? q}) {
     group('content parameters', () {
       const jsonContent = (
         contentType: ContentType.json,
-        rawContentType: 'application/json',
         textEncoding: TextEncoding.utf8,
       );
 
@@ -3828,7 +3827,6 @@ String? _queryParameters({required String? q}) {
           model: StringModel(context: context),
           content: (
             contentType: ContentType.text,
-            rawContentType: 'text/plain; charset=iso-8859-1',
             textEncoding: TextEncoding.latin1,
           ),
           allowEmptyValue: true,
@@ -3950,7 +3948,6 @@ String? _queryParameters({required String? q}) {
           model: nullable(StringModel(context: context)),
           content: (
             contentType: ContentType.text,
-            rawContentType: 'text/plain',
             textEncoding: TextEncoding.utf8,
           ),
         );

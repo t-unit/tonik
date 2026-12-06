@@ -2305,12 +2305,10 @@ void main() {
     group('parameter and header content normalization', () {
       const textContent = (
         contentType: ContentType.text,
-        rawContentType: 'text/plain',
         textEncoding: TextEncoding.utf8,
       );
       const jsonContent = (
         contentType: ContentType.json,
-        rawContentType: 'application/json',
         textEncoding: TextEncoding.utf8,
       );
 

@@ -86,6 +86,78 @@ paths:
         '204':
           description: No content
 
+  /query/json-array:
+    get:
+      operationId: jsonArrayQuery
+      tags: [content]
+      parameters:
+        - name: points
+          in: query
+          required: true
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Coordinates'
+      responses:
+        '204':
+          description: No content
+
+  /optional:
+    get:
+      operationId: optionalJson
+      tags: [content]
+      parameters:
+        - name: filter
+          in: query
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filter'
+        - name: X-Filter
+          in: header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filter'
+      responses:
+        '204':
+          description: No content
+
+  /multipart/part-headers:
+    post:
+      operationId: multipartPartHeaders
+      tags: [content]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [doc]
+              properties:
+                doc:
+                  type: string
+            encoding:
+              doc:
+                contentType: text/plain
+                headers:
+                  X-Meta:
+                    required: true
+                    content:
+                      application/json:
+                        schema:
+                          $ref: '#/components/schemas/Person'
+                  X-Note:
+                    content:
+                      text/plain:
+                        schema:
+                          type: string
+      responses:
+        '204':
+          description: No content
+
   /path/json-object/{coordinates}:
     get:
       operationId: jsonObjectPath
@@ -210,7 +282,53 @@ paths:
                   schema:
                     type: string
 
+  /response-headers/optional-present:
+    get:
+      operationId: optionalResponseHeaderPresent
+      tags: [content]
+      responses:
+        '204':
+          description: Optional json header sent
+          headers:
+            X-Person:
+              $ref: '#/components/headers/OptionalPerson'
+
+  /response-headers/optional-absent:
+    get:
+      operationId: optionalResponseHeaderAbsent
+      tags: [content]
+      responses:
+        '204':
+          description: Optional json header omitted
+          headers:
+            X-Person:
+              $ref: '#/components/headers/OptionalPerson'
+
+  /response-headers/nullable:
+    get:
+      operationId: nullableResponseHeader
+      tags: [content]
+      responses:
+        '204':
+          description: Required nullable json header sent as null
+          headers:
+            X-Filter:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    oneOf:
+                      - $ref: '#/components/schemas/Filter'
+                      - type: 'null'
+
 components:
+  headers:
+    OptionalPerson:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Person'
+
   schemas:
     Coordinates:
       type: object

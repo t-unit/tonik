@@ -132,7 +132,6 @@ void main() {
     expect(withContent?.model, isA<ClassModel>());
     expect(withContent?.content, (
       contentType: ContentType.json,
-      rawContentType: 'application/json',
       textEncoding: TextEncoding.utf8,
     ));
   });

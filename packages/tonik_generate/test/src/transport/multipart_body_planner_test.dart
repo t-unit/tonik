@@ -362,7 +362,6 @@ Object? test() {
     group('content part headers', () {
       const jsonContent = (
         contentType: ContentType.json,
-        rawContentType: 'application/json',
         textEncoding: TextEncoding.utf8,
       );
 
@@ -447,7 +446,6 @@ Object? test() {
           'X-Filter': contentHeader('X-Filter', filterModel(), jsonContent),
           'X-Note': contentHeader('X-Note', StringModel(context: context), (
             contentType: ContentType.text,
-            rawContentType: 'text/plain',
             textEncoding: TextEncoding.utf8,
           ), isRequired: false),
         });

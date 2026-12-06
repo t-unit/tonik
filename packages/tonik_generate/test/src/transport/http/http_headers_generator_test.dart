@@ -387,12 +387,10 @@ Map<String, String> _options({
   group('content headers', () {
     const jsonContent = (
       contentType: ContentType.json,
-      rawContentType: 'application/json',
       textEncoding: TextEncoding.utf8,
     );
     const textContent = (
       contentType: ContentType.text,
-      rawContentType: 'text/plain',
       textEncoding: TextEncoding.utf8,
     );
 

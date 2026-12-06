@@ -350,10 +350,6 @@ class const RequestHeadersGenerator({
     }
   }
 
-  /// Generates the Cookie header for cookie parameters.
-  ///
-  /// Cookies are encoded using form style (the only style valid for cookies
-  /// per OpenAPI 3.x) and concatenated as `name1=value1; name2=value2`.
   void _generateCookieHeader(
     List<({String normalizedName, CookieParameterObject parameter})>
     cookieParameters,

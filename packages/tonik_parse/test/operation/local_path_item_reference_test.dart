@@ -440,7 +440,6 @@ void main() {
       expect(note.model, isA<AnyModel>());
       expect(note.content, (
         contentType: ContentType.json,
-        rawContentType: 'application/json',
         textEncoding: TextEncoding.utf8,
       ));
     },

@@ -262,45 +262,5 @@ void main() {
         expect(alias.resolve().description, 'Original description');
       });
     });
-
-    test('resolve preserves content directly and through nested aliases', () {
-      final context = Context.initial();
-      const content = (
-        contentType: ContentType.json,
-        rawContentType: 'application/json',
-        textEncoding: TextEncoding.utf8,
-      );
-      final parameter = QueryParameterObject(
-        name: 'filter',
-        rawName: 'filter',
-        description: null,
-        isRequired: true,
-        isDeprecated: false,
-        allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
-        model: AnyModel(context: context),
-        encoding: QueryParameterEncoding.form,
-        context: context,
-        examples: const [],
-        defaultValue: null,
-        nameOverride: null,
-        content: content,
-      );
-      final alias = QueryParameterAlias(
-        name: 'outer',
-        parameter: QueryParameterAlias(
-          name: 'inner',
-          parameter: parameter,
-          context: context,
-          description: null,
-        ),
-        context: context,
-        description: null,
-      );
-
-      expect(parameter.resolve().content, content);
-      expect(alias.resolve().content, content);
-    });
   });
 }

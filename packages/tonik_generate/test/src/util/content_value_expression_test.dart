@@ -79,7 +79,6 @@ void main() {
     final actual = emitEncodeMethod(
       build(model, (
         contentType: ContentType.json,
-        rawContentType: 'application/json',
         textEncoding: TextEncoding.utf8,
       ), allowEmpty: false),
     );
@@ -127,7 +126,6 @@ void main() {
     final actual = emitEncodeMethod(
       build(model, (
         contentType: ContentType.json,
-        rawContentType: 'application/json',
         textEncoding: TextEncoding.utf8,
       ), allowEmpty: true),
     );
@@ -149,7 +147,6 @@ void main() {
     final actual = emitEncodeMethod(
       build(AnyModel(context: context), (
         contentType: ContentType.json,
-        rawContentType: 'application/json',
         textEncoding: TextEncoding.utf8,
       ), allowEmpty: true),
     );
@@ -170,7 +167,6 @@ void main() {
     final actual = emitEncodeMethod(
       build(StringModel(context: context), (
         contentType: ContentType.text,
-        rawContentType: 'text/plain; charset=iso-8859-1',
         textEncoding: TextEncoding.latin1,
       ), allowEmpty: true),
     );

@@ -17,11 +17,9 @@ enum StreamingContentType() implements ContentTypeMapping {
   sse,
 }
 
-/// Serializes a parameter or header value as a media type instead of by
-/// style, as declared through the OpenAPI `content` field. The parser only
-/// produces json or text content types.
+/// A parameter or header's `content` media type; the parser only produces
+/// json or text.
 typedef ContentSerialization = ({
   ContentType contentType,
-  String rawContentType,
   TextEncoding textEncoding,
 });

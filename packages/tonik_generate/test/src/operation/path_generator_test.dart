@@ -4759,7 +4759,6 @@ void main() {
   group('content parameters', () {
     const jsonContent = (
       contentType: ContentType.json,
-      rawContentType: 'application/json',
       textEncoding: TextEncoding.utf8,
     );
 
@@ -5017,7 +5016,6 @@ void main() {
         model: nullable(StringModel(context: context)),
         content: (
           contentType: ContentType.text,
-          rawContentType: 'text/plain; charset=iso-8859-1',
           textEncoding: TextEncoding.latin1,
         ),
       );

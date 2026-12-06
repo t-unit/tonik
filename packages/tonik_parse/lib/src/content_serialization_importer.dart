@@ -14,8 +14,8 @@ class ContentSerializationImporter({
 }) {
   final log = Logger('ContentSerializationImporter');
 
-  // The shared resolver's unknown-type warning ("defaulting to bytes") is
-  // wrong for parameters and headers, which emit their own warning instead.
+  // The shared resolver's unknown-type warning is wrong for parameters and
+  // headers, which emit their own warning instead.
   final _silentLog = Logger.detached('ContentSerializationImporter');
 
   ({core.Model model, core.ContentSerialization content, Object? defaultValue})
@@ -70,7 +70,9 @@ class ContentSerializationImporter({
           core.ContentType.multipart:
         log.warning(
           'Content media type $rawContentType at $context is not supported '
-          'for parameters and headers. Treating the value as a plain string.',
+          'for parameters and headers. Treating the value as a plain string. '
+          'Map it to json or text under contentTypes in tonik.yaml to '
+          'change this.',
         );
         contentType = core.ContentType.text;
         model = core.StringModel(context: context);
@@ -91,7 +93,6 @@ class ContentSerializationImporter({
       model: model,
       content: (
         contentType: contentType,
-        rawContentType: rawContentType,
         textEncoding: textEncoding.encoding,
       ),
       defaultValue: schema?.rawDefault,

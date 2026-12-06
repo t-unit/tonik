@@ -18,9 +18,6 @@ bool contentParameterGuardsNull({
     (content?.contentType != ContentType.json &&
         isNullableParameterType(model));
 
-/// Serializes [value] as a body of the [content] media type, then
-/// percent-encodes the whole result as one URI component. Style,
-/// `explode` and `allowReserved` do not apply to content values.
 BuiltExpression buildContentUriValueExpression(
   Expression value,
   Model model,
@@ -66,8 +63,7 @@ BuiltExpression buildContentUriValueExpression(
   );
 }
 
-/// Serializes [value] as a body of the [content] media type for a header
-/// field-value. Headers are literal, so nothing is percent-encoded.
+/// Headers are literal, so nothing is percent-encoded.
 BuiltExpression buildContentHeaderValueExpression(
   Expression value,
   Model model,

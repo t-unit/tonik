@@ -199,8 +199,8 @@ class const ContentTypeNormalizer() {
     }
   }
 
-  // Unlike a body, a parameter or header can be null, so a string model that
-  // only differs by a nullable alias must survive.
+  // Unlike a body, a parameter or header can be null, so any alias of a
+  // string, nullable or named, is kept rather than collapsed to a string.
   Model _normalizeContentModel(
     Model model,
     ContentSerialization? content,
