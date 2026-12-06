@@ -12,7 +12,6 @@
   - `defaultMapping` on Discriminator for missing or unknown discriminator values
   - Same-document URI references in Security Requirement Objects
   - `$self` document identity for same-document reference resolution
-  - Tag enhancements (`parent`, `kind` for hierarchies)
   - Inline Example Object `serializedValue` rendering alongside existing `value` and `dataValue` support
 - Advanced OpenAPI 3.1 features (core 3.1 support is shipped — see [Features](features.md#supported-oas-31-features)):
   - Support for `if/then/else` schemas (via custom encoding/decoding checks)
@@ -55,3 +54,4 @@
 - Code generation for [webhooks](https://spec.openapis.org/oas/v3.1.0.html#oasWebhooks) - server→client callbacks, not relevant for client libs
 - Callback Objects - server→client callbacks, same as webhooks
 - Link Objects - HATEOAS navigation metadata, rarely used in practice
+- Tag Object `parent` and `kind` - navigation metadata for documentation tools; tags only group operations into API classes
