@@ -5,6 +5,8 @@ import 'package:tonik_util/tonik_util.dart';
 
 class const _Object(final Map<String, PropertyValue> properties)
     extends ObjectParameterEncodable {
+  this : super('Object');
+
   @override
   Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) =>
       properties;
@@ -17,9 +19,18 @@ class const _HookObject(
   final Map<String, PropertyValue> Function({required bool allowEmpty})
   onProperties,
 ) extends ObjectParameterEncodable {
+  this : super('HookObject');
+
   @override
   Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) =>
       onProperties(allowEmpty: allowEmpty);
+
+  @override
+  Object? toJson() => null;
+}
+
+class const _Unsupported() extends ObjectParameterEncodable {
+  this : super(r'$RawPet');
 
   @override
   Object? toJson() => null;
@@ -469,6 +480,51 @@ void main() {
         );
       },
     );
+  });
+
+  group('subclass without overrides', () {
+    const value = _Unsupported();
+
+    test('parameterProperties throws with the passed type name', () {
+      expect(
+        value.parameterProperties,
+        throwsA(
+          isA<EncodingException>().having(
+            (error) => error.message,
+            'message',
+            r'parameterProperties not supported for $RawPet',
+          ),
+        ),
+      );
+    });
+
+    for (final entry in encoders.entries) {
+      test('${entry.key} throws the parameterProperties exception', () {
+        expect(
+          () => entry.value(value, allowEmpty: true),
+          throwsA(
+            isA<EncodingException>().having(
+              (error) => error.message,
+              'message',
+              r'parameterProperties not supported for $RawPet',
+            ),
+          ),
+        );
+      });
+    }
+
+    test('uriEncode throws with the passed type name', () {
+      expect(
+        () => value.uriEncode(allowEmpty: true, textEncoding: utf8),
+        throwsA(
+          isA<EncodingException>().having(
+            (error) => error.message,
+            'message',
+            r'Cannot uriEncode $RawPet: complex types cannot be URI-encoded',
+          ),
+        ),
+      );
+    });
   });
 
   group('subclass dispatch', () {

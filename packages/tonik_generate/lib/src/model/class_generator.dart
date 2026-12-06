@@ -190,9 +190,6 @@ class const ClassGenerator({
         ..extend = refer(
           'ObjectParameterEncodable',
           'package:tonik_util/tonik_util.dart',
-        )
-        ..implements.add(
-          refer('UriEncodable', 'package:tonik_util/tonik_util.dart'),
         );
 
       if (model.isDeprecated) {
@@ -208,6 +205,9 @@ class const ClassGenerator({
         Constructor((b) {
           b
             ..constant = true
+            ..initializers.add(
+              Code('super(${specLiteralStringCode(className)})'),
+            )
             ..optionalParameters.addAll(
               sortedProperties.map((prop) {
                 final defaulted = defaultsByName[prop.normalizedName];
@@ -253,11 +253,10 @@ class const ClassGenerator({
         generateEqualsMethod(className: className, properties: equalityProps),
         generateHashCodeMethod(properties: equalityProps),
         _buildCurrentEncodingShapeGetter(),
-        _buildParameterPropertiesMethod(
+        ?_buildParameterPropertiesMethod(
           model,
           normalizedProperties.where((p) => !p.property.isReadOnly).toList(),
         ),
-        _buildUriEncodeMethod(className),
       ]);
 
       for (final prop in normalizedProperties) {
@@ -1083,7 +1082,7 @@ class const ClassGenerator({
     );
   }
 
-  Method _buildParameterPropertiesMethod(
+  Method? _buildParameterPropertiesMethod(
     ObjectDeclaration model,
     List<({String normalizedName, Property property})> properties,
   ) {
@@ -1140,7 +1139,8 @@ class const ClassGenerator({
         );
       }
 
-      return _buildComplexParameterPropertiesMethod(className, properties);
+      // The inherited parameterProperties throws for complex models.
+      return null;
     }
 
     return _buildMixedParameterPropertiesMethod(className, properties, model);
@@ -1426,24 +1426,6 @@ class const ClassGenerator({
         ..returns = buildMapStringPropertyValueType()
         ..optionalParameters.addAll(_buildParameterPropertiesParameters())
         ..body = Block.of(methodBody),
-    );
-  }
-
-  Method _buildComplexParameterPropertiesMethod(
-    String className,
-    List<({String normalizedName, Property property})> properties,
-  ) {
-    return Method(
-      (b) => b
-        ..annotations.add(refer('override', 'dart:core'))
-        ..name = 'parameterProperties'
-        ..returns = buildMapStringPropertyValueType()
-        ..optionalParameters.addAll(_buildParameterPropertiesParameters())
-        ..body = generateEncodingExceptionExpression(
-          'parameterProperties not supported for $className: '
-          'contains complex types',
-          raw: true,
-        ).code,
     );
   }
 
@@ -1792,17 +1774,4 @@ class const ClassGenerator({
 
     return Block.of(codes);
   }
-
-  Method _buildUriEncodeMethod(String className) => Method(
-    (b) => b
-      ..annotations.add(refer('override', 'dart:core'))
-      ..name = 'uriEncode'
-      ..returns = refer('String', 'dart:core')
-      ..optionalParameters.addAll(buildUriEncodeParameters())
-      ..lambda = false
-      ..body = generateEncodingExceptionExpression(
-        'Cannot uriEncode $className: complex types cannot be URI-encoded',
-        raw: true,
-      ).statement,
-  );
 }

@@ -70,8 +70,7 @@ void main() {
       expect(annotation.accept(emitter).toString(), 'immutable');
     });
 
-    test('generates class extending ObjectParameterEncodable '
-        'and implementing UriEncodable', () {
+    test('generates class extending ObjectParameterEncodable', () {
       final model = ClassModel(
         isDeprecated: false,
         name: 'User',
@@ -90,12 +89,7 @@ void main() {
 
       expect(result.extend?.symbol, 'ObjectParameterEncodable');
       expect(result.extend?.url, 'package:tonik_util/tonik_util.dart');
-      expect(result.implements, hasLength(1));
-      expect(result.implements.single.symbol, 'UriEncodable');
-      expect(
-        result.implements.single.url,
-        'package:tonik_util/tonik_util.dart',
-      );
+      expect(result.implements, isEmpty);
 
       final hook = result.methods.singleWhere(
         (method) => method.name == 'parameterProperties',
@@ -105,6 +99,42 @@ void main() {
         'Map<String,PropertyValue>',
       );
       expect(hook.annotations.single.accept(emitter).toString(), 'override');
+    });
+
+    test('default constructor passes the class name to the base class', () {
+      final model = ClassModel(
+        isDeprecated: false,
+        name: 'User',
+        properties: const [],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      final constructor = generator
+          .generateClass(model)
+          .constructors
+          .singleWhere((c) => c.name == null);
+      final library = Library(
+        (b) => b.body.add(
+          Class(
+            (c) => c
+              ..name = 'User'
+              ..constructors.add(constructor),
+          ),
+        ),
+      );
+
+      expect(format(library.accept(emitter).toString()), '''
+class User {
+  const User() : super(r'User');
+}
+''');
     });
 
     group('Never property decoding', () {
@@ -232,167 +262,45 @@ void main() {
       });
     });
 
-    group('uriEncode', () {
-      test('generates uriEncode that throws for class with properties', () {
-        final model = ClassModel(
-          isDeprecated: false,
-          name: 'User',
-          properties: [
-            Property(
-              name: 'name',
-              model: StringModel(context: context),
-              isRequired: true,
-              isNullable: false,
-              isDeprecated: false,
-              examples: const [],
-              defaultValue: null,
-              isReadOnly: false,
-              isWriteOnly: false,
-              nameOverride: null,
-              description: null,
-            ),
-            Property(
-              name: 'age',
-              model: IntegerModel(context: context),
-              isRequired: true,
-              isNullable: false,
-              isDeprecated: false,
-              examples: const [],
-              defaultValue: null,
-              isReadOnly: false,
-              isWriteOnly: false,
-              nameOverride: null,
-              description: null,
-            ),
-          ],
-          context: context,
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          additionalPropertiesPolicy: null,
-          isNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
+    test('omits uriEncode because ObjectParameterEncodable provides it', () {
+      final model = ClassModel(
+        isDeprecated: false,
+        name: 'User',
+        properties: [
+          Property(
+            name: 'name',
+            model: StringModel(context: context),
+            isRequired: true,
+            isNullable: false,
+            isDeprecated: false,
+            examples: const [],
+            defaultValue: null,
+            isReadOnly: false,
+            isWriteOnly: false,
+            nameOverride: null,
+            description: null,
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
 
-        final result = generator.generateClass(model);
-        final generated = format(result.accept(emitter).toString());
+      final result = generator.generateClass(model);
 
-        const expectedUriEncode = '''
-          @override
-          String uriEncode({
-            required bool allowEmpty,
-            required Encoding textEncoding,
-            bool useQueryComponent = false,
-            bool allowReserved = false,
-          }) {
-            throw EncodingException(
-              r'Cannot uriEncode User: complex types cannot be URI-encoded',
-            );
-          }
-        ''';
-
-        expect(
-          collapseWhitespace(generated),
-          contains(collapseWhitespace(expectedUriEncode)),
-        );
-      });
-
-      test('generates uriEncode that throws for empty class', () {
-        final model = ClassModel(
-          isDeprecated: false,
-          name: 'Empty',
-          properties: const [],
-          context: context,
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          additionalPropertiesPolicy: null,
-          isNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final result = generator.generateClass(model);
-        final generated = format(result.accept(emitter).toString());
-
-        const expectedUriEncode = '''
-          @override
-          String uriEncode({
-            required bool allowEmpty,
-            required Encoding textEncoding,
-            bool useQueryComponent = false,
-            bool allowReserved = false,
-          }) {
-            throw EncodingException(
-              r'Cannot uriEncode Empty: complex types cannot be URI-encoded',
-            );
-          }
-        ''';
-
-        expect(
-          collapseWhitespace(generated),
-          contains(collapseWhitespace(expectedUriEncode)),
-        );
-      });
-
-      test('generates uriEncode with correct signature', () {
-        final model = ClassModel(
-          isDeprecated: false,
-          name: 'Item',
-          properties: [
-            Property(
-              name: 'id',
-              model: IntegerModel(context: context),
-              isRequired: true,
-              isNullable: false,
-              isDeprecated: false,
-              examples: const [],
-              defaultValue: null,
-              isReadOnly: false,
-              isWriteOnly: false,
-              nameOverride: null,
-              description: null,
-            ),
-          ],
-          context: context,
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          additionalPropertiesPolicy: null,
-          isNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-
-        final result = generator.generateClass(model);
-        final uriEncodeMethod = result.methods.firstWhere(
-          (m) => m.name == 'uriEncode',
-        );
-
-        expect(uriEncodeMethod.returns?.accept(emitter).toString(), 'String');
-        expect(
-          uriEncodeMethod.annotations.first.accept(emitter).toString(),
-          'override',
-        );
-
-        final allowEmptyParam = uriEncodeMethod.optionalParameters.firstWhere(
-          (p) => p.name == 'allowEmpty',
-        );
-        expect(allowEmptyParam.type?.accept(emitter).toString(), 'bool');
-        expect(allowEmptyParam.named, isTrue);
-        expect(allowEmptyParam.required, isTrue);
-
-        final useQueryComponentParam = uriEncodeMethod.optionalParameters
-            .firstWhere((p) => p.name == 'useQueryComponent');
-        expect(useQueryComponentParam.type?.accept(emitter).toString(), 'bool');
-        expect(useQueryComponentParam.named, isTrue);
-        expect(useQueryComponentParam.required, isFalse);
-        expect(
-          useQueryComponentParam.defaultTo?.accept(emitter).toString(),
-          'false',
-        );
-      });
+      expect(result.methods.map((m) => m.name), [
+        'toJson',
+        'copyWith',
+        'operator ==',
+        'hashCode',
+        'currentEncodingShape',
+        'parameterProperties',
+      ]);
     });
 
     group('doc comments', () {

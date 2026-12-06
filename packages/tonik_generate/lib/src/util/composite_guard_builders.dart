@@ -21,6 +21,7 @@ Method buildReadOnlyCurrentEncodingShapeGetter(Code exceptionBody) {
 Method buildReadOnlyParameterPropertiesMethod(Code exceptionBody) {
   return Method(
     (b) => b
+      ..annotations.add(refer('override', 'dart:core'))
       ..name = 'parameterProperties'
       ..returns = buildMapStringPropertyValueType()
       ..optionalParameters.addAll(buildParameterPropertiesParameters())

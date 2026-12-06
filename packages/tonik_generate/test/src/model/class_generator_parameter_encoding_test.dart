@@ -330,8 +330,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
       );
     });
 
-    test('generates parameterProperties method that throws for '
-        'complex properties', () {
+    test('omits parameterProperties for complex properties', () {
       final nestedClass = ClassModel(
         isDeprecated: false,
         name: 'Address',
@@ -375,20 +374,14 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
       );
 
       final generatedClass = generator.generateClass(model);
-      final classCode = format(generatedClass.accept(emitter).toString());
 
-      const expectedMethod = '''
-@override
-Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) =>
-  throw EncodingException(
-    r'parameterProperties not supported for User: contains complex types',
-  );
-''';
-
-      expect(
-        collapseWhitespace(classCode),
-        contains(collapseWhitespace(format(expectedMethod))),
-      );
+      expect(generatedClass.methods.map((m) => m.name), [
+        'toJson',
+        'copyWith',
+        'operator ==',
+        'hashCode',
+        'currentEncodingShape',
+      ]);
     });
   });
 
@@ -737,78 +730,6 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
         );
       },
     );
-
-    test('rejects class with truly complex properties at compile time', () {
-      final model = ClassModel(
-        isDeprecated: false,
-        name: 'ComplexContainer',
-        properties: [
-          Property(
-            name: 'nested',
-            model: ClassModel(
-              isDeprecated: false,
-              name: 'Nested',
-              properties: [
-                Property(
-                  name: 'value',
-                  model: StringModel(context: context),
-                  isRequired: true,
-                  isNullable: false,
-                  isDeprecated: false,
-                  examples: const [],
-                  defaultValue: null,
-                  isReadOnly: false,
-                  isWriteOnly: false,
-                  nameOverride: null,
-                  description: null,
-                ),
-              ],
-              context: context,
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-            isRequired: true,
-            isNullable: false,
-            isDeprecated: false,
-            examples: const [],
-            defaultValue: null,
-            isReadOnly: false,
-            isWriteOnly: false,
-            nameOverride: null,
-            description: null,
-          ),
-        ],
-        context: context,
-        examples: const [],
-        nameOverride: null,
-        description: null,
-        additionalPropertiesPolicy: null,
-        isNullable: false,
-        isReadOnly: false,
-        isWriteOnly: false,
-      );
-
-      final generatedClass = generator.generateClass(model);
-      final classCode = format(generatedClass.accept(emitter).toString());
-
-      const expectedMethod = '''
-@override
-Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) =>
-    throw EncodingException(
-      r'parameterProperties not supported for ComplexContainer: contains complex types',
-    );
-''';
-
-      expect(
-        collapseWhitespace(classCode),
-        contains(collapseWhitespace(format(expectedMethod))),
-      );
-    });
 
     test('encodes optional oneOf property from its serialized value', () {
       final oneOfModel = OneOfModel(
@@ -1479,7 +1400,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
       );
     });
 
-    test('throws exception for class with list of complex types', () {
+    test('omits parameterProperties for class with list of complex types', () {
       final complexModel = ClassModel(
         isDeprecated: false,
         name: 'ComplexItem',
@@ -1547,26 +1468,14 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
       );
 
       final result = generator.generateClass(model);
-      final classCode = format(result.accept(emitter).toString());
 
-      final parameterPropertiesMethod = result.methods.firstWhere(
-        (m) => m.name == 'parameterProperties',
-      );
-
-      expect(parameterPropertiesMethod, isNotNull);
-
-      const expectedMethod = '''
-@override
-Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) =>
-    throw EncodingException(
-      r'parameterProperties not supported for ComplexListContainer: contains complex types',
-    );
-''';
-
-      expect(
-        collapseWhitespace(classCode),
-        contains(collapseWhitespace(format(expectedMethod))),
-      );
+      expect(result.methods.map((m) => m.name), [
+        'toJson',
+        'copyWith',
+        'operator ==',
+        'hashCode',
+        'currentEncodingShape',
+      ]);
     });
 
     test('generates parameterProperties for class with list of enums', () {

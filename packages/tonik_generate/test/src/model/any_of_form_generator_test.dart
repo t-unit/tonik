@@ -1920,6 +1920,7 @@ void main() {
       );
 
       const expected = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final _$mapValues = <Map<String, PropertyValue>>[]; if (this.myClass != null) { _$mapValues.add(this.myClass!.parameterProperties(allowEmpty: allowEmpty)); } final _$map = <String, PropertyValue>{}; for (final _$m in _$mapValues) { _$map.addAll(_$m); } return _$map; }
 ''';
 

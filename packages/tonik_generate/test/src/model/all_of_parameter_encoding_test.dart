@@ -37,7 +37,21 @@ void main() {
       final model = AllOfModel(
         isDeprecated: false,
         name: 'Combined',
-        models: [StringModel(context: context)],
+        models: [
+          ClassModel(
+            isDeprecated: false,
+            name: 'Base',
+            properties: const [],
+            context: context,
+            examples: const [],
+            nameOverride: null,
+            description: null,
+            additionalPropertiesPolicy: null,
+            isNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+        ],
         context: context,
         examples: const [],
         nameOverride: null,
@@ -67,7 +81,7 @@ void main() {
       );
     });
 
-    test('throws error for allOf containing only primitive types', () {
+    test('omits parameterProperties for primitive-only allOf', () {
       final model = AllOfModel(
         isDeprecated: false,
         name: 'Combined',
@@ -84,20 +98,22 @@ void main() {
       );
 
       final combinedClass = generator.generateClass(model);
-      final classCode = format(combinedClass.accept(emitter).toString());
 
-      const expectedMethod = '''
-Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
-  throw EncodingException(
-    r'parameterProperties not supported for Combined: contains primitive types',
-  );
-}
-''';
-
-      expect(
-        collapseWhitespace(classCode),
-        contains(collapseWhitespace(expectedMethod)),
-      );
+      expect(combinedClass.methods.map((m) => m.name), [
+        'currentEncodingShape',
+        'toJson',
+        'toSimple',
+        'toForm',
+        'toLabel',
+        'toMatrix',
+        'toDeepObject',
+        'toPipeDelimited',
+        'toSpaceDelimited',
+        'uriEncode',
+        'operator ==',
+        'hashCode',
+        'copyWith',
+      ]);
     });
 
     test('encodes allOf with only complex types by merging properties', () {
@@ -134,6 +150,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
       final classCode = format(combinedClass.accept(emitter).toString());
 
       const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
   final _$mergedProperties = <String, PropertyValue>{};
   _$mergedProperties.addAll(
@@ -149,7 +166,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
       );
     });
 
-    test('throws error for allOf with simple and complex types mixed', () {
+    test('omits parameterProperties for simple and complex allOf', () {
       final model = AllOfModel(
         isDeprecated: false,
         name: 'Mixed',
@@ -181,20 +198,21 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
       );
 
       final combinedClass = generator.generateClass(model);
-      final classCode = format(combinedClass.accept(emitter).toString());
 
-      const expectedMethod = '''
-Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
-  throw EncodingException(
-    r'parameterProperties not supported for Mixed: contains primitive types',
-  );
-}
-''';
-
-      expect(
-        collapseWhitespace(classCode),
-        contains(collapseWhitespace(expectedMethod)),
-      );
+      expect(combinedClass.methods.map((m) => m.name), [
+        'currentEncodingShape',
+        'toJson',
+        'toSimple',
+        'toForm',
+        'toLabel',
+        'toMatrix',
+        'toDeepObject',
+        'toPipeDelimited',
+        'toSpaceDelimited',
+        'operator ==',
+        'hashCode',
+        'copyWith',
+      ]);
     });
 
     test('merges properties for allOf with multiple complex models', () {
@@ -244,6 +262,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
       final classCode = format(combinedClass.accept(emitter).toString());
 
       const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
   final _$mergedProperties = <String, PropertyValue>{};
   _$mergedProperties.addAll(
@@ -350,6 +369,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
         final classCode = format(combinedClass.accept(emitter).toString());
 
         const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
   final _$mergedProperties = <String, PropertyValue>{};
   _$mergedProperties.addAll(
@@ -467,6 +487,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
         final classCode = format(combinedClass.accept(emitter).toString());
 
         const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
   final _$mergedProperties = <String, PropertyValue>{};
   _$mergedProperties.addAll(
@@ -506,6 +527,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
       final classCode = format(combinedClass.accept(emitter).toString());
 
       const expectedMethod = '''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { return <String, PropertyValue>{}; }
 ''';
 

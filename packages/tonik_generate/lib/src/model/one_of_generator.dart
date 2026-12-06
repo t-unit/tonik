@@ -88,11 +88,9 @@ class const OneOfGenerator({
         ..sealed = true
         ..docs.addAll(formatDocsWithExamples(model.description, model.examples))
         ..annotations.add(refer('immutable', 'package:meta/meta.dart'))
-        ..implements.add(
-          refer('ParameterEncodable', 'package:tonik_util/tonik_util.dart'),
-        )
-        ..implements.add(
-          refer('UriEncodable', 'package:tonik_util/tonik_util.dart'),
+        ..extend = refer(
+          'ObjectParameterEncodable',
+          'package:tonik_util/tonik_util.dart',
         );
 
       if (model.isDeprecated) {
@@ -122,7 +120,15 @@ class const OneOfGenerator({
             ).code;
 
       b
-        ..constructors.add(Constructor((b) => b..constant = true))
+        ..constructors.add(
+          Constructor(
+            (b) => b
+              ..constant = true
+              ..initializers.add(
+                Code('super(${specLiteralStringCode(className)})'),
+              ),
+          ),
+        )
         ..constructors.add(
           model.isWriteOnly
               ? buildWriteOnlyFromSimpleConstructor(className)
@@ -151,7 +157,7 @@ class const OneOfGenerator({
           if (useThrowBody)
             buildReadOnlyParameterPropertiesMethod(throwBody)
           else
-            _generateParameterPropertiesMethod(className, model, variantNames),
+            ?_generateParameterPropertiesMethod(className, model, variantNames),
           if (useThrowBody)
             buildReadOnlyToSimpleMethod(throwBody)
           else
@@ -1380,7 +1386,7 @@ class const OneOfGenerator({
     );
   }
 
-  Method _generateParameterPropertiesMethod(
+  Method? _generateParameterPropertiesMethod(
     String className,
     OneOfModel model,
     Map<DiscriminatedModel, String> variantNames,
@@ -1389,18 +1395,9 @@ class const OneOfGenerator({
       (m) => m.model.resolved is! PrimitiveModel,
     );
 
+    // The inherited parameterProperties throws for primitive-only models.
     if (hasOnlyPrimitives) {
-      return Method(
-        (b) => b
-          ..name = 'parameterProperties'
-          ..returns = buildMapStringPropertyValueType()
-          ..optionalParameters.addAll(buildParameterPropertiesParameters())
-          ..body = generateEncodingExceptionExpression(
-            'parameterProperties not supported for $className: '
-            'only contains primitive types',
-            raw: true,
-          ).code,
-      );
+      return null;
     }
 
     final caseCodes = <Code>[];
@@ -1552,6 +1549,7 @@ class const OneOfGenerator({
 
     return Method(
       (b) => b
+        ..annotations.add(refer('override', 'dart:core'))
         ..name = 'parameterProperties'
         ..returns = buildMapStringPropertyValueType()
         ..optionalParameters.addAll(buildParameterPropertiesParameters())

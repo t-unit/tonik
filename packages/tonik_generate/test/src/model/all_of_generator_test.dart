@@ -101,7 +101,7 @@ void main() {
       expect(getter.body?.accept(emitter).toString(), 'EncodingShape.complex');
     });
 
-    test('generates class implementing ParameterEncodable & UriEncodable', () {
+    test('generates class extending ObjectParameterEncodable', () {
       final model = AllOfModel(
         isDeprecated: false,
         name: 'Combined',
@@ -133,13 +133,60 @@ void main() {
 
       final combinedClass = generator.generateClass(model);
 
-      expect(combinedClass.implements.length, 2);
-      expect(
-        combinedClass.implements
-            .map((e) => e.accept(emitter).toString())
-            .toSet(),
-        {'ParameterEncodable', 'UriEncodable'},
+      expect(combinedClass.extend?.symbol, 'ObjectParameterEncodable');
+      expect(combinedClass.extend?.url, 'package:tonik_util/tonik_util.dart');
+      expect(combinedClass.implements, isEmpty);
+    });
+
+    test('default constructor passes the class name to the base class', () {
+      final model = AllOfModel(
+        isDeprecated: false,
+        name: 'Combined',
+        models: [
+          ClassModel(
+            isDeprecated: false,
+            name: 'Base',
+            properties: const [],
+            context: context,
+            examples: const [],
+            nameOverride: null,
+            description: null,
+            additionalPropertiesPolicy: null,
+            isNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
       );
+
+      final constructor = generator
+          .generateClass(model)
+          .constructors
+          .singleWhere((c) => c.name == null);
+      final library = Library(
+        (b) => b.body.add(
+          Class(
+            (c) => c
+              ..name = 'Combined'
+              ..constructors.add(constructor),
+          ),
+        ),
+      );
+
+      expect(format(library.accept(emitter).toString()), r'''
+class Combined {
+  const Combined({required this.$base}) : super(r'Combined');
+}
+''');
     });
 
     group('doc comments', () {
@@ -2215,47 +2262,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
       );
     });
 
-    test('generates parameterProperties exception for allOf with list', () {
-      final model = AllOfModel(
-        isDeprecated: false,
-        name: 'AllOfIntList',
-        models: [
-          ListModel(
-            content: IntegerModel(context: context),
-            context: context,
-            examples: const [],
-            name: null,
-            nameOverride: null,
-            isNullable: false,
-            isContentNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-          ),
-        ],
-        context: context,
-        examples: const [],
-        nameOverride: null,
-        description: null,
-        additionalPropertiesPolicy: null,
-        isNullable: false,
-        isReadOnly: false,
-        isWriteOnly: false,
-        defaultValue: null,
-      );
-
-      final combinedClass = generator.generateClass(model);
-      final generated = format(combinedClass.accept(emitter).toString());
-
-      const expectedParameterProperties = '''
-Map<String, PropertyValue> parameterProperties({ bool allowEmpty = true, }) => throw EncodingException( r'parameterProperties not supported for AllOfIntList: contains array types', );
-''';
-
-      expect(
-        collapseWhitespace(generated),
-        contains(collapseWhitespace(expectedParameterProperties)),
-      );
-    });
-
     test('generates exception for allOf with mixed list and class', () {
       final classModel = ClassModel(
         isDeprecated: false,
@@ -2323,18 +2329,24 @@ Map<String, PropertyValue> parameterProperties({ bool allowEmpty = true, }) => t
           );
       ''';
 
-      const expectedParameterProperties = '''
-Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) => throw EncodingException( r'parameterProperties not supported for AllOfMixedListClass: allOf mixing arrays with other types is not supported', );
-''';
-
       expect(
         collapseWhitespace(generated),
         contains(collapseWhitespace(format(expectedToJson))),
       );
-      expect(
-        collapseWhitespace(generated),
-        contains(collapseWhitespace(expectedParameterProperties)),
-      );
+      expect(combinedClass.methods.map((m) => m.name), [
+        'currentEncodingShape',
+        'toJson',
+        'toSimple',
+        'toForm',
+        'toLabel',
+        'toMatrix',
+        'toDeepObject',
+        'toPipeDelimited',
+        'toSpaceDelimited',
+        'operator ==',
+        'hashCode',
+        'copyWith',
+      ]);
     });
 
     test('generates exception for allOf with mixed list and primitive', () {
@@ -2376,18 +2388,24 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) => thro
           );
       ''';
 
-      const expectedParameterProperties = '''
-Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) => throw EncodingException( r'parameterProperties not supported for AllOfMixedListPrimitive: allOf mixing arrays with other types is not supported', );
-''';
-
       expect(
         collapseWhitespace(generated),
         contains(collapseWhitespace(format(expectedToJson))),
       );
-      expect(
-        collapseWhitespace(generated),
-        contains(collapseWhitespace(expectedParameterProperties)),
-      );
+      expect(combinedClass.methods.map((m) => m.name), [
+        'currentEncodingShape',
+        'toJson',
+        'toSimple',
+        'toForm',
+        'toLabel',
+        'toMatrix',
+        'toDeepObject',
+        'toPipeDelimited',
+        'toSpaceDelimited',
+        'operator ==',
+        'hashCode',
+        'copyWith',
+      ]);
     });
 
     test('generates exception for allOf with multiple lists and class', () {
@@ -2550,6 +2568,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) => thro
       final generated = format(combinedClass.accept(emitter).toString());
 
       const expectedParameterProperties = r'''
+          @override
           Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
             final _$mergedProperties = <String, PropertyValue>{};
             _$mergedProperties.addAll(
@@ -2568,7 +2587,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) => thro
       );
     });
 
-    test('generates parameterProperties that throws when contains lists', () {
+    test('omits parameterProperties when allOf contains lists', () {
       final model = AllOfModel(
         isDeprecated: false,
         name: 'AllOfWithList',
@@ -2597,19 +2616,24 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) => thro
       );
 
       final combinedClass = generator.generateClass(model);
-      final generated = format(combinedClass.accept(emitter).toString());
 
-      const expectedParameterProperties = '''
-Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) => throw EncodingException( r'parameterProperties not supported for AllOfWithList: contains array types', );
-''';
-
-      expect(
-        collapseWhitespace(generated),
-        contains(collapseWhitespace(expectedParameterProperties)),
-      );
+      expect(combinedClass.methods.map((m) => m.name), [
+        'currentEncodingShape',
+        'toJson',
+        'toSimple',
+        'toForm',
+        'toLabel',
+        'toMatrix',
+        'toDeepObject',
+        'toPipeDelimited',
+        'toSpaceDelimited',
+        'operator ==',
+        'hashCode',
+        'copyWith',
+      ]);
     });
 
-    test('generates parameterProperties that throws when contains maps', () {
+    test('omits parameterProperties when allOf contains maps', () {
       final model = AllOfModel(
         isDeprecated: false,
         name: 'AllOfWithMap',
@@ -2638,20 +2662,24 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) => thro
       );
 
       final combinedClass = generator.generateClass(model);
-      final generated = format(combinedClass.accept(emitter).toString());
 
-      const expectedParameterProperties = '''
-Map<String, PropertyValue> parameterProperties({ bool allowEmpty = true, }) => throw EncodingException( r'parameterProperties not supported for AllOfWithMap: contains map types', );
-''';
-
-      expect(
-        collapseWhitespace(generated),
-        contains(collapseWhitespace(expectedParameterProperties)),
-      );
+      expect(combinedClass.methods.map((m) => m.name), [
+        'currentEncodingShape',
+        'toJson',
+        'toSimple',
+        'toForm',
+        'toLabel',
+        'toMatrix',
+        'toDeepObject',
+        'toPipeDelimited',
+        'toSpaceDelimited',
+        'operator ==',
+        'hashCode',
+        'copyWith',
+      ]);
     });
 
-    test('generates parameterProperties that throws for allOf '
-        'mixing map and class', () {
+    test('omits parameterProperties for allOf mixing map and class', () {
       final classModel = ClassModel(
         isDeprecated: false,
         name: 'TestClass',
@@ -2709,16 +2737,21 @@ Map<String, PropertyValue> parameterProperties({ bool allowEmpty = true, }) => t
       );
 
       final combinedClass = generator.generateClass(model);
-      final generated = format(combinedClass.accept(emitter).toString());
 
-      const expectedParameterProperties = '''
-Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) => throw EncodingException( r'parameterProperties not supported for AllOfMixedMapClass: contains map types', );
-''';
-
-      expect(
-        collapseWhitespace(generated),
-        contains(collapseWhitespace(expectedParameterProperties)),
-      );
+      expect(combinedClass.methods.map((m) => m.name), [
+        'currentEncodingShape',
+        'toJson',
+        'toSimple',
+        'toForm',
+        'toLabel',
+        'toMatrix',
+        'toDeepObject',
+        'toPipeDelimited',
+        'toSpaceDelimited',
+        'operator ==',
+        'hashCode',
+        'copyWith',
+      ]);
     });
   });
 
@@ -5423,6 +5456,7 @@ class Holder {
         );
 
         const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final _$mergedProperties = <String, PropertyValue>{}; _$mergedProperties.addAll( this.$base.parameterProperties(allowEmpty: allowEmpty), ); const _$knownKeys = {r'id'}; for (final _$e in this.additionalProperties.entries) { if (_$knownKeys.contains(_$e.key)) { throw EncodingException( r'Additional property keys must not collide with declared wire keys of ExtendedConfig', ); } final _$v = _$e.value; if (_$v == null) continue; _$mergedProperties[_$e.key] = PropertyValue.scalar( encodeUnknownFlatScalar( _$v, context: r'ExtendedConfig.additionalProperties', ), ); } return _$mergedProperties; }
 ''';
 
@@ -5483,6 +5517,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
           );
 
           const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final _$mergedProperties = <String, PropertyValue>{}; _$mergedProperties.addAll( this.$base.parameterProperties(allowEmpty: allowEmpty), ); const _$knownKeys = {r'name'}; for (final _$e in this.additionalProperties.entries) { if (_$knownKeys.contains(_$e.key)) { throw EncodingException( r'Additional property keys must not collide with declared wire keys of TypedExtended', ); } _$mergedProperties[_$e.key] = PropertyValue.scalar(_$e.value); } return _$mergedProperties; }
 ''';
 
@@ -5545,6 +5580,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
         );
 
         const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final _$mergedProperties = <String, PropertyValue>{}; _$mergedProperties.addAll( this.$base.parameterProperties(allowEmpty: allowEmpty), ); const _$knownKeys = {r'name'}; for (final _$e in this.additionalProperties.entries) { if (_$knownKeys.contains(_$e.key)) { throw EncodingException( r'Additional property keys must not collide with declared wire keys of TypedByteExtended', ); } _$mergedProperties[_$e.key] = PropertyValue.scalar( _$e.value.toBase64String(), ); } return _$mergedProperties; }
 ''';
 
@@ -5628,6 +5664,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
           );
 
           const expectedMethod = r'''
+@override
 Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final _$mergedProperties = <String, PropertyValue>{}; _$mergedProperties.addAll( this.$base.parameterProperties(allowEmpty: allowEmpty), ); const _$knownKeys = {r'name'}; for (final _$e in this.additionalProperties.entries) { if (_$knownKeys.contains(_$e.key)) { throw EncodingException( r'Additional property keys must not collide with declared wire keys of NullableByteExtended', ); } final _$v = _$e.value; if (_$v == null) continue; _$mergedProperties[_$e.key] = PropertyValue.scalar(_$v.toBase64String()); } return _$mergedProperties; }
 ''';
 
@@ -5701,6 +5738,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
         );
 
         const expectedMethod = r'''
+  @override
   Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
     final _$mergedProperties = <String, PropertyValue>{};
     _$mergedProperties.addAll(
