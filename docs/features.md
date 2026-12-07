@@ -331,24 +331,18 @@ Examples render on every class, enum, typedef, composite, and property, and on a
 
 ### Content-Based Parameters and Headers
 
-A parameter or header may declare `content` with one media type instead of `schema` and `style`. Tonik serializes the value like a request body of that media type, then escapes the result for its location:
-
-- **JSON** (`application/json`, `+json` types, and types mapped to `json` via [config](configuration.md#content-type-mapping)): the schema's Dart type, sent as JSON text.
-- **Text** (`text/plain`, and types mapped to `text` via [config](configuration.md#content-type-mapping)): a `String`; the string itself is the value. A declared `charset` of UTF-8, ISO-8859-1 or US-ASCII is supported; any other charset logs a generation warning and falls back to UTF-8. The charset only affects query, path and cookie values, where it selects the bytes that are percent-encoded.
+A parameter or header may declare `content` instead of `schema`. Tonik serializes the value like a request body of that media type, then escapes it for its location. JSON and text media types are supported. `style`, `explode` and `allowReserved` don't apply.
 
 | Location | Wire form | Example |
 |----------|-----------|---------|
-| `in: query` | Percent-encoded as one value; only RFC 3986 unreserved characters stay literal | `Coordinates(lat: 10, long: 60)` → `?coordinates=%7B%22lat%22%3A10%2C%22long%22%3A60%7D` |
-| `in: path` | Percent-encoded as one path segment, including `/`, `?` and `#` | `Coordinates(lat: 10, long: 60)` → `/v1/path/json-object/%7B%22lat%22%3A10%2C%22long%22%3A60%7D` |
-| `in: header` (request and multipart part headers) | Literal, never percent-encoded; JSON escapes DEL and non-ASCII as `\uXXXX` | `Person(name: 'Zoë')` → `X-Person: {"name":"Zo\u00eb"}` |
+| `in: query` | Percent-encoded as one value | `Coordinates(lat: 10, long: 60)` → `?coordinates=%7B%22lat%22%3A10%2C%22long%22%3A60%7D` |
+| `in: path` | Percent-encoded as one path segment | `Coordinates(lat: 10, long: 60)` → `/v1/path/json-object/%7B%22lat%22%3A10%2C%22long%22%3A60%7D` |
+| `in: header` | Literal; JSON escapes non-ASCII as `\uXXXX` | `Person(name: 'Zoë')` → `X-Person: {"name":"Zo\u00eb"}` |
 | `in: cookie` | Percent-encoded, like query | `Filter(a: 'b,c; d')` → `Cookie: prefs=%7B%22a%22%3A%22b%2Cc%3B%20d%22%7D` |
-| Response header | JSON is decoded, text is taken as is; never percent-decoded | `X-Filter: {"a":"x,y%41"}` → `Filter(a: 'x,y%41')` |
+| Response header | Decoded like a body; never percent-decoded | `X-Filter: {"a":"x,y%41"}` → `Filter(a: 'x,y%41')` |
 
-- `style`, `explode` and `allowReserved` are ignored for `content` parameters.
-- A required parameter with a nullable JSON schema sends the JSON literal `null` when passed `null` (`?filter=null`, `X-Filter: null`), while the string `'null'` is sent as a JSON string (`?filter=%22null%22`). Optional parameters passed `null` are omitted.
-- Any other media type (`application/octet-stream`, `application/x-www-form-urlencoded`, `multipart/form-data`, or an unknown type) makes the parameter or header a `String` holding the already-serialized value, and Tonik logs a generation warning. The location's escaping still applies.
-- If a parameter or header declares both `schema` and `content`, Tonik uses `schema`, ignores `content` and logs a generation warning.
-- The behavior is the same in OpenAPI 3.0, 3.1 and 3.2 documents.
+- A required parameter with a nullable JSON schema sends `null` when passed `null`. Optional parameters passed `null` are omitted.
+- `application/octet-stream`, `application/x-www-form-urlencoded` and `multipart/form-data` are not supported yet. The parameter becomes a `String` that you serialize yourself.
 
 See [URI Encoding](uri_encoding.md#content-parameters) for the percent-encoding details.
 

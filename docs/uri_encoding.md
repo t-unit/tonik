@@ -86,43 +86,16 @@ tonik encode them.
 
 ## `content` parameters
 
-A query or path parameter declared with `content` instead of `schema` is first serialized with
-its media type (JSON text for `application/json`, the string itself for `text/plain`). The
-result is then percent-encoded as a single value: only the RFC 3986 unreserved characters
-`A-Z a-z 0-9 - . _ ~` stay literal. `allowReserved`, `style`, and `explode` do not apply.
-
-```yaml
-parameters:
-  - name: coordinates
-    in: query
-    required: true
-    content:
-      application/json:
-        schema:
-          $ref: '#/components/schemas/Coordinates'
-```
-
-```dart
-await api.jsonObjectQuery(
-  coordinates: const Coordinates(lat: 10, long: 60),
-);
-```
-
-is sent as:
-
-```
-?coordinates=%7B%22lat%22%3A10%2C%22long%22%3A60%7D
-```
-
-A `text/plain` query parameter with `allowReserved: true` and the value `a&b=c+d#e/f?g h é` is
-still sent fully encoded:
+A query, path or cookie parameter declared with `content` is percent-encoded as a single value.
+Only the RFC 3986 unreserved characters `A-Z a-z 0-9 - . _ ~` stay literal, even with
+`allowReserved: true`. A `text/plain` query parameter with the value `a&b=c+d#e/f?g h é` is sent
+as:
 
 ```
 ?value=a%26b%3Dc%2Bd%23e%2Ff%3Fg%20h%20%C3%A9
 ```
 
-Cookies use the same encoding; headers are sent literally. See
-[Content-Based Parameters and Headers](features.md#content-based-parameters-and-headers).
+See [Content-Based Parameters and Headers](features.md#content-based-parameters-and-headers).
 
 ## Form-body array properties
 
