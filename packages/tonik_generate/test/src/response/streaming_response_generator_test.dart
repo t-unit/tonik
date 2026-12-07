@@ -150,8 +150,10 @@ void main() {
             model: IntegerModel(context: context),
             isRequired: true,
             isDeprecated: false,
-            explode: false,
-            encoding: ResponseHeaderEncoding.simple,
+            serialization: const ResponseHeaderStyle(
+              encoding: ResponseHeaderEncoding.simple,
+              explode: false,
+            ),
             examples: const [],
           ),
         },

@@ -377,6 +377,7 @@ void main() {
                   'description': 'OK',
                   'headers': {
                     'X-Note': {
+                      'schema': {'type': 'string'},
                       'content': {
                         'application/json': {
                           r'$ref': 'other.yaml#/IgnoredMedia',

@@ -322,6 +322,7 @@ class const ParseGenerator({
     ResponseObject response,
     String? contentType, {
     required bool streaming,
+    required InlineHelperContext helperContext,
   }) {
     final hasBody = response.bodyCount > 0;
     if (!hasBody) return null;
@@ -345,6 +346,7 @@ class const ParseGenerator({
       ContentType.json => _createJsonBodyDecode(
         responseBody,
         streaming: streaming,
+        helperContext: helperContext,
       ),
       ContentType.text => _createTextBodyDecode(
         responseBody,
@@ -446,6 +448,7 @@ class const ParseGenerator({
   ({List<Code> statements, String? varName}) _createJsonBodyDecode(
     ResponseBody responseBody, {
     required bool streaming,
+    required InlineHelperContext helperContext,
   }) {
     if (_isJsonBodyPureThrow(responseBody.model)) {
       return (
@@ -485,7 +488,6 @@ class const ParseGenerator({
           .statement,
     );
 
-    final helperContext = InlineHelperContext(nameManager: nameManager);
     final built = buildFromJsonValueExpression(
       jsonVar,
       model: responseBody.model,
@@ -659,10 +661,12 @@ class const ParseGenerator({
       'response_wrapper',
       wrapperBaseName,
     );
+    final helperContext = InlineHelperContext(nameManager: nameManager);
     final bodyDecode = _createBodyDecode(
       response,
       contentType,
       streaming: streaming,
+      helperContext: helperContext,
     );
 
     if (response.hasHeaders || response.bodyCount > 1) {
@@ -672,6 +676,7 @@ class const ParseGenerator({
         response,
         contentType,
         bodyDecode,
+        helperContext,
       );
     } else if (bodyDecode != null) {
       return _generateMultiResponseWithBody(
@@ -689,10 +694,12 @@ class const ParseGenerator({
     String? contentType, {
     required bool streaming,
   }) {
+    final helperContext = InlineHelperContext(nameManager: nameManager);
     final bodyDecode = _createBodyDecode(
       response,
       contentType,
       streaming: streaming,
+      helperContext: helperContext,
     );
 
     if (response.hasHeaders || response.bodyCount > 1) {
@@ -700,6 +707,7 @@ class const ParseGenerator({
         response,
         contentType,
         bodyDecode,
+        helperContext,
       );
     } else if (bodyDecode != null) {
       if (bodyDecode.varName == null) {
@@ -720,8 +728,9 @@ class const ParseGenerator({
     ResponseObject response,
     String? contentType,
     ({List<Code> statements, String? varName})? bodyDecode,
+    InlineHelperContext helperContext,
   ) {
-    final headerResult = _decodeHeaders(response);
+    final headerResult = _decodeHeaders(response, helperContext);
 
     if (headerResult.unsupported.isNotEmpty) {
       final unsupported = headerResult.unsupported.first;
@@ -767,6 +776,7 @@ class const ParseGenerator({
     return Block.of([
       ..._generateNeverHeaderChecks(headerResult.neverHeaders),
       if (bodyDecode != null) ...bodyDecode.statements,
+      ...headerResult.statements,
       refer(wrapperName, wrapperUrl).call([], wrapperArgs).returned.statement,
     ]);
   }
@@ -792,8 +802,9 @@ class const ParseGenerator({
     ResponseObject response,
     String? contentType,
     ({List<Code> statements, String? varName})? bodyDecode,
+    InlineHelperContext helperContext,
   ) {
-    final headerResult = _decodeHeaders(response);
+    final headerResult = _decodeHeaders(response, helperContext);
 
     if (headerResult.unsupported.isNotEmpty) {
       final unsupported = headerResult.unsupported.first;
@@ -828,6 +839,7 @@ class const ParseGenerator({
     return Block.of([
       ..._generateNeverHeaderChecks(headerResult.neverHeaders),
       if (bodyDecode != null) ...bodyDecode.statements,
+      ...headerResult.statements,
       refer(
         contentType != null && response.bodyCount > 1
             ? nameManager
@@ -876,11 +888,14 @@ class const ParseGenerator({
 
   ({
     Map<String, Expression> supported,
+    List<Code> statements,
     List<({String headerName, String reason})> unsupported,
     List<String> neverHeaders,
   })
-  _decodeHeaders(ResponseObject response) {
+  _decodeHeaders(ResponseObject response, InlineHelperContext helperContext) {
     final supported = <String, Expression>{};
+    final contentStatements = <Code>[];
+    final contentHelpers = <InlineHelper>[];
     final unsupported = <({String headerName, String reason})>[];
     final neverHeaders = <String>[];
     final normalizedProperties = normalizeResponseProperties(response);
@@ -899,6 +914,62 @@ class const ParseGenerator({
       }
 
       final normalizedName = norm.normalizedName;
+      final resolvedHeader = norm.header!.resolve();
+      // Repeated field lines are comma-joined as RFC 9110 combines them;
+      // that is only lossless for list-valued fields.
+      final headerValue = backendGenerator.responseHeaderValue(
+        refer('response'),
+        rawHeaderName,
+      );
+      final bool explode;
+      switch (resolvedHeader.serialization) {
+        case ResponseHeaderStyle(explode: final styleExplode):
+          explode = styleExplode;
+        case final ContentSerialization content:
+          final isRequired = norm.property.isRequired;
+          if (content.contentType != ContentType.json) {
+            supported[normalizedName] = isRequired
+                ? _requiredContentHeaderValue(headerValue, rawHeaderName)
+                : headerValue;
+            continue;
+          }
+
+          final jsonVar = '_\$${normalizedName}Json';
+          Expression decodeJson(Expression value) => refer(
+            'decodeJsonHeaderValue',
+            'package:tonik_util/tonik_util.dart',
+          ).call([value], {'context': specLiteralString(rawHeaderName)});
+          final Expression json;
+          if (isRequired) {
+            json = decodeJson(
+              _requiredContentHeaderValue(headerValue, rawHeaderName),
+            );
+          } else {
+            final headerVar = '_\$${normalizedName}Header';
+            contentStatements.add(
+              declareFinal(headerVar).assign(headerValue).statement,
+            );
+            json = refer(headerVar)
+                .equalTo(literalNull)
+                .conditional(literalNull, decodeJson(refer(headerVar)));
+          }
+          contentStatements.add(declareFinal(jsonVar).assign(json).statement);
+
+          final built = buildFromJsonValueExpression(
+            jsonVar,
+            model: norm.property.model,
+            nameManager: nameManager,
+            package: package,
+            helperContext: helperContext,
+            contextProperty: rawHeaderName,
+            isNullable: !isRequired,
+            useImmutableCollections: useImmutableCollections,
+          );
+          contentHelpers.addAll(built.inlineFunctions);
+          supported[normalizedName] = built.unsafeRawBody;
+          continue;
+      }
+
       final unsupportedReason = getSimpleDecodingUnsupportedReason(
         norm.property.model,
       );
@@ -908,20 +979,14 @@ class const ParseGenerator({
         continue;
       }
 
-      // RFC 9110 combined field value: a header repeated across field
-      // lines is equivalent to the comma-joined single-line form.
-      final headerValue = backendGenerator
-          .responseHeaderValue(refer('response'), rawHeaderName)
-          .parenthesized;
-      final resolvedHeader = norm.header!.resolve();
       final decode = buildSimpleValueExpression(
-        headerValue,
+        headerValue.parenthesized,
         model: norm.property.model,
         isRequired: norm.property.isRequired,
         nameManager: nameManager,
         package: package,
         contextProperty: rawHeaderName,
-        explode: literalBool(resolvedHeader.explode),
+        explode: literalBool(explode),
         isHeader: literalTrue,
         useImmutableCollections: useImmutableCollections,
       );
@@ -929,10 +994,23 @@ class const ParseGenerator({
     }
     return (
       supported: supported,
+      statements: [
+        ...spliceInlineHelpers(contentHelpers),
+        ...contentStatements,
+      ],
       unsupported: unsupported,
       neverHeaders: neverHeaders,
     );
   }
+
+  // decodeSimpleString only null-checks; it never percent-decodes, so the
+  // literal content value passes through unchanged.
+  Expression _requiredContentHeaderValue(
+    Expression headerValue,
+    String rawHeaderName,
+  ) => headerValue.parenthesized.property('decodeSimpleString').call([], {
+    'context': specLiteralString(rawHeaderName),
+  });
 
   Set<String?> _getContentTypes(Response response) {
     final contentTypes = <String?>{};

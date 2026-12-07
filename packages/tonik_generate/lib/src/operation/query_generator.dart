@@ -1,11 +1,18 @@
+import 'dart:convert';
+
 import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
+import 'package:tonik_generate/src/util/built_expression.dart';
+import 'package:tonik_generate/src/util/content_value_expression.dart';
 import 'package:tonik_generate/src/util/form_entries_expression_builder.dart';
+import 'package:tonik_generate/src/util/inline_helper_context.dart';
+import 'package:tonik_generate/src/util/spec_literal_string.dart';
 import 'package:tonik_generate/src/util/to_deep_object_query_parameter_expression_generator.dart';
 import 'package:tonik_generate/src/util/to_delimited_query_parameter_expression_generator.dart';
 import 'package:tonik_generate/src/util/to_form_query_parameter_expression_generator.dart';
 import 'package:tonik_generate/src/util/type_reference_generator.dart';
+import 'package:tonik_util/tonik_util.dart';
 
 /// Generator for creating query parameters method for operations.
 class const QueryGenerator({
@@ -30,6 +37,8 @@ class const QueryGenerator({
           )
           .statement,
     ];
+    final helperContext = InlineHelperContext(nameManager: nameManager);
+    final inlineHelpers = <InlineHelper>[];
 
     for (final queryParam in queryParameters) {
       final paramName = queryParam.normalizedName;
@@ -53,8 +62,53 @@ class const QueryGenerator({
         ),
       );
 
-      final encodingCode = _generateEncodingCode(paramName, resolvedParam);
-      _addCodeWithNullCheck(body, encodingCode, paramName, resolvedParam);
+      final List<Code> encodingCode;
+      final bool guardNull;
+      switch (resolvedParam.serialization) {
+        case final QueryParameterStyle style:
+          guardNull =
+              !resolvedParam.isRequired ||
+              isNullableParameterType(resolvedParam.model);
+          encodingCode = _generateEncodingCode(paramName, resolvedParam, style);
+        case final ContentSerialization content:
+          guardNull = contentParameterGuardsNull(
+            isRequired: resolvedParam.isRequired,
+            model: resolvedParam.model,
+            content: content,
+          );
+          final value = buildContentUriValueExpression(
+            refer(paramName),
+            resolvedParam.model,
+            content,
+            allowEmpty: resolvedParam.allowEmptyValue,
+            nameManager: nameManager,
+            package: package,
+            helperContext: helperContext,
+            contextClass: operation.operationId,
+            contextProperty: resolvedParam.rawName,
+            receiverIsPromotedNonNull: guardNull,
+            useImmutableCollections: useImmutableCollections,
+          );
+          inlineHelpers.addAll(value.inlineFunctions);
+          final encodedName = resolvedParam.rawName.uriEncode(
+            allowEmpty: true,
+            textEncoding: utf8,
+          );
+          encodingCode = [
+            refer(r'_$entries').property('add').call([
+              literalRecord([], {
+                'name': specLiteralString(encodedName),
+                'value': value.unsafeRawBody,
+              }),
+            ]).statement,
+          ];
+      }
+      _addCodeWithNullCheck(
+        body,
+        encodingCode,
+        paramName,
+        guardNull: guardNull,
+      );
     }
 
     body.add(_generateReturnStatement());
@@ -65,66 +119,58 @@ class const QueryGenerator({
         ..returns = refer('String?', 'dart:core')
         ..optionalParameters.addAll(parameters)
         ..lambda = false
-        ..body = Block.of(body),
+        ..body = Block.of([...spliceInlineHelpers(inlineHelpers), ...body]),
     );
   }
 
   List<Code> _generateEncodingCode(
     String paramName,
     QueryParameterObject resolvedParam,
+    QueryParameterStyle style,
   ) {
-    final encoding = resolvedParam.encoding;
-
-    if (encoding == QueryParameterEncoding.form) {
-      return buildToFormQueryParameterCode(
-        paramName,
-        resolvedParam,
-        explode: resolvedParam.explode,
-        allowEmpty: resolvedParam.allowEmptyValue,
-        allowReserved: resolvedParam.allowReserved,
-      ).statements;
+    final QueryParameterStyle(:encoding, :explode, :allowReserved) = style;
+    switch (encoding) {
+      case QueryParameterEncoding.form:
+        return buildToFormQueryParameterCode(
+          paramName,
+          resolvedParam,
+          explode: explode,
+          allowEmpty: resolvedParam.allowEmptyValue,
+          allowReserved: allowReserved,
+        ).statements;
+      case QueryParameterEncoding.spaceDelimited ||
+          QueryParameterEncoding.pipeDelimited:
+        return buildToDelimitedQueryParameterCode(
+          paramName,
+          resolvedParam,
+          encoding: encoding,
+          explode: explode,
+          allowEmpty: resolvedParam.allowEmptyValue,
+          allowReserved: allowReserved,
+        ).statements;
+      case QueryParameterEncoding.deepObject:
+        return [
+          Block.of([
+            const Code(r'_$entries.addAll('),
+            buildToDeepObjectQueryParameterCode(
+              paramName,
+              resolvedParam,
+              explode: explode,
+              allowReserved: allowReserved,
+            ).code,
+            const Code(');'),
+          ]),
+        ];
     }
-
-    if (encoding == QueryParameterEncoding.spaceDelimited ||
-        encoding == QueryParameterEncoding.pipeDelimited) {
-      return buildToDelimitedQueryParameterCode(
-        paramName,
-        resolvedParam,
-        encoding: encoding,
-        explode: resolvedParam.explode,
-        allowEmpty: resolvedParam.allowEmptyValue,
-        allowReserved: resolvedParam.allowReserved,
-      ).statements;
-    }
-
-    return [_generateDeepObjectEncodingStatement(paramName, resolvedParam)];
-  }
-
-  Code _generateDeepObjectEncodingStatement(
-    String paramName,
-    QueryParameterObject resolvedParam,
-  ) {
-    final deepObjectExpression = buildToDeepObjectQueryParameterCode(
-      paramName,
-      resolvedParam,
-      allowReserved: resolvedParam.allowReserved,
-    );
-
-    return Block.of([
-      const Code(r'_$entries.addAll('),
-      deepObjectExpression.code,
-      const Code(');'),
-    ]);
   }
 
   void _addCodeWithNullCheck(
     List<Code> body,
     List<Code> code,
-    String paramName,
-    QueryParameterObject resolvedParam,
-  ) {
-    if (!resolvedParam.isRequired ||
-        isNullableParameterType(resolvedParam.model)) {
+    String paramName, {
+    required bool guardNull,
+  }) {
+    if (guardNull) {
       body.add(
         Block.of([Code('if ($paramName != null) {'), ...code, const Code('}')]),
       );

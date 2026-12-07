@@ -30,6 +30,7 @@ export 'src/model/server.dart';
 export 'src/model/server_variable.dart';
 export 'src/model/tag.dart';
 export 'src/model/text_encoding.dart';
+export 'src/model/value_serialization.dart';
 export 'src/transformer/allof_normalizer.dart';
 export 'src/transformer/config_transformer.dart';
 export 'src/transformer/content_type_normalizer.dart';

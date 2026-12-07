@@ -90,10 +90,15 @@ void main() {
     expect(parameter.isRequired, isFalse);
     expect(parameter.isDeprecated, isFalse);
     expect(parameter.allowEmptyValue, isFalse);
-    expect(parameter.allowReserved, isFalse);
-    expect(parameter.explode, isFalse);
+    expect(
+      parameter.serialization,
+      const QueryParameterStyle(
+        encoding: QueryParameterEncoding.form,
+        explode: false,
+        allowReserved: false,
+      ),
+    );
     expect(parameter.model, isA<StringModel>());
-    expect(parameter.encoding, QueryParameterEncoding.form);
   });
 
   test('imports nullable inline query parameter as nullable model', () {
@@ -115,10 +120,15 @@ void main() {
     expect(parameter.isRequired, isFalse);
     expect(parameter.isDeprecated, isFalse);
     expect(parameter.allowEmptyValue, isFalse);
-    expect(parameter.allowReserved, isFalse);
-    expect(parameter.explode, isFalse);
+    expect(
+      parameter.serialization,
+      const QueryParameterStyle(
+        encoding: QueryParameterEncoding.spaceDelimited,
+        explode: false,
+        allowReserved: false,
+      ),
+    );
     expect(parameter.model, isA<ListModel>());
-    expect(parameter.encoding, QueryParameterEncoding.spaceDelimited);
   });
 
   test('imports pipe delimited style query parameter', () {
@@ -131,10 +141,15 @@ void main() {
     expect(parameter.isRequired, isTrue);
     expect(parameter.isDeprecated, isTrue);
     expect(parameter.allowEmptyValue, isFalse);
-    expect(parameter.allowReserved, isFalse);
-    expect(parameter.explode, isFalse);
+    expect(
+      parameter.serialization,
+      const QueryParameterStyle(
+        encoding: QueryParameterEncoding.pipeDelimited,
+        explode: false,
+        allowReserved: false,
+      ),
+    );
     expect(parameter.model, isA<ListModel>());
-    expect(parameter.encoding, QueryParameterEncoding.pipeDelimited);
   });
 
   test('imports deep object style query parameter', () {
@@ -147,10 +162,15 @@ void main() {
     expect(parameter.isRequired, isFalse);
     expect(parameter.isDeprecated, isFalse);
     expect(parameter.allowEmptyValue, isFalse);
-    expect(parameter.allowReserved, isFalse);
-    expect(parameter.explode, isTrue);
+    expect(
+      parameter.serialization,
+      const QueryParameterStyle(
+        encoding: QueryParameterEncoding.deepObject,
+        explode: true,
+        allowReserved: false,
+      ),
+    );
     expect(parameter.model, isA<ClassModel>());
-    expect(parameter.encoding, QueryParameterEncoding.deepObject);
 
     final classModel = parameter.model as ClassModel;
     expect(classModel.properties.length, 3);
@@ -178,10 +198,15 @@ void main() {
     expect(parameter.isRequired, isFalse);
     expect(parameter.isDeprecated, isFalse);
     expect(parameter.allowEmptyValue, isFalse);
-    expect(parameter.allowReserved, isFalse);
-    expect(parameter.explode, isTrue);
+    expect(
+      parameter.serialization,
+      const QueryParameterStyle(
+        encoding: QueryParameterEncoding.form,
+        explode: true,
+        allowReserved: false,
+      ),
+    );
     expect(parameter.model, isA<ClassModel>());
-    expect(parameter.encoding, QueryParameterEncoding.form);
 
     final classModel = parameter.model as ClassModel;
     expect(classModel.properties.length, 2);
@@ -239,7 +264,14 @@ void main() {
           .whereType<QueryParameterObject>()
           .firstWhere((p) => p.name == 'formParam');
 
-      expect(parameter.explode, isTrue);
+      expect(
+        parameter.serialization,
+        const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: true,
+          allowReserved: false,
+        ),
+      );
     });
 
     test('form style with explicit explode false', () {
@@ -264,7 +296,14 @@ void main() {
           .whereType<QueryParameterObject>()
           .firstWhere((p) => p.name == 'formParam');
 
-      expect(parameter.explode, isFalse);
+      expect(
+        parameter.serialization,
+        const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
+      );
     });
 
     test('spaceDelimited style defaults to explode false', () {
@@ -291,7 +330,14 @@ void main() {
           .whereType<QueryParameterObject>()
           .firstWhere((p) => p.name == 'spaceParam');
 
-      expect(parameter.explode, isFalse);
+      expect(
+        parameter.serialization,
+        const QueryParameterStyle(
+          encoding: QueryParameterEncoding.spaceDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
+      );
     });
 
     test('pipeDelimited style defaults to explode false', () {
@@ -318,7 +364,14 @@ void main() {
           .whereType<QueryParameterObject>()
           .firstWhere((p) => p.name == 'pipeParam');
 
-      expect(parameter.explode, isFalse);
+      expect(
+        parameter.serialization,
+        const QueryParameterStyle(
+          encoding: QueryParameterEncoding.pipeDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
+      );
     });
 
     test('deepObject style defaults to explode false', () {
@@ -347,7 +400,14 @@ void main() {
           .whereType<QueryParameterObject>()
           .firstWhere((p) => p.name == 'deepParam');
 
-      expect(parameter.explode, isFalse);
+      expect(
+        parameter.serialization,
+        const QueryParameterStyle(
+          encoding: QueryParameterEncoding.deepObject,
+          explode: false,
+          allowReserved: false,
+        ),
+      );
     });
 
     test('no style specified defaults to form with explode true', () {
@@ -370,8 +430,14 @@ void main() {
           .whereType<QueryParameterObject>()
           .firstWhere((p) => p.name == 'defaultParam');
 
-      expect(parameter.encoding, QueryParameterEncoding.form);
-      expect(parameter.explode, isTrue);
+      expect(
+        parameter.serialization,
+        const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: true,
+          allowReserved: false,
+        ),
+      );
     });
   });
 }

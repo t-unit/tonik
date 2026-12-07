@@ -107,8 +107,10 @@ ResponseHeaderObject _header(String name, Context context) {
     model: StringModel(context: context),
     isRequired: true,
     isDeprecated: false,
-    explode: false,
-    encoding: ResponseHeaderEncoding.simple,
+    serialization: const ResponseHeaderStyle(
+      encoding: ResponseHeaderEncoding.simple,
+      explode: false,
+    ),
     examples: const [],
   );
 }

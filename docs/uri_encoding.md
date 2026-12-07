@@ -84,6 +84,19 @@ Tonik does **not** honor this: it encodes the decoded value you provide, so a li
 your data always becomes `%25`. Pass decoded values (for example `a b`, not `a%20b`) and let
 tonik encode them.
 
+## `content` parameters
+
+A query, path or cookie parameter declared with `content` is percent-encoded as a single value.
+Only the RFC 3986 unreserved characters `A-Z a-z 0-9 - . _ ~` stay literal, even with
+`allowReserved: true`. A `text/plain` query parameter with the value `a&b=c+d#e/f?g h é` is sent
+as:
+
+```
+?value=a%26b%3Dc%2Bd%23e%2Ff%3Fg%20h%20%C3%A9
+```
+
+See [Content-Based Parameters and Headers](features.md#content-based-parameters-and-headers).
+
 ## Form-body array properties
 
 For an `application/x-www-form-urlencoded` request body, an array (list-of-simple) property is

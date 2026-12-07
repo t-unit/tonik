@@ -48,10 +48,12 @@ void main() {
         model: model,
         isRequired: true,
         isDeprecated: false,
-        encoding: QueryParameterEncoding.deepObject,
-        explode: explode,
+        serialization: QueryParameterStyle(
+          encoding: QueryParameterEncoding.deepObject,
+          explode: explode,
+          allowReserved: allowReserved,
+        ),
         allowEmptyValue: allowEmpty,
-        allowReserved: allowReserved,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -80,7 +82,11 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode('user', parameter);
+      final result = buildToDeepObjectQueryParameterCode(
+        'user',
+        parameter,
+        explode: true,
+      );
 
       final code = result.accept(emitter).toString();
       expect(
@@ -112,7 +118,11 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode('user', parameter);
+      final result = buildToDeepObjectQueryParameterCode(
+        'user',
+        parameter,
+        explode: false,
+      );
 
       final code = result.accept(emitter).toString();
       expect(
@@ -144,7 +154,11 @@ void main() {
         allowEmpty: true,
       );
 
-      final result = buildToDeepObjectQueryParameterCode('user', parameter);
+      final result = buildToDeepObjectQueryParameterCode(
+        'user',
+        parameter,
+        explode: true,
+      );
 
       final code = result.accept(emitter).toString();
       expect(
@@ -177,7 +191,11 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode('combined', parameter);
+      final result = buildToDeepObjectQueryParameterCode(
+        'combined',
+        parameter,
+        explode: true,
+      );
 
       final code = result.accept(emitter).toString();
       expect(
@@ -211,7 +229,11 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode('variant', parameter);
+      final result = buildToDeepObjectQueryParameterCode(
+        'variant',
+        parameter,
+        explode: true,
+      );
 
       final code = result.accept(emitter).toString();
       expect(
@@ -245,7 +267,11 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode('flexible', parameter);
+      final result = buildToDeepObjectQueryParameterCode(
+        'flexible',
+        parameter,
+        explode: true,
+      );
 
       final code = result.accept(emitter).toString();
       expect(
@@ -290,7 +316,11 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode('aliased', parameter);
+      final result = buildToDeepObjectQueryParameterCode(
+        'aliased',
+        parameter,
+        explode: true,
+      );
 
       final code = result.accept(emitter).toString();
       expect(
@@ -311,7 +341,11 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode('count', parameter);
+      final result = buildToDeepObjectQueryParameterCode(
+        'count',
+        parameter,
+        explode: true,
+      );
       final code = result.accept(scopedEmitter).toString();
 
       expect(
@@ -339,7 +373,11 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode('items', parameter);
+      final result = buildToDeepObjectQueryParameterCode(
+        'items',
+        parameter,
+        explode: true,
+      );
       final code = result.accept(scopedEmitter).toString();
 
       expect(
@@ -373,7 +411,11 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode('status', parameter);
+      final result = buildToDeepObjectQueryParameterCode(
+        'status',
+        parameter,
+        explode: true,
+      );
       final code = result.accept(scopedEmitter).toString();
 
       expect(
@@ -403,7 +445,11 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode('userData', parameter);
+      final result = buildToDeepObjectQueryParameterCode(
+        'userData',
+        parameter,
+        explode: true,
+      );
 
       final code = result.accept(emitter).toString();
       expect(
@@ -424,7 +470,11 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode('data', parameter);
+      final result = buildToDeepObjectQueryParameterCode(
+        'data',
+        parameter,
+        explode: true,
+      );
 
       final code = result.accept(emitter).toString();
       expect(
@@ -456,7 +506,11 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode('filter', parameter);
+        final result = buildToDeepObjectQueryParameterCode(
+          'filter',
+          parameter,
+          explode: true,
+        );
 
         final code = methodBody(result);
         expect(
@@ -497,7 +551,11 @@ void main() {
           allowEmpty: true,
         );
 
-        final result = buildToDeepObjectQueryParameterCode('filter', parameter);
+        final result = buildToDeepObjectQueryParameterCode(
+          'filter',
+          parameter,
+          explode: true,
+        );
 
         final code = methodBody(result);
         expect(
@@ -537,7 +595,11 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode('counts', parameter);
+        final result = buildToDeepObjectQueryParameterCode(
+          'counts',
+          parameter,
+          explode: true,
+        );
 
         final code = methodBody(result);
         expect(
@@ -579,7 +641,11 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode('flags', parameter);
+        final result = buildToDeepObjectQueryParameterCode(
+          'flags',
+          parameter,
+          explode: true,
+        );
 
         final code = methodBody(result);
         expect(
@@ -640,6 +706,7 @@ void main() {
         final result = buildToDeepObjectQueryParameterCode(
           'statuses',
           parameter,
+          explode: true,
         );
 
         final code = methodBody(result);
@@ -682,7 +749,11 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode('meta', parameter);
+        final result = buildToDeepObjectQueryParameterCode(
+          'meta',
+          parameter,
+          explode: true,
+        );
 
         final code = methodBody(result);
         expect(
@@ -746,7 +817,11 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode('nested', parameter);
+        final result = buildToDeepObjectQueryParameterCode(
+          'nested',
+          parameter,
+          explode: true,
+        );
 
         final code = methodBody(result);
         expect(
@@ -792,7 +867,11 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode('tags', parameter);
+        final result = buildToDeepObjectQueryParameterCode(
+          'tags',
+          parameter,
+          explode: true,
+        );
 
         final code = methodBody(result);
         expect(
@@ -843,6 +922,7 @@ void main() {
         final result = buildToDeepObjectQueryParameterCode(
           'aliasedMap',
           parameter,
+          explode: true,
         );
 
         final code = methodBody(result);
@@ -898,6 +978,7 @@ void main() {
         final result = buildToDeepObjectQueryParameterCode(
           'aliasedCounts',
           parameter,
+          explode: true,
         );
 
         final code = methodBody(result);
@@ -947,6 +1028,7 @@ void main() {
           'filter',
           parameter,
           allowReserved: true,
+          explode: true,
         );
 
         final code = methodBody(result);
@@ -988,7 +1070,11 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode('filter', parameter);
+        final result = buildToDeepObjectQueryParameterCode(
+          'filter',
+          parameter,
+          explode: true,
+        );
 
         final code = methodBody(result);
         expect(
@@ -1033,6 +1119,7 @@ void main() {
           'counts',
           parameter,
           allowReserved: true,
+          explode: true,
         );
 
         final code = methodBody(result);
@@ -1071,6 +1158,7 @@ void main() {
           'data',
           parameter,
           allowReserved: true,
+          explode: true,
         );
 
         final code = result.accept(emitter).toString();
@@ -1092,7 +1180,11 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode('data', parameter);
+        final result = buildToDeepObjectQueryParameterCode(
+          'data',
+          parameter,
+          explode: true,
+        );
 
         final code = result.accept(emitter).toString();
         expect(
@@ -1131,6 +1223,7 @@ void main() {
           'user',
           parameter,
           allowReserved: true,
+          explode: true,
         );
 
         final code = result.accept(emitter).toString();

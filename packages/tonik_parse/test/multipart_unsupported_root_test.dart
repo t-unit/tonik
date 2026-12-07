@@ -1,5 +1,6 @@
 import 'package:test/test.dart';
 import 'package:tonik_core/tonik_core.dart';
+import 'package:tonik_parse/src/content_serialization_importer.dart';
 import 'package:tonik_parse/src/example_importer.dart';
 import 'package:tonik_parse/src/media_type_resolver.dart';
 import 'package:tonik_parse/src/model/open_api_object.dart';
@@ -32,10 +33,16 @@ void main() {
     );
     final examples = ExampleImporter(openApiObject: document);
     final models = ModelImporter(document, exampleImporter: examples)..import();
+    final mediaTypes = MediaTypeResolver(document);
     final headers = ResponseHeaderImporter(
       openApiObject: document,
       modelImporter: models,
       exampleImporter: examples,
+      contentSerializationImporter: ContentSerializationImporter(
+        modelImporter: models,
+        mediaTypeResolver: mediaTypes,
+        contentTypes: const {},
+      ),
     )..import();
     final importer = RequestBodyImporter(
       openApiObject: document,
@@ -43,7 +50,7 @@ void main() {
       contentTypes: const {},
       responseHeaderImporter: headers,
       exampleImporter: examples,
-      mediaTypeResolver: MediaTypeResolver(document),
+      mediaTypeResolver: mediaTypes,
     );
     expect(importer.import, throwsArgumentError);
     expect(importer.requestBodies, isEmpty);

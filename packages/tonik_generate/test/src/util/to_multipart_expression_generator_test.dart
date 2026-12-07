@@ -2,6 +2,8 @@ import 'package:code_builder/code_builder.dart';
 import 'package:dart_style/dart_style.dart';
 import 'package:test/test.dart';
 import 'package:tonik_core/tonik_core.dart';
+import 'package:tonik_generate/src/naming/name_generator.dart';
+import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/transport/dio/dio_multipart_generator.dart';
 import 'package:tonik_generate/src/transport/multipart_body_planner.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
@@ -62,8 +64,11 @@ void main() {
       ),
     ]);
     final result = buildMultipartBodyStatements(
-      const MultipartBodyPlanner(backend: TransportBackend.dio)
-          .plan(content, bodyAccessor: 'body', isRequired: true),
+      MultipartBodyPlanner(
+        backend: TransportBackend.dio,
+        nameManager: _nameManager(),
+        package: 'api',
+      ).plan(content, bodyAccessor: 'body', isRequired: true),
     );
     final expected =
         '''
@@ -103,8 +108,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -304,8 +312,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -351,8 +362,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -396,8 +410,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -424,8 +441,11 @@ $expectedPartCode
       final content = multipartContentFixture(testContext, []);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -494,8 +514,11 @@ $expectedPartCode
       );
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -540,8 +563,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -582,8 +608,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -628,8 +657,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -669,8 +701,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -712,8 +747,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -757,8 +795,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -798,8 +839,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -839,8 +883,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -880,8 +927,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -921,8 +971,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -962,8 +1015,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -1029,8 +1085,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -1072,8 +1131,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -1117,8 +1179,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -1165,8 +1230,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -1207,8 +1275,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -1249,8 +1320,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -1292,8 +1366,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -1342,8 +1419,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -1386,8 +1466,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -1430,8 +1513,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -1474,8 +1560,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -1518,8 +1607,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -1580,8 +1672,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -1644,8 +1739,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -1704,8 +1802,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -1763,8 +1864,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -1822,8 +1926,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -1882,8 +1989,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -1944,8 +2054,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -1992,8 +2105,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -2045,8 +2161,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -2100,8 +2219,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -2157,8 +2279,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -2217,8 +2342,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -2271,8 +2399,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -2342,8 +2473,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -2405,8 +2539,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -2469,8 +2606,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -2533,8 +2673,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -2595,8 +2738,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -2659,8 +2805,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -2725,8 +2874,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -2788,8 +2940,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -2851,8 +3006,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -2914,8 +3072,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -2976,8 +3137,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -3038,8 +3202,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -3111,8 +3278,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -3175,8 +3345,11 @@ $expectedPartCode
           ]);
 
           final result = buildMultipartBodyStatements(
-            const MultipartBodyPlanner(backend: TransportBackend.dio)
-                .plan(content, bodyAccessor: 'body', isRequired: true),
+            MultipartBodyPlanner(
+              backend: TransportBackend.dio,
+              nameManager: _nameManager(),
+              package: 'api',
+            ).plan(content, bodyAccessor: 'body', isRequired: true),
           );
 
           final code = emitStatements(result);
@@ -3246,8 +3419,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -3318,8 +3494,11 @@ $expectedPartCode
           ]);
 
           final result = buildMultipartBodyStatements(
-            const MultipartBodyPlanner(backend: TransportBackend.dio)
-                .plan(content, bodyAccessor: 'body', isRequired: true),
+            MultipartBodyPlanner(
+              backend: TransportBackend.dio,
+              nameManager: _nameManager(),
+              package: 'api',
+            ).plan(content, bodyAccessor: 'body', isRequired: true),
           );
 
           final code = emitStatements(result);
@@ -3389,8 +3568,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -3463,8 +3645,11 @@ $expectedPartCode
           ]);
 
           final result = buildMultipartBodyStatements(
-            const MultipartBodyPlanner(backend: TransportBackend.dio)
-                .plan(content, bodyAccessor: 'body', isRequired: true),
+            MultipartBodyPlanner(
+              backend: TransportBackend.dio,
+              nameManager: _nameManager(),
+              package: 'api',
+            ).plan(content, bodyAccessor: 'body', isRequired: true),
           );
 
           final code = emitStatements(result);
@@ -3534,8 +3719,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -3607,8 +3795,11 @@ $expectedPartCode
           ]);
 
           final result = buildMultipartBodyStatements(
-            const MultipartBodyPlanner(backend: TransportBackend.dio)
-                .plan(content, bodyAccessor: 'body', isRequired: true),
+            MultipartBodyPlanner(
+              backend: TransportBackend.dio,
+              nameManager: _nameManager(),
+              package: 'api',
+            ).plan(content, bodyAccessor: 'body', isRequired: true),
           );
 
           final code = emitStatements(result);
@@ -3668,10 +3859,12 @@ $expectedPartCode
                   description: null,
                   isRequired: true,
                   isDeprecated: false,
-                  explode: false,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   model: StringModel(context: testContext),
                   context: testContext,
-                  encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
                 ),
               },
@@ -3682,8 +3875,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -3760,8 +3956,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -3817,8 +4016,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -3875,10 +4077,12 @@ $expectedPartCode
                   description: null,
                   isRequired: true,
                   isDeprecated: false,
-                  explode: false,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   model: StringModel(context: testContext),
                   context: testContext,
-                  encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
                 ),
               },
@@ -3892,8 +4096,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -3946,10 +4153,12 @@ $expectedPartCode
               description: null,
               isRequired: true,
               isDeprecated: false,
-              explode: false,
+              serialization: const ResponseHeaderStyle(
+                encoding: ResponseHeaderEncoding.simple,
+                explode: false,
+              ),
               model: StringModel(context: testContext),
               context: testContext,
-              encoding: ResponseHeaderEncoding.simple,
               examples: const [],
             ),
         };
@@ -3972,8 +4181,11 @@ $expectedPartCode
 
         final code = emitStatements(
           buildMultipartBodyStatements(
-            const MultipartBodyPlanner(backend: TransportBackend.dio)
-                .plan(content, bodyAccessor: 'body', isRequired: true),
+            MultipartBodyPlanner(
+              backend: TransportBackend.dio,
+              nameManager: _nameManager(),
+              package: 'api',
+            ).plan(content, bodyAccessor: 'body', isRequired: true),
           ),
         );
 
@@ -4022,8 +4234,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -4082,8 +4297,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -4132,8 +4350,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -4192,8 +4413,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -4248,8 +4472,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -4303,8 +4530,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -4393,8 +4623,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -4485,8 +4718,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -4575,8 +4811,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -4665,8 +4904,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -4768,8 +5010,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -4829,8 +5074,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -4882,8 +5130,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -4935,8 +5186,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -4991,8 +5245,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -5042,8 +5299,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -5094,8 +5354,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -5148,8 +5411,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -5221,8 +5487,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -5297,8 +5566,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -5358,8 +5630,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -5411,8 +5686,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -5464,8 +5742,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -5523,8 +5804,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -5576,8 +5860,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -5631,8 +5918,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -5689,8 +5979,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -5763,8 +6056,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -5830,8 +6126,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -5886,8 +6185,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -5942,8 +6244,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -6001,8 +6306,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -6054,8 +6362,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -6099,8 +6410,11 @@ $expectedPartCode
           ]);
 
           final result = buildMultipartBodyStatements(
-            const MultipartBodyPlanner(backend: TransportBackend.dio)
-                .plan(content, bodyAccessor: 'body', isRequired: true),
+            MultipartBodyPlanner(
+              backend: TransportBackend.dio,
+              nameManager: _nameManager(),
+              package: 'api',
+            ).plan(content, bodyAccessor: 'body', isRequired: true),
           );
 
           final code = emitStatements(result);
@@ -6167,8 +6481,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -6220,8 +6537,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -6274,8 +6594,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -6334,8 +6657,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -6389,8 +6715,11 @@ $expectedPartCode
           ]);
 
           final result = buildMultipartBodyStatements(
-            const MultipartBodyPlanner(backend: TransportBackend.dio)
-                .plan(content, bodyAccessor: 'body', isRequired: true),
+            MultipartBodyPlanner(
+              backend: TransportBackend.dio,
+              nameManager: _nameManager(),
+              package: 'api',
+            ).plan(content, bodyAccessor: 'body', isRequired: true),
           );
 
           final code = emitStatements(result);
@@ -6443,8 +6772,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -6516,8 +6848,11 @@ $expectedPartCode
           ]);
 
           final result = buildMultipartBodyStatements(
-            const MultipartBodyPlanner(backend: TransportBackend.dio)
-                .plan(content, bodyAccessor: 'body', isRequired: true),
+            MultipartBodyPlanner(
+              backend: TransportBackend.dio,
+              nameManager: _nameManager(),
+              package: 'api',
+            ).plan(content, bodyAccessor: 'body', isRequired: true),
           );
 
           final code = emitStatements(result);
@@ -6566,8 +6901,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -6641,8 +6979,11 @@ $expectedPartCode
           ]);
 
           final result = buildMultipartBodyStatements(
-            const MultipartBodyPlanner(backend: TransportBackend.dio)
-                .plan(content, bodyAccessor: 'body', isRequired: true),
+            MultipartBodyPlanner(
+              backend: TransportBackend.dio,
+              nameManager: _nameManager(),
+              package: 'api',
+            ).plan(content, bodyAccessor: 'body', isRequired: true),
           );
 
           final code = emitStatements(result);
@@ -6700,8 +7041,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -6769,8 +7113,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -6833,8 +7180,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -6887,8 +7237,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -6941,8 +7294,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -6987,8 +7343,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyExpression(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitExpressionAsMethod(result);
@@ -7030,11 +7389,13 @@ $expectedPartCode
                 name: 'X-Rate-Limit',
                 context: testContext,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: IntegerModel(context: testContext),
                 isRequired: true,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
             },
@@ -7045,8 +7406,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -7098,11 +7462,13 @@ $expectedPartCode
                 name: 'X-Tag',
                 context: testContext,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: StringModel(context: testContext),
                 isRequired: false,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
             },
@@ -7116,8 +7482,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -7185,11 +7554,13 @@ $expectedPartCode
                 name: 'X-Custom',
                 context: testContext,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: StringModel(context: testContext),
                 isRequired: true,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
             },
@@ -7203,8 +7574,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -7252,11 +7626,13 @@ $expectedPartCode
                 name: 'X-Language',
                 context: testContext,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: StringModel(context: testContext),
                 isRequired: true,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
             },
@@ -7270,8 +7646,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -7317,11 +7696,13 @@ $expectedPartCode
                   name: 'X-Source',
                   context: testContext,
                   description: null,
-                  explode: false,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   model: StringModel(context: testContext),
                   isRequired: true,
                   isDeprecated: false,
-                  encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
                 ),
               },
@@ -7335,8 +7716,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -7399,11 +7783,13 @@ $expectedPartCode
                 name: 'X-Custom',
                 context: testContext,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: StringModel(context: testContext),
                 isRequired: true,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
             },
@@ -7417,8 +7803,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -7462,11 +7851,13 @@ $expectedPartCode
                 name: 'Content-Type',
                 context: testContext,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: StringModel(context: testContext),
                 isRequired: false,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
             },
@@ -7480,8 +7871,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -7527,22 +7921,26 @@ $expectedPartCode
                 name: 'X-Rate-Limit',
                 context: testContext,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: IntegerModel(context: testContext),
                 isRequired: true,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
               'X-Tag': ResponseHeaderObject(
                 name: 'X-Tag',
                 context: testContext,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: StringModel(context: testContext),
                 isRequired: false,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
             },
@@ -7556,8 +7954,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -7618,8 +8019,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -7677,11 +8081,13 @@ $expectedPartCode
                 name: 'X-Custom',
                 context: testContext,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: StringModel(context: testContext),
                 isRequired: true,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
             },
@@ -7693,8 +8099,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -7750,11 +8159,13 @@ $expectedPartCode
                 name: 'X-Custom',
                 context: testContext,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: StringModel(context: testContext),
                 isRequired: true,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
             },
@@ -7766,8 +8177,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -7831,11 +8245,13 @@ $expectedPartCode
                 name: 'X-Custom',
                 context: testContext,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: StringModel(context: testContext),
                 isRequired: true,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
             },
@@ -7847,8 +8263,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -7904,11 +8323,13 @@ $expectedPartCode
                   name: 'X-Custom',
                   context: testContext,
                   description: null,
-                  explode: false,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   model: StringModel(context: testContext),
                   isRequired: true,
                   isDeprecated: false,
-                  encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
                 ),
               },
@@ -7920,8 +8341,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -7976,11 +8400,13 @@ $expectedPartCode
                 name: 'X-Checksum',
                 context: testContext,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: StringModel(context: testContext),
                 isRequired: true,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
             },
@@ -7992,8 +8418,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -8068,11 +8497,13 @@ $expectedPartCode
                 name: 'X-Custom',
                 context: testContext,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: StringModel(context: testContext),
                 isRequired: true,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
             },
@@ -8084,8 +8515,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -8129,11 +8563,13 @@ $expectedPartCode
                 name: 'X-Rate-Limit',
                 context: testContext,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: IntegerModel(context: testContext),
                 isRequired: true,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
             },
@@ -8147,8 +8583,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -8207,11 +8646,13 @@ $expectedPartCode
                   name: 'X-Checksum',
                   context: testContext,
                   description: null,
-                  explode: false,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   model: StringModel(context: testContext),
                   isRequired: true,
                   isDeprecated: false,
-                  encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
                 ),
               },
@@ -8225,8 +8666,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -8286,11 +8730,13 @@ $expectedPartCode
                   name: 'X-Custom',
                   context: testContext,
                   description: null,
-                  explode: false,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   model: StringModel(context: testContext),
                   isRequired: true,
                   isDeprecated: false,
-                  encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
                 ),
               },
@@ -8304,8 +8750,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -8351,11 +8800,13 @@ $expectedPartCode
                 name: 'X-Source',
                 context: testContext,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: StringModel(context: testContext),
                 isRequired: true,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
             },
@@ -8369,8 +8820,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -8417,11 +8871,13 @@ $expectedPartCode
                   name: 'X-Source',
                   context: testContext,
                   description: null,
-                  explode: false,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   model: StringModel(context: testContext),
                   isRequired: true,
                   isDeprecated: false,
-                  encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
                 ),
               },
@@ -8435,8 +8891,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -8495,11 +8954,13 @@ $expectedPartCode
                   name: 'X-Custom',
                   context: testContext,
                   description: null,
-                  explode: false,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   model: StringModel(context: testContext),
                   isRequired: true,
                   isDeprecated: false,
-                  encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
                 ),
               },
@@ -8511,8 +8972,11 @@ $expectedPartCode
         ]);
 
         final result = buildMultipartBodyStatements(
-          const MultipartBodyPlanner(backend: TransportBackend.dio)
-              .plan(content, bodyAccessor: 'body', isRequired: true),
+          MultipartBodyPlanner(
+            backend: TransportBackend.dio,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true),
         );
 
         final code = emitStatements(result);
@@ -8560,11 +9024,13 @@ $expectedPartCode
         name: 'X-Trace-Id',
         context: testContext,
         description: 'Trace identifier',
-        explode: false,
+        serialization: const ResponseHeaderStyle(
+          encoding: ResponseHeaderEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: testContext),
         isRequired: true,
         isDeprecated: false,
-        encoding: ResponseHeaderEncoding.simple,
         examples: const [],
       );
 
@@ -8593,8 +9059,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -8655,8 +9124,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -8696,8 +9168,11 @@ $expectedPartCode
       ]);
 
       final result = buildMultipartBodyStatements(
-        const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true),
+        MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true),
       );
 
       final code = emitStatements(result);
@@ -8758,4 +9233,9 @@ EnumModel<String> _testStringEnum(Context context) => EnumModel(
   fallbackValue: null,
   isReadOnly: false,
   isWriteOnly: false,
+);
+
+NameManager _nameManager() => NameManager(
+  generator: NameGenerator(),
+  stableModelSorter: StableModelSorter(),
 );

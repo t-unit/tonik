@@ -14,9 +14,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: model,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -31,9 +33,14 @@ void main() {
       expect(resolved.isRequired, isTrue);
       expect(resolved.isDeprecated, isFalse);
       expect(resolved.allowEmptyValue, isFalse);
-      expect(resolved.explode, isFalse);
+      expect(
+        resolved.serialization,
+        const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
+      );
       expect(resolved.model, model);
-      expect(resolved.encoding, PathParameterEncoding.simple);
       expect(resolved.context, context);
     });
 
@@ -48,9 +55,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: model,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -73,9 +82,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: model,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -108,9 +119,11 @@ void main() {
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.simple,
+            explode: false,
+          ),
           model: model,
-          encoding: PathParameterEncoding.simple,
           context: context,
           examples: const [],
           defaultValue: null,
@@ -141,9 +154,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: model,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -182,9 +197,11 @@ void main() {
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.simple,
+            explode: false,
+          ),
           model: model,
-          encoding: PathParameterEncoding.simple,
           context: context,
           examples: const [],
           defaultValue: null,
@@ -227,9 +244,11 @@ void main() {
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.simple,
+            explode: false,
+          ),
           model: model,
-          encoding: PathParameterEncoding.simple,
           context: context,
           examples: const [],
           defaultValue: null,

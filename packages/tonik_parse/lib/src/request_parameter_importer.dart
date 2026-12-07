@@ -1,5 +1,6 @@
 import 'package:logging/logging.dart';
 import 'package:tonik_core/tonik_core.dart' as core;
+import 'package:tonik_parse/src/content_serialization_importer.dart';
 import 'package:tonik_parse/src/example_importer.dart';
 import 'package:tonik_parse/src/local_json_pointer.dart';
 import 'package:tonik_parse/src/model/open_api_object.dart';
@@ -12,6 +13,7 @@ class RequestParameterImporter({
   required final OpenApiObject openApiObject,
   required final ModelImporter modelImporter,
   required final ExampleImporter exampleImporter,
+  required final ContentSerializationImporter contentSerializationImporter,
 }) {
   final log = Logger('RequestParameterImporter');
 
@@ -202,16 +204,47 @@ class RequestParameterImporter({
           return null;
         }
 
-        if (parameter.schema == null) {
+        final schema = parameter.schema;
+        final rawContent = parameter.content;
+        if (schema == null && rawContent == null) {
           throw ArgumentError(
-            'Parameter ${name ?? context.path} must have a schema. '
-            'Complex parameters via content are not supported.',
+            'Parameter ${name ?? context.path} must have either schema '
+            'or content',
           );
         }
 
-        final model = modelImporter.importSchema(parameter.schema!, context);
-
-        final rawDefault = parameter.schema!.rawDefault;
+        final core.Model model;
+        final Object? rawDefault;
+        core.ContentSerialization? content;
+        if (schema != null) {
+          if (rawContent != null) {
+            log.warning(
+              'Parameter at $context declares both schema and content; '
+              'using schema and ignoring content.',
+            );
+          }
+          model = modelImporter.importSchema(schema, context);
+          rawDefault = schema.rawDefault;
+        } else if (rawContent!.isEmpty) {
+          log.warning(
+            'Parameter at $context has no schema and empty content, '
+            'using string model.',
+          );
+          model = core.StringModel(context: context);
+          rawDefault = null;
+        } else {
+          final imported = contentSerializationImporter.importContent(
+            rawContent,
+            context,
+          );
+          model = imported.model;
+          rawDefault = imported.defaultValue;
+          content = imported.content;
+        }
+        // Styles are built only when content is null, so an invalid style
+        // does not fail a content parameter.
+        final style = parameter.style;
+        final explode = parameter.explode;
 
         switch (parameter.location) {
           case ParameterLocation.header:
@@ -219,8 +252,12 @@ class RequestParameterImporter({
               name: name,
               rawName: parameter.name,
               description: parameter.description,
-              encoding: _headerEncoding(parameter.style),
-              explode: parameter.explode ?? false,
+              serialization:
+                  content ??
+                  core.RequestHeaderStyle(
+                    encoding: _headerEncoding(style),
+                    explode: explode ?? false,
+                  ),
               model: model,
               isRequired: parameter.isRequired ?? false,
               isDeprecated: parameter.isDeprecated ?? false,
@@ -240,15 +277,17 @@ class RequestParameterImporter({
               name: name,
               rawName: parameter.name,
               description: parameter.description,
-              encoding: _queryEncoding(parameter.style),
-              explode:
-                  parameter.explode ??
-                  _defaultExplodeForQueryParameter(parameter.style),
+              serialization:
+                  content ??
+                  core.QueryParameterStyle(
+                    encoding: _queryEncoding(style),
+                    explode: explode ?? _defaultExplodeForQueryParameter(style),
+                    allowReserved: parameter.allowReserved ?? false,
+                  ),
               model: model,
               isRequired: parameter.isRequired ?? false,
               isDeprecated: parameter.isDeprecated ?? false,
               allowEmptyValue: parameter.allowEmptyValue ?? false,
-              allowReserved: parameter.allowReserved ?? false,
               context: context,
               examples: exampleImporter.fromParameter(parameter),
               defaultValue: rawDefault,
@@ -264,8 +303,12 @@ class RequestParameterImporter({
               name: name,
               rawName: parameter.name,
               description: parameter.description,
-              encoding: _pathEncoding(parameter.style),
-              explode: parameter.explode ?? false,
+              serialization:
+                  content ??
+                  core.PathParameterStyle(
+                    encoding: _pathEncoding(style),
+                    explode: explode ?? false,
+                  ),
               model: model,
               isRequired: parameter.isRequired ?? false,
               isDeprecated: parameter.isDeprecated ?? false,
@@ -285,8 +328,12 @@ class RequestParameterImporter({
               name: name,
               rawName: parameter.name,
               description: parameter.description,
-              encoding: _cookieEncoding(parameter.style),
-              explode: parameter.explode ?? true,
+              serialization:
+                  content ??
+                  core.CookieParameterStyle(
+                    encoding: _cookieEncoding(style),
+                    explode: explode ?? true,
+                  ),
               model: model,
               isRequired: parameter.isRequired ?? false,
               isDeprecated: parameter.isDeprecated ?? false,

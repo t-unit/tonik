@@ -80,9 +80,11 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: false,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
         context: context,
         examples: const [],
@@ -135,9 +137,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: false,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: AliasModel(
           name: null,
           model: StringModel(context: context),
@@ -215,9 +219,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: false,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: ClassModel(
           isDeprecated: false,
           context: context,
@@ -304,9 +310,11 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: false,
-        encoding: QueryParameterEncoding.pipeDelimited,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.pipeDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
         model: ClassModel(
           isDeprecated: false,
           context: context,
@@ -383,9 +391,11 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: false,
-        encoding: QueryParameterEncoding.spaceDelimited,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.spaceDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
         model: ClassModel(
           isDeprecated: false,
           context: context,
@@ -461,9 +471,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: false,
-        encoding: QueryParameterEncoding.deepObject,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.deepObject,
+          explode: false,
+          allowReserved: false,
+        ),
         model: ClassModel(
           isDeprecated: false,
           context: context,
@@ -542,9 +554,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: false,
-        encoding: QueryParameterEncoding.spaceDelimited,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.spaceDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
         model: ListModel(
           context: context,
           content: StringModel(context: context),
@@ -624,9 +638,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: false,
-        encoding: QueryParameterEncoding.deepObject,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.deepObject,
+          explode: false,
+          allowReserved: false,
+        ),
         model: ClassModel(
           isDeprecated: false,
           context: context,
@@ -705,9 +721,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: false,
-        encoding: QueryParameterEncoding.deepObject,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.deepObject,
+          explode: false,
+          allowReserved: false,
+        ),
         model: ClassModel(
           isDeprecated: false,
           context: context,
@@ -734,9 +752,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: false,
-        encoding: QueryParameterEncoding.spaceDelimited,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.spaceDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
         model: ListModel(
           context: context,
           content: StringModel(context: context),
@@ -761,9 +781,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: false,
-        encoding: QueryParameterEncoding.pipeDelimited,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.pipeDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
         model: ListModel(
           context: context,
           content: StringModel(context: context),
@@ -862,9 +884,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: true,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: true,
+          allowReserved: false,
+        ),
         model: ClassModel(
           isDeprecated: false,
           context: context,
@@ -891,9 +915,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: true,
-        encoding: QueryParameterEncoding.spaceDelimited,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.spaceDelimited,
+          explode: true,
+          allowReserved: false,
+        ),
         model: ListModel(
           context: context,
           content: StringModel(context: context),
@@ -986,9 +1012,11 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: ClassModel(
           isDeprecated: false,
           context: context,
@@ -1072,9 +1100,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: ClassModel(
           isDeprecated: false,
           context: context,
@@ -1160,9 +1190,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
         context: context,
         examples: const [],
@@ -1177,9 +1209,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: ListModel(
           context: context,
           content: StringModel(context: context),
@@ -1204,9 +1238,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: IntegerModel(context: context),
         context: context,
         examples: const [],
@@ -1221,9 +1257,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: BooleanModel(context: context),
         context: context,
         examples: const [],
@@ -1330,9 +1368,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: ClassModel(
           isDeprecated: false,
           context: context,
@@ -1359,9 +1399,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: ClassModel(
           isDeprecated: false,
           context: context,
@@ -1539,9 +1581,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: false,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: enumModel,
         context: context,
         examples: const [],
@@ -1556,9 +1600,11 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: false,
-        encoding: QueryParameterEncoding.deepObject,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.deepObject,
+          explode: false,
+          allowReserved: false,
+        ),
         model: oneOfModel,
         context: context,
         examples: const [],
@@ -1573,9 +1619,11 @@ String? _queryParameters({required String? q}) {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: false,
-        encoding: QueryParameterEncoding.spaceDelimited,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.spaceDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
         model: intListModel,
         context: context,
         examples: const [],
@@ -1590,9 +1638,11 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: false,
-        encoding: QueryParameterEncoding.pipeDelimited,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.pipeDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
         model: enumListModel,
         context: context,
         examples: const [],
@@ -1732,9 +1782,11 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: true,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: true,
+          allowReserved: false,
+        ),
         model: listModel,
         context: context,
         examples: const [],
@@ -1848,9 +1900,11 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: true,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: true,
+          allowReserved: false,
+        ),
         model: outerListModel,
         context: context,
         examples: const [],
@@ -1920,9 +1974,11 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: QueryParameterEncoding.spaceDelimited,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.spaceDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
         model: stringModel,
         context: context,
         examples: const [],
@@ -2035,9 +2091,11 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: QueryParameterEncoding.pipeDelimited,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.pipeDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
         model: oneOfListModel,
         context: context,
         examples: const [],
@@ -2154,9 +2212,11 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: true,
-        encoding: QueryParameterEncoding.spaceDelimited,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.spaceDelimited,
+          explode: true,
+          allowReserved: false,
+        ),
         model: oneOfListModel,
         context: context,
         examples: const [],
@@ -2259,9 +2319,11 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: QueryParameterEncoding.spaceDelimited,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.spaceDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
         model: classListModel,
         context: context,
         examples: const [],
@@ -2338,10 +2400,12 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         description: null,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.spaceDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
         allowEmptyValue: false,
-        encoding: QueryParameterEncoding.spaceDelimited,
-        allowReserved: false,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -2437,10 +2501,12 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         description: null,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.pipeDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
         allowEmptyValue: false,
-        encoding: QueryParameterEncoding.pipeDelimited,
-        allowReserved: false,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -2514,10 +2580,12 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         description: null,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.spaceDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
         allowEmptyValue: false,
-        encoding: QueryParameterEncoding.spaceDelimited,
-        allowReserved: false,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -2604,10 +2672,12 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         description: null,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.pipeDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
         allowEmptyValue: false,
-        encoding: QueryParameterEncoding.pipeDelimited,
-        allowReserved: false,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -2682,10 +2752,12 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         description: null,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.spaceDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
         allowEmptyValue: false,
-        encoding: QueryParameterEncoding.spaceDelimited,
-        allowReserved: false,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -2772,9 +2844,11 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: true,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: true,
+        ),
         model: StringModel(context: context),
         context: context,
         examples: const [],
@@ -2819,9 +2893,11 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
         context: context,
         examples: const [],
@@ -2861,9 +2937,11 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: true,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: true,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: true,
+          allowReserved: true,
+        ),
         model: ListModel(
           context: context,
           content: StringModel(context: context),
@@ -2925,9 +3003,11 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: true,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: true,
+        ),
         model: AnyModel(context: context),
         context: context,
         examples: const [],
@@ -2977,9 +3057,11 @@ String? _queryParameters({required String? q}) {
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
-          encoding: QueryParameterEncoding.form,
-          allowReserved: true,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: true,
+          ),
           model: ListModel(
             context: context,
             content: StringModel(context: context),
@@ -3040,9 +3122,11 @@ String? _queryParameters({required String? q}) {
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
-          encoding: QueryParameterEncoding.form,
-          allowReserved: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: ListModel(
             context: context,
             content: StringModel(context: context),
@@ -3093,9 +3177,11 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: true,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: true,
+        ),
         model: MapModel(
           context: context,
           valueModel: StringModel(context: context),
@@ -3152,9 +3238,11 @@ String? _queryParameters({required String? q}) {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: QueryParameterEncoding.form,
-        allowReserved: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: MapModel(
           context: context,
           valueModel: StringModel(context: context),
@@ -3208,9 +3296,11 @@ String? _queryParameters({required String? q}) {
       isRequired: false,
       isDeprecated: false,
       allowEmptyValue: true,
-      explode: false,
-      encoding: encoding,
-      allowReserved: allowReserved,
+      serialization: QueryParameterStyle(
+        encoding: encoding,
+        explode: false,
+        allowReserved: allowReserved,
+      ),
       model: ListModel(
         context: context,
         content: StringModel(context: context),
@@ -3379,9 +3469,11 @@ String? _queryParameters({required String? q}) {
       isRequired: false,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: true,
-      encoding: QueryParameterEncoding.deepObject,
-      allowReserved: allowReserved,
+      serialization: QueryParameterStyle(
+        encoding: QueryParameterEncoding.deepObject,
+        explode: true,
+        allowReserved: allowReserved,
+      ),
       model: MapModel(
         valueModel: StringModel(context: context),
         context: context,
@@ -3474,9 +3566,11 @@ String? _queryParameters({required String? q}) {
           isRequired: false,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: true,
-          encoding: QueryParameterEncoding.deepObject,
-          allowReserved: allowReserved,
+          serialization: QueryParameterStyle(
+            encoding: QueryParameterEncoding.deepObject,
+            explode: true,
+            allowReserved: allowReserved,
+          ),
           model: AnyModel(context: context),
           context: context,
           examples: const [],
@@ -3562,9 +3656,11 @@ String? _queryParameters({required String? q}) {
       isRequired: false,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
-      encoding: encoding,
-      allowReserved: false,
+      serialization: QueryParameterStyle(
+        encoding: encoding,
+        explode: false,
+        allowReserved: false,
+      ),
       model: AnyModel(context: context),
       context: context,
       examples: const [],
@@ -3640,6 +3736,480 @@ String? _queryParameters({required String? q}) {
         collapseWhitespace(format(method.accept(emitter).toString())),
         collapseWhitespace(format(expectedMethod)),
       );
+    });
+
+    group('content parameters', () {
+      const jsonContent = ContentSerialization(
+        contentType: ContentType.json,
+        textEncoding: TextEncoding.utf8,
+      );
+
+      ClassModel filterModel() => ClassModel(
+        isDeprecated: false,
+        context: context,
+        properties: const [],
+        examples: const [],
+        name: 'Filter',
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      AliasModel nullable(Model model) => AliasModel(
+        name: null,
+        model: model,
+        context: context,
+        isNullable: true,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+        description: null,
+        isDeprecated: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      QueryParameterObject contentParam({
+        required String rawName,
+        required Model model,
+        required ContentSerialization content,
+        bool isRequired = true,
+        bool allowEmptyValue = false,
+      }) => QueryParameterObject(
+        name: rawName,
+        rawName: rawName,
+        description: null,
+        isRequired: isRequired,
+        isDeprecated: false,
+        allowEmptyValue: allowEmptyValue,
+        serialization: content,
+        model: model,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+
+      String emitInClass(Method method) {
+        final clazz = Class(
+          (b) => b
+            ..name = 'Temp'
+            ..methods.add(method),
+        );
+        final library = Library((b) => b..body.add(clazz));
+        return format(library.accept(emitter).toString());
+      }
+
+      const requiredJsonFilterMethod = r'''
+        class Temp {
+          String? _queryParameters({required Filter filter}) {
+            final _$entries = <ParameterEntry>[];
+            _$entries.add((
+              name: r'filter',
+              value: jsonEncode(filter.toJson()).uriEncode(
+                allowEmpty: false,
+                textEncoding: utf8,
+              ),
+            ));
+            if (_$entries.isEmpty) {
+              return null;
+            }
+            return _$entries
+                .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                .join('&');
+          }
+        }
+      ''';
+
+      test('encodes json content as one percent-encoded JSON value', () {
+        final param = contentParam(
+          rawName: 'filter',
+          model: filterModel(),
+          content: jsonContent,
+        );
+
+        final method = generator.generateQueryParametersMethod(
+          buildOperation(param),
+          [(normalizedName: 'filter', parameter: param)],
+        );
+
+        expect(
+          collapseWhitespace(emitInClass(method)),
+          collapseWhitespace(format(requiredJsonFilterMethod)),
+        );
+      });
+
+      test('encodes text content with its declared charset', () {
+        final param = contentParam(
+          rawName: 'term',
+          model: StringModel(context: context),
+          content: const ContentSerialization(
+            contentType: ContentType.text,
+            textEncoding: TextEncoding.latin1,
+          ),
+          allowEmptyValue: true,
+        );
+
+        final method = generator.generateQueryParametersMethod(
+          buildOperation(param),
+          [(normalizedName: 'term', parameter: param)],
+        );
+
+        const expected = r'''
+          class Temp {
+            String? _queryParameters({required String term}) {
+              final _$entries = <ParameterEntry>[];
+              _$entries.add((
+                name: r'term',
+                value: term.uriEncode(allowEmpty: true, textEncoding: latin1),
+              ));
+              if (_$entries.isEmpty) {
+                return null;
+              }
+              return _$entries
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .join('&');
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(method)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('omits an optional json content parameter passed null', () {
+        final param = contentParam(
+          rawName: 'filter',
+          model: filterModel(),
+          content: jsonContent,
+          isRequired: false,
+        );
+
+        final method = generator.generateQueryParametersMethod(
+          buildOperation(param),
+          [(normalizedName: 'filter', parameter: param)],
+        );
+
+        const expected = r'''
+          class Temp {
+            String? _queryParameters({Filter? filter}) {
+              final _$entries = <ParameterEntry>[];
+              if (filter != null) {
+                _$entries.add((
+                  name: r'filter',
+                  value: jsonEncode(filter.toJson()).uriEncode(
+                    allowEmpty: false,
+                    textEncoding: utf8,
+                  ),
+                ));
+              }
+              if (_$entries.isEmpty) {
+                return null;
+              }
+              return _$entries
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .join('&');
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(method)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test(
+        'sends JSON null for a required nullable json content parameter',
+        () {
+          final param = contentParam(
+            rawName: 'filter',
+            model: nullable(filterModel()),
+            content: jsonContent,
+          );
+
+          final method = generator.generateQueryParametersMethod(
+            buildOperation(param),
+            [(normalizedName: 'filter', parameter: param)],
+          );
+
+          const expected = r'''
+          class Temp {
+            String? _queryParameters({required Filter? filter}) {
+              final _$entries = <ParameterEntry>[];
+              _$entries.add((
+                name: r'filter',
+                value: jsonEncode(filter?.toJson()).uriEncode(
+                  allowEmpty: false,
+                  textEncoding: utf8,
+                ),
+              ));
+              if (_$entries.isEmpty) {
+                return null;
+              }
+              return _$entries
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .join('&');
+            }
+          }
+        ''';
+          expect(
+            collapseWhitespace(emitInClass(method)),
+            collapseWhitespace(format(expected)),
+          );
+        },
+      );
+
+      test('omits a required nullable text content parameter passed null', () {
+        final param = contentParam(
+          rawName: 'term',
+          model: nullable(StringModel(context: context)),
+          content: const ContentSerialization(
+            contentType: ContentType.text,
+            textEncoding: TextEncoding.utf8,
+          ),
+        );
+
+        final method = generator.generateQueryParametersMethod(
+          buildOperation(param),
+          [(normalizedName: 'term', parameter: param)],
+        );
+
+        const expected = r'''
+          class Temp {
+            String? _queryParameters({required String? term}) {
+              final _$entries = <ParameterEntry>[];
+              if (term != null) {
+                _$entries.add((
+                  name: r'term',
+                  value: term.uriEncode(allowEmpty: false, textEncoding: utf8),
+                ));
+              }
+              if (_$entries.isEmpty) {
+                return null;
+              }
+              return _$entries
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .join('&');
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(method)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('encodes json content of models the style path rejects', () {
+        final pet = ClassModel(
+          isDeprecated: false,
+          context: context,
+          properties: const [],
+          examples: const [],
+          name: 'Pet',
+          nameOverride: null,
+          description: null,
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        final choice = contentParam(
+          rawName: 'choice',
+          model: OneOfModel(
+            isDeprecated: false,
+            context: context,
+            models: [
+              (discriminatorValue: null, model: StringModel(context: context)),
+              (discriminatorValue: null, model: pet),
+            ],
+            name: 'Choice',
+            discriminator: null,
+            examples: const [],
+            nameOverride: null,
+            description: null,
+            isNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+            defaultValue: null,
+          ),
+          content: jsonContent,
+        );
+        final pets = contentParam(
+          rawName: 'pets',
+          model: ListModel(
+            context: context,
+            content: pet,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          content: jsonContent,
+        );
+        final petsByName = contentParam(
+          rawName: 'pets[byName]',
+          model: MapModel(
+            name: null,
+            valueModel: pet,
+            context: context,
+            examples: const [],
+            nameOverride: null,
+            isNullable: false,
+            isValueNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          content: jsonContent,
+        );
+        final extra = contentParam(
+          rawName: 'extra',
+          model: AnyModel(context: context),
+          content: jsonContent,
+        );
+
+        final method = generator.generateQueryParametersMethod(
+          buildOperation(choice),
+          [
+            (normalizedName: 'choice', parameter: choice),
+            (normalizedName: 'pets', parameter: pets),
+            (normalizedName: 'petsByName', parameter: petsByName),
+            (normalizedName: 'extra', parameter: extra),
+          ],
+        );
+
+        const expected = r'''
+          class Temp {
+            String? _queryParameters({
+              required Choice choice,
+              required List<Pet> pets,
+              required Map<String, Pet> petsByName,
+              required Object? extra,
+            }) {
+              final _$entries = <ParameterEntry>[];
+              _$entries.add((
+                name: r'choice',
+                value: jsonEncode(choice.toJson()).uriEncode(
+                  allowEmpty: false,
+                  textEncoding: utf8,
+                ),
+              ));
+              _$entries.add((
+                name: r'pets',
+                value: jsonEncode(
+                  pets.map((e) => e.toJson()).toList(),
+                ).uriEncode(allowEmpty: false, textEncoding: utf8),
+              ));
+              _$entries.add((
+                name: r'pets%5BbyName%5D',
+                value: jsonEncode(
+                  petsByName.map((k, v) => MapEntry(k, v.toJson())),
+                ).uriEncode(allowEmpty: false, textEncoding: utf8),
+              ));
+              _$entries.add((
+                name: r'extra',
+                value: jsonEncode(
+                  encodeUnknownJson(extra, context: r'op.extra'),
+                ).uriEncode(allowEmpty: false, textEncoding: utf8),
+              ));
+              if (_$entries.isEmpty) {
+                return null;
+              }
+              return _$entries
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .join('&');
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(method)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('declares a recursive encode helper once for all json content '
+          'parameters', () {
+        final tree = MapModel(
+          name: 'Tree',
+          valueModel: AnyModel(context: context),
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          isNullable: false,
+          isValueNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        tree.valueModel = tree;
+        final left = contentParam(
+          rawName: 'left',
+          model: tree,
+          content: jsonContent,
+        );
+        final right = contentParam(
+          rawName: 'right',
+          model: tree,
+          content: jsonContent,
+          isRequired: false,
+        );
+
+        final method = generator.generateQueryParametersMethod(
+          buildOperation(left),
+          [
+            (normalizedName: 'left', parameter: left),
+            (normalizedName: 'right', parameter: right),
+          ],
+        );
+
+        const expected = r'''
+          class Temp {
+            String? _queryParameters({required Tree left, Tree? right}) {
+              late final Object? Function(Object?) _$encodeTree;
+              _$encodeTree = (Object? raw) {
+                if (raw is! Tree) {
+                  throw EncodingException(
+                    'Cannot encode value as Tree (at \'op.left\'); got: '
+                    '${raw.runtimeType}',
+                  );
+                }
+                final v = raw;
+                return v.map((k, v) => MapEntry(k, _$encodeTree(v)));
+              };
+              final _$entries = <ParameterEntry>[];
+              _$entries.add((
+                name: r'left',
+                value: jsonEncode(
+                  _$encodeTree(left),
+                ).uriEncode(allowEmpty: false, textEncoding: utf8),
+              ));
+              if (right != null) {
+                _$entries.add((
+                  name: r'right',
+                  value: jsonEncode(
+                    _$encodeTree(right),
+                  ).uriEncode(allowEmpty: false, textEncoding: utf8),
+                ));
+              }
+              if (_$entries.isEmpty) {
+                return null;
+              }
+              return _$entries
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .join('&');
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(method)),
+          collapseWhitespace(format(expected)),
+        );
+      });
     });
   });
 }

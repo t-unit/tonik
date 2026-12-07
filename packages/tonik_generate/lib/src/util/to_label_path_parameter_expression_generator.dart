@@ -10,12 +10,14 @@ import 'package:tonik_generate/src/util/map_property_value_expression_builder.da
 BuiltExpression buildToLabelPathParameterExpression(
   String parameterName,
   PathParameterObject parameter, {
+  required bool explode,
   bool isNullChecked = false,
 }) {
   return BuiltExpression.simple(
     _buildToLabelPathParameterExpression(
       parameterName,
       parameter,
+      explode: literalBool(explode),
       isNullChecked: isNullChecked,
     ),
   );
@@ -24,9 +26,9 @@ BuiltExpression buildToLabelPathParameterExpression(
 Expression _buildToLabelPathParameterExpression(
   String parameterName,
   PathParameterObject parameter, {
+  required Expression explode,
   required bool isNullChecked,
 }) {
-  final explode = literalBool(parameter.explode);
   final allowEmpty = literalBool(parameter.allowEmptyValue);
   final isNullable = parameter.model.isEffectivelyNullable;
   final valueRef = isNullable && !isNullChecked

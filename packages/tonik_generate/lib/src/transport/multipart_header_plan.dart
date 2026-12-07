@@ -1,6 +1,5 @@
 import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
-import 'package:tonik_generate/src/naming/name_generator.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/naming/name_utils.dart';
 import 'package:tonik_generate/src/naming/parameter_name_normalizer.dart';
@@ -40,9 +39,9 @@ List<Parameter> buildMultipartHeaderParameters(
 
 List<MultipartHeaderParamInfo> extractMultipartHeaderParamInfo(
   MultipartRequestContent content, {
+  required NameManager nameManager,
+  required String package,
   Set<String> reservedNames = const {},
-  NameManager? nameManager,
-  String? package,
   MultipartPropertyNormalizationResult? normalization,
 }) {
   normalization ??= normalizeMultipartProperties(
@@ -92,8 +91,8 @@ List<MultipartHeaderParamInfo> extractMultipartHeaderParamInfo(
 /// Extracts all per-part header parameters using names scoped to one operation.
 List<MultipartHeaderParamInfo> extractOperationMultipartHeaderParamInfo(
   Operation operation, {
-  NameManager? nameManager,
-  String? package,
+  required NameManager nameManager,
+  required String package,
   Map<MultipartRequestContent, MultipartPropertyNormalizationResult>?
   normalizations,
 }) {
@@ -156,8 +155,8 @@ final class const MultipartPropertyNormalizationResult({
 
 MultipartPropertyNormalizationResult normalizeMultipartProperties(
   MultipartRequestContent content, {
-  NameManager? nameManager,
-  String? package,
+  required NameManager nameManager,
+  required String package,
 }) {
   final layout = content.layout;
   final uniqueNames = ensureUniqueness([
@@ -180,13 +179,9 @@ MultipartPropertyNormalizationResult normalizeMultipartProperties(
     final accessPath = resolved is ClassModel
         ? [
             (
-              name:
-                  (nameManager ??
-                          NameManager(
-                            generator: NameGenerator(),
-                            stableModelSorter: StableModelSorter(),
-                          ))
-                      .additionalPropertiesFieldName(normalizedProperties),
+              name: nameManager.additionalPropertiesFieldName(
+                normalizedProperties,
+              ),
               receiverNullable: additional.receiverNullable,
             ),
           ]
@@ -216,8 +211,8 @@ MultipartPropertyNormalizationResult normalizeMultipartProperties(
 List<MultipartAccessSegment> _accessPath(
   Model root,
   MultipartPartSource source,
-  NameManager? nameManager,
-  String? package,
+  NameManager nameManager,
+  String package,
 ) {
   final path = <MultipartAccessSegment>[];
   var current = root;
@@ -231,7 +226,7 @@ List<MultipartAccessSegment> _accessPath(
       for (final candidate in resolved.models)
         (
           normalizedName: normalizeSingle(
-            _multipartMemberTypeName(candidate, nameManager, package),
+            typeReference(candidate, nameManager, package).symbol,
             preserveNumbers: true,
           ),
           originalValue: candidate,
@@ -269,20 +264,6 @@ bool multipartModelIsNullable(Model model, [Set<Model>? active]) {
   } finally {
     visited.remove(model);
   }
-}
-
-String _multipartMemberTypeName(
-  Model model,
-  NameManager? nameManager,
-  String? package,
-) {
-  if (nameManager != null && package != null) {
-    return typeReference(model, nameManager, package).symbol;
-  }
-  if (model case NamedModel(name: final name?)) return name;
-  return model.context.path.isEmpty
-      ? model.runtimeType.toString()
-      : model.context.path.last;
 }
 
 String _uniqueMultipartHeaderParameterName(

@@ -1,6 +1,8 @@
 import 'package:code_builder/code_builder.dart';
 import 'package:test/test.dart';
 import 'package:tonik_core/tonik_core.dart';
+import 'package:tonik_generate/src/naming/name_generator.dart';
+import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/naming/parameter_name_normalizer.dart';
 import 'package:tonik_generate/src/transport/operation_request_plan.dart';
 import 'package:tonik_generate/src/transport/operation_request_planner.dart';
@@ -207,7 +209,11 @@ void main() {
   });
 
   group('OperationRequestPlanner', () {
-    const planner = OperationRequestPlanner(backend: TransportBackend.dio);
+    final planner = OperationRequestPlanner(
+      backend: TransportBackend.dio,
+      nameManager: _nameManager(),
+      package: 'api',
+    );
     const parameters = NormalizedRequestParameters(
       pathParameters: [],
       queryParameters: [],
@@ -390,11 +396,13 @@ void main() {
                 name: 'X-Trace',
                 context: context,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: StringModel(context: context),
                 isRequired: true,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
             },
@@ -417,8 +425,11 @@ void main() {
         ),
       );
 
-      final plan = const OperationRequestPlanner(backend: TransportBackend.http)
-          .plan(operation, parameters);
+      final plan = OperationRequestPlanner(
+        backend: TransportBackend.http,
+        nameManager: _nameManager(),
+        package: 'api',
+      ).plan(operation, parameters);
       final body = plan.body as MultipartBodyPlan;
 
       expect(body.emissions, isEmpty);
@@ -543,11 +554,13 @@ void main() {
                 name: 'X-Document-Id',
                 context: context,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: StringModel(context: context),
                 isRequired: true,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
             },
@@ -616,11 +629,13 @@ void main() {
                 name: 'X-Label-Id',
                 context: context,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: StringModel(context: context),
                 isRequired: true,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
               ),
             },
@@ -647,8 +662,11 @@ void main() {
         ),
       );
 
-      final plan = const OperationRequestPlanner(backend: TransportBackend.http)
-          .plan(operation, parameters);
+      final plan = OperationRequestPlanner(
+        backend: TransportBackend.http,
+        nameManager: _nameManager(),
+        package: 'api',
+      ).plan(operation, parameters);
       final body = plan.body as MultipartBodyPlan;
 
       expect(plan.multipartHeaderParameters.single.name, 'labelLabelId');
@@ -773,4 +791,9 @@ Operation _operation(
   nameOverride: null,
   summary: null,
   description: null,
+);
+
+NameManager _nameManager() => NameManager(
+  generator: NameGenerator(),
+  stableModelSorter: StableModelSorter(),
 );

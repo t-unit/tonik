@@ -1,5 +1,6 @@
 import 'package:logging/logging.dart';
 import 'package:tonik_core/tonik_core.dart' as core;
+import 'package:tonik_parse/src/content_serialization_importer.dart';
 import 'package:tonik_parse/src/example_importer.dart';
 import 'package:tonik_parse/src/local_json_pointer.dart';
 import 'package:tonik_parse/src/model/header.dart';
@@ -12,6 +13,7 @@ class ResponseHeaderImporter({
   required final OpenApiObject openApiObject,
   required final ModelImporter modelImporter,
   required final ExampleImporter exampleImporter,
+  required final ContentSerializationImporter contentSerializationImporter,
 }) {
   final log = Logger('HeaderImporter');
 
@@ -112,13 +114,16 @@ class ResponseHeaderImporter({
       case InlinedObject<Header>():
         final header = wrapper.object;
 
-        if (header.schema == null && header.content == null) {
+        final schema = header.schema;
+        final content = header.content;
+
+        if (schema == null && content == null) {
           throw ArgumentError(
             'Header ${name ?? context.path} must have either schema or content',
           );
         }
 
-        if (header.schema != null &&
+        if (schema != null &&
             (header.style ?? SerializationStyle.simple) !=
                 SerializationStyle.simple) {
           throw ArgumentError(
@@ -126,24 +131,43 @@ class ResponseHeaderImporter({
           );
         }
 
-        final model = header.schema != null
-            ? modelImporter.importSchema(header.schema!, context)
-            : core.StringModel(context: context);
-
-        if (header.schema == null) {
+        final core.Model model;
+        core.ContentSerialization? contentSerialization;
+        if (schema != null) {
+          if (content != null) {
+            log.warning(
+              'Header at $context declares both schema and content; '
+              'using schema and ignoring content.',
+            );
+          }
+          model = modelImporter.importSchema(schema, context);
+        } else if (content!.isEmpty) {
           log.warning(
-            'Header $name has no schema, using string model. '
-            'Advanced features via "content" are not supported.',
+            'Header at $context has no schema and empty content, '
+            'using string model.',
           );
+          model = core.StringModel(context: context);
+        } else {
+          final imported = contentSerializationImporter.importContent(
+            content,
+            context,
+          );
+          model = imported.model;
+          contentSerialization = imported.content;
         }
+
         return core.ResponseHeaderObject(
           name: name,
           description: header.description,
-          explode: header.explode ?? false,
           model: model,
           isRequired: header.isRequired ?? false,
           isDeprecated: header.isDeprecated ?? false,
-          encoding: core.ResponseHeaderEncoding.simple,
+          serialization:
+              contentSerialization ??
+              core.ResponseHeaderStyle(
+                encoding: core.ResponseHeaderEncoding.simple,
+                explode: header.explode ?? false,
+              ),
           context: context,
           examples: exampleImporter.fromHeader(header),
         );

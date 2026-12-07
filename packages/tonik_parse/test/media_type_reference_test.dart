@@ -437,26 +437,35 @@ void main() {
     expect(content.examples.single.value, 'example value');
   });
 
-  test('header content keeps its unconsumed string fallback', () {
-    final document = Importer().import({
-      'openapi': '3.2.0',
-      'info': {'title': 'Media', 'version': '1'},
-      'paths': <String, dynamic>{},
-      'components': {
-        'headers': {
-          'Value': {
-            'content': {
-              'application/json': {r'$ref': '#/components/mediaTypes/Missing'},
+  test('header content reports missing media type reference', () {
+    expect(
+      () => Importer().import({
+        'openapi': '3.2.0',
+        'info': {'title': 'Media', 'version': '1'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'headers': {
+            'Value': {
+              'content': {
+                'application/json': {
+                  r'$ref': '#/components/mediaTypes/Missing',
+                },
+              },
             },
           },
         },
-      },
-    });
-    final header = document.responseHeaders.single as ResponseHeaderObject;
-    expect(header.model, isA<StringModel>());
+      }),
+      throwsA(
+        isA<ArgumentError>().having(
+          (error) => error.message,
+          'message',
+          'Media type #/components/mediaTypes/Missing not found',
+        ),
+      ),
+    );
   });
 
-  test('parameter content retains its existing unsupported-context error', () {
+  test('parameter content reports missing media type reference', () {
     expect(
       () => Importer().import({
         'openapi': '3.2.0',
@@ -480,8 +489,7 @@ void main() {
         isA<ArgumentError>().having(
           (error) => error.message,
           'message',
-          'Parameter Value must have a schema. '
-              'Complex parameters via content are not supported.',
+          'Media type #/components/mediaTypes/Missing not found',
         ),
       ),
     );

@@ -29,9 +29,8 @@ sealed class const RequestHeader({required final Context context}) {
           isRequired: header.isRequired,
           isDeprecated: header.isDeprecated,
           allowEmptyValue: header.allowEmptyValue,
-          explode: header.explode,
           model: header.model,
-          encoding: header.encoding,
+          serialization: header.serialization,
           context: context,
           examples: header.examples,
           defaultValue: header.defaultValue,
@@ -81,9 +80,8 @@ class RequestHeaderObject({
   required var bool isRequired,
   required var bool isDeprecated,
   required var bool allowEmptyValue,
-  required var bool explode,
   required var Model model,
-  required var HeaderParameterEncoding encoding,
+  required var RequestHeaderSerialization serialization,
   required super.context,
   required var List<Example> examples,
   required var Object? defaultValue,
@@ -96,6 +94,6 @@ class RequestHeaderObject({
       'RequestHeader{name: $name, nameOverride: $nameOverride, '
       'rawName: $rawName, description: $description, isRequired: $isRequired, '
       'isDeprecated: $isDeprecated, allowEmptyValue: $allowEmptyValue, '
-      'explode: $explode, model: $model, encoding: $encoding, '
+      'model: $model, serialization: $serialization, '
       'defaultValue: $defaultValue, examples: $examples}';
 }

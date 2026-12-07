@@ -63,9 +63,14 @@ void main() {
     expect(parameter.isRequired, isFalse);
     expect(parameter.isDeprecated, isFalse);
     expect(parameter.allowEmptyValue, isFalse);
-    expect(parameter.explode, isFalse);
+    expect(
+      parameter.serialization,
+      const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: false,
+      ),
+    );
     expect(parameter.model, isA<StringModel>());
-    expect(parameter.encoding, PathParameterEncoding.matrix);
   });
 
   test('imports label style path parameter', () {
@@ -78,9 +83,14 @@ void main() {
     expect(parameter.isRequired, isFalse);
     expect(parameter.isDeprecated, isFalse);
     expect(parameter.allowEmptyValue, isFalse);
-    expect(parameter.explode, isFalse);
+    expect(
+      parameter.serialization,
+      const PathParameterStyle(
+        encoding: PathParameterEncoding.label,
+        explode: false,
+      ),
+    );
     expect(parameter.model, isA<StringModel>());
-    expect(parameter.encoding, PathParameterEncoding.label);
   });
 
   test('imports simple style path parameter', () {
@@ -93,9 +103,14 @@ void main() {
     expect(parameter.isRequired, isFalse);
     expect(parameter.isDeprecated, isFalse);
     expect(parameter.allowEmptyValue, isFalse);
-    expect(parameter.explode, isFalse);
+    expect(
+      parameter.serialization,
+      const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
+    );
     expect(parameter.model, isA<StringModel>());
-    expect(parameter.encoding, PathParameterEncoding.simple);
   });
 
   test('imports schema style path parameter', () {
@@ -108,9 +123,14 @@ void main() {
     expect(parameter.isRequired, isFalse);
     expect(parameter.isDeprecated, isFalse);
     expect(parameter.allowEmptyValue, isFalse);
-    expect(parameter.explode, isFalse);
+    expect(
+      parameter.serialization,
+      const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
+    );
     expect(parameter.model, isA<ClassModel>());
-    expect(parameter.encoding, PathParameterEncoding.simple);
 
     final classModel = parameter.model as ClassModel;
     expect(classModel.properties.length, 2);

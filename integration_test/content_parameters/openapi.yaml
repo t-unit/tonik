@@ -1,0 +1,579 @@
+openapi: 3.1.0
+info:
+  title: Content Parameters API
+  description: Parameters and headers serialized through a media type
+  version: 1.0.0
+
+servers:
+  - url: https://api.example.com/v1
+
+tags:
+  - name: content
+
+paths:
+  /query/json-object:
+    get:
+      operationId: jsonObjectQuery
+      tags: [content]
+      parameters:
+        - name: coordinates
+          in: query
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coordinates'
+      responses:
+        '204':
+          description: No content
+
+  /query/json-string:
+    get:
+      operationId: jsonStringQuery
+      tags: [content]
+      parameters:
+        - name: value
+          in: query
+          required: true
+          style: deepObject
+          explode: true
+          allowReserved: true
+          content:
+            application/json:
+              schema:
+                type: string
+      responses:
+        '204':
+          description: No content
+
+  /query/text:
+    get:
+      operationId: textQuery
+      tags: [content]
+      parameters:
+        - name: value
+          in: query
+          required: true
+          allowReserved: true
+          content:
+            text/plain:
+              schema:
+                type: string
+      responses:
+        '204':
+          description: No content
+
+  /query/nullable:
+    get:
+      operationId: nullableJsonQuery
+      tags: [content]
+      parameters:
+        - name: filter
+          in: query
+          required: true
+          content:
+            application/json:
+              schema:
+                type: [string, 'null']
+        - name: X-Filter
+          in: header
+          required: true
+          content:
+            application/json:
+              schema:
+                type: [string, 'null']
+      responses:
+        '204':
+          description: No content
+
+  /nullable-text/{segment}:
+    get:
+      operationId: nullableText
+      tags: [content]
+      parameters:
+        - name: segment
+          in: path
+          required: true
+          content:
+            text/plain:
+              schema:
+                type: [string, 'null']
+        - name: q
+          in: query
+          required: true
+          content:
+            text/plain:
+              schema:
+                type: [string, 'null']
+        - name: X-Note
+          in: header
+          required: true
+          content:
+            text/plain:
+              schema:
+                type: [string, 'null']
+        - name: note
+          in: cookie
+          required: true
+          content:
+            text/plain:
+              schema:
+                type: [string, 'null']
+      responses:
+        '204':
+          description: No content
+
+  /query/ref:
+    get:
+      operationId: refJsonQuery
+      tags: [content]
+      parameters:
+        - $ref: '#/components/parameters/FilterQuery'
+      responses:
+        '204':
+          description: No content
+
+  /query/json-array:
+    get:
+      operationId: jsonArrayQuery
+      tags: [content]
+      parameters:
+        - name: points
+          in: query
+          required: true
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Coordinates'
+      responses:
+        '204':
+          description: No content
+
+  /optional:
+    get:
+      operationId: optionalJson
+      tags: [content]
+      parameters:
+        - name: filter
+          in: query
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filter'
+        - name: X-Filter
+          in: header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filter'
+      responses:
+        '204':
+          description: No content
+
+  /multipart/part-headers:
+    post:
+      operationId: multipartPartHeaders
+      tags: [content]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [doc]
+              properties:
+                doc:
+                  type: string
+            encoding:
+              doc:
+                contentType: text/plain
+                headers:
+                  X-Meta:
+                    required: true
+                    content:
+                      application/json:
+                        schema:
+                          $ref: '#/components/schemas/Person'
+                  X-Note:
+                    content:
+                      text/plain:
+                        schema:
+                          type: string
+      responses:
+        '204':
+          description: No content
+
+  /multipart/recursive-part-header:
+    post:
+      operationId: multipartRecursivePartHeader
+      tags: [content]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [doc]
+              properties:
+                doc:
+                  type: string
+            encoding:
+              doc:
+                contentType: text/plain
+                headers:
+                  X-Tree:
+                    content:
+                      application/json:
+                        schema:
+                          $ref: '#/components/schemas/Tree'
+      responses:
+        '204':
+          description: No content
+
+  /path/json-object/{coordinates}:
+    get:
+      operationId: jsonObjectPath
+      tags: [content]
+      parameters:
+        - name: coordinates
+          in: path
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coordinates'
+      responses:
+        '204':
+          description: No content
+
+  /path/json-string/{value}:
+    get:
+      operationId: jsonStringPath
+      tags: [content]
+      parameters:
+        - name: value
+          in: path
+          required: true
+          style: matrix
+          content:
+            application/json:
+              schema:
+                type: string
+      responses:
+        '204':
+          description: No content
+
+  /path/text/{value}:
+    get:
+      operationId: textPath
+      tags: [content]
+      parameters:
+        - name: value
+          in: path
+          required: true
+          content:
+            text/plain:
+              schema:
+                type: string
+      responses:
+        '204':
+          description: No content
+
+  /headers/json:
+    get:
+      operationId: jsonHeaders
+      tags: [content]
+      parameters:
+        - name: X-Filter
+          in: header
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filter'
+        - name: X-Person
+          in: header
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+      responses:
+        '204':
+          description: No content
+
+  /headers/text:
+    get:
+      operationId: textHeader
+      tags: [content]
+      parameters:
+        - name: X-Note
+          in: header
+          required: true
+          content:
+            text/plain:
+              schema:
+                type: string
+      responses:
+        '204':
+          description: No content
+
+  /headers/text-integer:
+    get:
+      operationId: textIntegerHeader
+      tags: [content]
+      parameters:
+        - name: X-Count
+          in: header
+          required: true
+          content:
+            text/plain:
+              schema:
+                type: integer
+      responses:
+        '204':
+          description: No content
+
+  /cookies/json:
+    get:
+      operationId: jsonCookie
+      tags: [content]
+      parameters:
+        - name: prefs
+          in: cookie
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filter'
+      responses:
+        '204':
+          description: No content
+
+  /cookies/text:
+    get:
+      operationId: textCookie
+      tags: [content]
+      parameters:
+        - name: note
+          in: cookie
+          required: true
+          content:
+            text/plain:
+              schema:
+                type: string
+      responses:
+        '204':
+          description: No content
+
+  /cookies/nullable:
+    get:
+      operationId: nullableJsonCookie
+      tags: [content]
+      parameters:
+        - name: prefs
+          in: cookie
+          required: true
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/Filter'
+                  - type: 'null'
+      responses:
+        '204':
+          description: No content
+
+  /cookies/optional:
+    get:
+      operationId: optionalJsonCookie
+      tags: [content]
+      parameters:
+        - name: prefs
+          in: cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filter'
+      responses:
+        '204':
+          description: No content
+
+  /response-headers:
+    get:
+      operationId: responseHeaders
+      tags: [content]
+      responses:
+        '200':
+          description: Headers serialized through a media type
+          headers:
+            X-Filter:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    $ref: '#/components/schemas/Filter'
+            X-Note:
+              content:
+                text/plain:
+                  schema:
+                    type: string
+
+  /response-headers/optional-present:
+    get:
+      operationId: optionalResponseHeaderPresent
+      tags: [content]
+      responses:
+        '204':
+          description: Optional json header sent
+          headers:
+            X-Person:
+              $ref: '#/components/headers/OptionalPerson'
+
+  /response-headers/optional-absent:
+    get:
+      operationId: optionalResponseHeaderAbsent
+      tags: [content]
+      responses:
+        '204':
+          description: Optional json header omitted
+          headers:
+            X-Person:
+              $ref: '#/components/headers/OptionalPerson'
+
+  /response-headers/nullable:
+    get:
+      operationId: nullableResponseHeader
+      tags: [content]
+      responses:
+        '204':
+          description: Required nullable json header sent as null
+          headers:
+            X-Filter:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    oneOf:
+                      - $ref: '#/components/schemas/Filter'
+                      - type: 'null'
+
+  /response-headers/malformed:
+    get:
+      operationId: malformedResponseHeader
+      tags: [content]
+      responses:
+        '204':
+          description: Required json header with malformed JSON
+          headers:
+            X-Filter:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    $ref: '#/components/schemas/Filter'
+
+  /response-headers/missing:
+    get:
+      operationId: missingResponseHeader
+      tags: [content]
+      responses:
+        '204':
+          description: Required json header the server omits
+          headers:
+            X-Filter:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    $ref: '#/components/schemas/Filter'
+
+  /recursive/{tree}:
+    get:
+      operationId: recursiveJson
+      tags: [content]
+      parameters:
+        - name: tree
+          in: path
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tree'
+        - name: tree
+          in: query
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tree'
+        - name: X-Tree
+          in: header
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tree'
+        - name: tree
+          in: cookie
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tree'
+      responses:
+        '204':
+          description: Recursive json header sent back
+          headers:
+            X-Tree:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    $ref: '#/components/schemas/Tree'
+
+components:
+  parameters:
+    FilterQuery:
+      name: filter
+      in: query
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Filter'
+
+  headers:
+    OptionalPerson:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Person'
+
+  schemas:
+    Coordinates:
+      type: object
+      required: [lat, long]
+      properties:
+        lat:
+          type: integer
+        long:
+          type: integer
+    Filter:
+      type: object
+      required: [a]
+      properties:
+        a:
+          type: string
+    Person:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+    Tree:
+      type: object
+      additionalProperties:
+        $ref: '#/components/schemas/Tree'

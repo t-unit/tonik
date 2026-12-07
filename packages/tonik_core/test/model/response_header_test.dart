@@ -12,9 +12,11 @@ void main() {
         description: 'description',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const ResponseHeaderStyle(
+          encoding: ResponseHeaderEncoding.simple,
+          explode: false,
+        ),
         model: model,
-        encoding: ResponseHeaderEncoding.simple,
         context: context,
         examples: const [],
       );
@@ -25,9 +27,14 @@ void main() {
       expect(resolved.description, 'description');
       expect(resolved.isRequired, isTrue);
       expect(resolved.isDeprecated, isFalse);
-      expect(resolved.explode, isFalse);
+      expect(
+        resolved.serialization,
+        const ResponseHeaderStyle(
+          encoding: ResponseHeaderEncoding.simple,
+          explode: false,
+        ),
+      );
       expect(resolved.model, model);
-      expect(resolved.encoding, ResponseHeaderEncoding.simple);
       expect(resolved.context, context);
     });
 
@@ -40,9 +47,11 @@ void main() {
         description: 'description',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const ResponseHeaderStyle(
+          encoding: ResponseHeaderEncoding.simple,
+          explode: false,
+        ),
         model: model,
-        encoding: ResponseHeaderEncoding.simple,
         context: context,
         examples: const [],
       );
@@ -61,9 +70,11 @@ void main() {
         description: 'description',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const ResponseHeaderStyle(
+          encoding: ResponseHeaderEncoding.simple,
+          explode: false,
+        ),
         model: model,
-        encoding: ResponseHeaderEncoding.simple,
         context: context,
         examples: const [],
       );
@@ -92,9 +103,11 @@ void main() {
           description: 'description',
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const ResponseHeaderStyle(
+            encoding: ResponseHeaderEncoding.simple,
+            explode: false,
+          ),
           model: model,
-          encoding: ResponseHeaderEncoding.simple,
           context: context,
           examples: const [],
         );
@@ -121,9 +134,11 @@ void main() {
         description: 'description',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const ResponseHeaderStyle(
+          encoding: ResponseHeaderEncoding.simple,
+          explode: false,
+        ),
         model: model,
-        encoding: ResponseHeaderEncoding.simple,
         context: context,
         examples: const [],
       );
@@ -158,9 +173,11 @@ void main() {
           description: 'Original description',
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const ResponseHeaderStyle(
+            encoding: ResponseHeaderEncoding.simple,
+            explode: false,
+          ),
           model: model,
-          encoding: ResponseHeaderEncoding.simple,
           context: context,
           examples: const [],
         );
@@ -199,9 +216,11 @@ void main() {
           description: 'Original description',
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const ResponseHeaderStyle(
+            encoding: ResponseHeaderEncoding.simple,
+            explode: false,
+          ),
           model: model,
-          encoding: ResponseHeaderEncoding.simple,
           context: context,
           examples: const [],
         );

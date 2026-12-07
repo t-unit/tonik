@@ -764,7 +764,11 @@ Object? encode() {
       isReadOnly: false,
       isWriteOnly: false,
     );
-    final result = normalizeMultipartProperties(_content(root));
+    final result = normalizeMultipartProperties(
+      _content(root),
+      nameManager: _nameManager(),
+      package: 'api',
+    );
     expect(result.runtimeEncodingError, isNull);
     expect(
       result.dynamicSource!.additionalFields.valueModel,
@@ -803,10 +807,8 @@ Object? encode() {
     );
     final result = normalizeMultipartProperties(
       _content(model),
-      nameManager: NameManager(
-        generator: NameGenerator(),
-        stableModelSorter: StableModelSorter(),
-      ),
+      nameManager: _nameManager(),
+      package: 'api',
     );
     expect(result.properties.single.part.wireName, 'raw-name');
     expect(
@@ -838,6 +840,8 @@ Object? encode() {
           isWriteOnly: false,
         ),
       ),
+      nameManager: _nameManager(),
+      package: 'api',
     );
     expect(
       result.runtimeEncodingError,
@@ -870,6 +874,8 @@ Object? encode() {
           isWriteOnly: false,
         ),
       ),
+      nameManager: _nameManager(),
+      package: 'api',
     );
     expect(
       result.runtimeEncodingError,
@@ -905,7 +911,11 @@ Object? encode() {
       defaultValue: null,
     );
     expect(
-      normalizeMultipartProperties(_content(model)).runtimeEncodingError,
+      normalizeMultipartProperties(
+        _content(model),
+        nameManager: _nameManager(),
+        package: 'api',
+      ).runtimeEncodingError,
       'Dynamic multipart sources inside allOf are not supported '
       '(MapModel at $context).',
     );
@@ -930,7 +940,11 @@ Object? encode() {
       defaultValue: null,
     );
     expect(
-      normalizeMultipartProperties(_content(model)).runtimeEncodingError,
+      normalizeMultipartProperties(
+        _content(model),
+        nameManager: _nameManager(),
+        package: 'api',
+      ).runtimeEncodingError,
       'Dynamic multipart sources inside allOf are not supported '
       '(AllOfModel at $context).',
     );
@@ -968,7 +982,11 @@ Object? encode() {
       textEncoding: TextEncoding.utf8,
     );
     expect(
-      normalizeMultipartProperties(content).runtimeEncodingError,
+      normalizeMultipartProperties(
+        content,
+        nameManager: _nameManager(),
+        package: 'api',
+      ).runtimeEncodingError,
       'Multipart encoding references properties that are not writable or '
       'do not exist in the body model: *.',
     );
@@ -1053,7 +1071,11 @@ Object? encode() {
       isReadOnly: false,
       isWriteOnly: false,
     );
-    final result = normalizeMultipartProperties(_content(root));
+    final result = normalizeMultipartProperties(
+      _content(root),
+      nameManager: _nameManager(),
+      package: 'api',
+    );
     expect(result.dynamicSource, isNull);
     expect(
       result.runtimeEncodingError,
@@ -1095,7 +1117,11 @@ Object? encode() {
       isReadOnly: false,
       isWriteOnly: false,
     );
-    final result = normalizeMultipartProperties(_content(root));
+    final result = normalizeMultipartProperties(
+      _content(root),
+      nameManager: _nameManager(),
+      package: 'api',
+    );
     expect(result.runtimeEncodingError, isNull);
     expect(result.dynamicSource!.additionalFields.valueModel, same(node));
   });
@@ -1114,7 +1140,14 @@ Object? encode() {
       isReadOnly: false,
       isWriteOnly: false,
     );
-    expect(normalizeMultipartProperties(_content(model)).dynamicSource, isNull);
+    expect(
+      normalizeMultipartProperties(
+        _content(model),
+        nameManager: _nameManager(),
+        package: 'api',
+      ).dynamicSource,
+      isNull,
+    );
   });
 }
 
@@ -1137,6 +1170,8 @@ void _expectMethod(
   final plan = MultipartBodyPlanner(
     backend: backend,
     useImmutableCollections: immutable,
+    nameManager: _nameManager(),
+    package: 'api',
   ).plan(content, bodyAccessor: 'body', isRequired: true);
   final method = Method(
     (b) => b
@@ -1165,3 +1200,8 @@ void _expectMethod(
     collapseWhitespace(format(expected)),
   );
 }
+
+NameManager _nameManager() => NameManager(
+  generator: NameGenerator(),
+  stableModelSorter: StableModelSorter(),
+);

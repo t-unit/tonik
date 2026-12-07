@@ -31,6 +31,8 @@
 /integration_test/defs/defs_api
 /integration_test/server_variables/server_variables_api
 /integration_test/cookies/cookies_api
+/integration_test/content_parameters/content_parameters_api
+/integration_test/content_parameters/content_parameters_3_0_api
 /integration_test/read_write_only/read_write_only_api
 /integration_test/nullable_bodies/nullable_bodies_api
 /integration_test/multipart/multipart_api

@@ -37,9 +37,8 @@ sealed class const PathParameter({required final Context context}) {
           isRequired: param.isRequired,
           isDeprecated: param.isDeprecated,
           allowEmptyValue: param.allowEmptyValue,
-          explode: param.explode,
           model: param.model,
-          encoding: param.encoding,
+          serialization: param.serialization,
           context: context,
           examples: param.examples,
           defaultValue: param.defaultValue,
@@ -87,9 +86,8 @@ class PathParameterObject({
   required var bool isRequired,
   required var bool isDeprecated,
   required var bool allowEmptyValue,
-  required var bool explode,
   required var Model model,
-  required var PathParameterEncoding encoding,
+  required var PathParameterSerialization serialization,
   required super.context,
   required var List<Example> examples,
   required var Object? defaultValue,
@@ -102,6 +100,6 @@ class PathParameterObject({
       'PathParameterObject{name: $name, nameOverride: $nameOverride, '
       'description: $description, isRequired: $isRequired, '
       'isDeprecated: $isDeprecated, allowEmptyValue: $allowEmptyValue, '
-      'explode: $explode, model: $model, encoding: $encoding, '
+      'model: $model, serialization: $serialization, '
       'defaultValue: $defaultValue, examples: $examples}';
 }

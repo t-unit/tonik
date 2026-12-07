@@ -1,6 +1,7 @@
 import 'package:logging/logging.dart';
 import 'package:tonik_core/tonik_core.dart' as core;
 import 'package:tonik_parse/src/contact_importer.dart';
+import 'package:tonik_parse/src/content_serialization_importer.dart';
 import 'package:tonik_parse/src/example_importer.dart';
 import 'package:tonik_parse/src/external_documentation_importer.dart';
 import 'package:tonik_parse/src/license_importer.dart';
@@ -41,10 +42,16 @@ class Importer({
       exampleImporter: exampleImporter,
     );
     final securitySchemeImporter = SecuritySchemeImporter(openApiObject);
+    final contentSerializationImporter = ContentSerializationImporter(
+      modelImporter: modelImporter,
+      mediaTypeResolver: mediaTypeResolver,
+      contentTypes: contentTypes,
+    );
     final responseHeaderImporter = ResponseHeaderImporter(
       openApiObject: openApiObject,
       modelImporter: modelImporter,
       exampleImporter: exampleImporter,
+      contentSerializationImporter: contentSerializationImporter,
     );
     final responseImporter = ResponseImporter(
       openApiObject: openApiObject,
@@ -58,6 +65,7 @@ class Importer({
       openApiObject: openApiObject,
       modelImporter: modelImporter,
       exampleImporter: exampleImporter,
+      contentSerializationImporter: contentSerializationImporter,
     );
     final requestBodyImporter = RequestBodyImporter(
       openApiObject: openApiObject,

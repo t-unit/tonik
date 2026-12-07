@@ -4,20 +4,18 @@ import 'package:tonik_core/tonik_core.dart';
 
 /// Normalizes models based on HTTP content type.
 ///
-/// Ensures response/request body models match their HTTP content type,
-/// regardless of what the schema says. This transformer is applied after
-/// parsing completes.
+/// Ensures response/request body models, and the models of text-content
+/// parameters and headers, match their HTTP content type, regardless of what
+/// the schema says. This transformer is applied after parsing completes.
 @immutable
 class const ContentTypeNormalizer() {
   static final log = Logger('ContentTypeNormalizer');
 
-  /// Applies content type normalization to an API document.
-  ///
-  /// Walks through all ResponseBody and RequestContent objects and normalizes
-  /// their models based on content type.
-  ///
-  /// Returns a new document with normalized responses and request bodies.
+  /// Parameter and header models are replaced in place on the original
+  /// objects; responses and request bodies are returned as new objects.
   ApiDocument apply(ApiDocument document) {
+    _normalizeParameterAndHeaderModels(document);
+
     final responseCache = <Response, Response>{};
     final requestBodyCache = <RequestBody, RequestBody>{};
 
@@ -99,6 +97,127 @@ class const ContentTypeNormalizer() {
       requestBodies: normalizedRequestBodies,
     );
   }
+
+  // Parameter and header objects are shared by identity between components,
+  // aliases and operations, so updating them in place reaches every use.
+  void _normalizeParameterAndHeaderModels(ApiDocument document) {
+    final operations = document.operations;
+    [
+      ...document.requestHeaders,
+      for (final operation in operations) ...operation.headers,
+    ].forEach(_normalizeRequestHeaderModel);
+    [
+      ...document.queryParameters,
+      for (final operation in operations) ...operation.queryParameters,
+    ].forEach(_normalizeQueryParameterModel);
+    [
+      ...document.pathParameters,
+      for (final operation in operations) ...operation.pathParameters,
+    ].forEach(_normalizePathParameterModel);
+    [
+      ...document.cookieParameters,
+      for (final operation in operations) ...operation.cookieParameters,
+    ].forEach(_normalizeCookieParameterModel);
+    [
+      ...document.responseHeaders,
+      for (final response in document.responses)
+        ...response.resolved.headers.values,
+      for (final operation in operations)
+        for (final response in operation.responses.values)
+          ...response.resolved.headers.values,
+    ].forEach(_normalizeResponseHeaderModel);
+  }
+
+  void _normalizeRequestHeaderModel(RequestHeader header) {
+    switch (header) {
+      case RequestHeaderAlias():
+        _normalizeRequestHeaderModel(header.header);
+      case RequestHeaderObject():
+        header.model = switch (header.serialization) {
+          final ContentSerialization content => _normalizeContentModel(
+            header.model,
+            content,
+            header.context,
+          ),
+          RequestHeaderStyle() => header.model,
+        };
+    }
+  }
+
+  void _normalizeQueryParameterModel(QueryParameter parameter) {
+    switch (parameter) {
+      case QueryParameterAlias():
+        _normalizeQueryParameterModel(parameter.parameter);
+      case QueryParameterObject():
+        parameter.model = switch (parameter.serialization) {
+          final ContentSerialization content => _normalizeContentModel(
+            parameter.model,
+            content,
+            parameter.context,
+          ),
+          QueryParameterStyle() => parameter.model,
+        };
+    }
+  }
+
+  void _normalizePathParameterModel(PathParameter parameter) {
+    switch (parameter) {
+      case PathParameterAlias():
+        _normalizePathParameterModel(parameter.parameter);
+      case PathParameterObject():
+        parameter.model = switch (parameter.serialization) {
+          final ContentSerialization content => _normalizeContentModel(
+            parameter.model,
+            content,
+            parameter.context,
+          ),
+          PathParameterStyle() => parameter.model,
+        };
+    }
+  }
+
+  void _normalizeCookieParameterModel(CookieParameter parameter) {
+    switch (parameter) {
+      case CookieParameterAlias():
+        _normalizeCookieParameterModel(parameter.parameter);
+      case CookieParameterObject():
+        parameter.model = switch (parameter.serialization) {
+          final ContentSerialization content => _normalizeContentModel(
+            parameter.model,
+            content,
+            parameter.context,
+          ),
+          CookieParameterStyle() => parameter.model,
+        };
+    }
+  }
+
+  void _normalizeResponseHeaderModel(ResponseHeader header) {
+    switch (header) {
+      case ResponseHeaderAlias():
+        _normalizeResponseHeaderModel(header.header);
+      case ResponseHeaderObject():
+        header.model = switch (header.serialization) {
+          final ContentSerialization content => _normalizeContentModel(
+            header.model,
+            content,
+            header.context,
+          ),
+          ResponseHeaderStyle() => header.model,
+        };
+    }
+  }
+
+  // Parameter nullability lives on the model, so string aliases are kept
+  // rather than collapsed to a bare StringModel.
+  Model _normalizeContentModel(
+    Model model,
+    ContentSerialization content,
+    Context context,
+  ) => switch (content.contentType) {
+    ContentType.text when model.resolved is StringModel => model,
+    final contentType => _normalizeModel(model, contentType, context),
+  };
 
   Response _normalizeResponse(
     Response response,

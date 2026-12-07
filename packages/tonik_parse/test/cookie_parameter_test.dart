@@ -72,9 +72,14 @@ void main() {
       expect(parameter.isRequired, isTrue);
       expect(parameter.isDeprecated, isFalse);
       // Per OAS 3.0.4 §4.7.12.2.2: form style defaults to explode: true.
-      expect(parameter.explode, isTrue);
+      expect(
+        parameter.serialization,
+        const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: true,
+        ),
+      );
       expect(parameter.model, isA<StringModel>());
-      expect(parameter.encoding, CookieParameterEncoding.form);
     });
 
     test('imports optional cookie parameter with default explode true', () {
@@ -85,8 +90,13 @@ void main() {
       expect(parameter.rawName, 'optional_cookie');
       expect(parameter.isRequired, isFalse);
       // Per OAS 3.0.4 §4.7.12.2.2: form style defaults to explode: true.
-      expect(parameter.explode, isTrue);
-      expect(parameter.encoding, CookieParameterEncoding.form);
+      expect(
+        parameter.serialization,
+        const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: true,
+        ),
+      );
     });
 
     test('imports deprecated cookie parameter', () {
@@ -104,7 +114,13 @@ void main() {
           .firstWhere((p) => p.name == 'explodeCookie');
 
       expect(parameter.rawName, 'explode_cookie');
-      expect(parameter.explode, isTrue);
+      expect(
+        parameter.serialization,
+        const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: true,
+        ),
+      );
     });
 
     test('imports cookie parameter with explicit explode: false', () {
@@ -113,7 +129,13 @@ void main() {
           .firstWhere((p) => p.name == 'noExplodeCookie');
 
       expect(parameter.rawName, 'no_explode_cookie');
-      expect(parameter.explode, isFalse);
+      expect(
+        parameter.serialization,
+        const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
+      );
     });
 
     test('imports integer cookie parameter', () {
@@ -191,7 +213,13 @@ void main() {
 
       final api = Importer().import(fileContent);
       final cookie = api.cookieParameters.first as CookieParameterObject;
-      expect(cookie.encoding, CookieParameterEncoding.form);
+      expect(
+        cookie.serialization,
+        const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: true,
+        ),
+      );
     });
   });
 

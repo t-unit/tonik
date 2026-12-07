@@ -22,11 +22,10 @@ sealed class const ResponseHeader({
         return ResponseHeaderObject(
           name: name ?? header.name,
           description: description ?? header.description,
-          explode: header.explode,
           model: header.model,
           isRequired: header.isRequired,
           isDeprecated: header.isDeprecated,
-          encoding: header.encoding,
+          serialization: header.serialization,
           context: context,
           examples: header.examples,
         );
@@ -68,17 +67,16 @@ class ResponseHeaderObject({
   required super.name,
   required super.context,
   @override required final String? description,
-  required var bool explode,
   required var Model model,
   required var bool isRequired,
   required var bool isDeprecated,
-  required var ResponseHeaderEncoding encoding,
+  required var ResponseHeaderSerialization serialization,
   required var List<Example> examples,
 }) extends ResponseHeader {
   @override
   String toString() =>
       'HeaderObject{name: $name, description: $description, '
-      'explode: $explode, model: $model, isRequired: $isRequired, '
-      'isDeprecated: $isDeprecated, encoding: $encoding, context: $context, '
-      'examples: $examples}';
+      'model: $model, isRequired: $isRequired, '
+      'isDeprecated: $isDeprecated, serialization: $serialization, '
+      'context: $context, examples: $examples}';
 }

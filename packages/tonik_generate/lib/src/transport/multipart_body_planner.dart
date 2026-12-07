@@ -1,11 +1,12 @@
 import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
-import 'package:tonik_generate/src/naming/name_generator.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/transport/multipart_header_plan.dart';
 import 'package:tonik_generate/src/transport/operation_request_plan.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
+import 'package:tonik_generate/src/util/content_value_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
+import 'package:tonik_generate/src/util/inline_helper_context.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
 import 'package:tonik_generate/src/util/text_encoding_expression.dart';
 import 'package:tonik_generate/src/util/to_json_value_expression_generator.dart';
@@ -15,8 +16,8 @@ import 'package:tonik_generate/src/util/type_reference_generator.dart';
 /// Resolves serialization before native multipart containers are constructed.
 class const MultipartBodyPlanner({
   required final TransportBackend backend,
-  final NameManager? nameManager,
-  final String? package,
+  required final NameManager nameManager,
+  required final String package,
   final bool useImmutableCollections = false,
 }) {
   bool get _dio => backend == TransportBackend.dio;
@@ -150,12 +151,8 @@ class const MultipartBodyPlanner({
         final mergedType = model is PrimitiveModel
             ? typeReference(
                 model,
-                nameManager ??
-                    NameManager(
-                      generator: NameGenerator(),
-                      stableModelSorter: StableModelSorter(),
-                    ),
-                package ?? '',
+                nameManager,
+                package,
                 isNullableOverride: nullable,
               )
             : null;
@@ -621,12 +618,7 @@ class const MultipartBodyPlanner({
     final encoded = buildToJsonModelExpression(
       part.value,
       model,
-      nameManager:
-          nameManager ??
-          NameManager(
-            generator: NameGenerator(),
-            stableModelSorter: StableModelSorter(),
-          ),
+      nameManager: nameManager,
       package: package,
       useImmutableCollections: immutable,
     );
@@ -861,17 +853,48 @@ class const MultipartBodyPlanner({
             parameter.normalizedPropertyName == normalizedName &&
             parameter.rawHeaderName == entry.key,
       );
-      final parameterValue = nullable && header.isRequired
+      final (guardNull, sendsJsonNull) = switch (header.serialization) {
+        final ContentSerialization content => (
+          contentParameterGuardsNull(
+            isRequired: header.isRequired,
+            model: header.model,
+            content: content,
+          ),
+          header.isRequired &&
+              content.contentType == ContentType.json &&
+              isNullableParameterType(header.model),
+        ),
+        ResponseHeaderStyle() => (
+          !header.isRequired || isNullableParameterType(header.model),
+          false,
+        ),
+      };
+      final promoteNonNull = nullable && !sendsJsonNull;
+      final parameterValue = promoteNonNull && !guardNull
           ? refer(parameter.name).nullChecked
           : refer(parameter.name);
-      final serialized = buildSimpleValueExpression(
-        parameterValue,
-        header.model,
-        explode: header.explode,
-        allowEmpty: true,
-        literal: true,
-      );
-      final assignment =
+      final serialized = switch (header.serialization) {
+        final ContentSerialization content => buildContentHeaderValueExpression(
+          parameterValue,
+          header.model,
+          content,
+          nameManager: nameManager,
+          package: package,
+          helperContext: InlineHelperContext(nameManager: nameManager),
+          contextClass: null,
+          contextProperty: entry.key,
+          receiverIsPromotedNonNull: promoteNonNull || guardNull,
+          useImmutableCollections: useImmutableCollections,
+        ),
+        ResponseHeaderStyle(:final explode) => buildSimpleValueExpression(
+          parameterValue,
+          header.model,
+          explode: explode,
+          allowEmpty: true,
+          literal: true,
+        ),
+      };
+      final headerStatement =
           base64 && entry.key.toLowerCase() == 'content-transfer-encoding'
           ? Block.of([
               const Code('if ('),
@@ -891,19 +914,27 @@ class const MultipartBodyPlanner({
                 .index(specLiteralString(entry.key))
                 .assign(
                   _dio
-                      ? literalList([serialized.expression])
+                      ? literalList([serialized.unsafeRawBody])
                       : serialized.unsafeRawBody,
                 )
                 .statement;
+      final assignment = serialized.inlineFunctions.isEmpty
+          ? headerStatement
+          : Block.of([
+              const Code('{'),
+              ...spliceInlineHelpers(serialized.inlineFunctions),
+              headerStatement,
+              const Code('}'),
+            ]);
       emissions.add(
         MultipartCode(
-          header.isRequired
-              ? assignment
-              : Block.of([
+          guardNull
+              ? Block.of([
                   Code('if (${parameter.name} != null) {'),
                   assignment,
                   const Code('}'),
-                ]),
+                ])
+              : assignment,
         ),
       );
     }

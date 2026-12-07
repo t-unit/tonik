@@ -1,8 +1,11 @@
 import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
+import 'package:tonik_generate/src/util/built_expression.dart';
+import 'package:tonik_generate/src/util/content_value_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
 import 'package:tonik_generate/src/util/form_entries_expression_builder.dart';
+import 'package:tonik_generate/src/util/inline_helper_context.dart';
 import 'package:tonik_generate/src/util/map_property_value_expression_builder.dart';
 import 'package:tonik_generate/src/util/source_file_url.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
@@ -31,17 +34,36 @@ class const RequestHeadersGenerator({
   ) {
     final bodyStatements = <Code>[];
     final parameters = <Parameter>[];
+    final contentScope = (
+      operationId: operation.operationId,
+      helperContext: InlineHelperContext(nameManager: nameManager),
+      inlineHelpers: <InlineHelper>[],
+    );
 
     final contentType = _generateContentType(
       operation.requestBody,
       bodyStatements,
       parameters,
     );
-    _generateHeaders(headers, bodyStatements, parameters, operation);
-    _generateCookieHeader(cookieParameters, bodyStatements, parameters);
+    _generateHeaders(
+      headers,
+      bodyStatements,
+      parameters,
+      operation,
+      contentScope,
+    );
+    _generateCookieHeader(
+      cookieParameters,
+      bodyStatements,
+      parameters,
+      contentScope,
+    );
 
     return GeneratedRequestHeaders(
-      statements: bodyStatements,
+      statements: [
+        ...spliceInlineHelpers(contentScope.inlineHelpers),
+        ...bodyStatements,
+      ],
       parameters: parameters,
       contentType: contentType,
     );
@@ -154,6 +176,7 @@ class const RequestHeadersGenerator({
     List<Code> bodyStatements,
     List<Parameter> parameters,
     Operation operation,
+    _ContentScope contentScope,
   ) {
     // Accept header logic
     final hasAcceptHeader = headers.any(
@@ -167,9 +190,15 @@ class const RequestHeadersGenerator({
         );
     String? acceptParamName;
     var acceptIsRequired = false;
+    var acceptExplode = false;
     if (acceptHeader != null) {
       acceptParamName = acceptHeader.normalizedName;
       acceptIsRequired = acceptHeader.parameter.isRequired;
+      // Accept is always sent as a simple header, so content is ignored.
+      acceptExplode = switch (acceptHeader.parameter.serialization) {
+        RequestHeaderStyle(:final explode) => explode,
+        ContentSerialization() => false,
+      };
     }
 
     // Collect all unique response content types
@@ -202,7 +231,7 @@ class const RequestHeadersGenerator({
               buildToSimpleHeaderParameterExpression(
                 acceptParamName!,
                 acceptHeader.parameter,
-                explode: acceptHeader.parameter.explode,
+                explode: acceptExplode,
                 allowEmpty: acceptHeader.parameter.allowEmptyValue,
               ).expression,
             )
@@ -218,7 +247,7 @@ class const RequestHeadersGenerator({
                 buildToSimpleHeaderParameterExpression(
                   acceptParamName!,
                   acceptHeader!.parameter,
-                  explode: acceptHeader.parameter.explode,
+                  explode: acceptExplode,
                   allowEmpty: acceptHeader.parameter.allowEmptyValue,
                   isNullChecked: true,
                 ).expression,
@@ -259,13 +288,17 @@ class const RequestHeadersGenerator({
       }
       final paramName = headerParam.normalizedName;
       final resolvedParam = headerParam.parameter;
+      final model = resolvedParam.model;
 
       // For simple encoding, reject headers that are lists with
       // complex elements
-      if (resolvedParam.encoding == HeaderParameterEncoding.simple &&
-          resolvedParam.model is ListModel &&
-          (resolvedParam.model as ListModel).content.encodingShape !=
-              EncodingShape.simple) {
+      final rejectsComplexList = switch (resolvedParam.serialization) {
+        RequestHeaderStyle(encoding: HeaderParameterEncoding.simple) =>
+          model is ListModel &&
+              model.content.encodingShape != EncodingShape.simple,
+        ContentSerialization() => false,
+      };
+      if (rejectsComplexList) {
         if (resolvedParam.isRequired &&
             !isNullableParameterType(resolvedParam.model)) {
           // Required: immediately throw at runtime
@@ -296,11 +329,20 @@ class const RequestHeadersGenerator({
 
       parameters.add(_generateHeaderParameter(paramName, resolvedParam));
 
-      if (!resolvedParam.isRequired ||
-          isNullableParameterType(resolvedParam.model)) {
+      final guardNull = switch (resolvedParam.serialization) {
+        final ContentSerialization content => contentParameterGuardsNull(
+          isRequired: resolvedParam.isRequired,
+          model: model,
+          content: content,
+        ),
+        RequestHeaderStyle() =>
+          !resolvedParam.isRequired || isNullableParameterType(model),
+      };
+      if (guardNull) {
         final headerAssignment = _generateHeaderAssignment(
           paramName,
           resolvedParam,
+          contentScope,
           isNullChecked: true,
         );
         bodyStatements.add(
@@ -314,21 +356,19 @@ class const RequestHeadersGenerator({
         final headerAssignment = _generateHeaderAssignment(
           paramName,
           resolvedParam,
+          contentScope,
         );
         bodyStatements.add(headerAssignment);
       }
     }
   }
 
-  /// Generates the Cookie header for cookie parameters.
-  ///
-  /// Cookies are encoded using form style (the only style valid for cookies
-  /// per OpenAPI 3.x) and concatenated as `name1=value1; name2=value2`.
   void _generateCookieHeader(
     List<({String normalizedName, CookieParameterObject parameter})>
     cookieParameters,
     List<Code> bodyStatements,
     List<Parameter> parameters,
+    _ContentScope contentScope,
   ) {
     if (cookieParameters.isEmpty) {
       return;
@@ -368,18 +408,38 @@ class const RequestHeadersGenerator({
     );
 
     for (final cookie in requiredCookies) {
-      if (isNullableParameterType(cookie.parameter.model)) {
+      final guardNull = switch (cookie.parameter.serialization) {
+        final ContentSerialization content => contentParameterGuardsNull(
+          isRequired: true,
+          model: cookie.parameter.model,
+          content: content,
+        ),
+        CookieParameterStyle() => isNullableParameterType(
+          cookie.parameter.model,
+        ),
+      };
+      if (guardNull) {
         bodyStatements.add(Code('if (${cookie.normalizedName} != null) {'));
       }
-      _addCookieEncodingStatement(cookie, bodyStatements);
-      if (isNullableParameterType(cookie.parameter.model)) {
+      _addCookieEncodingStatement(
+        cookie,
+        bodyStatements,
+        contentScope,
+        isNullChecked: guardNull,
+      );
+      if (guardNull) {
         bodyStatements.add(const Code('}'));
       }
     }
 
     for (final cookie in optionalCookies) {
       bodyStatements.add(Code('if (${cookie.normalizedName} != null) {'));
-      _addCookieEncodingStatement(cookie, bodyStatements);
+      _addCookieEncodingStatement(
+        cookie,
+        bodyStatements,
+        contentScope,
+        isNullChecked: true,
+      );
       bodyStatements.add(const Code('}'));
     }
 
@@ -401,11 +461,39 @@ class const RequestHeadersGenerator({
   void _addCookieEncodingStatement(
     ({String normalizedName, CookieParameterObject parameter}) cookie,
     List<Code> bodyStatements,
-  ) {
+    _ContentScope contentScope, {
+    required bool isNullChecked,
+  }) {
     final model = cookie.parameter.model;
     final rawName = cookie.parameter.rawName;
     final paramName = cookie.normalizedName;
-    final explode = cookie.parameter.explode;
+
+    final bool explode;
+    switch (cookie.parameter.serialization) {
+      case CookieParameterStyle(explode: final styleExplode):
+        explode = styleExplode;
+      case final ContentSerialization content:
+        final value = buildContentUriValueExpression(
+          refer(paramName),
+          model,
+          content,
+          allowEmpty: true,
+          nameManager: nameManager,
+          package: package,
+          helperContext: contentScope.helperContext,
+          contextClass: contentScope.operationId,
+          contextProperty: rawName,
+          receiverIsPromotedNonNull: isNullChecked,
+          useImmutableCollections: useImmutableCollections,
+        );
+        contentScope.inlineHelpers.addAll(value.inlineFunctions);
+        bodyStatements.add(
+          refer(r'_$cookieParts').property('add').call([
+            specLiteralString('$rawName=').operatorAdd(value.unsafeRawBody),
+          ]).statement,
+        );
+        return;
+    }
 
     final resolved = model.resolved;
     final isBinary =
@@ -521,20 +609,46 @@ class const RequestHeadersGenerator({
 
   Code _generateHeaderAssignment(
     String paramName,
-    RequestHeaderObject resolvedParam, {
+    RequestHeaderObject resolvedParam,
+    _ContentScope contentScope, {
     bool isNullChecked = false,
   }) {
-    final valueExpression = buildToSimpleHeaderParameterExpression(
-      paramName,
-      resolvedParam,
-      explode: resolvedParam.explode,
-      allowEmpty: resolvedParam.allowEmptyValue,
-      isNullChecked: isNullChecked,
-    );
+    final Expression valueExpression;
+    switch (resolvedParam.serialization) {
+      case final ContentSerialization content:
+        final value = buildContentHeaderValueExpression(
+          refer(paramName),
+          resolvedParam.model,
+          content,
+          nameManager: nameManager,
+          package: package,
+          helperContext: contentScope.helperContext,
+          contextClass: contentScope.operationId,
+          contextProperty: resolvedParam.rawName,
+          receiverIsPromotedNonNull: isNullChecked,
+          useImmutableCollections: useImmutableCollections,
+        );
+        contentScope.inlineHelpers.addAll(value.inlineFunctions);
+        valueExpression = value.unsafeRawBody;
+      case RequestHeaderStyle(:final explode):
+        valueExpression = buildToSimpleHeaderParameterExpression(
+          paramName,
+          resolvedParam,
+          explode: explode,
+          allowEmpty: resolvedParam.allowEmptyValue,
+          isNullChecked: isNullChecked,
+        ).expression;
+    }
 
     return refer(r'_$headers')
         .index(specLiteralString(resolvedParam.rawName))
-        .assign(valueExpression.expression)
+        .assign(valueExpression)
         .statement;
   }
 }
+
+typedef _ContentScope = ({
+  String? operationId,
+  InlineHelperContext helperContext,
+  List<InlineHelper> inlineHelpers,
+});

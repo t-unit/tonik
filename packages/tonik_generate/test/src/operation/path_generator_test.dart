@@ -82,9 +82,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -142,7 +144,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: ListModel(
         context: context,
         content: StringModel(context: context),
@@ -154,7 +159,6 @@ void main() {
         isReadOnly: false,
         isWriteOnly: false,
       ),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -217,7 +221,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.label,
+        explode: false,
+      ),
       model: ListModel(
         context: context,
         content: StringModel(context: context),
@@ -229,7 +236,6 @@ void main() {
         isReadOnly: false,
         isWriteOnly: false,
       ),
-      encoding: PathParameterEncoding.label,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -292,7 +298,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: false,
+      ),
       model: ListModel(
         context: context,
         content: StringModel(context: context),
@@ -304,7 +313,6 @@ void main() {
         isReadOnly: false,
         isWriteOnly: false,
       ),
-      encoding: PathParameterEncoding.matrix,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -367,7 +375,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: false,
+      ),
       model: AliasModel(
         name: 'NullableStatus',
         model: StringModel(context: context),
@@ -381,7 +392,6 @@ void main() {
         isReadOnly: false,
         isWriteOnly: false,
       ),
-      encoding: PathParameterEncoding.matrix,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -443,7 +453,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: true,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: true,
+      ),
       model: ClassModel(
         isDeprecated: false,
         context: context,
@@ -457,7 +470,6 @@ void main() {
         isReadOnly: false,
         isWriteOnly: false,
       ),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -520,7 +532,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: true,
-      explode: true,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: true,
+      ),
       model: ClassModel(
         isDeprecated: false,
         context: context,
@@ -534,7 +549,6 @@ void main() {
         isReadOnly: false,
         isWriteOnly: false,
       ),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -597,9 +611,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -613,9 +629,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.label,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.label,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -629,7 +647,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: false,
+      ),
       model: ListModel(
         context: context,
         content: StringModel(context: context),
@@ -641,7 +662,6 @@ void main() {
         isReadOnly: false,
         isWriteOnly: false,
       ),
-      encoding: PathParameterEncoding.matrix,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -757,9 +777,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: enumModel,
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -773,9 +795,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: true,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: true,
+      ),
       model: classModel,
-      encoding: PathParameterEncoding.matrix,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -789,9 +813,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.label,
+        explode: false,
+      ),
       model: oneOfModel,
-      encoding: PathParameterEncoding.label,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -856,9 +882,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -872,9 +900,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -938,9 +968,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -1034,8 +1066,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: true,
-      encoding: PathParameterEncoding.simple,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: true,
+      ),
       model: listModel,
       context: context,
       examples: const [],
@@ -1137,8 +1171,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: true,
-      encoding: PathParameterEncoding.simple,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: true,
+      ),
       model: outerListModel,
       context: context,
       examples: const [],
@@ -1217,8 +1253,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
-      encoding: PathParameterEncoding.matrix,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: false,
+      ),
       model: listModel,
       context: context,
       examples: const [],
@@ -1294,8 +1332,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: true,
-      encoding: PathParameterEncoding.matrix,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: true,
+      ),
       model: listModel,
       context: context,
       examples: const [],
@@ -1401,8 +1441,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: true,
-      encoding: PathParameterEncoding.matrix,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: true,
+      ),
       model: listModel,
       context: context,
       examples: const [],
@@ -1504,8 +1546,10 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: PathParameterEncoding.matrix,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.matrix,
+          explode: false,
+        ),
         model: listModel,
         context: context,
         examples: const [],
@@ -1593,8 +1637,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
-      encoding: PathParameterEncoding.matrix,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: false,
+      ),
       model: outerListModel,
       context: context,
       examples: const [],
@@ -1659,9 +1705,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: IntegerModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -1675,9 +1723,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -1691,9 +1741,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: BooleanModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -1793,9 +1845,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -1849,9 +1903,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -1906,9 +1962,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -1964,9 +2022,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -1980,9 +2040,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -2038,9 +2100,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -2094,9 +2158,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -2150,9 +2216,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.label,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.label,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -2206,9 +2274,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.matrix,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -2262,9 +2332,11 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
@@ -2356,9 +2428,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -2449,9 +2523,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -2547,9 +2623,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -2641,9 +2719,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: NeverModel(context: context, isNullable: true),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -2714,9 +2794,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -2791,9 +2873,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -2889,9 +2973,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -2992,9 +3078,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -3067,9 +3155,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -3138,9 +3228,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -3241,9 +3333,11 @@ void main() {
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.simple,
+            explode: false,
+          ),
           model: mapModel,
-          encoding: PathParameterEncoding.simple,
           context: context,
           examples: const [],
           defaultValue: null,
@@ -3333,9 +3427,11 @@ void main() {
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.simple,
+            explode: false,
+          ),
           model: mapModel,
-          encoding: PathParameterEncoding.simple,
           context: context,
           examples: const [],
           defaultValue: null,
@@ -3435,9 +3531,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: aliasModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -3534,9 +3632,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: aliasModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -3620,8 +3720,10 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: PathParameterEncoding.matrix,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.matrix,
+          explode: false,
+        ),
         model: outerListModel,
         context: context,
         examples: const [],
@@ -3695,8 +3797,10 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: PathParameterEncoding.matrix,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.matrix,
+          explode: false,
+        ),
         model: outer,
         context: context,
         examples: const [],
@@ -3779,8 +3883,10 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: PathParameterEncoding.matrix,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.matrix,
+          explode: false,
+        ),
         model: aliasModel,
         context: context,
         examples: const [],
@@ -3869,8 +3975,10 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: PathParameterEncoding.matrix,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.matrix,
+          explode: false,
+        ),
         model: outerListModel,
         context: context,
         examples: const [],
@@ -3948,9 +4056,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -4002,9 +4112,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: NeverModel(context: context, isNullable: false),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -4056,9 +4168,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: BinaryModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -4122,9 +4236,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: listModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -4188,9 +4304,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: listModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -4256,9 +4374,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: aliasModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -4346,9 +4466,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: outerAlias,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -4460,9 +4582,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: outerAlias,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -4523,9 +4647,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -4563,9 +4689,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -4645,9 +4773,11 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
@@ -4688,6 +4818,345 @@ void main() {
       final method = generator.generatePathMethod(operation, pathParameters);
 
       expectMethodMatches(method, expectedMethod);
+    });
+  });
+
+  group('content parameters', () {
+    const jsonContent = ContentSerialization(
+      contentType: ContentType.json,
+      textEncoding: TextEncoding.utf8,
+    );
+
+    ClassModel classModel(String name) => ClassModel(
+      isDeprecated: false,
+      context: context,
+      properties: const [],
+      examples: const [],
+      name: name,
+      nameOverride: null,
+      description: null,
+      additionalPropertiesPolicy: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    AliasModel nullable(Model model) => AliasModel(
+      name: null,
+      model: model,
+      context: context,
+      isNullable: true,
+      examples: const [],
+      defaultValue: null,
+      nameOverride: null,
+      description: null,
+      isDeprecated: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    PathParameterObject contentParam({
+      required String rawName,
+      required Model model,
+      required ContentSerialization content,
+    }) => PathParameterObject(
+      name: rawName,
+      rawName: rawName,
+      description: null,
+      isRequired: true,
+      isDeprecated: false,
+      allowEmptyValue: false,
+      serialization: content,
+      model: model,
+      context: context,
+      examples: const [],
+      defaultValue: null,
+      nameOverride: null,
+    );
+
+    Operation operationFor(String path, Set<PathParameterObject> params) =>
+        Operation(
+          operationId: 'getR',
+          context: context,
+          summary: null,
+          description: null,
+          tags: const {},
+          isDeprecated: false,
+          path: path,
+          method: HttpMethod.get,
+          headers: const {},
+          queryParameters: const {},
+          pathParameters: params,
+          responses: const {},
+          securitySchemes: const {},
+          cookieParameters: const {},
+          nameOverride: null,
+          requestBody: null,
+        );
+
+    String emitInClass(Method method) {
+      final clazz = Class(
+        (b) => b
+          ..name = 'Temp'
+          ..methods.add(method),
+      );
+      final library = Library((b) => b..body.add(clazz));
+      return format(library.accept(emitter).toString());
+    }
+
+    test('encodes json content as one percent-encoded segment value', () {
+      final param = contentParam(
+        rawName: 'filter',
+        model: classModel('Filter'),
+        content: jsonContent,
+      );
+
+      final method = generator.generatePathMethod(
+        operationFor('/items/{filter}.json', {param}),
+        [(normalizedName: 'filter', parameter: param)],
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required Filter filter}) {
+            return [
+              r'items',
+              jsonEncode(filter.toJson()).uriEncode(
+                    allowEmpty: false,
+                    textEncoding: utf8,
+                  ) +
+                  r'.json',
+            ];
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('encodes json content of models the simple style rejects', () {
+      final pet = classModel('Pet');
+      final choice = contentParam(
+        rawName: 'choice',
+        model: OneOfModel(
+          isDeprecated: false,
+          context: context,
+          models: [
+            (discriminatorValue: null, model: StringModel(context: context)),
+            (discriminatorValue: null, model: pet),
+          ],
+          name: 'Choice',
+          discriminator: null,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+          defaultValue: null,
+        ),
+        content: jsonContent,
+      );
+      final pets = contentParam(
+        rawName: 'pets',
+        model: ListModel(
+          context: context,
+          content: pet,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        content: jsonContent,
+      );
+      final petsByName = contentParam(
+        rawName: 'petsByName',
+        model: MapModel(
+          name: null,
+          valueModel: pet,
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          isNullable: false,
+          isValueNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        content: jsonContent,
+      );
+      final extra = contentParam(
+        rawName: 'extra',
+        model: AnyModel(context: context),
+        content: jsonContent,
+      );
+
+      final method = generator.generatePathMethod(
+        operationFor('/r/{choice}/{pets}/{petsByName}/{extra}', {
+          choice,
+          pets,
+          petsByName,
+          extra,
+        }),
+        [
+          (normalizedName: 'choice', parameter: choice),
+          (normalizedName: 'pets', parameter: pets),
+          (normalizedName: 'petsByName', parameter: petsByName),
+          (normalizedName: 'extra', parameter: extra),
+        ],
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({
+            required Choice choice,
+            required List<Pet> pets,
+            required Map<String, Pet> petsByName,
+            required Object? extra,
+          }) {
+            return [
+              r'r',
+              jsonEncode(
+                choice.toJson(),
+              ).uriEncode(allowEmpty: false, textEncoding: utf8),
+              jsonEncode(
+                pets.map((e) => e.toJson()).toList(),
+              ).uriEncode(allowEmpty: false, textEncoding: utf8),
+              jsonEncode(
+                petsByName.map((k, v) => MapEntry(k, v.toJson())),
+              ).uriEncode(allowEmpty: false, textEncoding: utf8),
+              jsonEncode(
+                encodeUnknownJson(extra, context: r'getR.extra'),
+              ).uriEncode(allowEmpty: false, textEncoding: utf8),
+            ];
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('sends JSON null for a nullable json content path parameter', () {
+      final param = contentParam(
+        rawName: 'filter',
+        model: nullable(classModel('Filter')),
+        content: jsonContent,
+      );
+
+      final method = generator.generatePathMethod(
+        operationFor('/items/{filter}', {param}),
+        [(normalizedName: 'filter', parameter: param)],
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required Filter? filter}) {
+            return [
+              r'items',
+              jsonEncode(
+                filter?.toJson(),
+              ).uriEncode(allowEmpty: false, textEncoding: utf8),
+            ];
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('emits an empty segment for a nullable text content parameter '
+        'passed null', () {
+      final param = contentParam(
+        rawName: 'term',
+        model: nullable(StringModel(context: context)),
+        content: const ContentSerialization(
+          contentType: ContentType.text,
+          textEncoding: TextEncoding.latin1,
+        ),
+      );
+
+      final method = generator.generatePathMethod(
+        operationFor('/search/{term}', {param}),
+        [(normalizedName: 'term', parameter: param)],
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required String? term}) {
+            return [
+              r'search',
+              (term == null
+                  ? r''
+                  : term.uriEncode(allowEmpty: false, textEncoding: latin1)),
+            ];
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('declares a recursive encode helper before the returned segments', () {
+      final tree = MapModel(
+        name: 'Tree',
+        valueModel: AnyModel(context: context),
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isValueNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      tree.valueModel = tree;
+      final param = contentParam(
+        rawName: 'tree',
+        model: tree,
+        content: jsonContent,
+      );
+
+      final method = generator.generatePathMethod(
+        operationFor('/trees/{tree}', {param}),
+        [(normalizedName: 'tree', parameter: param)],
+      );
+
+      const expected = r'''
+        class Temp {
+          List<String> _path({required Tree tree}) {
+            late final Object? Function(Object?) _$encodeTree;
+            _$encodeTree = (Object? raw) {
+              if (raw is! Tree) {
+                throw EncodingException(
+                  'Cannot encode value as Tree (at \'getR.tree\'); got: '
+                  '${raw.runtimeType}',
+                );
+              }
+              final v = raw;
+              return v.map((k, v) => MapEntry(k, _$encodeTree(v)));
+            };
+            return [
+              r'trees',
+              jsonEncode(
+                _$encodeTree(tree),
+              ).uriEncode(allowEmpty: false, textEncoding: utf8),
+            ];
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expected)),
+      );
     });
   });
 }

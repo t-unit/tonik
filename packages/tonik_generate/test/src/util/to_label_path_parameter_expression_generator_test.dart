@@ -48,8 +48,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -60,7 +62,13 @@ void main() {
       );
 
       expect(
-        emit(buildToLabelPathParameterExpression('label', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'label',
+            parameter,
+            explode: false,
+          ),
+        ),
         'encodeAnyToLabel(label, explode: false, allowEmpty: false, )',
       );
     });
@@ -71,8 +79,10 @@ void main() {
         rawName: 'userId',
         description: 'User ID parameter',
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -82,7 +92,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('userId', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'userId',
+            parameter,
+            explode: false,
+          ),
+        ),
         'userId.toLabel(explode: false, allowEmpty: false, )',
       );
     });
@@ -104,8 +120,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -115,7 +133,9 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('ids', parameter)),
+        emit(
+          buildToLabelPathParameterExpression('ids', parameter, explode: false),
+        ),
         'ids.toLabel(explode: false, allowEmpty: false, )',
       );
     });
@@ -138,8 +158,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: PathParameterEncoding.label,
-          explode: true,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.label,
+            explode: true,
+          ),
           allowEmptyValue: false,
           isRequired: true,
           isDeprecated: false,
@@ -149,7 +171,13 @@ void main() {
           nameOverride: null,
         );
         expect(
-          emit(buildToLabelPathParameterExpression('ids', parameter)),
+          emit(
+            buildToLabelPathParameterExpression(
+              'ids',
+              parameter,
+              explode: true,
+            ),
+          ),
           'ids.toLabel(explode: true, allowEmpty: false, )',
         );
       },
@@ -161,8 +189,10 @@ void main() {
         rawName: 'filter',
         description: 'Optional filter parameter',
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: true,
         isRequired: false,
         isDeprecated: false,
@@ -172,7 +202,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('filter', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'filter',
+            parameter,
+            explode: false,
+          ),
+        ),
         'filter.toLabel(explode: false, allowEmpty: true, )',
       );
     });
@@ -199,8 +235,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -210,7 +248,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('status', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'status',
+            parameter,
+            explode: false,
+          ),
+        ),
         'status.toLabel(explode: false, allowEmpty: false, )',
       );
     });
@@ -221,8 +265,10 @@ void main() {
         rawName: 'id',
         description: 'ID parameter',
         model: IntegerModel(context: context),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -232,7 +278,9 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('id', parameter)),
+        emit(
+          buildToLabelPathParameterExpression('id', parameter, explode: false),
+        ),
         'id.toLabel(explode: false, allowEmpty: false, )',
       );
     });
@@ -243,8 +291,10 @@ void main() {
         rawName: 'price',
         description: 'Price parameter',
         model: DoubleModel(context: context),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -254,7 +304,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('price', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'price',
+            parameter,
+            explode: false,
+          ),
+        ),
         'price.toLabel(explode: false, allowEmpty: false, )',
       );
     });
@@ -265,8 +321,10 @@ void main() {
         rawName: 'enabled',
         description: 'Enabled parameter',
         model: BooleanModel(context: context),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -276,7 +334,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('enabled', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'enabled',
+            parameter,
+            explode: false,
+          ),
+        ),
         'enabled.toLabel(explode: false, allowEmpty: false, )',
       );
     });
@@ -287,8 +351,10 @@ void main() {
         rawName: 'timestamp',
         description: 'Timestamp parameter',
         model: DateTimeModel(context: context),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -298,7 +364,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('timestamp', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'timestamp',
+            parameter,
+            explode: false,
+          ),
+        ),
         'timestamp.toLabel(explode: false, allowEmpty: false, )',
       );
     });
@@ -348,8 +420,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -359,7 +433,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('filter', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'filter',
+            parameter,
+            explode: false,
+          ),
+        ),
         'filter.toLabel(explode: false, allowEmpty: false, )',
       );
     });
@@ -381,8 +461,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: true,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: true,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -392,7 +474,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('ids', explodeTrueParameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'ids',
+            explodeTrueParameter,
+            explode: true,
+          ),
+        ),
         'ids.toLabel(explode: true, allowEmpty: false, )',
       );
     });
@@ -431,8 +519,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -442,7 +532,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('statuses', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'statuses',
+            parameter,
+            explode: false,
+          ),
+        ),
         '''statuses.map((e) => e.uriEncode(allowEmpty: false, textEncoding: utf8, )).toList().toLabel(explode: false, allowEmpty: false, alreadyEncoded: true, )''',
       );
     });
@@ -463,8 +559,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -474,7 +572,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('values', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'values',
+            parameter,
+            explode: false,
+          ),
+        ),
         '''values.map((e) => e == null ? '' : e.uriEncode(allowEmpty: false, textEncoding: utf8, )).toList().toLabel(explode: false, allowEmpty: false, alreadyEncoded: true, )''',
       );
     });
@@ -496,8 +600,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -507,7 +613,9 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('ids', parameter)),
+        emit(
+          buildToLabelPathParameterExpression('ids', parameter, explode: false),
+        ),
         '''ids.map((e) => e.uriEncode(allowEmpty: false, textEncoding: utf8, )).toList().toLabel(explode: false, allowEmpty: false, alreadyEncoded: true, )''',
       );
     });
@@ -545,8 +653,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: true,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: true,
+        ),
         allowEmptyValue: true,
         isRequired: false,
         isDeprecated: false,
@@ -556,7 +666,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('statuses', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'statuses',
+            parameter,
+            explode: true,
+          ),
+        ),
         '''statuses.map((e) => e.uriEncode(allowEmpty: true, textEncoding: utf8, )).toList().toLabel(explode: true, allowEmpty: true, alreadyEncoded: true, )''',
       );
     });
@@ -578,8 +694,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -589,7 +707,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('prices', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'prices',
+            parameter,
+            explode: false,
+          ),
+        ),
         '''prices.map((e) => e.uriEncode(allowEmpty: false, textEncoding: utf8, )).toList().toLabel(explode: false, allowEmpty: false, alreadyEncoded: true, )''',
       );
     });
@@ -611,8 +735,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -622,7 +748,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('flags', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'flags',
+            parameter,
+            explode: false,
+          ),
+        ),
         '''flags.map((e) => e.uriEncode(allowEmpty: false, textEncoding: utf8, )).toList().toLabel(explode: false, allowEmpty: false, alreadyEncoded: true, )''',
       );
     });
@@ -644,8 +776,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -655,7 +789,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('timestamps', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'timestamps',
+            parameter,
+            explode: false,
+          ),
+        ),
         '''timestamps.map((e) => e.uriEncode(allowEmpty: false, textEncoding: utf8, )).toList().toLabel(explode: false, allowEmpty: false, alreadyEncoded: true, )''',
       );
     });
@@ -693,8 +833,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -704,7 +846,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('values', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'values',
+            parameter,
+            explode: false,
+          ),
+        ),
         '''values.map((e) => encodeAnyToUri(e, allowEmpty: false, textEncoding: utf8, )).toList().toLabel(explode: false, allowEmpty: false, alreadyEncoded: true, )''',
       );
     });
@@ -742,8 +890,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -753,7 +903,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('values', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'values',
+            parameter,
+            explode: false,
+          ),
+        ),
         '''values.map((e) => encodeAnyToUri(e, allowEmpty: false, textEncoding: utf8, )).toList().toLabel(explode: false, allowEmpty: false, alreadyEncoded: true, )''',
       );
     });
@@ -775,8 +931,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -786,7 +944,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('amounts', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'amounts',
+            parameter,
+            explode: false,
+          ),
+        ),
         '''amounts.map((e) => e.uriEncode(allowEmpty: false, textEncoding: utf8, )).toList().toLabel(explode: false, allowEmpty: false, alreadyEncoded: true, )''',
       );
     });
@@ -808,8 +972,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -819,7 +985,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('anyValues', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'anyValues',
+            parameter,
+            explode: false,
+          ),
+        ),
         '''anyValues.map((e) => encodeAnyToUri(e, allowEmpty: false, textEncoding: utf8, )).toList().toLabel(explode: false, allowEmpty: false, alreadyEncoded: true, )''',
       );
     });
@@ -842,8 +1014,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -852,7 +1026,11 @@ void main() {
         defaultValue: null,
         nameOverride: null,
       );
-      final built = buildToLabelPathParameterExpression('tags', parameter);
+      final built = buildToLabelPathParameterExpression(
+        'tags',
+        parameter,
+        explode: false,
+      );
       expect(
         collapseWhitespace(methodBody(built)),
         collapseWhitespace(
@@ -883,8 +1061,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -894,7 +1074,11 @@ void main() {
         nameOverride: null,
       );
       final result = methodBody(
-        buildToLabelPathParameterExpression('counts', parameter),
+        buildToLabelPathParameterExpression(
+          'counts',
+          parameter,
+          explode: false,
+        ),
       );
       expect(
         collapseWhitespace(result),
@@ -940,8 +1124,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -952,7 +1138,13 @@ void main() {
       );
       expect(
         collapseWhitespace(
-          emit(buildToLabelPathParameterExpression('data', parameter)),
+          emit(
+            buildToLabelPathParameterExpression(
+              'data',
+              parameter,
+              explode: false,
+            ),
+          ),
         ),
         collapseWhitespace(
           [
@@ -971,8 +1163,10 @@ void main() {
         rawName: 'fileData',
         description: 'Base64 file parameter',
         model: Base64Model(context: context),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -982,7 +1176,11 @@ void main() {
         nameOverride: null,
       );
       final result = emit(
-        buildToLabelPathParameterExpression('fileData', parameter),
+        buildToLabelPathParameterExpression(
+          'fileData',
+          parameter,
+          explode: false,
+        ),
       );
       expect(
         collapseWhitespace(result),
@@ -1039,8 +1237,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -1051,7 +1251,13 @@ void main() {
       );
       expect(
         collapseWhitespace(
-          emit(buildToLabelPathParameterExpression('itemList', parameter)),
+          emit(
+            buildToLabelPathParameterExpression(
+              'itemList',
+              parameter,
+              explode: false,
+            ),
+          ),
         ),
         collapseWhitespace(
           [
@@ -1090,8 +1296,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -1101,7 +1309,7 @@ void main() {
         nameOverride: null,
       );
       final result = methodBody(
-        buildToLabelPathParameterExpression('items', parameter),
+        buildToLabelPathParameterExpression('items', parameter, explode: false),
       );
       expect(
         collapseWhitespace(result),
@@ -1169,8 +1377,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: PathParameterEncoding.label,
-          explode: false,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.label,
+            explode: false,
+          ),
           allowEmptyValue: false,
           isRequired: true,
           isDeprecated: false,
@@ -1181,7 +1391,13 @@ void main() {
         );
         expect(
           collapseWhitespace(
-            emit(buildToLabelPathParameterExpression('items', parameter)),
+            emit(
+              buildToLabelPathParameterExpression(
+                'items',
+                parameter,
+                explode: false,
+              ),
+            ),
           ),
           collapseWhitespace(
             [
@@ -1210,8 +1426,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -1221,7 +1439,7 @@ void main() {
         nameOverride: null,
       );
       final result = emit(
-        buildToLabelPathParameterExpression('files', parameter),
+        buildToLabelPathParameterExpression('files', parameter, explode: false),
       );
       expect(
         collapseWhitespace(result),
@@ -1251,8 +1469,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -1262,7 +1482,7 @@ void main() {
         nameOverride: null,
       );
       final result = emit(
-        buildToLabelPathParameterExpression('files', parameter),
+        buildToLabelPathParameterExpression('files', parameter, explode: false),
       );
       expect(
         collapseWhitespace(result),
@@ -1297,8 +1517,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -1308,7 +1530,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('loaDocumentId', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'loaDocumentId',
+            parameter,
+            explode: false,
+          ),
+        ),
         'loaDocumentId!.toLabel(explode: false, allowEmpty: false, )',
       );
     });
@@ -1319,8 +1547,10 @@ void main() {
         rawName: 'userId',
         description: 'User ID',
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -1330,7 +1560,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('userId', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'userId',
+            parameter,
+            explode: false,
+          ),
+        ),
         'userId.toLabel(explode: false, allowEmpty: false, )',
       );
     });
@@ -1352,8 +1588,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.label,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -1363,7 +1601,13 @@ void main() {
         nameOverride: null,
       );
       expect(
-        emit(buildToLabelPathParameterExpression('tags', parameter)),
+        emit(
+          buildToLabelPathParameterExpression(
+            'tags',
+            parameter,
+            explode: false,
+          ),
+        ),
         'tags!.toLabel(explode: false, allowEmpty: false, )',
       );
     });

@@ -41,6 +41,7 @@ Tonik is a Dart code generator for OpenAPI 3 specifications. This document provi
   - [Parameters](#parameters)
     - [Locations](#locations)
     - [Encoding Styles](#encoding-styles)
+    - [Content-Based Parameters and Headers](#content-based-parameters-and-headers)
   - [Request Bodies](#request-bodies)
     - [Content Types](#content-types)
   - [Responses](#responses)
@@ -305,7 +306,7 @@ Examples render on every class, enum, typedef, composite, and property, and on a
 | `in: path` | ✅ |
 | `in: query` | ✅ |
 | `in: header` | ✅ |
-| `in: cookie` | ✅ (`form` style only) |
+| `in: cookie` | ✅ (`form` style or `content`) |
 
 ### Encoding Styles
 
@@ -326,7 +327,24 @@ Examples render on every class, enum, typedef, composite, and property, and on a
 | `pipeDelimited` | `?color=blue%7Cblack` |
 | `deepObject` | `?filter%5Bcolor%5D=red` |
 
-**Note:** `allowReserved: true` is supported for query parameters and form-body properties, subject to delimiter escaping. Parameter and header serialization via `content` and the `querystring` parameter location are unsupported. See [URI Encoding](uri_encoding.md).
+**Note:** `allowReserved: true` is supported for query parameters and form-body properties, subject to delimiter escaping. The `querystring` parameter location is unsupported. See [URI Encoding](uri_encoding.md).
+
+### Content-Based Parameters and Headers
+
+A parameter or header may declare `content` instead of `schema`. Tonik serializes the value like a request body of that media type, then escapes it for its location. JSON and text media types are supported. `style`, `explode` and `allowReserved` don't apply.
+
+| Location | Wire form | Example |
+|----------|-----------|---------|
+| `in: query` | Percent-encoded as one value | `Coordinates(lat: 10, long: 60)` → `?coordinates=%7B%22lat%22%3A10%2C%22long%22%3A60%7D` |
+| `in: path` | Percent-encoded as one path segment | `Coordinates(lat: 10, long: 60)` → `/v1/path/json-object/%7B%22lat%22%3A10%2C%22long%22%3A60%7D` |
+| `in: header` | Literal; JSON escapes non-ASCII as `\uXXXX` | `Person(name: 'Zoë')` → `X-Person: {"name":"Zo\u00eb"}` |
+| `in: cookie` | Percent-encoded, like query | `Filter(a: 'b,c; d')` → `Cookie: prefs=%7B%22a%22%3A%22b%2Cc%3B%20d%22%7D` |
+| Response header | Decoded like a body; never percent-decoded | `X-Filter: {"a":"x,y%41"}` → `Filter(a: 'x,y%41')` |
+
+- A required parameter with a nullable JSON schema sends `null` when passed `null`. Optional parameters passed `null` are omitted.
+- `application/octet-stream`, `application/x-www-form-urlencoded` and `multipart/form-data` are not supported yet. The parameter becomes a `String` that you serialize yourself.
+
+See [URI Encoding](uri_encoding.md#content-parameters) for the percent-encoding details.
 
 ---
 
