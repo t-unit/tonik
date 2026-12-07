@@ -10,8 +10,8 @@ import 'package:tonik_generate/src/transport/operation_request_plan.dart';
 /// Builds backend-neutral request meaning from a normalized operation.
 class const OperationRequestPlanner({
   required final TransportBackend backend,
-  final NameManager? nameManager,
-  final String? package,
+  required final NameManager nameManager,
+  required final String package,
   final bool useImmutableCollections = false,
 }) {
   OperationRequestPlan plan(

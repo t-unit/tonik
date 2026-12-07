@@ -2,6 +2,8 @@ import 'package:code_builder/code_builder.dart';
 import 'package:dart_style/dart_style.dart';
 import 'package:test/test.dart';
 import 'package:tonik_core/tonik_core.dart';
+import 'package:tonik_generate/src/naming/name_generator.dart';
+import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/transport/dio/dio_multipart_generator.dart';
 import 'package:tonik_generate/src/transport/http/http_multipart_generator.dart';
 import 'package:tonik_generate/src/transport/multipart_body_planner.dart';
@@ -21,8 +23,11 @@ void main() {
     MultipartRequestContent content, {
     TransportBackend backend = TransportBackend.http,
   }) {
-    final plan = MultipartBodyPlanner(backend: backend)
-        .plan(content, bodyAccessor: 'body', isRequired: true);
+    final plan = MultipartBodyPlanner(
+      backend: backend,
+      nameManager: _nameManager(),
+      package: 'api',
+    ).plan(content, bodyAccessor: 'body', isRequired: true);
     final method = Method(
       (builder) => builder
         ..name = 'test'
@@ -124,8 +129,11 @@ Object? test() {
           ),
         ]);
 
-        final plan = const MultipartBodyPlanner(backend: TransportBackend.dio)
-            .plan(content, bodyAccessor: 'body', isRequired: true);
+        final plan = MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true);
         final parts = plan.emissions.whereType<MultipartAppend>().toList();
 
         expect(parts, hasLength(1));
@@ -407,8 +415,11 @@ Object? test() {
         MultipartRequestContent content, {
         TransportBackend backend = TransportBackend.http,
       }) {
-        final plan = MultipartBodyPlanner(backend: backend)
-            .plan(content, bodyAccessor: 'body', isRequired: true);
+        final plan = MultipartBodyPlanner(
+          backend: backend,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true);
         final method = Method(
           (builder) => builder
             ..name = 'test'
@@ -1646,8 +1657,11 @@ Object? test() {
           encoding: _encoding(style: EncodingStyle.form, explode: true),
         ),
       ]);
-      final plan = const MultipartBodyPlanner(backend: TransportBackend.dio)
-          .plan(content, bodyAccessor: 'body', isRequired: true);
+      final plan = MultipartBodyPlanner(
+        backend: TransportBackend.dio,
+        nameManager: _nameManager(),
+        package: 'api',
+      ).plan(content, bodyAccessor: 'body', isRequired: true);
       final method = Method(
         (builder) => builder
           ..name = 'test'
@@ -1860,8 +1874,11 @@ Object? test() {
         isWriteOnly: false,
       );
 
-      final properties = normalizeMultipartProperties(_content(root))
-          .properties;
+      final properties = normalizeMultipartProperties(
+        _content(root),
+        nameManager: _nameManager(),
+        package: 'api',
+      ).properties;
       expect(properties.map((property) => property.part.wireName), [
         'files',
         'metadata',
@@ -1893,7 +1910,11 @@ Object? test() {
         isReadOnly: false,
         isWriteOnly: false,
       );
-      final result = normalizeMultipartProperties(_content(model));
+      final result = normalizeMultipartProperties(
+        _content(model),
+        nameManager: _nameManager(),
+        package: 'api',
+      );
       expect(result.runtimeEncodingError, isNull);
       expect(result.properties, isEmpty);
       expect(result.dynamicSource!.accessPath, isEmpty);
@@ -1915,7 +1936,11 @@ Object? test() {
           origin: AdditionalPropertiesOrigin.explicit,
         ),
       );
-      final result = normalizeMultipartProperties(_content(model));
+      final result = normalizeMultipartProperties(
+        _content(model),
+        nameManager: _nameManager(),
+        package: 'api',
+      );
       expect(result.runtimeEncodingError, isNull);
       expect(result.properties.single.part.wireName, 'metadata');
       expect(
@@ -1969,9 +1994,11 @@ Object? test() {
       final nullableClass = _classWithProperties(context, 'Upload', [
         _property(context, 'value', StringModel(context: context)),
       ], isNullable: true);
-      final property = normalizeMultipartProperties(_content(nullableClass))
-          .properties
-          .single;
+      final property = normalizeMultipartProperties(
+        _content(nullableClass),
+        nameManager: _nameManager(),
+        package: 'api',
+      ).properties.single;
       expect(property.part.isNullable, isTrue);
       const expected = r'''
 Object? test() {
@@ -2044,9 +2071,11 @@ Object? test() {
           ),
         ]);
 
-        final property = normalizeMultipartProperties(_content(model))
-            .properties
-            .single;
+        final property = normalizeMultipartProperties(
+          _content(model),
+          nameManager: _nameManager(),
+          package: 'api',
+        ).properties.single;
         expect(property.part.isRequired, isTrue);
         expect(property.part.isNullable, isTrue);
         final code = emit(_content(model));
@@ -2071,6 +2100,8 @@ Object? test() {
       ]);
       final properties = normalizeMultipartProperties(
         _content(_allOf(context, 'Combined', [readOnly, writable])),
+        nameManager: _nameManager(),
+        package: 'api',
       ).properties;
       expect(properties.map((property) => property.part.wireName), ['client']);
     });
@@ -2081,7 +2112,11 @@ Object? test() {
       ]);
       final content = _content(_allOf(context, 'Upload', [member, member]));
 
-      final part = normalizeMultipartProperties(content).properties.single;
+      final part = normalizeMultipartProperties(
+        content,
+        nameManager: _nameManager(),
+        package: 'api',
+      ).properties.single;
 
       expect(part.accessPaths, hasLength(2));
       expect(part.accessPaths.first.map((segment) => segment.name), [
@@ -2391,8 +2426,10 @@ Object? test() {
           'metadata': _encoding(style: EncodingStyle.form, explode: true),
         },
       );
-      final stylePlan = const MultipartBodyPlanner(
+      final stylePlan = MultipartBodyPlanner(
         backend: TransportBackend.http,
+        nameManager: _nameManager(),
+        package: 'api',
       ).plan(styleContent, bodyAccessor: 'body', isRequired: true);
       expect(stylePlan.mergeHelpers, {MultipartMergeHelper.propertyValues});
       final styleCode = emit(styleContent);
@@ -2455,8 +2492,10 @@ Object? test() {
         ]),
       ]);
       final mutableContent = _content(root);
-      final mutablePlan = const MultipartBodyPlanner(
+      final mutablePlan = MultipartBodyPlanner(
         backend: TransportBackend.http,
+        nameManager: _nameManager(),
+        package: 'api',
       ).plan(mutableContent, bodyAccessor: 'body', isRequired: true);
       expect(mutablePlan.mergeHelpers, {
         MultipartMergeHelper.lists,
@@ -2485,9 +2524,11 @@ Object? test() {
       expect(nonExploded, contains("propertyName: r'items')!"));
       expect(nonExploded, contains(r"_$itemsMultipartValue.join(',')"));
 
-      const immutablePlanner = MultipartBodyPlanner(
+      final immutablePlanner = MultipartBodyPlanner(
         backend: TransportBackend.http,
         useImmutableCollections: true,
+        nameManager: _nameManager(),
+        package: 'api',
       );
       final immutablePlan = immutablePlanner.plan(
         _content(root),
@@ -2675,4 +2716,9 @@ PartEncoding _encoding({
   style: style,
   explode: explode,
   allowReserved: allowReserved,
+);
+
+NameManager _nameManager() => NameManager(
+  generator: NameGenerator(),
+  stableModelSorter: StableModelSorter(),
 );

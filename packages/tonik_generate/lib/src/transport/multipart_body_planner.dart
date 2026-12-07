@@ -1,6 +1,5 @@
 import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
-import 'package:tonik_generate/src/naming/name_generator.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/transport/multipart_header_plan.dart';
 import 'package:tonik_generate/src/transport/operation_request_plan.dart';
@@ -17,8 +16,8 @@ import 'package:tonik_generate/src/util/type_reference_generator.dart';
 /// Resolves serialization before native multipart containers are constructed.
 class const MultipartBodyPlanner({
   required final TransportBackend backend,
-  final NameManager? nameManager,
-  final String? package,
+  required final NameManager nameManager,
+  required final String package,
   final bool useImmutableCollections = false,
 }) {
   bool get _dio => backend == TransportBackend.dio;
@@ -152,12 +151,8 @@ class const MultipartBodyPlanner({
         final mergedType = model is PrimitiveModel
             ? typeReference(
                 model,
-                nameManager ??
-                    NameManager(
-                      generator: NameGenerator(),
-                      stableModelSorter: StableModelSorter(),
-                    ),
-                package ?? '',
+                nameManager,
+                package,
                 isNullableOverride: nullable,
               )
             : null;
@@ -623,12 +618,7 @@ class const MultipartBodyPlanner({
     final encoded = buildToJsonModelExpression(
       part.value,
       model,
-      nameManager:
-          nameManager ??
-          NameManager(
-            generator: NameGenerator(),
-            stableModelSorter: StableModelSorter(),
-          ),
+      nameManager: nameManager,
       package: package,
       useImmutableCollections: immutable,
     );
@@ -856,12 +846,6 @@ class const MultipartBodyPlanner({
             .statement,
       ),
     );
-    final names =
-        nameManager ??
-        NameManager(
-          generator: NameGenerator(),
-          stableModelSorter: StableModelSorter(),
-        );
     for (final entry in headers ?? <MapEntry<String, ResponseHeader>>[]) {
       final header = entry.value.resolve();
       final parameter = parameters.firstWhere(
@@ -894,9 +878,9 @@ class const MultipartBodyPlanner({
           parameterValue,
           header.model,
           content,
-          nameManager: names,
-          package: package ?? '',
-          helperContext: InlineHelperContext(nameManager: names),
+          nameManager: nameManager,
+          package: package,
+          helperContext: InlineHelperContext(nameManager: nameManager),
           contextClass: null,
           contextProperty: entry.key,
           receiverIsPromotedNonNull: promoteNonNull || guardNull,
