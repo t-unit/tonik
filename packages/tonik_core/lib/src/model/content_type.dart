@@ -1,5 +1,3 @@
-import 'package:tonik_core/src/model/text_encoding.dart';
-
 sealed class const ContentTypeMapping();
 
 enum ContentType() implements ContentTypeMapping {
@@ -16,9 +14,3 @@ enum StreamingContentType() implements ContentTypeMapping {
   jsonSequence,
   sse,
 }
-
-/// Only json or text; generators treat every non-json value as text.
-typedef ContentSerialization = ({
-  ContentType contentType,
-  TextEncoding textEncoding,
-});

@@ -118,13 +118,18 @@ void main() {
     );
 
     expect(header.rawName, 'X-Color-Label');
-    expect(header.encoding, HeaderParameterEncoding.simple);
+    expect(
+      header.serialization,
+      const RequestHeaderStyle(
+        encoding: HeaderParameterEncoding.simple,
+        explode: false,
+      ),
+    );
     expect(header.model, isA<StringModel>());
     expect(header.description, 'Label style header');
     expect(header.isRequired, isFalse); // default value
     expect(header.isDeprecated, isFalse); // default value
     expect(header.allowEmptyValue, isFalse); // default value
-    expect(header.explode, isFalse);
   });
 
   test('imports simple style header', () {
@@ -133,9 +138,14 @@ void main() {
     );
 
     expect(header.rawName, 'X-Color-Simple');
-    expect(header.encoding, HeaderParameterEncoding.simple);
+    expect(
+      header.serialization,
+      const RequestHeaderStyle(
+        encoding: HeaderParameterEncoding.simple,
+        explode: false,
+      ),
+    );
     expect(header.model, isA<StringModel>());
-    expect(header.explode, isFalse);
   });
 
   test('imports form style header', () {
@@ -144,9 +154,14 @@ void main() {
     );
 
     expect(header.rawName, 'X-Color-Form');
-    expect(header.encoding, HeaderParameterEncoding.simple);
+    expect(
+      header.serialization,
+      const RequestHeaderStyle(
+        encoding: HeaderParameterEncoding.simple,
+        explode: false,
+      ),
+    );
     expect(header.model, isA<StringModel>());
-    expect(header.explode, isFalse);
   });
 
   test('imports spaceDelimited style header', () {
@@ -155,10 +170,15 @@ void main() {
     );
 
     expect(header.rawName, 'X-Color-Space');
-    expect(header.encoding, HeaderParameterEncoding.simple);
+    expect(
+      header.serialization,
+      const RequestHeaderStyle(
+        encoding: HeaderParameterEncoding.simple,
+        explode: false,
+      ),
+    );
     expect(header.model, isA<ListModel>());
     expect((header.model as ListModel).content, isA<StringModel>());
-    expect(header.explode, isFalse);
   });
 
   test('imports pipeDelimited style header', () {
@@ -167,10 +187,15 @@ void main() {
     );
 
     expect(header.rawName, 'X-Color-Pipe');
-    expect(header.encoding, HeaderParameterEncoding.simple);
+    expect(
+      header.serialization,
+      const RequestHeaderStyle(
+        encoding: HeaderParameterEncoding.simple,
+        explode: false,
+      ),
+    );
     expect(header.model, isA<ListModel>());
     expect((header.model as ListModel).content, isA<StringModel>());
-    expect(header.explode, isFalse);
   });
 
   test('imports deepObject style header', () {
@@ -179,9 +204,14 @@ void main() {
     );
 
     expect(header.rawName, 'X-Color-Deep');
-    expect(header.encoding, HeaderParameterEncoding.simple);
+    expect(
+      header.serialization,
+      const RequestHeaderStyle(
+        encoding: HeaderParameterEncoding.simple,
+        explode: true,
+      ),
+    );
     expect(header.model, isA<ClassModel>());
-    expect(header.explode, isTrue);
 
     final model = header.model as ClassModel;
     expect(model.properties, hasLength(3));
@@ -194,7 +224,13 @@ void main() {
     );
 
     expect(header.rawName, 'X-Color-Schema');
-    expect(header.encoding, HeaderParameterEncoding.simple);
+    expect(
+      header.serialization,
+      const RequestHeaderStyle(
+        encoding: HeaderParameterEncoding.simple,
+        explode: false,
+      ),
+    );
     expect(header.model, isA<ClassModel>());
 
     final model = header.model as ClassModel;
@@ -209,7 +245,13 @@ void main() {
 
     final target = header.header as RequestHeaderObject;
     expect(target.name, 'colorMatrix');
-    expect(target.encoding, HeaderParameterEncoding.simple);
+    expect(
+      target.serialization,
+      const RequestHeaderStyle(
+        encoding: HeaderParameterEncoding.simple,
+        explode: false,
+      ),
+    );
     expect(target.model, isA<NumberModel>());
   });
 

@@ -190,9 +190,15 @@ class const RequestHeadersGenerator({
         );
     String? acceptParamName;
     var acceptIsRequired = false;
+    var acceptExplode = false;
     if (acceptHeader != null) {
       acceptParamName = acceptHeader.normalizedName;
       acceptIsRequired = acceptHeader.parameter.isRequired;
+      // Accept is always sent as a simple header, so content is ignored.
+      acceptExplode = switch (acceptHeader.parameter.serialization) {
+        RequestHeaderStyle(:final explode) => explode,
+        ContentSerialization() => false,
+      };
     }
 
     // Collect all unique response content types
@@ -225,7 +231,7 @@ class const RequestHeadersGenerator({
               buildToSimpleHeaderParameterExpression(
                 acceptParamName!,
                 acceptHeader.parameter,
-                explode: acceptHeader.parameter.explode,
+                explode: acceptExplode,
                 allowEmpty: acceptHeader.parameter.allowEmptyValue,
               ).expression,
             )
@@ -241,7 +247,7 @@ class const RequestHeadersGenerator({
                 buildToSimpleHeaderParameterExpression(
                   acceptParamName!,
                   acceptHeader!.parameter,
-                  explode: acceptHeader.parameter.explode,
+                  explode: acceptExplode,
                   allowEmpty: acceptHeader.parameter.allowEmptyValue,
                   isNullChecked: true,
                 ).expression,
@@ -282,15 +288,17 @@ class const RequestHeadersGenerator({
       }
       final paramName = headerParam.normalizedName;
       final resolvedParam = headerParam.parameter;
-      final content = resolvedParam.content;
+      final model = resolvedParam.model;
 
       // For simple encoding, reject headers that are lists with
       // complex elements
-      if (content == null &&
-          resolvedParam.encoding == HeaderParameterEncoding.simple &&
-          resolvedParam.model is ListModel &&
-          (resolvedParam.model as ListModel).content.encodingShape !=
-              EncodingShape.simple) {
+      final rejectsComplexList = switch (resolvedParam.serialization) {
+        RequestHeaderStyle(encoding: HeaderParameterEncoding.simple) =>
+          model is ListModel &&
+              model.content.encodingShape != EncodingShape.simple,
+        ContentSerialization() => false,
+      };
+      if (rejectsComplexList) {
         if (resolvedParam.isRequired &&
             !isNullableParameterType(resolvedParam.model)) {
           // Required: immediately throw at runtime
@@ -321,11 +329,16 @@ class const RequestHeadersGenerator({
 
       parameters.add(_generateHeaderParameter(paramName, resolvedParam));
 
-      if (contentParameterGuardsNull(
-        isRequired: resolvedParam.isRequired,
-        model: resolvedParam.model,
-        content: content,
-      )) {
+      final guardNull = switch (resolvedParam.serialization) {
+        final ContentSerialization content => contentParameterGuardsNull(
+          isRequired: resolvedParam.isRequired,
+          model: model,
+          content: content,
+        ),
+        RequestHeaderStyle() =>
+          !resolvedParam.isRequired || isNullableParameterType(model),
+      };
+      if (guardNull) {
         final headerAssignment = _generateHeaderAssignment(
           paramName,
           resolvedParam,
@@ -395,11 +408,16 @@ class const RequestHeadersGenerator({
     );
 
     for (final cookie in requiredCookies) {
-      final guardNull = contentParameterGuardsNull(
-        isRequired: true,
-        model: cookie.parameter.model,
-        content: cookie.parameter.content,
-      );
+      final guardNull = switch (cookie.parameter.serialization) {
+        final ContentSerialization content => contentParameterGuardsNull(
+          isRequired: true,
+          model: cookie.parameter.model,
+          content: content,
+        ),
+        CookieParameterStyle() => isNullableParameterType(
+          cookie.parameter.model,
+        ),
+      };
       if (guardNull) {
         bodyStatements.add(Code('if (${cookie.normalizedName} != null) {'));
       }
@@ -449,29 +467,32 @@ class const RequestHeadersGenerator({
     final model = cookie.parameter.model;
     final rawName = cookie.parameter.rawName;
     final paramName = cookie.normalizedName;
-    final explode = cookie.parameter.explode;
 
-    if (cookie.parameter.content case final content?) {
-      final value = buildContentUriValueExpression(
-        refer(paramName),
-        model,
-        content,
-        allowEmpty: true,
-        nameManager: nameManager,
-        package: package,
-        helperContext: contentScope.helperContext,
-        contextClass: contentScope.operationId,
-        contextProperty: rawName,
-        receiverIsPromotedNonNull: isNullChecked,
-        useImmutableCollections: useImmutableCollections,
-      );
-      contentScope.inlineHelpers.addAll(value.inlineFunctions);
-      bodyStatements.add(
-        refer(r'_$cookieParts').property('add').call([
-          specLiteralString('$rawName=').operatorAdd(value.unsafeRawBody),
-        ]).statement,
-      );
-      return;
+    final bool explode;
+    switch (cookie.parameter.serialization) {
+      case CookieParameterStyle(explode: final styleExplode):
+        explode = styleExplode;
+      case final ContentSerialization content:
+        final value = buildContentUriValueExpression(
+          refer(paramName),
+          model,
+          content,
+          allowEmpty: true,
+          nameManager: nameManager,
+          package: package,
+          helperContext: contentScope.helperContext,
+          contextClass: contentScope.operationId,
+          contextProperty: rawName,
+          receiverIsPromotedNonNull: isNullChecked,
+          useImmutableCollections: useImmutableCollections,
+        );
+        contentScope.inlineHelpers.addAll(value.inlineFunctions);
+        bodyStatements.add(
+          refer(r'_$cookieParts').property('add').call([
+            specLiteralString('$rawName=').operatorAdd(value.unsafeRawBody),
+          ]).statement,
+        );
+        return;
     }
 
     final resolved = model.resolved;
@@ -593,29 +614,30 @@ class const RequestHeadersGenerator({
     bool isNullChecked = false,
   }) {
     final Expression valueExpression;
-    if (resolvedParam.content case final content?) {
-      final value = buildContentHeaderValueExpression(
-        refer(paramName),
-        resolvedParam.model,
-        content,
-        nameManager: nameManager,
-        package: package,
-        helperContext: contentScope.helperContext,
-        contextClass: contentScope.operationId,
-        contextProperty: resolvedParam.rawName,
-        receiverIsPromotedNonNull: isNullChecked,
-        useImmutableCollections: useImmutableCollections,
-      );
-      contentScope.inlineHelpers.addAll(value.inlineFunctions);
-      valueExpression = value.unsafeRawBody;
-    } else {
-      valueExpression = buildToSimpleHeaderParameterExpression(
-        paramName,
-        resolvedParam,
-        explode: resolvedParam.explode,
-        allowEmpty: resolvedParam.allowEmptyValue,
-        isNullChecked: isNullChecked,
-      ).expression;
+    switch (resolvedParam.serialization) {
+      case final ContentSerialization content:
+        final value = buildContentHeaderValueExpression(
+          refer(paramName),
+          resolvedParam.model,
+          content,
+          nameManager: nameManager,
+          package: package,
+          helperContext: contentScope.helperContext,
+          contextClass: contentScope.operationId,
+          contextProperty: resolvedParam.rawName,
+          receiverIsPromotedNonNull: isNullChecked,
+          useImmutableCollections: useImmutableCollections,
+        );
+        contentScope.inlineHelpers.addAll(value.inlineFunctions);
+        valueExpression = value.unsafeRawBody;
+      case RequestHeaderStyle(:final explode):
+        valueExpression = buildToSimpleHeaderParameterExpression(
+          paramName,
+          resolvedParam,
+          explode: explode,
+          allowEmpty: resolvedParam.allowEmptyValue,
+          isNullChecked: isNullChecked,
+        ).expression;
     }
 
     return refer(r'_$headers')

@@ -264,14 +264,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -343,14 +344,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       // Required date header that allows empty values
@@ -361,14 +363,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: DateTimeModel(context: context),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       // Optional boolean header
@@ -379,14 +382,15 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: BooleanModel(context: context),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       // Optional list header
@@ -397,7 +401,10 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: true,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: true,
+        ),
         model: ListModel(
           content: StringModel(context: context),
           context: context,
@@ -409,12 +416,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -524,7 +529,10 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: ClassModel(
           name: 'NullableObj',
           properties: const [],
@@ -538,12 +546,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -610,14 +616,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: true,
-        explode: true,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: true,
+        ),
         model: StringModel(context: context),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -709,14 +716,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: true,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: true,
+        ),
         model: listModel,
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -821,14 +829,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: true,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: true,
+        ),
         model: outerListModel,
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -1275,14 +1284,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       final operation = Operation(
         operationId: 'explicitAccept',
@@ -1356,14 +1366,15 @@ void main() {
           isRequired: false,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
+          serialization: const RequestHeaderStyle(
+            encoding: HeaderParameterEncoding.simple,
+            explode: false,
+          ),
           model: StringModel(context: context),
-          encoding: HeaderParameterEncoding.simple,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
         final operation = Operation(
           operationId: 'optionalAccept',
@@ -1448,14 +1459,15 @@ void main() {
         description: 'Session identifier',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -1511,14 +1523,15 @@ void main() {
         description: 'Tracking identifier',
         isRequired: false,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -1576,14 +1589,15 @@ void main() {
         description: 'Session',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final cookie2 = CookieParameterObject(
@@ -1592,14 +1606,15 @@ void main() {
         description: 'User',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -1669,14 +1684,15 @@ void main() {
         description: 'Page number',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: IntegerModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -1732,7 +1748,10 @@ void main() {
         description: 'Labels map',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: MapModel(
           valueModel: StringModel(context: context),
           context: context,
@@ -1744,12 +1763,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -1819,7 +1836,10 @@ void main() {
         description: 'Preferences map',
         isRequired: true,
         isDeprecated: false,
-        explode: true,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: true,
+        ),
         model: MapModel(
           valueModel: IntegerModel(context: context),
           context: context,
@@ -1831,12 +1851,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -1908,7 +1926,10 @@ void main() {
         description: 'Settings map',
         isRequired: false,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: MapModel(
           valueModel: IntegerModel(context: context),
           context: context,
@@ -1920,12 +1941,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2000,7 +2019,10 @@ void main() {
         description: 'Data map',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: MapModel(
           valueModel: ClassModel(
             name: 'Nested',
@@ -2024,12 +2046,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2089,14 +2109,15 @@ void main() {
         description: 'Never data',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: NeverModel(context: context, isNullable: false),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2154,7 +2175,10 @@ void main() {
         description: 'List of objects',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: ListModel(
           content: ClassModel(
             name: 'Item',
@@ -2178,12 +2202,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2241,14 +2263,15 @@ void main() {
         description: 'Any data',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: AnyModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2315,7 +2338,10 @@ void main() {
         description: 'List of any items',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: ListModel(
           content: AnyModel(context: context),
           context: context,
@@ -2327,12 +2353,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2408,14 +2432,15 @@ void main() {
         description: 'Optional any data',
         isRequired: false,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: AnyModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2482,14 +2507,15 @@ void main() {
         description: 'Base64 token',
         isRequired: true,
         isDeprecated: false,
-        explode: true,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: true,
+        ),
         model: Base64Model(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2558,14 +2584,15 @@ void main() {
           description: 'Binary token',
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: BinaryModel(context: context),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -2634,7 +2661,10 @@ void main() {
           description: 'List of Base64 tokens',
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: ListModel(
             content: Base64Model(context: context),
             context: context,
@@ -2646,12 +2676,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -2723,7 +2751,10 @@ void main() {
         description: 'List of binary files',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: ListModel(
           content: BinaryModel(context: context),
           context: context,
@@ -2735,12 +2766,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2806,14 +2835,15 @@ void main() {
         description: 'Optional Base64 token',
         isRequired: false,
         isDeprecated: false,
-        explode: true,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: true,
+        ),
         model: Base64Model(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2884,14 +2914,15 @@ void main() {
           description: 'Optional Binary token',
           isRequired: false,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: BinaryModel(context: context),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -2962,7 +2993,10 @@ void main() {
           description: 'Optional list of Base64 tokens',
           isRequired: false,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: ListModel(
             content: Base64Model(context: context),
             context: context,
@@ -2974,12 +3008,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -3053,7 +3085,10 @@ void main() {
         description: 'Optional list of binary files',
         isRequired: false,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: ListModel(
           content: BinaryModel(context: context),
           context: context,
@@ -3065,12 +3100,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -3139,14 +3172,15 @@ void main() {
         description: 'Binary cookie',
         isRequired: true,
         isDeprecated: false,
-        explode: true,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: true,
+        ),
         model: BinaryModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final stringCookie = CookieParameterObject(
@@ -3155,14 +3189,15 @@ void main() {
         description: 'Tracker cookie',
         isRequired: true,
         isDeprecated: false,
-        explode: true,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: true,
+        ),
         model: StringModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -3232,7 +3267,10 @@ void main() {
           description: 'Alias to list of strings',
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: AliasModel(
             name: 'TagList',
             model: ListModel(
@@ -3256,12 +3294,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -3331,7 +3367,10 @@ void main() {
             description: 'Alias to list of integers',
             isRequired: true,
             isDeprecated: false,
-            explode: false,
+            serialization: const CookieParameterStyle(
+              encoding: CookieParameterEncoding.form,
+              explode: false,
+            ),
             model: AliasModel(
               name: 'IntList',
               model: ListModel(
@@ -3355,12 +3394,10 @@ void main() {
               isReadOnly: false,
               isWriteOnly: false,
             ),
-            encoding: CookieParameterEncoding.form,
             context: context,
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: null,
           );
 
           final operation = Operation(
@@ -3474,14 +3511,15 @@ void main() {
             description: 'Nested alias chain to list of booleans',
             isRequired: true,
             isDeprecated: false,
-            explode: false,
+            serialization: const CookieParameterStyle(
+              encoding: CookieParameterEncoding.form,
+              explode: false,
+            ),
             model: flagList,
-            encoding: CookieParameterEncoding.form,
             context: context,
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: null,
           );
 
           final operation = Operation(
@@ -3556,7 +3594,10 @@ void main() {
           description: 'Optional alias to list of integers',
           isRequired: false,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: AliasModel(
             name: 'IntList',
             model: ListModel(
@@ -3580,12 +3621,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -3661,7 +3700,10 @@ void main() {
           description: 'Alias to map of integers',
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: AliasModel(
             name: 'PrefsMap',
             model: MapModel(
@@ -3685,12 +3727,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -3762,7 +3802,10 @@ void main() {
           description: 'Alias to AnyModel scalar',
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: AliasModel(
             name: 'AnyData',
             model: AnyModel(context: context),
@@ -3776,12 +3819,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -3849,7 +3890,10 @@ void main() {
           description: 'Alias to list of AnyModel',
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: AliasModel(
             name: 'AnyList',
             model: ListModel(
@@ -3873,12 +3917,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -3957,7 +3999,10 @@ void main() {
             description: 'Alias to list of strings, explode true',
             isRequired: true,
             isDeprecated: false,
-            explode: true,
+            serialization: const CookieParameterStyle(
+              encoding: CookieParameterEncoding.form,
+              explode: true,
+            ),
             model: AliasModel(
               name: 'NameList',
               model: ListModel(
@@ -3981,12 +4026,10 @@ void main() {
               isReadOnly: false,
               isWriteOnly: false,
             ),
-            encoding: CookieParameterEncoding.form,
             context: context,
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: null,
           );
 
           final operation = Operation(
@@ -4059,7 +4102,10 @@ void main() {
             description: 'Alias to map of complex values',
             isRequired: true,
             isDeprecated: false,
-            explode: false,
+            serialization: const CookieParameterStyle(
+              encoding: CookieParameterEncoding.form,
+              explode: false,
+            ),
             model: AliasModel(
               name: 'NestedMap',
               model: MapModel(
@@ -4095,12 +4141,10 @@ void main() {
               isReadOnly: false,
               isWriteOnly: false,
             ),
-            encoding: CookieParameterEncoding.form,
             context: context,
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: null,
           );
 
           final operation = Operation(
@@ -4169,7 +4213,10 @@ void main() {
           description: 'Optional alias to map of integers',
           isRequired: false,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: AliasModel(
             name: 'PrefsMap',
             model: MapModel(
@@ -4193,12 +4240,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -4272,7 +4317,10 @@ void main() {
           description: 'Optional alias to AnyModel scalar',
           isRequired: false,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: AliasModel(
             name: 'AnyData',
             model: AnyModel(context: context),
@@ -4286,12 +4334,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -4361,7 +4407,10 @@ void main() {
             description: 'Alias to Base64',
             isRequired: true,
             isDeprecated: false,
-            explode: true,
+            serialization: const CookieParameterStyle(
+              encoding: CookieParameterEncoding.form,
+              explode: true,
+            ),
             model: AliasModel(
               name: 'BinaryToken',
               model: Base64Model(context: context),
@@ -4375,12 +4424,10 @@ void main() {
               isReadOnly: false,
               isWriteOnly: false,
             ),
-            encoding: CookieParameterEncoding.form,
             context: context,
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: null,
           );
 
           final operation = Operation(
@@ -4450,7 +4497,10 @@ void main() {
             description: 'Alias to Binary',
             isRequired: true,
             isDeprecated: false,
-            explode: false,
+            serialization: const CookieParameterStyle(
+              encoding: CookieParameterEncoding.form,
+              explode: false,
+            ),
             model: AliasModel(
               name: 'BinaryBlob',
               model: BinaryModel(context: context),
@@ -4464,12 +4514,10 @@ void main() {
               isReadOnly: false,
               isWriteOnly: false,
             ),
-            encoding: CookieParameterEncoding.form,
             context: context,
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: null,
           );
 
           final operation = Operation(
@@ -4537,7 +4585,10 @@ void main() {
           description: 'Alias to list of Base64',
           isRequired: true,
           isDeprecated: false,
-          explode: true,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: true,
+          ),
           model: AliasModel(
             name: 'TokenList',
             model: ListModel(
@@ -4561,12 +4612,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -4637,7 +4686,10 @@ void main() {
           description: 'Alias to list of Binary',
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: AliasModel(
             name: 'BlobList',
             model: ListModel(
@@ -4661,12 +4713,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -4733,7 +4783,10 @@ void main() {
           description: 'Optional alias to Base64',
           isRequired: false,
           isDeprecated: false,
-          explode: true,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: true,
+          ),
           model: AliasModel(
             name: 'BinaryToken',
             model: Base64Model(context: context),
@@ -4747,12 +4800,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -4823,7 +4874,10 @@ void main() {
           description: 'Optional alias to Binary',
           isRequired: false,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: AliasModel(
             name: 'BinaryBlob',
             model: BinaryModel(context: context),
@@ -4837,12 +4891,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -4912,7 +4964,10 @@ void main() {
           description: 'Optional alias to list of Base64',
           isRequired: false,
           isDeprecated: false,
-          explode: true,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: true,
+          ),
           model: AliasModel(
             name: 'TokenList',
             model: ListModel(
@@ -4936,12 +4991,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -5015,7 +5068,10 @@ void main() {
           description: 'Optional alias to list of Binary',
           isRequired: false,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: AliasModel(
             name: 'BlobList',
             model: ListModel(
@@ -5039,12 +5095,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -5290,14 +5344,12 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: content,
       model: model,
-      encoding: HeaderParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: content,
     );
 
     test('assigns json content as ASCII-safe JSON and text content raw', () {
@@ -5316,7 +5368,7 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        content: (
+        content: const ContentSerialization(
           contentType: ContentType.json,
           textEncoding: TextEncoding.utf8,
         ),
@@ -5324,7 +5376,7 @@ void main() {
       final note = contentHeader(
         rawName: 'X-Note',
         model: StringModel(context: context),
-        content: (
+        content: const ContentSerialization(
           contentType: ContentType.text,
           textEncoding: TextEncoding.utf8,
         ),

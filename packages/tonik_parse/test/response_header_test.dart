@@ -82,10 +82,28 @@ void main() {
       .whereType<ResponseHeaderAlias>()
       .firstWhereOrNull((h) => h.name == 'referenceReference');
 
-  test('import explode', () {
-    expect(simple?.explode, isFalse);
-    expect(rateLimit?.explode, isFalse);
-    expect(content?.explode, isTrue);
+  test('imports simple style with explode', () {
+    expect(
+      simple?.serialization,
+      const ResponseHeaderStyle(
+        encoding: ResponseHeaderEncoding.simple,
+        explode: false,
+      ),
+    );
+    expect(
+      rateLimit?.serialization,
+      const ResponseHeaderStyle(
+        encoding: ResponseHeaderEncoding.simple,
+        explode: false,
+      ),
+    );
+    expect(
+      content?.serialization,
+      const ResponseHeaderStyle(
+        encoding: ResponseHeaderEncoding.simple,
+        explode: true,
+      ),
+    );
   });
 
   test('optionally imports description', () {
@@ -130,10 +148,13 @@ void main() {
 
   test('imports json content header with its schema model', () {
     expect(withContent?.model, isA<ClassModel>());
-    expect(withContent?.content, (
-      contentType: ContentType.json,
-      textEncoding: TextEncoding.utf8,
-    ));
+    expect(
+      withContent?.serialization,
+      const ContentSerialization(
+        contentType: ContentType.json,
+        textEncoding: TextEncoding.utf8,
+      ),
+    );
   });
 
   test('imports reference', () {

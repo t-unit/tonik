@@ -869,21 +869,28 @@ class const MultipartBodyPlanner({
             parameter.normalizedPropertyName == normalizedName &&
             parameter.rawHeaderName == entry.key,
       );
-      final guardNull = contentParameterGuardsNull(
-        isRequired: header.isRequired,
-        model: header.model,
-        content: header.content,
-      );
-      final sendsJsonNull =
+      final (guardNull, sendsJsonNull) = switch (header.serialization) {
+        final ContentSerialization content => (
+          contentParameterGuardsNull(
+            isRequired: header.isRequired,
+            model: header.model,
+            content: content,
+          ),
           header.isRequired &&
-          header.content?.contentType == ContentType.json &&
-          isNullableParameterType(header.model);
+              content.contentType == ContentType.json &&
+              isNullableParameterType(header.model),
+        ),
+        ResponseHeaderStyle() => (
+          !header.isRequired || isNullableParameterType(header.model),
+          false,
+        ),
+      };
       final promoteNonNull = nullable && !sendsJsonNull;
       final parameterValue = promoteNonNull && !guardNull
           ? refer(parameter.name).nullChecked
           : refer(parameter.name);
-      final serialized = switch (header.content) {
-        final content? => buildContentHeaderValueExpression(
+      final serialized = switch (header.serialization) {
+        final ContentSerialization content => buildContentHeaderValueExpression(
           parameterValue,
           header.model,
           content,
@@ -895,10 +902,10 @@ class const MultipartBodyPlanner({
           receiverIsPromotedNonNull: promoteNonNull || guardNull,
           useImmutableCollections: useImmutableCollections,
         ),
-        null => buildSimpleValueExpression(
+        ResponseHeaderStyle(:final explode) => buildSimpleValueExpression(
           parameterValue,
           header.model,
-          explode: header.explode,
+          explode: explode,
           allowEmpty: true,
           literal: true,
         ),

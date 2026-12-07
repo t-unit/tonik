@@ -10,11 +10,11 @@ import 'package:tonik_generate/src/util/spec_literal_string.dart';
 BuiltExpression buildToDeepObjectQueryParameterCode(
   String parameterName,
   QueryParameterObject parameter, {
+  required bool explode,
   bool allowReserved = false,
 }) {
   final model = parameter.model;
   final rawName = parameter.rawName;
-  final explode = parameter.explode;
   final allowEmpty = parameter.allowEmptyValue;
 
   if (model is AnyModel) {

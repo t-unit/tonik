@@ -13,14 +13,15 @@ void main() {
         description: 'Session identifier',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: model,
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final resolved = param.resolve(name: 'newName');
@@ -30,9 +31,14 @@ void main() {
       expect(resolved.description, 'Session identifier');
       expect(resolved.isRequired, isTrue);
       expect(resolved.isDeprecated, isFalse);
-      expect(resolved.explode, isFalse);
+      expect(
+        resolved.serialization,
+        const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
+      );
       expect(resolved.model, model);
-      expect(resolved.encoding, CookieParameterEncoding.form);
       expect(resolved.context, context);
     });
 
@@ -46,14 +52,15 @@ void main() {
         description: 'Session identifier',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: model,
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final resolved = param.resolve();
@@ -71,14 +78,15 @@ void main() {
         description: 'Session identifier',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: model,
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final alias = CookieParameterAlias(
@@ -106,14 +114,15 @@ void main() {
           description: 'Session identifier',
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: model,
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final alias = CookieParameterAlias(
@@ -139,14 +148,15 @@ void main() {
         description: 'Session identifier',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: model,
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final firstAlias = CookieParameterAlias(
@@ -180,14 +190,15 @@ void main() {
           description: 'Original description',
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: model,
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final alias = CookieParameterAlias(
@@ -225,14 +236,15 @@ void main() {
           description: 'Original description',
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: model,
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final alias = CookieParameterAlias(
@@ -258,14 +270,15 @@ void main() {
           description: 'desc',
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: model,
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final alias1 = CookieParameterAlias(
@@ -298,14 +311,15 @@ void main() {
             description: 'desc',
             isRequired: true,
             isDeprecated: false,
-            explode: false,
+            serialization: const CookieParameterStyle(
+              encoding: CookieParameterEncoding.form,
+              explode: false,
+            ),
             model: model,
-            encoding: CookieParameterEncoding.form,
             context: context,
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: null,
           );
 
           final alias1 = CookieParameterAlias(

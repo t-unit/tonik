@@ -39,15 +39,16 @@ void main() {
         model: model,
         isRequired: true,
         isDeprecated: false,
-        encoding: QueryParameterEncoding.form,
-        explode: explode,
+        serialization: QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: explode,
+          allowReserved: false,
+        ),
         allowEmptyValue: allowEmpty,
-        allowReserved: false,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
     }
 

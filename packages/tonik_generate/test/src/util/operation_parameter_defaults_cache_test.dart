@@ -52,15 +52,16 @@ void main() {
     isRequired: false,
     isDeprecated: false,
     allowEmptyValue: false,
-    allowReserved: false,
-    explode: false,
+    serialization: const QueryParameterStyle(
+      encoding: QueryParameterEncoding.form,
+      explode: false,
+      allowReserved: false,
+    ),
     model: StringModel(context: context),
-    encoding: QueryParameterEncoding.form,
     context: context,
     examples: const [],
     defaultValue: defaultValue,
     nameOverride: null,
-    content: null,
   );
 
   QueryParameterObject queryDateTime({
@@ -73,15 +74,16 @@ void main() {
     isRequired: false,
     isDeprecated: false,
     allowEmptyValue: false,
-    allowReserved: false,
-    explode: false,
+    serialization: const QueryParameterStyle(
+      encoding: QueryParameterEncoding.form,
+      explode: false,
+      allowReserved: false,
+    ),
     model: DateTimeModel(context: context),
-    encoding: QueryParameterEncoding.form,
     context: context,
     examples: const [],
     defaultValue: defaultValue,
     nameOverride: null,
-    content: null,
   );
 
   NormalizedRequestParameters normalizeQuery(

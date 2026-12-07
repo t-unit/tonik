@@ -80,7 +80,10 @@ class ContentSerializationImporter({
 
     return (
       model: model,
-      content: (contentType: contentType, textEncoding: textEncoding.encoding),
+      content: core.ContentSerialization(
+        contentType: contentType,
+        textEncoding: textEncoding.encoding,
+      ),
       defaultValue: schema?.rawDefault,
     );
   }

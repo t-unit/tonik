@@ -14,14 +14,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: model,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final resolved = param.resolve(name: 'newName');
@@ -32,9 +33,14 @@ void main() {
       expect(resolved.isRequired, isTrue);
       expect(resolved.isDeprecated, isFalse);
       expect(resolved.allowEmptyValue, isFalse);
-      expect(resolved.explode, isFalse);
+      expect(
+        resolved.serialization,
+        const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
+      );
       expect(resolved.model, model);
-      expect(resolved.encoding, PathParameterEncoding.simple);
       expect(resolved.context, context);
     });
 
@@ -49,14 +55,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: model,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final resolved = param.resolve();
@@ -75,14 +82,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: model,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final alias = PathParameterAlias(
@@ -111,14 +119,15 @@ void main() {
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.simple,
+            explode: false,
+          ),
           model: model,
-          encoding: PathParameterEncoding.simple,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final alias = PathParameterAlias(
@@ -145,14 +154,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: model,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final firstAlias = PathParameterAlias(
@@ -187,14 +197,15 @@ void main() {
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.simple,
+            explode: false,
+          ),
           model: model,
-          encoding: PathParameterEncoding.simple,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final alias = PathParameterAlias(
@@ -233,14 +244,15 @@ void main() {
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.simple,
+            explode: false,
+          ),
           model: model,
-          encoding: PathParameterEncoding.simple,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final alias = PathParameterAlias(

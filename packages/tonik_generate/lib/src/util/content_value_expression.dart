@@ -12,11 +12,10 @@ import 'package:tonik_generate/src/util/type_reference_generator.dart';
 bool contentParameterGuardsNull({
   required bool isRequired,
   required Model model,
-  required ContentSerialization? content,
+  required ContentSerialization content,
 }) =>
     !isRequired ||
-    (content?.contentType != ContentType.json &&
-        isNullableParameterType(model));
+    (content.contentType != ContentType.json && isNullableParameterType(model));
 
 BuiltExpression buildContentUriValueExpression(
   Expression value,

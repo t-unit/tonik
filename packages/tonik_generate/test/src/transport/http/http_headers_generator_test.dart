@@ -195,14 +195,15 @@ Map<String, String> _options() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const RequestHeaderStyle(
+        encoding: HeaderParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: HeaderParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
     final firstCookie = _cookie(context, 'session', isRequired: true);
     final secondCookie = _cookie(context, 'theme', isRequired: false);
@@ -287,14 +288,15 @@ Map<String, String> _options({
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const RequestHeaderStyle(
+        encoding: HeaderParameterEncoding.simple,
+        explode: false,
+      ),
       model: AnyModel(context: context),
-      encoding: HeaderParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
     final trace = RequestHeaderObject(
       name: 'X-Trace',
@@ -303,14 +305,15 @@ Map<String, String> _options({
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const RequestHeaderStyle(
+        encoding: HeaderParameterEncoding.simple,
+        explode: false,
+      ),
       model: nullableString,
-      encoding: HeaderParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
     final cookie = CookieParameterObject(
       name: 'c',
@@ -318,14 +321,15 @@ Map<String, String> _options({
       description: null,
       isRequired: true,
       isDeprecated: false,
-      explode: false,
+      serialization: const CookieParameterStyle(
+        encoding: CookieParameterEncoding.form,
+        explode: false,
+      ),
       model: nullableString,
-      encoding: CookieParameterEncoding.form,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
     final method = generator.generateHeadersMethod(
       _operation(context, headers: {accept, trace}, cookies: {cookie}),
@@ -385,11 +389,11 @@ Map<String, String> _options({
   });
 
   group('content headers', () {
-    const jsonContent = (
+    const jsonContent = ContentSerialization(
       contentType: ContentType.json,
       textEncoding: TextEncoding.utf8,
     );
-    const textContent = (
+    const textContent = ContentSerialization(
       contentType: ContentType.text,
       textEncoding: TextEncoding.utf8,
     );
@@ -427,7 +431,6 @@ Map<String, String> _options({
       required Model model,
       required ContentSerialization content,
       bool isRequired = true,
-      bool explode = false,
     }) => RequestHeaderObject(
       name: rawName,
       rawName: rawName,
@@ -435,14 +438,12 @@ Map<String, String> _options({
       isRequired: isRequired,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: explode,
+      serialization: content,
       model: model,
-      encoding: HeaderParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: content,
     );
 
     String emitInClass(Method method) {
@@ -465,12 +466,11 @@ Map<String, String> _options({
       ),
     );
 
-    test('assigns json content as ASCII-safe JSON without style encoding', () {
+    test('assigns json content as ASCII-safe JSON', () {
       final header = contentHeader(
         rawName: 'X-Filter',
         model: classModel('Filter'),
         content: jsonContent,
-        explode: true,
       );
 
       const expected = r'''
@@ -822,12 +822,13 @@ CookieParameterObject _cookie(
   description: null,
   isRequired: isRequired,
   isDeprecated: false,
-  explode: false,
+  serialization: const CookieParameterStyle(
+    encoding: CookieParameterEncoding.form,
+    explode: false,
+  ),
   model: StringModel(context: context),
-  encoding: CookieParameterEncoding.form,
   context: context,
   examples: const [],
   defaultValue: null,
   nameOverride: null,
-  content: null,
 );

@@ -169,14 +169,15 @@ void main() {
               'X-Header': ResponseHeaderObject(
                 name: 'X-Header',
                 description: '',
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: StringModel(context: context),
                 isRequired: true,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 context: context,
                 examples: const [],
-                content: null,
               ),
             },
             description: '',

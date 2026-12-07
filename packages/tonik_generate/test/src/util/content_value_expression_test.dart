@@ -77,10 +77,14 @@ void main() {
     );
 
     final actual = emitEncodeMethod(
-      build(model, (
-        contentType: ContentType.json,
-        textEncoding: TextEncoding.utf8,
-      ), allowEmpty: false),
+      build(
+        model,
+        const ContentSerialization(
+          contentType: ContentType.json,
+          textEncoding: TextEncoding.utf8,
+        ),
+        allowEmpty: false,
+      ),
     );
 
     const expected = '''
@@ -124,10 +128,14 @@ void main() {
     );
 
     final actual = emitEncodeMethod(
-      build(model, (
-        contentType: ContentType.json,
-        textEncoding: TextEncoding.utf8,
-      ), allowEmpty: true),
+      build(
+        model,
+        const ContentSerialization(
+          contentType: ContentType.json,
+          textEncoding: TextEncoding.utf8,
+        ),
+        allowEmpty: true,
+      ),
     );
 
     const expected = '''
@@ -145,10 +153,14 @@ void main() {
 
   test('json content of an AnyModel names the parameter in errors', () {
     final actual = emitEncodeMethod(
-      build(AnyModel(context: context), (
-        contentType: ContentType.json,
-        textEncoding: TextEncoding.utf8,
-      ), allowEmpty: true),
+      build(
+        AnyModel(context: context),
+        const ContentSerialization(
+          contentType: ContentType.json,
+          textEncoding: TextEncoding.utf8,
+        ),
+        allowEmpty: true,
+      ),
     );
 
     const expected = '''
@@ -165,10 +177,14 @@ void main() {
 
   test('text content percent-encodes with the declared charset', () {
     final actual = emitEncodeMethod(
-      build(StringModel(context: context), (
-        contentType: ContentType.text,
-        textEncoding: TextEncoding.latin1,
-      ), allowEmpty: true),
+      build(
+        StringModel(context: context),
+        const ContentSerialization(
+          contentType: ContentType.text,
+          textEncoding: TextEncoding.latin1,
+        ),
+        allowEmpty: true,
+      ),
     );
 
     const expected = '''

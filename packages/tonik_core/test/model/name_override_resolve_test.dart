@@ -20,14 +20,15 @@ void main() {
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: StringModel(context: context),
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
-          content: null,
         );
 
         final resolved = param.resolve();
@@ -45,14 +46,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
-        content: null,
       );
 
       final resolved = param.resolve(nameOverride: 'newOverride');
@@ -69,14 +71,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
-        content: null,
       );
 
       final alias = QueryParameterAlias(
@@ -99,15 +102,16 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final alias = QueryParameterAlias(
@@ -135,13 +139,14 @@ void main() {
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.simple,
+            explode: false,
+          ),
           model: StringModel(context: context),
-          encoding: PathParameterEncoding.simple,
           context: context,
           examples: const [],
           defaultValue: null,
-          content: null,
         );
 
         final resolved = param.resolve();
@@ -159,13 +164,14 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
-        content: null,
       );
 
       final resolved = param.resolve(nameOverride: 'newOverride');
@@ -182,13 +188,14 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
-        content: null,
       );
 
       final alias = PathParameterAlias(
@@ -214,13 +221,14 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
-        content: null,
       );
 
       final resolved = header.resolve();
@@ -237,13 +245,14 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
-        content: null,
       );
 
       final resolved = header.resolve(nameOverride: 'newOverride');
@@ -260,13 +269,14 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
-        content: null,
       );
 
       final alias = RequestHeaderAlias(

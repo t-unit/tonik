@@ -133,11 +133,14 @@ class const ContentTypeNormalizer() {
       case RequestHeaderAlias():
         _normalizeRequestHeaderModel(header.header);
       case RequestHeaderObject():
-        header.model = _normalizeContentModel(
-          header.model,
-          header.content,
-          header.context,
-        );
+        header.model = switch (header.serialization) {
+          final ContentSerialization content => _normalizeContentModel(
+            header.model,
+            content,
+            header.context,
+          ),
+          RequestHeaderStyle() => header.model,
+        };
     }
   }
 
@@ -146,11 +149,14 @@ class const ContentTypeNormalizer() {
       case QueryParameterAlias():
         _normalizeQueryParameterModel(parameter.parameter);
       case QueryParameterObject():
-        parameter.model = _normalizeContentModel(
-          parameter.model,
-          parameter.content,
-          parameter.context,
-        );
+        parameter.model = switch (parameter.serialization) {
+          final ContentSerialization content => _normalizeContentModel(
+            parameter.model,
+            content,
+            parameter.context,
+          ),
+          QueryParameterStyle() => parameter.model,
+        };
     }
   }
 
@@ -159,11 +165,14 @@ class const ContentTypeNormalizer() {
       case PathParameterAlias():
         _normalizePathParameterModel(parameter.parameter);
       case PathParameterObject():
-        parameter.model = _normalizeContentModel(
-          parameter.model,
-          parameter.content,
-          parameter.context,
-        );
+        parameter.model = switch (parameter.serialization) {
+          final ContentSerialization content => _normalizeContentModel(
+            parameter.model,
+            content,
+            parameter.context,
+          ),
+          PathParameterStyle() => parameter.model,
+        };
     }
   }
 
@@ -172,11 +181,14 @@ class const ContentTypeNormalizer() {
       case CookieParameterAlias():
         _normalizeCookieParameterModel(parameter.parameter);
       case CookieParameterObject():
-        parameter.model = _normalizeContentModel(
-          parameter.model,
-          parameter.content,
-          parameter.context,
-        );
+        parameter.model = switch (parameter.serialization) {
+          final ContentSerialization content => _normalizeContentModel(
+            parameter.model,
+            content,
+            parameter.context,
+          ),
+          CookieParameterStyle() => parameter.model,
+        };
     }
   }
 
@@ -185,11 +197,14 @@ class const ContentTypeNormalizer() {
       case ResponseHeaderAlias():
         _normalizeResponseHeaderModel(header.header);
       case ResponseHeaderObject():
-        header.model = _normalizeContentModel(
-          header.model,
-          header.content,
-          header.context,
-        );
+        header.model = switch (header.serialization) {
+          final ContentSerialization content => _normalizeContentModel(
+            header.model,
+            content,
+            header.context,
+          ),
+          ResponseHeaderStyle() => header.model,
+        };
     }
   }
 
@@ -197,10 +212,9 @@ class const ContentTypeNormalizer() {
   // rather than collapsed to a bare StringModel.
   Model _normalizeContentModel(
     Model model,
-    ContentSerialization? content,
+    ContentSerialization content,
     Context context,
-  ) => switch (content?.contentType) {
-    null => model,
+  ) => switch (content.contentType) {
     ContentType.text when model.resolved is StringModel => model,
     final contentType => _normalizeModel(model, contentType, context),
   };

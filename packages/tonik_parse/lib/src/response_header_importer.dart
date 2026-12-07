@@ -159,14 +159,17 @@ class ResponseHeaderImporter({
         return core.ResponseHeaderObject(
           name: name,
           description: header.description,
-          explode: header.explode ?? false,
           model: model,
           isRequired: header.isRequired ?? false,
           isDeprecated: header.isDeprecated ?? false,
-          encoding: core.ResponseHeaderEncoding.simple,
+          serialization:
+              contentSerialization ??
+              core.ResponseHeaderStyle(
+                encoding: core.ResponseHeaderEncoding.simple,
+                explode: header.explode ?? false,
+              ),
           context: context,
           examples: exampleImporter.fromHeader(header),
-          content: contentSerialization,
         );
     }
   }

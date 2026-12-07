@@ -131,14 +131,15 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
+          serialization: const RequestHeaderStyle(
+            encoding: HeaderParameterEncoding.simple,
+            explode: false,
+          ),
           model: StringModel(context: context),
-          encoding: HeaderParameterEncoding.simple,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -232,14 +233,15 @@ Future<TonikResult<void, Response<Object?>>> call({
               isRequired: true,
               isDeprecated: false,
               allowEmptyValue: false,
-              explode: false,
-              encoding: PathParameterEncoding.simple,
+              serialization: const PathParameterStyle(
+                encoding: PathParameterEncoding.simple,
+                explode: false,
+              ),
               model: IntegerModel(context: context),
               context: context,
               examples: const [],
               defaultValue: null,
               nameOverride: null,
-              content: null,
             ),
           },
           responses: const {},
@@ -278,14 +280,15 @@ Future<TonikResult<void, Response<Object?>>> call({
                 isRequired: true,
                 isDeprecated: false,
                 allowEmptyValue: false,
-                explode: false,
-                encoding: PathParameterEncoding.simple,
+                serialization: const PathParameterStyle(
+                  encoding: PathParameterEncoding.simple,
+                  explode: false,
+                ),
                 model: IntegerModel(context: context),
                 context: context,
                 examples: const [],
                 defaultValue: null,
                 nameOverride: null,
-                content: null,
               ),
             ),
           ],
@@ -392,15 +395,16 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
-          encoding: QueryParameterEncoding.form,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: StringModel(context: context),
           context: context,
-          allowReserved: false,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final queryParam2 = QueryParameterObject(
@@ -410,15 +414,16 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
           isRequired: false,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
-          encoding: QueryParameterEncoding.form,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: StringModel(context: context),
           context: context,
-          allowReserved: false,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -942,14 +947,15 @@ Future<TonikResult<void, Response<Object?>>> call({
             isRequired: true,
             isDeprecated: false,
             allowEmptyValue: false,
-            explode: false,
+            serialization: const RequestHeaderStyle(
+              encoding: HeaderParameterEncoding.simple,
+              explode: false,
+            ),
             model: StringModel(context: context),
-            encoding: HeaderParameterEncoding.simple,
             context: context,
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: null,
           );
 
           final queryParam = QueryParameterObject(
@@ -959,15 +965,16 @@ Future<TonikResult<void, Response<Object?>>> call({
             isRequired: true,
             isDeprecated: false,
             allowEmptyValue: false,
-            explode: false,
-            encoding: QueryParameterEncoding.form,
+            serialization: const QueryParameterStyle(
+              encoding: QueryParameterEncoding.form,
+              explode: false,
+              allowReserved: false,
+            ),
             model: StringModel(context: context),
             context: context,
-            allowReserved: false,
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: null,
           );
 
           final pathParam = PathParameterObject(
@@ -977,14 +984,15 @@ Future<TonikResult<void, Response<Object?>>> call({
             isRequired: true,
             isDeprecated: false,
             allowEmptyValue: false,
-            explode: false,
-            encoding: PathParameterEncoding.simple,
+            serialization: const PathParameterStyle(
+              encoding: PathParameterEncoding.simple,
+              explode: false,
+            ),
             model: StringModel(context: context),
             context: context,
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: null,
           );
 
           final operation = Operation(
@@ -1375,14 +1383,15 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
             isRequired: true,
             isDeprecated: false,
             allowEmptyValue: false,
-            explode: false,
-            encoding: PathParameterEncoding.simple,
+            serialization: const PathParameterStyle(
+              encoding: PathParameterEncoding.simple,
+              explode: false,
+            ),
             model: IntegerModel(context: context),
             context: context,
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: null,
           );
 
           final operation = Operation(
@@ -1484,15 +1493,16 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: StringModel(context: context),
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -1574,15 +1584,16 @@ Future<TonikResult<void, Response<Object?>>> call({
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: StringModel(context: context),
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -1646,14 +1657,15 @@ Future<TonikResult<void, Response<Object?>>> call({
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
-          encoding: PathParameterEncoding.simple,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.simple,
+            explode: false,
+          ),
           model: StringModel(context: context),
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -1716,14 +1728,15 @@ Future<TonikResult<void, Response<Object?>>> call({
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
+          serialization: const RequestHeaderStyle(
+            encoding: HeaderParameterEncoding.simple,
+            explode: false,
+          ),
           model: StringModel(context: context),
-          encoding: HeaderParameterEncoding.simple,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -1785,14 +1798,15 @@ Future<TonikResult<void, Response<Object?>>> call({
           description: null,
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: StringModel(context: context),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -1855,15 +1869,16 @@ Future<TonikResult<void, Response<Object?>>> call({
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: StringModel(context: context),
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -1926,15 +1941,16 @@ Future<TonikResult<void, Response<Object?>>> call({
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: StringModel(context: context),
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -2017,14 +2033,15 @@ Future<TonikResult<void, Response<Object?>>> call({
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
-          encoding: PathParameterEncoding.simple,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.simple,
+            explode: false,
+          ),
           model: StringModel(context: context),
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final queryParam = QueryParameterObject(
@@ -2034,15 +2051,16 @@ Future<TonikResult<void, Response<Object?>>> call({
           isRequired: false,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
-          encoding: QueryParameterEncoding.form,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: IntegerModel(context: context),
           context: context,
-          allowReserved: false,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -2092,14 +2110,15 @@ Future<TonikResult<void, Response<Object?>>> call({
             isRequired: true,
             isDeprecated: false,
             allowEmptyValue: false,
-            explode: false,
-            encoding: PathParameterEncoding.simple,
+            serialization: const PathParameterStyle(
+              encoding: PathParameterEncoding.simple,
+              explode: false,
+            ),
             model: StringModel(context: context),
             context: context,
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: null,
           ),
           context: context,
           description: null,
@@ -2114,15 +2133,16 @@ Future<TonikResult<void, Response<Object?>>> call({
             isRequired: false,
             isDeprecated: false,
             allowEmptyValue: false,
-            explode: false,
-            encoding: QueryParameterEncoding.form,
+            serialization: const QueryParameterStyle(
+              encoding: QueryParameterEncoding.form,
+              explode: false,
+              allowReserved: false,
+            ),
             model: IntegerModel(context: context),
             context: context,
-            allowReserved: false,
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: null,
           ),
           context: context,
           description: null,
@@ -2137,14 +2157,15 @@ Future<TonikResult<void, Response<Object?>>> call({
             isRequired: true,
             isDeprecated: false,
             allowEmptyValue: false,
-            explode: false,
-            encoding: HeaderParameterEncoding.simple,
+            serialization: const RequestHeaderStyle(
+              encoding: HeaderParameterEncoding.simple,
+              explode: false,
+            ),
             model: StringModel(context: context),
             context: context,
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: null,
           ),
           context: context,
           description: null,
@@ -2307,15 +2328,16 @@ Future<TonikResult<void, Response<Object?>>> call({
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
-          encoding: QueryParameterEncoding.form,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: StringModel(context: context),
           context: context,
-          allowReserved: false,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -2353,14 +2375,15 @@ Future<TonikResult<void, Response<Object?>>> call({
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.simple,
+            explode: false,
+          ),
           model: StringModel(context: context),
-          encoding: PathParameterEncoding.simple,
           context: context,
           examples: const [],
           defaultValue: 'x',
           nameOverride: null,
-          content: null,
         );
         final queryParam = QueryParameterObject(
           name: 'region',
@@ -2369,15 +2392,16 @@ Future<TonikResult<void, Response<Object?>>> call({
           isRequired: false,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: StringModel(context: context),
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: 'us',
           nameOverride: null,
-          content: null,
         );
         final header = RequestHeaderObject(
           name: 'retries',
@@ -2386,14 +2410,15 @@ Future<TonikResult<void, Response<Object?>>> call({
           isRequired: false,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
+          serialization: const RequestHeaderStyle(
+            encoding: HeaderParameterEncoding.simple,
+            explode: false,
+          ),
           model: IntegerModel(context: context),
-          encoding: HeaderParameterEncoding.simple,
           context: context,
           examples: const [],
           defaultValue: 5,
           nameOverride: null,
-          content: null,
         );
         final cookie = CookieParameterObject(
           name: 'tracking',
@@ -2401,14 +2426,15 @@ Future<TonikResult<void, Response<Object?>>> call({
           description: null,
           isRequired: false,
           isDeprecated: false,
-          explode: false,
+          serialization: const CookieParameterStyle(
+            encoding: CookieParameterEncoding.form,
+            explode: false,
+          ),
           model: BooleanModel(context: context),
-          encoding: CookieParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: false,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -2495,15 +2521,16 @@ Future<TonikResult<void, Response<Object?>>> call({
           isRequired: false,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: StringModel(context: context),
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -2547,15 +2574,16 @@ Future<TonikResult<void, Response<Object?>>> call({
           isRequired: false,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: StringModel(context: context),
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: 'us',
           nameOverride: null,
-          content: null,
         );
         final preExisting = QueryParameterObject(
           name: 'regionDefault',
@@ -2564,15 +2592,16 @@ Future<TonikResult<void, Response<Object?>>> call({
           isRequired: false,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: StringModel(context: context),
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -2649,13 +2678,14 @@ Future<TonikResult<void, Response<Object?>>> call({
                       name: 'X-Trace-Id',
                       context: context,
                       description: null,
-                      explode: false,
+                      serialization: const ResponseHeaderStyle(
+                        encoding: ResponseHeaderEncoding.simple,
+                        explode: false,
+                      ),
                       model: aliasedModel,
                       isRequired: true,
                       isDeprecated: false,
-                      encoding: ResponseHeaderEncoding.simple,
                       examples: const [],
-                      content: null,
                     ),
                   },
                   wireContentType: null,
@@ -2700,15 +2730,16 @@ Future<TonikResult<void, Response<Object?>>> call({
           isRequired: false,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: StringModel(context: context),
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: 'us',
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -2772,15 +2803,16 @@ Future<TonikResult<void, Response<Object?>>> call({
           isRequired: false,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: BooleanModel(context: context),
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: 'true',
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -2837,15 +2869,16 @@ Future<TonikResult<void, Response<Object?>>> call({
           isRequired: false,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: statusEnum,
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: 'active',
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -2927,15 +2960,16 @@ Future<TonikResult<void, Response<Object?>>> call({
             isRequired: false,
             isDeprecated: false,
             allowEmptyValue: false,
-            allowReserved: false,
-            explode: false,
+            serialization: const QueryParameterStyle(
+              encoding: QueryParameterEncoding.form,
+              explode: false,
+              allowReserved: false,
+            ),
             model: DateTimeModel(context: context),
-            encoding: QueryParameterEncoding.form,
             context: context,
             examples: const [],
             defaultValue: '2024-01-01T00:00:00Z',
             nameOverride: null,
-            content: null,
           );
 
           final operation = Operation(

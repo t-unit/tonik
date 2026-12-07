@@ -2303,11 +2303,11 @@ void main() {
     });
 
     group('parameter and header content normalization', () {
-      const textContent = (
+      const textContent = ContentSerialization(
         contentType: ContentType.text,
         textEncoding: TextEncoding.utf8,
       );
-      const jsonContent = (
+      const jsonContent = ContentSerialization(
         contentType: ContentType.json,
         textEncoding: TextEncoding.utf8,
       );
@@ -2320,14 +2320,17 @@ void main() {
             isRequired: true,
             isDeprecated: false,
             allowEmptyValue: false,
-            explode: false,
+            serialization:
+                content ??
+                const RequestHeaderStyle(
+                  encoding: HeaderParameterEncoding.simple,
+                  explode: false,
+                ),
             model: IntegerModel(context: context),
-            encoding: HeaderParameterEncoding.simple,
             context: context.pushAll(['components', 'headers', 'Trace']),
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: content,
           );
 
       QueryParameterObject queryParameter(ContentSerialization? content) =>
@@ -2338,15 +2341,18 @@ void main() {
             isRequired: true,
             isDeprecated: false,
             allowEmptyValue: false,
-            allowReserved: false,
-            explode: true,
+            serialization:
+                content ??
+                const QueryParameterStyle(
+                  encoding: QueryParameterEncoding.form,
+                  explode: true,
+                  allowReserved: false,
+                ),
             model: IntegerModel(context: context),
-            encoding: QueryParameterEncoding.form,
             context: context.pushAll(['components', 'parameters', 'Filter']),
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: content,
           );
 
       PathParameterObject pathParameter(ContentSerialization? content) =>
@@ -2357,14 +2363,17 @@ void main() {
             isRequired: true,
             isDeprecated: false,
             allowEmptyValue: false,
-            explode: false,
+            serialization:
+                content ??
+                const PathParameterStyle(
+                  encoding: PathParameterEncoding.simple,
+                  explode: false,
+                ),
             model: IntegerModel(context: context),
-            encoding: PathParameterEncoding.simple,
             context: context.pushAll(['components', 'parameters', 'Selector']),
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: content,
           );
 
       CookieParameterObject cookieParameter(ContentSerialization? content) =>
@@ -2374,14 +2383,17 @@ void main() {
             description: null,
             isRequired: true,
             isDeprecated: false,
-            explode: true,
+            serialization:
+                content ??
+                const CookieParameterStyle(
+                  encoding: CookieParameterEncoding.form,
+                  explode: true,
+                ),
             model: IntegerModel(context: context),
-            encoding: CookieParameterEncoding.form,
             context: context.pushAll(['components', 'parameters', 'Prefs']),
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: content,
           );
 
       ResponseHeaderObject responseHeader(ContentSerialization? content) =>
@@ -2389,13 +2401,16 @@ void main() {
             name: 'Rate',
             context: context.pushAll(['components', 'headers', 'Rate']),
             description: null,
-            explode: false,
+            serialization:
+                content ??
+                const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
             model: IntegerModel(context: context),
             isRequired: true,
             isDeprecated: false,
-            encoding: ResponseHeaderEncoding.simple,
             examples: const [],
-            content: content,
           );
 
       ResponseObject responseWithHeader(ResponseHeader header) =>

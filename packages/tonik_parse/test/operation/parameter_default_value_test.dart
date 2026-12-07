@@ -129,15 +129,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: IntegerModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: 10,
         nameOverride: null,
-        content: null,
       );
       final alias = QueryParameterAlias(
         name: 'limitAlias',
@@ -159,14 +160,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: 'main',
         nameOverride: null,
-        content: null,
       );
       final alias = PathParameterAlias(
         name: 'idAlias',
@@ -188,14 +190,15 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: 'en',
         nameOverride: null,
-        content: null,
       );
       final alias = RequestHeaderAlias(
         name: 'LocaleAlias',
@@ -216,14 +219,15 @@ void main() {
         description: null,
         isRequired: false,
         isDeprecated: false,
-        explode: true,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: true,
+        ),
         model: StringModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: 'anonymous',
         nameOverride: null,
-        content: null,
       );
       final alias = CookieParameterAlias(
         name: 'sessionAlias',

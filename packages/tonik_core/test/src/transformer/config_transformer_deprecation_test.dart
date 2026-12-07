@@ -794,15 +794,16 @@ void main() {
         isRequired: false,
         isDeprecated: true,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: true,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: true,
+          allowReserved: false,
+        ),
         model: stringModel,
-        encoding: QueryParameterEncoding.form,
         context: ctx.push('parameters').push('deprecatedFilter'),
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       normalQuery = QueryParameterObject(
@@ -812,15 +813,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: true,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: true,
+          allowReserved: false,
+        ),
         model: stringModel,
-        encoding: QueryParameterEncoding.form,
         context: ctx.push('parameters').push('normalFilter'),
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       deprecatedPath = PathParameterObject(
@@ -830,14 +832,15 @@ void main() {
         isRequired: true,
         isDeprecated: true,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: stringModel,
-        encoding: PathParameterEncoding.simple,
         context: ctx.push('parameters').push('deprecatedId'),
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       normalPath = PathParameterObject(
@@ -847,14 +850,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: stringModel,
-        encoding: PathParameterEncoding.simple,
         context: ctx.push('parameters').push('normalId'),
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       deprecatedHeader = RequestHeaderObject(
@@ -864,14 +868,15 @@ void main() {
         isRequired: false,
         isDeprecated: true,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: stringModel,
-        encoding: HeaderParameterEncoding.simple,
         context: ctx.push('headers').push('X-Deprecated-Header'),
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       normalHeader = RequestHeaderObject(
@@ -881,14 +886,15 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: stringModel,
-        encoding: HeaderParameterEncoding.simple,
         context: ctx.push('headers').push('X-Normal-Header'),
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       deprecatedCookie = CookieParameterObject(
@@ -897,14 +903,15 @@ void main() {
         description: 'Deprecated cookie',
         isRequired: false,
         isDeprecated: true,
-        explode: true,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: true,
+        ),
         model: stringModel,
-        encoding: CookieParameterEncoding.form,
         context: ctx,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       normalCookie = CookieParameterObject(
         name: 'sessionCookie',
@@ -912,14 +919,15 @@ void main() {
         description: null,
         isRequired: false,
         isDeprecated: false,
-        explode: true,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: true,
+        ),
         model: stringModel,
-        encoding: CookieParameterEncoding.form,
         context: ctx,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       deprecatedCookieAlias = CookieParameterAlias(
         name: 'legacySession',

@@ -42,13 +42,10 @@ sealed class const QueryParameter({required final Context context}) {
           isRequired: param.isRequired,
           isDeprecated: param.isDeprecated,
           allowEmptyValue: param.allowEmptyValue,
-          allowReserved: param.allowReserved,
-          explode: param.explode,
           model: param.model,
-          encoding: param.encoding,
+          serialization: param.serialization,
           context: context,
           examples: param.examples,
-          content: param.content,
           defaultValue: param.defaultValue,
         );
       case final QueryParameterAlias alias:
@@ -94,18 +91,12 @@ class QueryParameterObject({
   required var bool isRequired,
   required var bool isDeprecated,
   required var bool allowEmptyValue,
-  required var bool allowReserved,
-  required var bool explode,
   required var Model model,
-  required var QueryParameterEncoding encoding,
+  required var QueryParameterSerialization serialization,
   required super.context,
   required var List<Example> examples,
   required var Object? defaultValue,
   required var String? nameOverride,
-
-  /// When non-null, [encoding], [explode] and [allowReserved] are
-  /// placeholders and must not be used.
-  required var ContentSerialization? content,
 }) extends QueryParameter {
   Object? get effectiveDefaultValue => effectiveDefault(defaultValue, model);
 
@@ -114,7 +105,6 @@ class QueryParameterObject({
       'QueryParameter{name: $name, nameOverride: $nameOverride, '
       'rawName: $rawName, description: $description, isRequired: $isRequired, '
       'isDeprecated: $isDeprecated, allowEmptyValue: $allowEmptyValue, '
-      'allowReserved: $allowReserved, explode: $explode, '
-      'model: $model, encoding: $encoding, defaultValue: $defaultValue, '
-      'examples: $examples, content: $content}';
+      'model: $model, serialization: $serialization, '
+      'defaultValue: $defaultValue, examples: $examples}';
 }

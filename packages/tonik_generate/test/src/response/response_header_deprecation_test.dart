@@ -40,10 +40,11 @@ void main() {
               model: StringModel(context: testContext),
               isRequired: true,
               isDeprecated: true,
-              explode: false,
-              encoding: ResponseHeaderEncoding.simple,
+              serialization: const ResponseHeaderStyle(
+                encoding: ResponseHeaderEncoding.simple,
+                explode: false,
+              ),
               examples: const [],
-              content: null,
             ),
           },
           bodies: {
@@ -84,10 +85,11 @@ void main() {
             model: StringModel(context: testContext),
             isRequired: true,
             isDeprecated: false,
-            explode: false,
-            encoding: ResponseHeaderEncoding.simple,
+            serialization: const ResponseHeaderStyle(
+              encoding: ResponseHeaderEncoding.simple,
+              explode: false,
+            ),
             examples: const [],
-            content: null,
           ),
         },
         bodies: {
@@ -128,10 +130,11 @@ void main() {
             model: StringModel(context: testContext),
             isRequired: true,
             isDeprecated: true,
-            explode: false,
-            encoding: ResponseHeaderEncoding.simple,
+            serialization: const ResponseHeaderStyle(
+              encoding: ResponseHeaderEncoding.simple,
+              explode: false,
+            ),
             examples: const [],
-            content: null,
           ),
           'X-Current': ResponseHeaderObject(
             name: 'X-Current',
@@ -140,10 +143,11 @@ void main() {
             model: StringModel(context: testContext),
             isRequired: true,
             isDeprecated: false,
-            explode: false,
-            encoding: ResponseHeaderEncoding.simple,
+            serialization: const ResponseHeaderStyle(
+              encoding: ResponseHeaderEncoding.simple,
+              explode: false,
+            ),
             examples: const [],
-            content: null,
           ),
         },
         bodies: {
@@ -192,10 +196,11 @@ void main() {
             model: StringModel(context: testContext),
             isRequired: true,
             isDeprecated: true,
-            explode: false,
-            encoding: ResponseHeaderEncoding.simple,
+            serialization: const ResponseHeaderStyle(
+              encoding: ResponseHeaderEncoding.simple,
+              explode: false,
+            ),
             examples: const [],
-            content: null,
           ),
         },
         bodies: {
@@ -247,10 +252,11 @@ void main() {
             model: StringModel(context: testContext),
             isRequired: true,
             isDeprecated: false,
-            explode: false,
-            encoding: ResponseHeaderEncoding.simple,
+            serialization: const ResponseHeaderStyle(
+              encoding: ResponseHeaderEncoding.simple,
+              explode: false,
+            ),
             examples: const [],
-            content: null,
           ),
         },
         bodies: {

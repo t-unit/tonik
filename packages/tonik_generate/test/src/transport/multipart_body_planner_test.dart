@@ -313,13 +313,14 @@ Object? test() {
                 name: 'X-Label',
                 context: context,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: IntegerModel(context: context),
                 isRequired: false,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
-                content: null,
               ),
             },
             wireContentType: null,
@@ -360,7 +361,7 @@ Object? test() {
     });
 
     group('content part headers', () {
-      const jsonContent = (
+      const jsonContent = ContentSerialization(
         contentType: ContentType.json,
         textEncoding: TextEncoding.utf8,
       );
@@ -374,13 +375,11 @@ Object? test() {
         name: name,
         context: context,
         description: null,
-        explode: true,
+        serialization: content,
         model: model,
         isRequired: isRequired,
         isDeprecated: false,
-        encoding: ResponseHeaderEncoding.simple,
         examples: const [],
-        content: content,
       );
 
       MultipartRequestContent contentWithHeaders(
@@ -463,7 +462,10 @@ Object? test() {
           'X-Note': contentHeader(
             'X-Note',
             nullable('NullableNote', StringModel(context: context)),
-            (contentType: ContentType.text, textEncoding: TextEncoding.utf8),
+            const ContentSerialization(
+              contentType: ContentType.text,
+              textEncoding: TextEncoding.utf8,
+            ),
           ),
         });
 
@@ -656,13 +658,14 @@ Object? test() {
             name: 'X-Count',
             context: context,
             description: null,
-            explode: false,
+            serialization: const ResponseHeaderStyle(
+              encoding: ResponseHeaderEncoding.simple,
+              explode: false,
+            ),
             model: nullable('NullableCount', IntegerModel(context: context)),
             isRequired: true,
             isDeprecated: false,
-            encoding: ResponseHeaderEncoding.simple,
             examples: const [],
-            content: null,
           ),
         });
 
@@ -711,10 +714,15 @@ Object? test() {
       test('HTTP sends json content as ASCII-safe JSON and text raw', () {
         final content = contentWithHeaders({
           'X-Filter': contentHeader('X-Filter', filterModel(), jsonContent),
-          'X-Note': contentHeader('X-Note', StringModel(context: context), (
-            contentType: ContentType.text,
-            textEncoding: TextEncoding.utf8,
-          ), isRequired: false),
+          'X-Note': contentHeader(
+            'X-Note',
+            StringModel(context: context),
+            const ContentSerialization(
+              contentType: ContentType.text,
+              textEncoding: TextEncoding.utf8,
+            ),
+            isRequired: false,
+          ),
         });
 
         const expected = r'''

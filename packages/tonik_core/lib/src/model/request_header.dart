@@ -29,12 +29,10 @@ sealed class const RequestHeader({required final Context context}) {
           isRequired: header.isRequired,
           isDeprecated: header.isDeprecated,
           allowEmptyValue: header.allowEmptyValue,
-          explode: header.explode,
           model: header.model,
-          encoding: header.encoding,
+          serialization: header.serialization,
           context: context,
           examples: header.examples,
-          content: header.content,
           defaultValue: header.defaultValue,
         );
       case final RequestHeaderAlias alias:
@@ -82,17 +80,12 @@ class RequestHeaderObject({
   required var bool isRequired,
   required var bool isDeprecated,
   required var bool allowEmptyValue,
-  required var bool explode,
   required var Model model,
-  required var HeaderParameterEncoding encoding,
+  required var RequestHeaderSerialization serialization,
   required super.context,
   required var List<Example> examples,
   required var Object? defaultValue,
   required var String? nameOverride,
-
-  /// When non-null, [encoding] and [explode] are placeholders and must not
-  /// be used.
-  required var ContentSerialization? content,
 }) extends RequestHeader {
   Object? get effectiveDefaultValue => effectiveDefault(defaultValue, model);
 
@@ -101,6 +94,6 @@ class RequestHeaderObject({
       'RequestHeader{name: $name, nameOverride: $nameOverride, '
       'rawName: $rawName, description: $description, isRequired: $isRequired, '
       'isDeprecated: $isDeprecated, allowEmptyValue: $allowEmptyValue, '
-      'explode: $explode, model: $model, encoding: $encoding, '
-      'defaultValue: $defaultValue, examples: $examples, content: $content}';
+      'model: $model, serialization: $serialization, '
+      'defaultValue: $defaultValue, examples: $examples}';
 }

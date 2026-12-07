@@ -12,12 +12,13 @@ void main() {
         description: 'description',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const ResponseHeaderStyle(
+          encoding: ResponseHeaderEncoding.simple,
+          explode: false,
+        ),
         model: model,
-        encoding: ResponseHeaderEncoding.simple,
         context: context,
         examples: const [],
-        content: null,
       );
 
       final resolved = header.resolve(name: 'newName');
@@ -26,9 +27,14 @@ void main() {
       expect(resolved.description, 'description');
       expect(resolved.isRequired, isTrue);
       expect(resolved.isDeprecated, isFalse);
-      expect(resolved.explode, isFalse);
+      expect(
+        resolved.serialization,
+        const ResponseHeaderStyle(
+          encoding: ResponseHeaderEncoding.simple,
+          explode: false,
+        ),
+      );
       expect(resolved.model, model);
-      expect(resolved.encoding, ResponseHeaderEncoding.simple);
       expect(resolved.context, context);
     });
 
@@ -41,12 +47,13 @@ void main() {
         description: 'description',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const ResponseHeaderStyle(
+          encoding: ResponseHeaderEncoding.simple,
+          explode: false,
+        ),
         model: model,
-        encoding: ResponseHeaderEncoding.simple,
         context: context,
         examples: const [],
-        content: null,
       );
 
       final resolved = header.resolve();
@@ -63,12 +70,13 @@ void main() {
         description: 'description',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const ResponseHeaderStyle(
+          encoding: ResponseHeaderEncoding.simple,
+          explode: false,
+        ),
         model: model,
-        encoding: ResponseHeaderEncoding.simple,
         context: context,
         examples: const [],
-        content: null,
       );
 
       final alias = ResponseHeaderAlias(
@@ -95,12 +103,13 @@ void main() {
           description: 'description',
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const ResponseHeaderStyle(
+            encoding: ResponseHeaderEncoding.simple,
+            explode: false,
+          ),
           model: model,
-          encoding: ResponseHeaderEncoding.simple,
           context: context,
           examples: const [],
-          content: null,
         );
 
         final alias = ResponseHeaderAlias(
@@ -125,12 +134,13 @@ void main() {
         description: 'description',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const ResponseHeaderStyle(
+          encoding: ResponseHeaderEncoding.simple,
+          explode: false,
+        ),
         model: model,
-        encoding: ResponseHeaderEncoding.simple,
         context: context,
         examples: const [],
-        content: null,
       );
 
       final firstAlias = ResponseHeaderAlias(
@@ -163,12 +173,13 @@ void main() {
           description: 'Original description',
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const ResponseHeaderStyle(
+            encoding: ResponseHeaderEncoding.simple,
+            explode: false,
+          ),
           model: model,
-          encoding: ResponseHeaderEncoding.simple,
           context: context,
           examples: const [],
-          content: null,
         );
 
         final alias = ResponseHeaderAlias(
@@ -205,12 +216,13 @@ void main() {
           description: 'Original description',
           isRequired: true,
           isDeprecated: false,
-          explode: false,
+          serialization: const ResponseHeaderStyle(
+            encoding: ResponseHeaderEncoding.simple,
+            explode: false,
+          ),
           model: model,
-          encoding: ResponseHeaderEncoding.simple,
           context: context,
           examples: const [],
-          content: null,
         );
 
         final alias = ResponseHeaderAlias(

@@ -915,56 +915,59 @@ class const ParseGenerator({
 
       final normalizedName = norm.normalizedName;
       final resolvedHeader = norm.header!.resolve();
-      final content = resolvedHeader.content;
       // Repeated field lines are comma-joined as RFC 9110 combines them;
       // that is only lossless for list-valued fields.
       final headerValue = backendGenerator.responseHeaderValue(
         refer('response'),
         rawHeaderName,
       );
-      if (content != null) {
-        final isRequired = norm.property.isRequired;
-        if (content.contentType != ContentType.json) {
-          supported[normalizedName] = isRequired
-              ? _requiredContentHeaderValue(headerValue, rawHeaderName)
-              : headerValue;
+      final bool explode;
+      switch (resolvedHeader.serialization) {
+        case ResponseHeaderStyle(explode: final styleExplode):
+          explode = styleExplode;
+        case final ContentSerialization content:
+          final isRequired = norm.property.isRequired;
+          if (content.contentType != ContentType.json) {
+            supported[normalizedName] = isRequired
+                ? _requiredContentHeaderValue(headerValue, rawHeaderName)
+                : headerValue;
+            continue;
+          }
+
+          final jsonVar = '_\$${normalizedName}Json';
+          Expression decodeJson(Expression value) => refer(
+            'decodeJsonHeaderValue',
+            'package:tonik_util/tonik_util.dart',
+          ).call([value], {'context': specLiteralString(rawHeaderName)});
+          final Expression json;
+          if (isRequired) {
+            json = decodeJson(
+              _requiredContentHeaderValue(headerValue, rawHeaderName),
+            );
+          } else {
+            final headerVar = '_\$${normalizedName}Header';
+            contentStatements.add(
+              declareFinal(headerVar).assign(headerValue).statement,
+            );
+            json = refer(headerVar)
+                .equalTo(literalNull)
+                .conditional(literalNull, decodeJson(refer(headerVar)));
+          }
+          contentStatements.add(declareFinal(jsonVar).assign(json).statement);
+
+          final built = buildFromJsonValueExpression(
+            jsonVar,
+            model: norm.property.model,
+            nameManager: nameManager,
+            package: package,
+            helperContext: helperContext,
+            contextProperty: rawHeaderName,
+            isNullable: !isRequired,
+            useImmutableCollections: useImmutableCollections,
+          );
+          contentHelpers.addAll(built.inlineFunctions);
+          supported[normalizedName] = built.unsafeRawBody;
           continue;
-        }
-
-        final jsonVar = '_\$${normalizedName}Json';
-        Expression decodeJson(Expression value) => refer(
-          'decodeJsonHeaderValue',
-          'package:tonik_util/tonik_util.dart',
-        ).call([value], {'context': specLiteralString(rawHeaderName)});
-        final Expression json;
-        if (isRequired) {
-          json = decodeJson(
-            _requiredContentHeaderValue(headerValue, rawHeaderName),
-          );
-        } else {
-          final headerVar = '_\$${normalizedName}Header';
-          contentStatements.add(
-            declareFinal(headerVar).assign(headerValue).statement,
-          );
-          json = refer(headerVar)
-              .equalTo(literalNull)
-              .conditional(literalNull, decodeJson(refer(headerVar)));
-        }
-        contentStatements.add(declareFinal(jsonVar).assign(json).statement);
-
-        final built = buildFromJsonValueExpression(
-          jsonVar,
-          model: norm.property.model,
-          nameManager: nameManager,
-          package: package,
-          helperContext: helperContext,
-          contextProperty: rawHeaderName,
-          isNullable: !isRequired,
-          useImmutableCollections: useImmutableCollections,
-        );
-        contentHelpers.addAll(built.inlineFunctions);
-        supported[normalizedName] = built.unsafeRawBody;
-        continue;
       }
 
       final unsupportedReason = getSimpleDecodingUnsupportedReason(
@@ -983,7 +986,7 @@ class const ParseGenerator({
         nameManager: nameManager,
         package: package,
         contextProperty: rawHeaderName,
-        explode: literalBool(resolvedHeader.explode),
+        explode: literalBool(explode),
         isHeader: literalTrue,
         useImmutableCollections: useImmutableCollections,
       );

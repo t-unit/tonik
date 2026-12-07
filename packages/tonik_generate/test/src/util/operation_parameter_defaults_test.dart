@@ -39,14 +39,15 @@ void main() {
             isRequired: true,
             isDeprecated: false,
             allowEmptyValue: false,
-            explode: false,
+            serialization: const PathParameterStyle(
+              encoding: PathParameterEncoding.simple,
+              explode: false,
+            ),
             model: StringModel(context: context),
-            encoding: PathParameterEncoding.simple,
             context: context,
             examples: const [],
             defaultValue: null,
             nameOverride: null,
-            content: null,
           ),
         },
         queryParameters: const {},
@@ -79,15 +80,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -118,14 +120,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: 'x',
         nameOverride: null,
-        content: null,
       );
       final qRegion = QueryParameterObject(
         name: 'region',
@@ -134,15 +137,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: 'us',
         nameOverride: null,
-        content: null,
       );
       final hRetries = RequestHeaderObject(
         name: 'retries',
@@ -151,14 +155,15 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: IntegerModel(context: context),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: 5,
         nameOverride: null,
-        content: null,
       );
       final cTracking = CookieParameterObject(
         name: 'tracking',
@@ -166,14 +171,15 @@ void main() {
         description: null,
         isRequired: false,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: BooleanModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: false,
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -232,15 +238,16 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: IntegerModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: 'not-a-number',
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -273,8 +280,11 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: AliasModel(
           name: 'Region',
           model: StringModel(context: context),
@@ -288,12 +298,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -323,8 +331,11 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: AliasModel(
           name: 'Region',
           model: StringModel(context: context),
@@ -338,12 +349,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: 'eu',
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -372,15 +381,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: 'us',
         nameOverride: null,
-        content: null,
       );
       final preExisting = QueryParameterObject(
         name: 'regionDefault',
@@ -389,15 +399,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -436,15 +447,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: DateTimeModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: '2024-01-01T00:00:00Z',
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -485,8 +497,11 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: ClassModel(
           isDeprecated: false,
           name: 'Region',
@@ -500,12 +515,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: const <String, Object?>{},
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -548,7 +561,10 @@ void main() {
           isRequired: false,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
+          serialization: const RequestHeaderStyle(
+            encoding: HeaderParameterEncoding.simple,
+            explode: false,
+          ),
           model: ClassModel(
             isDeprecated: false,
             name: 'Policy',
@@ -562,12 +578,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: HeaderParameterEncoding.simple,
           context: context,
           examples: const [],
           defaultValue: const <String, Object?>{},
           nameOverride: null,
-          content: null,
         );
 
         final normalized = normalizeRequestParameters(
@@ -624,8 +638,11 @@ void main() {
           isRequired: false,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: AllOfModel(
             isDeprecated: false,
             name: 'Region',
@@ -640,12 +657,10 @@ void main() {
             isWriteOnly: false,
             defaultValue: null,
           ),
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: const <String, Object?>{},
           nameOverride: null,
-          content: null,
         );
 
         final normalized = normalizeRequestParameters(
@@ -682,15 +697,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: DoubleModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: 1.5,
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -722,15 +738,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: NumberModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: 2,
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -767,8 +784,11 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: EnumModel<String>(
           name: 'Order',
           values: {
@@ -786,12 +806,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: 'desc',
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -831,7 +849,10 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: EnumModel<String>(
           name: 'Mode',
           values: {
@@ -849,12 +870,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: 'slow',
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -896,7 +915,10 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: EnumModel<String>(
           name: 'Kind',
           values: {
@@ -914,12 +936,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: 'big',
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -960,7 +980,10 @@ void main() {
         description: null,
         isRequired: false,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: EnumModel<String>(
           name: 'Flavor',
           values: {
@@ -978,12 +1001,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: 'salty',
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -1026,8 +1047,11 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: EnumModel<int>(
           name: 'Tier',
           values: {
@@ -1046,12 +1070,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: 2,
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -1093,8 +1115,11 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: EnumModel<String>(
           name: 'Order',
           values: {
@@ -1112,12 +1137,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: 'archived',
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -1156,8 +1179,11 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: AliasModel(
           name: 'StatusAlias',
           model: EnumModel<String>(
@@ -1187,12 +1213,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(
@@ -1230,15 +1254,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final normalized = normalizeRequestParameters(

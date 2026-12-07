@@ -152,100 +152,102 @@ class const PathGenerator({
                 .parenthesized
           : encoded;
 
-      if (param.parameter.content case final content?) {
-        final value = buildContentUriValueExpression(
-          refer(param.normalizedName),
-          param.parameter.model,
-          content,
-          allowEmpty: param.parameter.allowEmptyValue,
-          nameManager: nameManager,
-          package: package,
-          helperContext: helperContext,
-          contextClass: operation.operationId,
-          contextProperty: param.parameter.rawName,
-          receiverIsPromotedNonNull: false,
-          useImmutableCollections: useImmutableCollections,
-        );
-        inlineHelpers.addAll(value.inlineFunctions);
-        currentConcatParts.add(
-          contentParameterGuardsNull(
-                isRequired: true,
-                model: param.parameter.model,
-                content: content,
-              )
-              ? orEmptyWhenNull(value.unsafeRawBody, '')
-              : value.unsafeRawBody,
-        );
-        continue;
-      }
-
-      late final Expression encodedValue;
-      late final String emptyValue;
-      switch (param.parameter.encoding) {
-        case PathParameterEncoding.simple:
-          final throwReason = simpleEncodingThrowReason(param.parameter.model);
-          if (throwReason != null) {
-            final error = generateEncodingExceptionExpression(
-              'Simple encoding does not support $throwReason '
-              'for path parameter ${param.parameter.rawName}',
-              raw: true,
-            );
-            if (!isNullableParameterType(param.parameter.model)) {
-              // `throw X + literal` parses as `throw (X + literal)`.
-              currentConcatParts.clear();
-              body.add(error.statement);
-              return;
-            }
-            encodedValue = error;
-          } else {
-            encodedValue = buildToSimplePathParameterExpression(
-              param.normalizedName,
-              param.parameter,
-              explode: param.parameter.explode,
-              allowEmpty: param.parameter.allowEmptyValue,
-              isNullChecked: true,
-            ).expression;
-          }
-          emptyValue = '';
-        case PathParameterEncoding.label:
-          final valueExpression = buildToLabelPathParameterExpression(
-            param.normalizedName,
-            param.parameter,
-            isNullChecked: true,
+      switch (param.parameter.serialization) {
+        case final ContentSerialization content:
+          final value = buildContentUriValueExpression(
+            refer(param.normalizedName),
+            param.parameter.model,
+            content,
+            allowEmpty: param.parameter.allowEmptyValue,
+            nameManager: nameManager,
+            package: package,
+            helperContext: helperContext,
+            contextClass: operation.operationId,
+            contextProperty: param.parameter.rawName,
+            receiverIsPromotedNonNull: false,
+            useImmutableCollections: useImmutableCollections,
           );
-          encodedValue = valueExpression.expression;
-          emptyValue = '.';
-        case PathParameterEncoding.matrix:
-          // `.resolved` is only needed for this pre-flight type test —
-          // The nullability check and `buildMatrixParameterExpression`
-          // handle aliases.
-          final model = param.parameter.model.resolved;
-          if (model is ListModel && model.content.resolved is ListModel) {
-            final error = generateEncodingExceptionExpression(
-              'Matrix encoding does not support arrays of objects or '
-              'nested arrays for path parameter '
-              '${param.parameter.rawName}',
-              raw: true,
-            );
-            if (!isNullableParameterType(param.parameter.model)) {
-              currentConcatParts.clear();
-              body.add(error.statement);
-              return;
-            }
-            encodedValue = error;
-          } else {
-            encodedValue = buildMatrixParameterExpression(
-              refer(param.normalizedName),
-              param.parameter.model,
-              paramName: specLiteralString(param.parameter.rawName),
-              explode: literalBool(param.parameter.explode),
-              allowEmpty: literalBool(param.parameter.allowEmptyValue),
-            ).expression;
+          inlineHelpers.addAll(value.inlineFunctions);
+          currentConcatParts.add(
+            contentParameterGuardsNull(
+                  isRequired: true,
+                  model: param.parameter.model,
+                  content: content,
+                )
+                ? orEmptyWhenNull(value.unsafeRawBody, '')
+                : value.unsafeRawBody,
+          );
+        case PathParameterStyle(:final encoding, :final explode):
+          late final Expression encodedValue;
+          late final String emptyValue;
+          switch (encoding) {
+            case PathParameterEncoding.simple:
+              final throwReason = simpleEncodingThrowReason(
+                param.parameter.model,
+              );
+              if (throwReason != null) {
+                final error = generateEncodingExceptionExpression(
+                  'Simple encoding does not support $throwReason '
+                  'for path parameter ${param.parameter.rawName}',
+                  raw: true,
+                );
+                if (!isNullableParameterType(param.parameter.model)) {
+                  // `throw X + literal` parses as `throw (X + literal)`.
+                  currentConcatParts.clear();
+                  body.add(error.statement);
+                  return;
+                }
+                encodedValue = error;
+              } else {
+                encodedValue = buildToSimplePathParameterExpression(
+                  param.normalizedName,
+                  param.parameter,
+                  explode: explode,
+                  allowEmpty: param.parameter.allowEmptyValue,
+                  isNullChecked: true,
+                ).expression;
+              }
+              emptyValue = '';
+            case PathParameterEncoding.label:
+              final valueExpression = buildToLabelPathParameterExpression(
+                param.normalizedName,
+                param.parameter,
+                explode: explode,
+                isNullChecked: true,
+              );
+              encodedValue = valueExpression.expression;
+              emptyValue = '.';
+            case PathParameterEncoding.matrix:
+              // `.resolved` is only needed for this pre-flight type test —
+              // The nullability check and `buildMatrixParameterExpression`
+              // handle aliases.
+              final model = param.parameter.model.resolved;
+              if (model is ListModel && model.content.resolved is ListModel) {
+                final error = generateEncodingExceptionExpression(
+                  'Matrix encoding does not support arrays of objects or '
+                  'nested arrays for path parameter '
+                  '${param.parameter.rawName}',
+                  raw: true,
+                );
+                if (!isNullableParameterType(param.parameter.model)) {
+                  currentConcatParts.clear();
+                  body.add(error.statement);
+                  return;
+                }
+                encodedValue = error;
+              } else {
+                encodedValue = buildMatrixParameterExpression(
+                  refer(param.normalizedName),
+                  param.parameter.model,
+                  paramName: specLiteralString(param.parameter.rawName),
+                  explode: literalBool(explode),
+                  allowEmpty: literalBool(param.parameter.allowEmptyValue),
+                ).expression;
+              }
+              emptyValue = ';${param.parameter.rawName}';
           }
-          emptyValue = ';${param.parameter.rawName}';
+          currentConcatParts.add(orEmptyWhenNull(encodedValue, emptyValue));
       }
-
-      currentConcatParts.add(orEmptyWhenNull(encodedValue, emptyValue));
     }
 
     _flushConcatParts(currentConcatParts, pathPartExpressions);

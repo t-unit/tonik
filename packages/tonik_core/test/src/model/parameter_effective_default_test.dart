@@ -33,15 +33,16 @@ void main() {
       isRequired: false,
       isDeprecated: false,
       allowEmptyValue: false,
-      allowReserved: false,
-      explode: false,
+      serialization: const QueryParameterStyle(
+        encoding: QueryParameterEncoding.form,
+        explode: false,
+        allowReserved: false,
+      ),
       model: model,
-      encoding: QueryParameterEncoding.form,
       context: context,
       examples: const [],
       defaultValue: defaultValue,
       nameOverride: null,
-      content: null,
     );
 
     test('returns local default when set', () {
@@ -79,14 +80,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: model,
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: defaultValue,
       nameOverride: null,
-      content: null,
     );
 
     test('returns local default when set', () {
@@ -119,14 +121,15 @@ void main() {
       isRequired: false,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const RequestHeaderStyle(
+        encoding: HeaderParameterEncoding.simple,
+        explode: false,
+      ),
       model: model,
-      encoding: HeaderParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: defaultValue,
       nameOverride: null,
-      content: null,
     );
 
     test('returns local default when set', () {
@@ -155,14 +158,15 @@ void main() {
       description: null,
       isRequired: false,
       isDeprecated: false,
-      explode: false,
+      serialization: const CookieParameterStyle(
+        encoding: CookieParameterEncoding.form,
+        explode: false,
+      ),
       model: model,
-      encoding: CookieParameterEncoding.form,
       context: context,
       examples: const [],
       defaultValue: defaultValue,
       nameOverride: null,
-      content: null,
     );
 
     test('returns local default when set', () {

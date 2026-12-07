@@ -89,10 +89,11 @@ void main() {
                   isRequired: true,
                   isDeprecated: false,
                   model: mapModel,
-                  explode: true,
-                  encoding: ResponseHeaderEncoding.simple,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: true,
+                  ),
                   examples: const [],
-                  content: null,
                 ),
                 'X-Optional': ResponseHeaderObject(
                   name: 'X-Optional',
@@ -113,10 +114,11 @@ void main() {
                     isReadOnly: false,
                     isWriteOnly: false,
                   ),
-                  explode: false,
-                  encoding: ResponseHeaderEncoding.simple,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   examples: const [],
-                  content: null,
                 ),
               },
             ),
@@ -919,10 +921,11 @@ String _parseResponse(Response<List<int>> response) {
           isRequired: false,
           isDeprecated: false,
           model: IntegerModel(context: context),
-          explode: false,
-          encoding: ResponseHeaderEncoding.simple,
+          serialization: const ResponseHeaderStyle(
+            encoding: ResponseHeaderEncoding.simple,
+            explode: false,
+          ),
           examples: const [],
-          content: null,
         ),
         'x-expires-after': ResponseHeaderObject(
           name: 'x-expires-after',
@@ -931,10 +934,11 @@ String _parseResponse(Response<List<int>> response) {
           isRequired: false,
           isDeprecated: false,
           model: DateTimeModel(context: context),
-          explode: false,
-          encoding: ResponseHeaderEncoding.simple,
+          serialization: const ResponseHeaderStyle(
+            encoding: ResponseHeaderEncoding.simple,
+            explode: false,
+          ),
           examples: const [],
-          content: null,
         ),
       };
       final operation = Operation(
@@ -1070,13 +1074,14 @@ String _parseResponse(Response<List<int>> response) {
                 name: 'x-rate-limit',
                 context: context,
                 description: null,
-                explode: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
                 model: IntegerModel(context: context),
                 isRequired: false,
                 isDeprecated: false,
-                encoding: ResponseHeaderEncoding.simple,
                 examples: const [],
-                content: null,
               ),
             },
             description: '',
@@ -1643,10 +1648,11 @@ String _parseResponse(Response<List<int>> response) {
             model: StringModel(context: context),
             isRequired: true,
             isDeprecated: false,
-            explode: false,
-            encoding: ResponseHeaderEncoding.simple,
+            serialization: const ResponseHeaderStyle(
+              encoding: ResponseHeaderEncoding.simple,
+              explode: false,
+            ),
             examples: const [],
-            content: null,
           ),
         },
         bodies: {
@@ -1750,10 +1756,11 @@ String _parseResponse(Response<List<int>> response) {
         model: StringModel(context: context),
         isRequired: true,
         isDeprecated: false,
-        explode: false,
-        encoding: ResponseHeaderEncoding.simple,
+        serialization: const ResponseHeaderStyle(
+          encoding: ResponseHeaderEncoding.simple,
+          explode: false,
+        ),
         examples: const [],
-        content: null,
       );
 
       // The alias header
@@ -1864,10 +1871,11 @@ String _parseResponse(Response<List<int>> response) {
             model: StringModel(context: context),
             isRequired: true,
             isDeprecated: false,
-            explode: false,
-            encoding: ResponseHeaderEncoding.simple,
+            serialization: const ResponseHeaderStyle(
+              encoding: ResponseHeaderEncoding.simple,
+              explode: false,
+            ),
             examples: const [],
-            content: null,
           ),
         },
         bodies: {
@@ -1966,10 +1974,11 @@ String _parseResponse(Response<List<int>> response) {
               model: StringModel(context: context),
               isRequired: true,
               isDeprecated: false,
-              explode: false,
-              encoding: ResponseHeaderEncoding.simple,
+              serialization: const ResponseHeaderStyle(
+                encoding: ResponseHeaderEncoding.simple,
+                explode: false,
+              ),
               examples: const [],
-              content: null,
             ),
           },
           bodies: {
@@ -2122,10 +2131,11 @@ String _parseResponse(Response<List<int>> response) {
               model: StringModel(context: context),
               isRequired: true,
               isDeprecated: false,
-              explode: false,
-              encoding: ResponseHeaderEncoding.simple,
+              serialization: const ResponseHeaderStyle(
+                encoding: ResponseHeaderEncoding.simple,
+                explode: false,
+              ),
               examples: const [],
-              content: null,
             ),
           },
           bodies: {
@@ -2363,10 +2373,11 @@ String _parseResponse(Response<List<int>> response) {
                   model: StringModel(context: context),
                   isRequired: true,
                   isDeprecated: false,
-                  explode: false,
-                  encoding: ResponseHeaderEncoding.simple,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   examples: const [],
-                  content: null,
                 ),
               },
             ),
@@ -3469,10 +3480,11 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
             isRequired: false,
             isDeprecated: false,
             model: AnyModel(context: context),
-            explode: false,
-            encoding: ResponseHeaderEncoding.simple,
+            serialization: const ResponseHeaderStyle(
+              encoding: ResponseHeaderEncoding.simple,
+              explode: false,
+            ),
             examples: const [],
-            content: null,
           ),
           'X-Never-Header': ResponseHeaderObject(
             name: 'X-Never-Header',
@@ -3481,10 +3493,11 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
             isRequired: false,
             isDeprecated: false,
             model: NeverModel(context: context, isNullable: false),
-            explode: false,
-            encoding: ResponseHeaderEncoding.simple,
+            serialization: const ResponseHeaderStyle(
+              encoding: ResponseHeaderEncoding.simple,
+              explode: false,
+            ),
             examples: const [],
-            content: null,
           ),
         };
         final operation = Operation(
@@ -3593,10 +3606,11 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
             isRequired: false,
             isDeprecated: false,
             model: AnyModel(context: context),
-            explode: false,
-            encoding: ResponseHeaderEncoding.simple,
+            serialization: const ResponseHeaderStyle(
+              encoding: ResponseHeaderEncoding.simple,
+              explode: false,
+            ),
             examples: const [],
-            content: null,
           ),
           'X-Never-Header': ResponseHeaderObject(
             name: 'X-Never-Header',
@@ -3617,10 +3631,11 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
               isReadOnly: false,
               isWriteOnly: false,
             ),
-            explode: false,
-            encoding: ResponseHeaderEncoding.simple,
+            serialization: const ResponseHeaderStyle(
+              encoding: ResponseHeaderEncoding.simple,
+              explode: false,
+            ),
             examples: const [],
-            content: null,
           ),
         };
         final operation = Operation(
@@ -3729,10 +3744,11 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
               isRequired: false,
               isDeprecated: false,
               model: NeverModel(context: context, isNullable: false),
-              explode: false,
-              encoding: ResponseHeaderEncoding.simple,
+              serialization: const ResponseHeaderStyle(
+                encoding: ResponseHeaderEncoding.simple,
+                explode: false,
+              ),
               examples: const [],
-              content: null,
             ),
           };
           final operation = Operation(
@@ -4277,10 +4293,11 @@ MultiNeverBodyOpResponse _parseResponse(Response<List<int>> response) {
             isRequired: false,
             isDeprecated: false,
             model: NeverModel(context: context, isNullable: false),
-            explode: false,
-            encoding: ResponseHeaderEncoding.simple,
+            serialization: const ResponseHeaderStyle(
+              encoding: ResponseHeaderEncoding.simple,
+              explode: false,
+            ),
             examples: const [],
-            content: null,
           ),
         };
         final operation = Operation(
@@ -4357,10 +4374,11 @@ AnonymousResponse _parseResponse(Response<List<int>> response) {
             isRequired: false,
             isDeprecated: false,
             model: NeverModel(context: context, isNullable: false),
-            explode: false,
-            encoding: ResponseHeaderEncoding.simple,
+            serialization: const ResponseHeaderStyle(
+              encoding: ResponseHeaderEncoding.simple,
+              explode: false,
+            ),
             examples: const [],
-            content: null,
           ),
         };
         final operation = Operation(
@@ -6075,10 +6093,11 @@ String _parseResponse(Response response) {
                   isRequired: true,
                   isDeprecated: false,
                   model: IntegerModel(context: context),
-                  explode: false,
-                  encoding: ResponseHeaderEncoding.simple,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   examples: const [],
-                  content: null,
                 ),
               },
               description: '',
@@ -6121,11 +6140,11 @@ AnonymousResponse _parseResponse(Response response) {
     });
 
     group('content response headers', () {
-      const jsonContent = (
+      const jsonContent = ContentSerialization(
         contentType: ContentType.json,
         textEncoding: TextEncoding.utf8,
       );
-      const textContent = (
+      const textContent = ContentSerialization(
         contentType: ContentType.text,
         textEncoding: TextEncoding.utf8,
       );
@@ -6156,10 +6175,8 @@ AnonymousResponse _parseResponse(Response response) {
         isRequired: isRequired,
         isDeprecated: false,
         model: model,
-        explode: false,
-        encoding: ResponseHeaderEncoding.simple,
+        serialization: content,
         examples: const [],
-        content: content,
       );
 
       ResponseObject response({

@@ -14,15 +14,16 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: IntegerModel(context: ctx.push('petId')),
-        encoding: QueryParameterEncoding.form,
         context: ctx.push('components').push('parameters').push('petId'),
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final limitParam = QueryParameterObject(
@@ -32,15 +33,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: IntegerModel(context: ctx.push('limit')),
-        encoding: QueryParameterEncoding.form,
         context: ctx.push('components').push('parameters').push('limit'),
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final sessionParam = CookieParameterObject(
@@ -49,14 +51,15 @@ void main() {
         description: null,
         isRequired: false,
         isDeprecated: false,
-        explode: true,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: true,
+        ),
         model: StringModel(context: ctx.push('session_id')),
-        encoding: CookieParameterEncoding.form,
         context: ctx.push('paths').push('/pet/{petId}').push('get'),
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final tag = Tag(

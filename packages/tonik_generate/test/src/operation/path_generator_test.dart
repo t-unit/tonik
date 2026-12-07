@@ -82,14 +82,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -143,7 +144,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: ListModel(
         context: context,
         content: StringModel(context: context),
@@ -155,12 +159,10 @@ void main() {
         isReadOnly: false,
         isWriteOnly: false,
       ),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -219,7 +221,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.label,
+        explode: false,
+      ),
       model: ListModel(
         context: context,
         content: StringModel(context: context),
@@ -231,12 +236,10 @@ void main() {
         isReadOnly: false,
         isWriteOnly: false,
       ),
-      encoding: PathParameterEncoding.label,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -295,7 +298,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: false,
+      ),
       model: ListModel(
         context: context,
         content: StringModel(context: context),
@@ -307,12 +313,10 @@ void main() {
         isReadOnly: false,
         isWriteOnly: false,
       ),
-      encoding: PathParameterEncoding.matrix,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -371,7 +375,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: false,
+      ),
       model: AliasModel(
         name: 'NullableStatus',
         model: StringModel(context: context),
@@ -385,12 +392,10 @@ void main() {
         isReadOnly: false,
         isWriteOnly: false,
       ),
-      encoding: PathParameterEncoding.matrix,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -448,7 +453,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: true,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: true,
+      ),
       model: ClassModel(
         isDeprecated: false,
         context: context,
@@ -462,12 +470,10 @@ void main() {
         isReadOnly: false,
         isWriteOnly: false,
       ),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -526,7 +532,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: true,
-      explode: true,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: true,
+      ),
       model: ClassModel(
         isDeprecated: false,
         context: context,
@@ -540,12 +549,10 @@ void main() {
         isReadOnly: false,
         isWriteOnly: false,
       ),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -604,14 +611,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final labelParam = PathParameterObject(
@@ -621,14 +629,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.label,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.label,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final matrixParam = PathParameterObject(
@@ -638,7 +647,10 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: false,
+      ),
       model: ListModel(
         context: context,
         content: StringModel(context: context),
@@ -650,12 +662,10 @@ void main() {
         isReadOnly: false,
         isWriteOnly: false,
       ),
-      encoding: PathParameterEncoding.matrix,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -767,14 +777,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: enumModel,
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final classParam = PathParameterObject(
@@ -784,14 +795,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: true,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: true,
+      ),
       model: classModel,
-      encoding: PathParameterEncoding.matrix,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final oneOfParam = PathParameterObject(
@@ -801,14 +813,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.label,
+        explode: false,
+      ),
       model: oneOfModel,
-      encoding: PathParameterEncoding.label,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -869,14 +882,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final animalIdParam = PathParameterObject(
@@ -886,14 +900,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -953,14 +968,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -1050,14 +1066,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: true,
-      encoding: PathParameterEncoding.simple,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: true,
+      ),
       model: listModel,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -1154,14 +1171,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: true,
-      encoding: PathParameterEncoding.simple,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: true,
+      ),
       model: outerListModel,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -1235,14 +1253,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
-      encoding: PathParameterEncoding.matrix,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: false,
+      ),
       model: listModel,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -1313,14 +1332,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: true,
-      encoding: PathParameterEncoding.matrix,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: true,
+      ),
       model: listModel,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -1421,14 +1441,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: true,
-      encoding: PathParameterEncoding.matrix,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: true,
+      ),
       model: listModel,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -1525,14 +1546,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: PathParameterEncoding.matrix,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.matrix,
+          explode: false,
+        ),
         model: listModel,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -1615,14 +1637,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
-      encoding: PathParameterEncoding.matrix,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: false,
+      ),
       model: outerListModel,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -1682,14 +1705,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: IntegerModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final param2 = PathParameterObject(
@@ -1699,14 +1723,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final param3 = PathParameterObject(
@@ -1716,14 +1741,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: BooleanModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -1819,14 +1845,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -1876,14 +1903,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -1934,14 +1962,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -1993,14 +2022,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final bParam = PathParameterObject(
@@ -2010,14 +2040,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2069,14 +2100,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -2126,14 +2158,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -2183,14 +2216,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.label,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.label,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -2240,14 +2274,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.matrix,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.matrix,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -2297,14 +2332,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final operation = Operation(
@@ -2392,14 +2428,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2486,14 +2523,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2585,14 +2623,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       const expectedMethod = '''
@@ -2680,14 +2719,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: NeverModel(context: context, isNullable: true),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       final operation = Operation(
         operationId: 'getR',
@@ -2754,14 +2794,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2832,14 +2873,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2931,14 +2973,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -3035,14 +3078,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -3111,14 +3155,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -3183,14 +3228,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -3287,14 +3333,15 @@ void main() {
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.simple,
+            explode: false,
+          ),
           model: mapModel,
-          encoding: PathParameterEncoding.simple,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -3380,14 +3427,15 @@ void main() {
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          explode: false,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.simple,
+            explode: false,
+          ),
           model: mapModel,
-          encoding: PathParameterEncoding.simple,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -3483,14 +3531,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: aliasModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -3583,14 +3632,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: aliasModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -3670,14 +3720,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: PathParameterEncoding.matrix,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.matrix,
+          explode: false,
+        ),
         model: outerListModel,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -3746,14 +3797,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: PathParameterEncoding.matrix,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.matrix,
+          explode: false,
+        ),
         model: outer,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       final operation = Operation(
         operationId: 'getR',
@@ -3831,14 +3883,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: PathParameterEncoding.matrix,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.matrix,
+          explode: false,
+        ),
         model: aliasModel,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -3922,14 +3975,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
-        encoding: PathParameterEncoding.matrix,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.matrix,
+          explode: false,
+        ),
         model: outerListModel,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -4002,14 +4056,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -4057,14 +4112,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: NeverModel(context: context, isNullable: false),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -4112,14 +4168,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: BinaryModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -4179,14 +4236,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: listModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -4246,14 +4304,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: listModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -4315,14 +4374,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: aliasModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -4406,14 +4466,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: outerAlias,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -4521,14 +4582,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: outerAlias,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -4585,14 +4647,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final classModel = ClassModel(
@@ -4626,14 +4689,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -4709,14 +4773,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: mapModel,
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -4757,7 +4822,7 @@ void main() {
   });
 
   group('content parameters', () {
-    const jsonContent = (
+    const jsonContent = ContentSerialization(
       contentType: ContentType.json,
       textEncoding: TextEncoding.utf8,
     );
@@ -4801,14 +4866,12 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: content,
       model: model,
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: content,
     );
 
     Operation operationFor(String path, Set<PathParameterObject> params) =>
@@ -5014,7 +5077,7 @@ void main() {
       final param = contentParam(
         rawName: 'term',
         model: nullable(StringModel(context: context)),
-        content: (
+        content: const ContentSerialization(
           contentType: ContentType.text,
           textEncoding: TextEncoding.latin1,
         ),

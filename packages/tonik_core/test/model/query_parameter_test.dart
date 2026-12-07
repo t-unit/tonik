@@ -14,15 +14,16 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: model,
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final resolved = param.resolve(name: 'newName');
@@ -33,10 +34,15 @@ void main() {
       expect(resolved.isRequired, isTrue);
       expect(resolved.isDeprecated, isFalse);
       expect(resolved.allowEmptyValue, isFalse);
-      expect(resolved.allowReserved, isFalse);
-      expect(resolved.explode, isFalse);
+      expect(
+        resolved.serialization,
+        const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
+      );
       expect(resolved.model, model);
-      expect(resolved.encoding, QueryParameterEncoding.form);
       expect(resolved.context, context);
     });
 
@@ -51,15 +57,16 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: model,
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final resolved = param.resolve();
@@ -78,15 +85,16 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: model,
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final alias = QueryParameterAlias(
@@ -115,15 +123,16 @@ void main() {
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: model,
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final alias = QueryParameterAlias(
@@ -150,15 +159,16 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: model,
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final firstAlias = QueryParameterAlias(
@@ -193,15 +203,16 @@ void main() {
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: model,
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final alias = QueryParameterAlias(
@@ -240,15 +251,16 @@ void main() {
           isRequired: true,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: model,
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final alias = QueryParameterAlias(

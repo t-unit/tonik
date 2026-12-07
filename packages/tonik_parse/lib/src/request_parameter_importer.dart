@@ -241,11 +241,10 @@ class RequestParameterImporter({
           rawDefault = imported.defaultValue;
           content = imported.content;
         }
-        // Style fields only apply to schema parameters; content parameters
-        // ignore them, so an invalid style must not fail the import.
-        final style = content == null ? parameter.style : null;
-        final explode = content == null ? parameter.explode : null;
-        final allowReserved = content == null ? parameter.allowReserved : null;
+        // Styles are built only when content is null, so an invalid style
+        // does not fail a content parameter.
+        final style = parameter.style;
+        final explode = parameter.explode;
 
         switch (parameter.location) {
           case ParameterLocation.header:
@@ -253,8 +252,12 @@ class RequestParameterImporter({
               name: name,
               rawName: parameter.name,
               description: parameter.description,
-              encoding: _headerEncoding(style),
-              explode: explode ?? false,
+              serialization:
+                  content ??
+                  core.RequestHeaderStyle(
+                    encoding: _headerEncoding(style),
+                    explode: explode ?? false,
+                  ),
               model: model,
               isRequired: parameter.isRequired ?? false,
               isDeprecated: parameter.isDeprecated ?? false,
@@ -263,7 +266,6 @@ class RequestParameterImporter({
               examples: exampleImporter.fromParameter(parameter),
               defaultValue: rawDefault,
               nameOverride: null,
-              content: content,
             );
             if (parameter.xDartName != null) {
               header.nameOverride = parameter.xDartName;
@@ -275,18 +277,21 @@ class RequestParameterImporter({
               name: name,
               rawName: parameter.name,
               description: parameter.description,
-              encoding: _queryEncoding(style),
-              explode: explode ?? _defaultExplodeForQueryParameter(style),
+              serialization:
+                  content ??
+                  core.QueryParameterStyle(
+                    encoding: _queryEncoding(style),
+                    explode: explode ?? _defaultExplodeForQueryParameter(style),
+                    allowReserved: parameter.allowReserved ?? false,
+                  ),
               model: model,
               isRequired: parameter.isRequired ?? false,
               isDeprecated: parameter.isDeprecated ?? false,
               allowEmptyValue: parameter.allowEmptyValue ?? false,
-              allowReserved: allowReserved ?? false,
               context: context,
               examples: exampleImporter.fromParameter(parameter),
               defaultValue: rawDefault,
               nameOverride: null,
-              content: content,
             );
             if (parameter.xDartName != null) {
               queryParam.nameOverride = parameter.xDartName;
@@ -298,8 +303,12 @@ class RequestParameterImporter({
               name: name,
               rawName: parameter.name,
               description: parameter.description,
-              encoding: _pathEncoding(style),
-              explode: explode ?? false,
+              serialization:
+                  content ??
+                  core.PathParameterStyle(
+                    encoding: _pathEncoding(style),
+                    explode: explode ?? false,
+                  ),
               model: model,
               isRequired: parameter.isRequired ?? false,
               isDeprecated: parameter.isDeprecated ?? false,
@@ -308,7 +317,6 @@ class RequestParameterImporter({
               examples: exampleImporter.fromParameter(parameter),
               defaultValue: rawDefault,
               nameOverride: null,
-              content: content,
             );
             if (parameter.xDartName != null) {
               pathParam.nameOverride = parameter.xDartName;
@@ -320,8 +328,12 @@ class RequestParameterImporter({
               name: name,
               rawName: parameter.name,
               description: parameter.description,
-              encoding: _cookieEncoding(style),
-              explode: explode ?? true,
+              serialization:
+                  content ??
+                  core.CookieParameterStyle(
+                    encoding: _cookieEncoding(style),
+                    explode: explode ?? true,
+                  ),
               model: model,
               isRequired: parameter.isRequired ?? false,
               isDeprecated: parameter.isDeprecated ?? false,
@@ -329,7 +341,6 @@ class RequestParameterImporter({
               examples: exampleImporter.fromParameter(parameter),
               defaultValue: rawDefault,
               nameOverride: null,
-              content: content,
             );
             if (parameter.xDartName != null) {
               cookieParam.nameOverride = parameter.xDartName;

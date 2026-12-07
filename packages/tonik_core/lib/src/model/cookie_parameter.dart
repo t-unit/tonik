@@ -28,12 +28,10 @@ sealed class const CookieParameter({required final Context context}) {
           description: description ?? param.description,
           isRequired: param.isRequired,
           isDeprecated: param.isDeprecated,
-          explode: param.explode,
           model: param.model,
-          encoding: param.encoding,
+          serialization: param.serialization,
           context: context,
           examples: param.examples,
-          content: param.content,
           defaultValue: param.defaultValue,
         );
       case final CookieParameterAlias alias:
@@ -80,17 +78,12 @@ class CookieParameterObject({
   @override required var String? description,
   required var bool isRequired,
   required var bool isDeprecated,
-  required var bool explode,
   required var Model model,
-  required var CookieParameterEncoding encoding,
+  required var CookieParameterSerialization serialization,
   required super.context,
   required var List<Example> examples,
   required var Object? defaultValue,
   required var String? nameOverride,
-
-  /// When non-null, [encoding] and [explode] are placeholders and must not
-  /// be used.
-  required var ContentSerialization? content,
 }) extends CookieParameter {
   Object? get effectiveDefaultValue => effectiveDefault(defaultValue, model);
 
@@ -98,7 +91,7 @@ class CookieParameterObject({
   String toString() =>
       'CookieParameter{name: $name, nameOverride: $nameOverride, '
       'rawName: $rawName, description: $description, isRequired: $isRequired, '
-      'isDeprecated: $isDeprecated, explode: $explode, '
-      'model: $model, encoding: $encoding, defaultValue: $defaultValue, '
-      'examples: $examples, content: $content}';
+      'isDeprecated: $isDeprecated, model: $model, '
+      'serialization: $serialization, defaultValue: $defaultValue, '
+      'examples: $examples}';
 }

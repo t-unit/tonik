@@ -545,14 +545,15 @@ PathParameterObject createPathParameter(
     isRequired: isRequired,
     isDeprecated: isDeprecated,
     allowEmptyValue: false,
-    explode: false,
+    serialization: const PathParameterStyle(
+      encoding: PathParameterEncoding.simple,
+      explode: false,
+    ),
     model: StringModel(context: context),
-    encoding: PathParameterEncoding.simple,
     context: context,
     examples: const [],
     defaultValue: null,
     nameOverride: null,
-    content: null,
   );
 }
 
@@ -569,15 +570,16 @@ QueryParameterObject createQueryParameter(
     isRequired: isRequired,
     isDeprecated: isDeprecated,
     allowEmptyValue: false,
-    allowReserved: false,
-    explode: false,
+    serialization: const QueryParameterStyle(
+      encoding: QueryParameterEncoding.form,
+      explode: false,
+      allowReserved: false,
+    ),
     model: StringModel(context: context),
-    encoding: QueryParameterEncoding.form,
     context: context,
     examples: const [],
     defaultValue: null,
     nameOverride: null,
-    content: null,
   );
 }
 
@@ -594,14 +596,15 @@ RequestHeaderObject createHeader(
     isRequired: isRequired,
     isDeprecated: isDeprecated,
     allowEmptyValue: false,
-    explode: false,
+    serialization: const RequestHeaderStyle(
+      encoding: HeaderParameterEncoding.simple,
+      explode: false,
+    ),
     model: StringModel(context: context),
-    encoding: HeaderParameterEncoding.simple,
     context: context,
     examples: const [],
     defaultValue: null,
     nameOverride: null,
-    content: null,
   );
 }
 
@@ -617,13 +620,14 @@ CookieParameterObject createCookieParameter(
     description: null,
     isRequired: isRequired,
     isDeprecated: isDeprecated,
-    explode: false,
+    serialization: const CookieParameterStyle(
+      encoding: CookieParameterEncoding.form,
+      explode: false,
+    ),
     model: StringModel(context: context),
-    encoding: CookieParameterEncoding.form,
     context: context,
     examples: const [],
     defaultValue: null,
     nameOverride: null,
-    content: null,
   );
 }

@@ -32,14 +32,15 @@ void main() {
         description: 'Session identifier',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -81,14 +82,15 @@ void main() {
         description: 'Tracking identifier',
         isRequired: false,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -129,14 +131,15 @@ void main() {
         description: 'Old cookie',
         isRequired: true,
         isDeprecated: true,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -184,14 +187,15 @@ void main() {
         description: 'Session',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -230,14 +234,15 @@ void main() {
         description: 'Page number',
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: IntegerModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -277,14 +282,15 @@ void main() {
         description: 'Debug mode',
         isRequired: false,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: BooleanModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -325,14 +331,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final cookieParam = CookieParameterObject(
@@ -341,14 +348,15 @@ void main() {
         description: null,
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -391,14 +399,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final queryParam = QueryParameterObject(
@@ -408,15 +417,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final headerParam = RequestHeaderObject(
@@ -426,14 +436,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final cookieParam = CookieParameterObject(
@@ -442,14 +453,15 @@ void main() {
         description: null,
         isRequired: true,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -522,13 +534,14 @@ void main() {
                   name: 'X-Rate-Limit-Limit',
                   context: context,
                   description: 'Rate limit',
-                  explode: false,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   model: IntegerModel(context: context),
                   isRequired: true,
                   isDeprecated: false,
-                  encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
-                  content: null,
                 ),
               },
               style: null,
@@ -610,25 +623,27 @@ void main() {
                   name: 'X-Rate-Limit-Limit',
                   context: context,
                   description: 'Rate limit',
-                  explode: false,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   model: IntegerModel(context: context),
                   isRequired: true,
                   isDeprecated: false,
-                  encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
-                  content: null,
                 ),
                 'X-Custom-Tag': ResponseHeaderObject(
                   name: 'X-Custom-Tag',
                   context: context,
                   description: 'Custom tag',
-                  explode: false,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   model: StringModel(context: context),
                   isRequired: false,
                   isDeprecated: false,
-                  encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
-                  content: null,
                 ),
               },
               style: null,
@@ -718,13 +733,14 @@ void main() {
                     name: 'X-Custom',
                     context: context,
                     description: null,
-                    explode: false,
+                    serialization: const ResponseHeaderStyle(
+                      encoding: ResponseHeaderEncoding.simple,
+                      explode: false,
+                    ),
                     model: StringModel(context: context),
                     isRequired: true,
                     isDeprecated: false,
-                    encoding: ResponseHeaderEncoding.simple,
                     examples: const [],
-                    content: null,
                   ),
                 },
                 style: null,
@@ -805,25 +821,27 @@ void main() {
                   name: 'Content-Type',
                   context: context,
                   description: null,
-                  explode: false,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   model: StringModel(context: context),
                   isRequired: false,
                   isDeprecated: false,
-                  encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
-                  content: null,
                 ),
                 'X-Custom': ResponseHeaderObject(
                   name: 'X-Custom',
                   context: context,
                   description: null,
-                  explode: false,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   model: StringModel(context: context),
                   isRequired: false,
                   isDeprecated: false,
-                  encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
-                  content: null,
                 ),
               },
               style: null,
@@ -977,13 +995,14 @@ void main() {
                   name: 'X-Custom',
                   context: context,
                   description: null,
-                  explode: false,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   model: StringModel(context: context),
                   isRequired: true,
                   isDeprecated: false,
-                  encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
-                  content: null,
                 ),
               },
               style: null,
@@ -1003,15 +1022,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -1085,13 +1105,14 @@ void main() {
                   name: 'ancellation',
                   context: context,
                   description: null,
-                  explode: false,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   model: StringModel(context: context),
                   isRequired: true,
                   isDeprecated: false,
-                  encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
-                  content: null,
                 ),
               },
               style: null,
@@ -1160,13 +1181,14 @@ void main() {
             name: rawName,
             context: context,
             description: null,
-            explode: false,
+            serialization: const ResponseHeaderStyle(
+              encoding: ResponseHeaderEncoding.simple,
+              explode: false,
+            ),
             model: StringModel(context: context),
             isRequired: true,
             isDeprecated: false,
-            encoding: ResponseHeaderEncoding.simple,
             examples: const [],
-            content: null,
           ),
       };
       final requestBody = RequestBodyObject(
@@ -1256,13 +1278,14 @@ void main() {
                   name: 'X-Legacy',
                   context: context,
                   description: null,
-                  explode: false,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   model: StringModel(context: context),
                   isRequired: false,
                   isDeprecated: true,
-                  encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
-                  content: null,
                 ),
               },
               style: null,
@@ -1313,13 +1336,14 @@ void main() {
         name: 'X-Trace-Id',
         context: context,
         description: 'Trace identifier',
-        explode: false,
+        serialization: const ResponseHeaderStyle(
+          encoding: ResponseHeaderEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
         isRequired: true,
         isDeprecated: false,
-        encoding: ResponseHeaderEncoding.simple,
         examples: const [],
-        content: null,
       );
 
       final bodyModel = _multipartContent(
@@ -1455,13 +1479,14 @@ void main() {
                   name: 'X-Trace-Id',
                   context: context,
                   description: null,
-                  explode: false,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
                   model: aliasedModel,
                   isRequired: true,
                   isDeprecated: false,
-                  encoding: ResponseHeaderEncoding.simple,
                   examples: const [],
-                  content: null,
                 ),
               },
               style: null,
@@ -1515,15 +1540,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final requestBody = RequestBodyObject(
@@ -1600,14 +1626,15 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final requestBody = RequestBodyObject(
@@ -1683,14 +1710,15 @@ void main() {
         description: null,
         isRequired: false,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final requestBody = RequestBodyObject(
@@ -1768,15 +1796,16 @@ void main() {
           isRequired: false,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: StringModel(context: context),
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
 
         final operation = Operation(
@@ -1819,15 +1848,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -1872,14 +1902,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -1924,14 +1955,15 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -1975,14 +2007,15 @@ void main() {
         description: null,
         isRequired: false,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2028,15 +2061,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final requestBody = RequestBodyObject(
@@ -2112,15 +2146,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2162,15 +2197,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = Operation(
@@ -2239,15 +2275,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: 'us',
         nameOverride: null,
-        content: null,
       );
 
       final operation = operationWith(queryParameters: {region});
@@ -2280,15 +2317,16 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: IntegerModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: 1,
         nameOverride: null,
-        content: null,
       );
 
       final operation = operationWith(queryParameters: {page});
@@ -2318,14 +2356,15 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         model: IntegerModel(context: context),
-        encoding: HeaderParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: 5,
         nameOverride: null,
-        content: null,
       );
 
       final operation = operationWith(headers: {retries});
@@ -2355,14 +2394,15 @@ void main() {
         description: null,
         isRequired: false,
         isDeprecated: false,
-        explode: false,
+        serialization: const CookieParameterStyle(
+          encoding: CookieParameterEncoding.form,
+          explode: false,
+        ),
         model: BooleanModel(context: context),
-        encoding: CookieParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: false,
         nameOverride: null,
-        content: null,
       );
 
       final operation = operationWith(cookieParameters: {tracking});
@@ -2393,14 +2433,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: 'x',
         nameOverride: null,
-        content: null,
       );
 
       final operation = operationWith(
@@ -2431,15 +2472,16 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final operation = operationWith(queryParameters: {region});
@@ -2465,14 +2507,15 @@ void main() {
         isRequired: true,
         isDeprecated: false,
         allowEmptyValue: false,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         model: DateTimeModel(context: context),
-        encoding: PathParameterEncoding.simple,
         context: context,
         examples: const [],
         defaultValue: '2024-01-01T00:00:00Z',
         nameOverride: null,
-        content: null,
       );
 
       final operation = operationWith(
@@ -2510,15 +2553,16 @@ void main() {
           isRequired: false,
           isDeprecated: false,
           allowEmptyValue: false,
-          allowReserved: false,
-          explode: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: false,
+            allowReserved: false,
+          ),
           model: DateTimeModel(context: context),
-          encoding: QueryParameterEncoding.form,
           context: context,
           examples: const [],
           defaultValue: '2024-01-01T00:00:00Z',
           nameOverride: null,
-          content: null,
         );
 
         final operation = operationWith(queryParameters: {since});

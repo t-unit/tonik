@@ -14,14 +14,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
     final header = RequestHeaderObject(
       name: null,
@@ -30,14 +31,15 @@ void main() {
       isRequired: false,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const RequestHeaderStyle(
+        encoding: HeaderParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: HeaderParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     final paths = <PathParameter>{path};
@@ -65,15 +67,16 @@ void main() {
       isRequired: false,
       isDeprecated: false,
       allowEmptyValue: false,
-      allowReserved: false,
-      explode: true,
+      serialization: const QueryParameterStyle(
+        encoding: QueryParameterEncoding.form,
+        explode: true,
+        allowReserved: false,
+      ),
       model: IntegerModel(context: context),
-      encoding: QueryParameterEncoding.form,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
     final firstAlias = QueryParameterAlias(
       name: 'LimitParam',
@@ -111,15 +114,16 @@ void main() {
       isRequired: false,
       isDeprecated: false,
       allowEmptyValue: false,
-      allowReserved: false,
-      explode: true,
+      serialization: const QueryParameterStyle(
+        encoding: QueryParameterEncoding.form,
+        explode: true,
+        allowReserved: false,
+      ),
       model: IntegerModel(context: context),
-      encoding: QueryParameterEncoding.form,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
     final alias = QueryParameterAlias(
       name: 'LimitParam',
@@ -145,15 +149,16 @@ void main() {
       isRequired: false,
       isDeprecated: false,
       allowEmptyValue: false,
-      allowReserved: false,
-      explode: true,
+      serialization: const QueryParameterStyle(
+        encoding: QueryParameterEncoding.form,
+        explode: true,
+        allowReserved: false,
+      ),
       model: StringModel(context: context),
-      encoding: QueryParameterEncoding.form,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: 'petStatus',
-      content: null,
     );
     final component = QueryParameterObject(
       name: 'LimitParam',
@@ -162,15 +167,16 @@ void main() {
       isRequired: false,
       isDeprecated: false,
       allowEmptyValue: false,
-      allowReserved: false,
-      explode: true,
+      serialization: const QueryParameterStyle(
+        encoding: QueryParameterEncoding.form,
+        explode: true,
+        allowReserved: false,
+      ),
       model: IntegerModel(context: context),
-      encoding: QueryParameterEncoding.form,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: 'pageSize',
-      content: null,
     );
     final alias = QueryParameterAlias(
       name: 'LimitParam',
@@ -197,14 +203,15 @@ void main() {
       description: null,
       isRequired: false,
       isDeprecated: false,
-      explode: true,
+      serialization: const CookieParameterStyle(
+        encoding: CookieParameterEncoding.form,
+        explode: true,
+      ),
       model: StringModel(context: context),
-      encoding: CookieParameterEncoding.form,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
     final alias = CookieParameterAlias(
       name: 'SessionParam',
@@ -231,17 +238,18 @@ void main() {
       isRequired: true,
       isDeprecated: true,
       allowEmptyValue: true,
-      allowReserved: true,
-      explode: true,
+      serialization: const QueryParameterStyle(
+        encoding: QueryParameterEncoding.form,
+        explode: true,
+        allowReserved: true,
+      ),
       model: IntegerModel(context: context),
-      encoding: QueryParameterEncoding.form,
       context: context,
       examples: const [
         Example(name: null, summary: null, description: null, value: 10),
       ],
       defaultValue: 10,
       nameOverride: null,
-      content: null,
     );
     final first = <QueryParameter>{shared};
     final second = <QueryParameter>{shared};
@@ -267,9 +275,14 @@ void main() {
     expect(renamed.isRequired, isTrue);
     expect(renamed.isDeprecated, isTrue);
     expect(renamed.allowEmptyValue, isTrue);
-    expect(renamed.allowReserved, isTrue);
-    expect(renamed.explode, isTrue);
-    expect(renamed.encoding, QueryParameterEncoding.form);
+    expect(
+      renamed.serialization,
+      const QueryParameterStyle(
+        encoding: QueryParameterEncoding.form,
+        explode: true,
+        allowReserved: true,
+      ),
+    );
     expect(renamed.model, same(shared.model));
     expect(renamed.context, context);
     expect(renamed.examples.single.value, 10);
@@ -284,14 +297,15 @@ void main() {
       isRequired: true,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const PathParameterStyle(
+        encoding: PathParameterEncoding.simple,
+        explode: false,
+      ),
       model: IntegerModel(context: context),
-      encoding: PathParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
     final first = <PathParameter>{shared};
     final second = <PathParameter>{shared};
@@ -323,14 +337,15 @@ void main() {
       isRequired: false,
       isDeprecated: false,
       allowEmptyValue: false,
-      explode: false,
+      serialization: const RequestHeaderStyle(
+        encoding: HeaderParameterEncoding.simple,
+        explode: false,
+      ),
       model: StringModel(context: context),
-      encoding: HeaderParameterEncoding.simple,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
     final first = <RequestHeader>{shared};
     final second = <RequestHeader>{shared};
@@ -366,15 +381,16 @@ void main() {
         isRequired: false,
         isDeprecated: false,
         allowEmptyValue: false,
-        allowReserved: false,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: false,
+        ),
         model: IntegerModel(context: context),
-        encoding: QueryParameterEncoding.form,
         context: context,
         examples: const [],
         defaultValue: 10,
         nameOverride: null,
-        content: null,
       );
       final alias = QueryParameterAlias(
         name: 'LimitAlias',
@@ -406,14 +422,15 @@ void main() {
       description: 'Session identifier',
       isRequired: false,
       isDeprecated: false,
-      explode: true,
+      serialization: const CookieParameterStyle(
+        encoding: CookieParameterEncoding.form,
+        explode: true,
+      ),
       model: StringModel(context: context),
-      encoding: CookieParameterEncoding.form,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
     final first = <CookieParameter>{shared};
     final second = <CookieParameter>{shared};

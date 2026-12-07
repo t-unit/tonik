@@ -43,8 +43,10 @@ void main() {
         rawName: 'userId',
         description: 'User ID parameter',
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -52,7 +54,6 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         emit(buildToSimplePathParameterExpression('userId', parameter)),
@@ -66,8 +67,10 @@ void main() {
         rawName: 'id',
         description: 'ID parameter',
         model: IntegerModel(context: context),
-        encoding: PathParameterEncoding.simple,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -75,7 +78,6 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         emit(
@@ -96,8 +98,10 @@ void main() {
         rawName: 'timestamp',
         description: 'Timestamp parameter',
         model: DateTimeModel(context: context),
-        encoding: PathParameterEncoding.simple,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -105,7 +109,6 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         emit(buildToSimplePathParameterExpression('timestamp', parameter)),
@@ -129,8 +132,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.simple,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -138,7 +143,6 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
 
       final built = buildToSimplePathParameterExpression(
@@ -181,8 +185,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.simple,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -190,7 +196,6 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         collapseWhitespace(
@@ -215,8 +220,10 @@ void main() {
         rawName: 'neverParam',
         description: 'Never parameter',
         model: NeverModel(context: context, isNullable: false),
-        encoding: PathParameterEncoding.simple,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -224,7 +231,6 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         emit(buildToSimplePathParameterExpression('neverParam', parameter)),
@@ -239,8 +245,10 @@ void main() {
       rawName: 'X-Value',
       description: 'header',
       model: model,
-      encoding: HeaderParameterEncoding.simple,
-      explode: false,
+      serialization: const RequestHeaderStyle(
+        encoding: HeaderParameterEncoding.simple,
+        explode: false,
+      ),
       allowEmptyValue: false,
       isRequired: true,
       isDeprecated: false,
@@ -248,7 +256,6 @@ void main() {
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
 
     for (final model in <Model>[
@@ -1547,8 +1554,10 @@ void main() {
                 isReadOnly: false,
                 isWriteOnly: false,
               ),
-              encoding: HeaderParameterEncoding.simple,
-              explode: false,
+              serialization: const RequestHeaderStyle(
+                encoding: HeaderParameterEncoding.simple,
+                explode: false,
+              ),
               allowEmptyValue: false,
               isRequired: true,
               isDeprecated: false,
@@ -1556,7 +1565,6 @@ void main() {
               examples: const [],
               defaultValue: null,
               nameOverride: null,
-              content: null,
             ),
           );
 
@@ -1741,8 +1749,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: PathParameterEncoding.simple,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -1750,7 +1760,6 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         emit(buildToSimplePathParameterExpression('loaDocumentId', parameter)),
@@ -1764,8 +1773,10 @@ void main() {
         rawName: 'userId',
         description: 'User ID',
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -1773,7 +1784,6 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         emit(buildToSimplePathParameterExpression('userId', parameter)),
@@ -1801,8 +1811,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: HeaderParameterEncoding.simple,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -1810,7 +1822,6 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         emit(
@@ -1840,8 +1851,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: HeaderParameterEncoding.simple,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: false,
         isDeprecated: false,
@@ -1849,7 +1862,6 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         emit(
@@ -1883,8 +1895,10 @@ void main() {
           isReadOnly: false,
           isWriteOnly: false,
         ),
-        encoding: HeaderParameterEncoding.simple,
-        explode: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: false,
         isDeprecated: false,
@@ -1892,7 +1906,6 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         emit(
@@ -1927,8 +1940,10 @@ void main() {
             isReadOnly: false,
             isWriteOnly: false,
           ),
-          encoding: HeaderParameterEncoding.simple,
-          explode: false,
+          serialization: const RequestHeaderStyle(
+            encoding: HeaderParameterEncoding.simple,
+            explode: false,
+          ),
           allowEmptyValue: false,
           isRequired: true,
           isDeprecated: false,
@@ -1936,7 +1951,6 @@ void main() {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         );
         expect(
           emit(
@@ -1974,8 +1988,10 @@ void main() {
           rawName: 'X-Value',
           description: 'header',
           model: model,
-          encoding: HeaderParameterEncoding.simple,
-          explode: false,
+          serialization: const RequestHeaderStyle(
+            encoding: HeaderParameterEncoding.simple,
+            explode: false,
+          ),
           allowEmptyValue: false,
           isRequired: true,
           isDeprecated: false,
@@ -1983,7 +1999,6 @@ void main() {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         ),
       );
       final pathBuilt = buildToSimplePathParameterExpression(
@@ -1993,8 +2008,10 @@ void main() {
           rawName: 'value',
           description: 'path',
           model: model,
-          encoding: PathParameterEncoding.simple,
-          explode: false,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.simple,
+            explode: false,
+          ),
           allowEmptyValue: false,
           isRequired: true,
           isDeprecated: false,
@@ -2002,7 +2019,6 @@ void main() {
           examples: const [],
           defaultValue: null,
           nameOverride: null,
-          content: null,
         ),
       );
       expect(

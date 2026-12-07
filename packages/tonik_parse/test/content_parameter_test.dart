@@ -3,7 +3,7 @@ import 'package:test/test.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_parse/tonik_parse.dart';
 
-const ContentSerialization _jsonContent = (
+const ContentSerialization _jsonContent = ContentSerialization(
   contentType: ContentType.json,
   textEncoding: TextEncoding.utf8,
 );
@@ -70,11 +70,8 @@ void main() {
     final parameter = _single<QueryParameterObject>(api.queryParameters);
     expect(parameter.rawName, 'coordinates');
     expect(parameter.isRequired, isTrue);
-    expect(parameter.content, _jsonContent);
+    expect(parameter.serialization, _jsonContent);
     expect((parameter.model as ClassModel).name, 'Point');
-    expect(parameter.encoding, QueryParameterEncoding.form);
-    expect(parameter.explode, isTrue);
-    expect(parameter.allowReserved, isFalse);
     expect(warnings, isEmpty);
   });
 
@@ -93,10 +90,8 @@ void main() {
     );
 
     final parameter = _single<PathParameterObject>(api.pathParameters);
-    expect(parameter.content, _jsonContent);
+    expect(parameter.serialization, _jsonContent);
     expect((parameter.model as ClassModel).name, 'Point');
-    expect(parameter.encoding, PathParameterEncoding.simple);
-    expect(parameter.explode, isFalse);
   });
 
   test('imports json content header parameter ignoring its style fields', () {
@@ -113,10 +108,8 @@ void main() {
 
     final header = _single<RequestHeaderObject>(api.requestHeaders);
     expect(header.rawName, 'X-Filter');
-    expect(header.content, _jsonContent);
+    expect(header.serialization, _jsonContent);
     expect((header.model as ClassModel).name, 'Point');
-    expect(header.encoding, HeaderParameterEncoding.simple);
-    expect(header.explode, isFalse);
   });
 
   test('imports json content cookie parameter ignoring its style fields', () {
@@ -133,10 +126,8 @@ void main() {
     );
 
     final cookie = _single<CookieParameterObject>(api.cookieParameters);
-    expect(cookie.content, _jsonContent);
+    expect(cookie.serialization, _jsonContent);
     expect((cookie.model as ClassModel).name, 'Point');
-    expect(cookie.encoding, CookieParameterEncoding.form);
-    expect(cookie.explode, isTrue);
   });
 
   test('imports json content response header with its schema model', () {
@@ -148,7 +139,7 @@ void main() {
 
     final header = _single<ResponseHeaderObject>(api.responseHeaders);
     expect(header.isRequired, isTrue);
-    expect(header.content, _jsonContent);
+    expect(header.serialization, _jsonContent);
     expect((header.model as ClassModel).name, 'Point');
     expect(warnings, isEmpty);
   });
@@ -161,9 +152,8 @@ void main() {
     );
 
     final header = _single<ResponseHeaderObject>(api.responseHeaders);
-    expect(header.content, _jsonContent);
+    expect(header.serialization, _jsonContent);
     expect((header.model as ClassModel).name, 'Point');
-    expect(header.encoding, ResponseHeaderEncoding.simple);
   });
 
   test('imports json content multipart part header', () {
@@ -200,7 +190,7 @@ void main() {
       'file',
       'X-Meta',
     ]);
-    expect(header.content, _jsonContent);
+    expect(header.serialization, _jsonContent);
     expect((header.model as ClassModel).name, 'Point');
   });
 
@@ -220,10 +210,13 @@ void main() {
     );
 
     final parameter = _single<QueryParameterObject>(api.queryParameters);
-    expect(parameter.content, (
-      contentType: ContentType.json,
-      textEncoding: TextEncoding.utf8,
-    ));
+    expect(
+      parameter.serialization,
+      const ContentSerialization(
+        contentType: ContentType.json,
+        textEncoding: TextEncoding.utf8,
+      ),
+    );
   });
 
   test('imports config-mapped json media type as json', () {
@@ -243,10 +236,13 @@ void main() {
     );
 
     final parameter = _single<QueryParameterObject>(api.queryParameters);
-    expect(parameter.content, (
-      contentType: ContentType.json,
-      textEncoding: TextEncoding.utf8,
-    ));
+    expect(
+      parameter.serialization,
+      const ContentSerialization(
+        contentType: ContentType.json,
+        textEncoding: TextEncoding.utf8,
+      ),
+    );
     expect(parameter.model, isA<IntegerModel>());
   });
 
@@ -266,10 +262,13 @@ void main() {
     );
 
     final parameter = _single<QueryParameterObject>(api.queryParameters);
-    expect(parameter.content, (
-      contentType: ContentType.text,
-      textEncoding: TextEncoding.latin1,
-    ));
+    expect(
+      parameter.serialization,
+      const ContentSerialization(
+        contentType: ContentType.text,
+        textEncoding: TextEncoding.latin1,
+      ),
+    );
     expect(parameter.model, isA<StringModel>());
   });
 
@@ -289,10 +288,13 @@ void main() {
     );
 
     final header = _single<RequestHeaderObject>(api.requestHeaders);
-    expect(header.content, (
-      contentType: ContentType.text,
-      textEncoding: TextEncoding.utf8,
-    ));
+    expect(
+      header.serialization,
+      const ContentSerialization(
+        contentType: ContentType.text,
+        textEncoding: TextEncoding.utf8,
+      ),
+    );
     expect(header.model, isA<StringModel>());
     expect(
       warnings.single.message,
@@ -320,10 +322,13 @@ void main() {
     );
 
     final parameter = _single<QueryParameterObject>(api.queryParameters);
-    expect(parameter.content, (
-      contentType: ContentType.text,
-      textEncoding: TextEncoding.utf8,
-    ));
+    expect(
+      parameter.serialization,
+      const ContentSerialization(
+        contentType: ContentType.text,
+        textEncoding: TextEncoding.utf8,
+      ),
+    );
     expect(parameter.model, isA<StringModel>());
     expect(
       warnings.single.message,
@@ -354,10 +359,13 @@ void main() {
     );
 
     final parameter = _single<QueryParameterObject>(api.queryParameters);
-    expect(parameter.content, (
-      contentType: ContentType.text,
-      textEncoding: TextEncoding.utf8,
-    ));
+    expect(
+      parameter.serialization,
+      const ContentSerialization(
+        contentType: ContentType.text,
+        textEncoding: TextEncoding.utf8,
+      ),
+    );
     expect(parameter.model, isA<StringModel>());
     expect(
       warnings.single.message,
@@ -387,7 +395,7 @@ void main() {
     );
 
     final parameter = _single<QueryParameterObject>(api.queryParameters);
-    expect(parameter.content, _jsonContent);
+    expect(parameter.serialization, _jsonContent);
     expect((parameter.model as ClassModel).name, 'Point');
   });
 
@@ -457,7 +465,14 @@ void main() {
     );
 
     final parameter = _single<QueryParameterObject>(api.queryParameters);
-    expect(parameter.content, isNull);
+    expect(
+      parameter.serialization,
+      const QueryParameterStyle(
+        encoding: QueryParameterEncoding.form,
+        explode: true,
+        allowReserved: false,
+      ),
+    );
     expect(parameter.model, isA<IntegerModel>());
     expect(
       warnings.single.message,
@@ -477,7 +492,13 @@ void main() {
     );
 
     final header = _single<ResponseHeaderObject>(api.responseHeaders);
-    expect(header.content, isNull);
+    expect(
+      header.serialization,
+      const ResponseHeaderStyle(
+        encoding: ResponseHeaderEncoding.simple,
+        explode: false,
+      ),
+    );
     expect(header.model, isA<IntegerModel>());
     expect(
       warnings.single.message,
@@ -499,9 +520,8 @@ void main() {
     );
 
     final parameter = _single<QueryParameterObject>(api.queryParameters);
-    expect(parameter.content, _jsonContent);
+    expect(parameter.serialization, _jsonContent);
     expect((parameter.model as ClassModel).name, 'Point');
-    expect(parameter.encoding, QueryParameterEncoding.form);
   });
 
   test('imports parameter with empty content as string model', () {
@@ -517,7 +537,14 @@ void main() {
 
     final parameter = _single<QueryParameterObject>(api.queryParameters);
     expect(parameter.model, isA<StringModel>());
-    expect(parameter.content, isNull);
+    expect(
+      parameter.serialization,
+      const QueryParameterStyle(
+        encoding: QueryParameterEncoding.form,
+        explode: true,
+        allowReserved: false,
+      ),
+    );
     expect(
       warnings.single.message,
       'Parameter at components/parameters/Value has no schema and empty '
@@ -568,7 +595,13 @@ void main() {
 
     final header = _single<ResponseHeaderObject>(api.responseHeaders);
     expect(header.model, isA<StringModel>());
-    expect(header.content, isNull);
+    expect(
+      header.serialization,
+      const ResponseHeaderStyle(
+        encoding: ResponseHeaderEncoding.simple,
+        explode: false,
+      ),
+    );
     expect(
       warnings.single.message,
       'Header at components/headers/Note has no schema and empty content, '
@@ -603,7 +636,13 @@ void main() {
 
     final header = _single<ResponseHeaderObject>(api.responseHeaders);
     expect(header.model, isA<StringModel>());
-    expect(header.content, isNull);
+    expect(
+      header.serialization,
+      const ResponseHeaderStyle(
+        encoding: ResponseHeaderEncoding.simple,
+        explode: false,
+      ),
+    );
     expect(
       warnings.single.message,
       'Header at components/requestBodies/Upload/encoding/file/X-Meta has no '
@@ -629,10 +668,13 @@ void main() {
       );
 
       final parameter = _single<QueryParameterObject>(api.queryParameters);
-      expect(parameter.content, (
-        contentType: ContentType.text,
-        textEncoding: TextEncoding.utf8,
-      ));
+      expect(
+        parameter.serialization,
+        const ContentSerialization(
+          contentType: ContentType.text,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
       expect(parameter.model, isA<StringModel>());
       expect(
         warnings.single.message,
@@ -660,10 +702,13 @@ void main() {
     );
 
     final parameter = _single<QueryParameterObject>(api.queryParameters);
-    expect(parameter.content, (
-      contentType: ContentType.text,
-      textEncoding: TextEncoding.utf8,
-    ));
+    expect(
+      parameter.serialization,
+      const ContentSerialization(
+        contentType: ContentType.text,
+        textEncoding: TextEncoding.utf8,
+      ),
+    );
     expect(parameter.model, isA<StringModel>());
     expect(
       warnings.single.message,
@@ -688,10 +733,13 @@ void main() {
     );
 
     final header = _single<ResponseHeaderObject>(api.responseHeaders);
-    expect(header.content, (
-      contentType: ContentType.text,
-      textEncoding: TextEncoding.utf8,
-    ));
+    expect(
+      header.serialization,
+      const ContentSerialization(
+        contentType: ContentType.text,
+        textEncoding: TextEncoding.utf8,
+      ),
+    );
     expect(
       warnings.single.message,
       'Charset of content media type text/plain; charset=utf-16 at '

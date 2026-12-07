@@ -2173,8 +2173,10 @@ void main() {
         rawName: 'testName',
         description: 'Test name parameter',
         model: StringModel(context: context),
-        encoding: PathParameterEncoding.simple,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -2182,7 +2184,6 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         emit(
@@ -2202,8 +2203,10 @@ void main() {
         rawName: 'testAge',
         description: 'Test age parameter',
         model: IntegerModel(context: context),
-        encoding: PathParameterEncoding.simple,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -2211,7 +2214,6 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         emit(
@@ -2231,8 +2233,10 @@ void main() {
         rawName: 'startTime',
         description: 'Test start time parameter',
         model: DateTimeModel(context: context),
-        encoding: PathParameterEncoding.simple,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -2240,7 +2244,6 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         emit(
@@ -2277,8 +2280,10 @@ void main() {
         rawName: 'status',
         description: 'Test status parameter',
         model: enumModel,
-        encoding: PathParameterEncoding.simple,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
@@ -2286,7 +2291,6 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         emit(
@@ -2308,17 +2312,18 @@ void main() {
         rawName: 'testName',
         description: 'Test name parameter',
         model: StringModel(context: context),
-        encoding: QueryParameterEncoding.form,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: true,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
         context: context,
-        allowReserved: true,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         emit(
@@ -2338,17 +2343,18 @@ void main() {
         rawName: 'testAge',
         description: 'Test age parameter',
         model: IntegerModel(context: context),
-        encoding: QueryParameterEncoding.form,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: true,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
         context: context,
-        allowReserved: true,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         emit(
@@ -2368,17 +2374,18 @@ void main() {
         rawName: 'startTime',
         description: 'Test start time parameter',
         model: DateTimeModel(context: context),
-        encoding: QueryParameterEncoding.form,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: true,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
         context: context,
-        allowReserved: true,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         emit(
@@ -2415,17 +2422,18 @@ void main() {
         rawName: 'status',
         description: 'Test status parameter',
         model: enumModel,
-        encoding: QueryParameterEncoding.form,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: true,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
         context: context,
-        allowReserved: true,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         emit(
@@ -2641,8 +2649,10 @@ void main() {
         rawName: 'forbidden',
         description: 'Test path parameter',
         model: NeverModel(context: context, isNullable: false),
-        encoding: PathParameterEncoding.simple,
-        explode: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         context: context,
@@ -2650,7 +2660,6 @@ void main() {
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         scopedEmit(
@@ -2672,17 +2681,18 @@ void main() {
         rawName: 'forbidden',
         description: 'Test query parameter',
         model: NeverModel(context: context, isNullable: false),
-        encoding: QueryParameterEncoding.form,
-        explode: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: false,
+          allowReserved: true,
+        ),
         allowEmptyValue: false,
         isRequired: true,
         isDeprecated: false,
         context: context,
-        allowReserved: true,
         examples: const [],
         defaultValue: null,
         nameOverride: null,
-        content: null,
       );
       expect(
         scopedEmit(

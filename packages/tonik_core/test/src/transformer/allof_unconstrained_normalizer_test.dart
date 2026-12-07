@@ -139,14 +139,15 @@ void main() {
       description: null,
       isRequired: false,
       isDeprecated: false,
-      explode: true,
+      serialization: const CookieParameterStyle(
+        encoding: CookieParameterEncoding.form,
+        explode: true,
+      ),
       model: compound,
-      encoding: CookieParameterEncoding.form,
       context: context,
       examples: const [],
       defaultValue: null,
       nameOverride: null,
-      content: null,
     );
     document.models = {map, holder, compound};
     document.cookieParameters.add(cookie);
