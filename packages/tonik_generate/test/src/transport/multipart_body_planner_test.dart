@@ -758,6 +758,56 @@ Object? test() {
         );
       });
 
+      test('omits an optional json content header when null', () {
+        final content = contentWithHeaders({
+          'X-Filter': contentHeader(
+            'X-Filter',
+            filterModel(),
+            jsonContent,
+            isRequired: false,
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$multipartParts = <TonikMultipartPart>[];
+              final _$valueHeaders = <String, String>{};
+              if (valueFilter != null) {
+                _$valueHeaders[r'X-Filter'] = encodeJsonHeaderValue(
+                  valueFilter.toJson(),
+                );
+              }
+              for (final headerValue in _$valueHeaders.values) {
+                if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                  throw EncodingException(
+                    'Multipart header values must not contain line breaks.',
+                  );
+                }
+              }
+              _$multipartParts.add(
+                TonikMultipartPart(
+                  name: r'value',
+                  bytes: utf8.encode(body.value),
+                  contentType: r'text/plain',
+                  headers: _$valueHeaders,
+                ),
+              );
+              if (_$multipartParts.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return TonikMultipartBody(_$multipartParts);
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
       test('Dio sends json content as ASCII-safe JSON', () {
         final content = contentWithHeaders({
           'X-Filter': contentHeader('X-Filter', filterModel(), jsonContent),

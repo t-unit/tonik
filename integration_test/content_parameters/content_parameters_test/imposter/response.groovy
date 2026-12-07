@@ -27,6 +27,11 @@ if (context.request.path.endsWith('/response-headers')) {
         .withStatusCode(204)
         .withHeader('X-Filter', '{"a":')
         .skipDefaultBehaviour()
+} else if (context.request.path.contains('/recursive/')) {
+    respond()
+        .withStatusCode(204)
+        .withHeader('X-Tree', '{"x":{"y,z":{}}}')
+        .skipDefaultBehaviour()
 } else {
     respond()
         .withStatusCode(204)

@@ -7,6 +7,10 @@ import 'package:tonik_util/tonik_util.dart';
 
 const _reservedValue = 'a&b=c+d#e/f?g h é';
 
+const Tree _nestedTree = {
+  'a': <String, Object?>{'b,c': <String, Object?>{}},
+};
+
 void main() {
   late ImposterServer imposterServer;
   late String baseUrl;
@@ -209,6 +213,29 @@ void main() {
       expect(wire.parts.single.header('x-meta'), '{"name":"Ann"}');
       expect(wire.parts.single.header('x-note'), isNull);
     });
+
+    test('optional recursive json is sent literally when set', () async {
+      final response = await buildRawApi().multipartRecursivePartHeader(
+        body: const MultipartRecursivePartHeaderPostBodyBodyModel(doc: 'text'),
+        docTree: _nestedTree,
+      );
+
+      requireSuccess(response);
+      final wire = MultipartWire(await server.takeRequest());
+      expect(wire.parts.single.name, 'doc');
+      expect(wire.parts.single.header('x-tree'), '{"a":{"b,c":{}}}');
+    });
+
+    test('optional recursive json is omitted when null', () async {
+      final response = await buildRawApi().multipartRecursivePartHeader(
+        body: const MultipartRecursivePartHeaderPostBodyBodyModel(doc: 'text'),
+      );
+
+      requireSuccess(response);
+      final wire = MultipartWire(await server.takeRequest());
+      expect(wire.parts.single.name, 'doc');
+      expect(wire.parts.single.header('x-tree'), isNull);
+    });
   });
 
   group('path', () {
@@ -314,6 +341,47 @@ void main() {
       requireSuccess(response);
       final request = await imposterServer.takeRequest();
       expect(request.headers.containsKey('cookie'), isFalse);
+    });
+  });
+
+  group('recursive json', () {
+    test('nested value is encoded for every location', () async {
+      final response = await buildApi().recursiveJson(
+        treePath: _nestedTree,
+        treeQuery: _nestedTree,
+        treeHeader: _nestedTree,
+        treeCookie: _nestedTree,
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(
+        request.uri.path,
+        '/v1/recursive/%7B%22a%22%3A%7B%22b%2Cc%22%3A%7B%7D%7D%7D',
+      );
+      expect(
+        request.uri.query,
+        'tree=%7B%22a%22%3A%7B%22b%2Cc%22%3A%7B%7D%7D%7D',
+      );
+      expect(request.headers['x-tree'], '{"a":{"b,c":{}}}');
+      expect(
+        request.headers['cookie'],
+        'tree=%7B%22a%22%3A%7B%22b%2Cc%22%3A%7B%7D%7D%7D',
+      );
+    });
+
+    test('nested response header decodes', () async {
+      final response = await buildApi().recursiveJson(
+        treePath: _nestedTree,
+        treeQuery: _nestedTree,
+        treeHeader: _nestedTree,
+        treeCookie: _nestedTree,
+      );
+
+      final success = requireSuccess(response);
+      expect(success.value.xTree, {
+        'x': {'y,z': <String, Object?>{}},
+      });
     });
   });
 

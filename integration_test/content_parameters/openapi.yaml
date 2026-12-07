@@ -205,6 +205,33 @@ paths:
         '204':
           description: No content
 
+  /multipart/recursive-part-header:
+    post:
+      operationId: multipartRecursivePartHeader
+      tags: [content]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [doc]
+              properties:
+                doc:
+                  type: string
+            encoding:
+              doc:
+                contentType: text/plain
+                headers:
+                  X-Tree:
+                    content:
+                      application/json:
+                        schema:
+                          $ref: '#/components/schemas/Tree'
+      responses:
+        '204':
+          description: No content
+
   /path/json-object/{coordinates}:
     get:
       operationId: jsonObjectPath
@@ -463,6 +490,50 @@ paths:
                   schema:
                     $ref: '#/components/schemas/Filter'
 
+  /recursive/{tree}:
+    get:
+      operationId: recursiveJson
+      tags: [content]
+      parameters:
+        - name: tree
+          in: path
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tree'
+        - name: tree
+          in: query
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tree'
+        - name: X-Tree
+          in: header
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tree'
+        - name: tree
+          in: cookie
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tree'
+      responses:
+        '204':
+          description: Recursive json header sent back
+          headers:
+            X-Tree:
+              required: true
+              content:
+                application/json:
+                  schema:
+                    $ref: '#/components/schemas/Tree'
+
 components:
   parameters:
     FilterQuery:
@@ -502,3 +573,7 @@ components:
       properties:
         name:
           type: string
+    Tree:
+      type: object
+      additionalProperties:
+        $ref: '#/components/schemas/Tree'
