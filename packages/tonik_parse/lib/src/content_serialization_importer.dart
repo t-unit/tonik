@@ -83,6 +83,7 @@ class ContentSerializationImporter({
       content: core.ContentSerialization(
         contentType: contentType,
         textEncoding: textEncoding.encoding,
+        formEncoding: null,
       ),
       defaultValue: schema?.rawDefault,
     );

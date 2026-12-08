@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 import 'package:tonik_core/tonik_core.dart';
 
@@ -109,28 +110,39 @@ final class const ResponseHeaderStyle({
       'ResponseHeaderStyle(encoding: $encoding, explode: $explode)';
 }
 
-/// Only json or text; generators treat every non-json value as text.
+/// Json, text or form; generators treat bytes and multipart as text.
 @immutable
 final class const ContentSerialization({
   required final ContentType contentType,
   required final TextEncoding textEncoding,
+
+  /// Per-property encoding for form content, keyed by identity on the
+  /// parameter model's resolved [Property] instances.
+  required final Map<Property, FieldEncoding>? formEncoding,
 }) implements
     QueryParameterSerialization,
     PathParameterSerialization,
     CookieParameterSerialization,
     RequestHeaderSerialization,
     ResponseHeaderSerialization {
+  static const _formEncodingEquality = MapEquality<Property, FieldEncoding>();
+
   @override
   bool operator ==(Object other) =>
       other is ContentSerialization &&
       contentType == other.contentType &&
-      textEncoding == other.textEncoding;
+      textEncoding == other.textEncoding &&
+      _formEncodingEquality.equals(formEncoding, other.formEncoding);
 
   @override
-  int get hashCode => Object.hash(contentType, textEncoding);
+  int get hashCode => Object.hash(
+    contentType,
+    textEncoding,
+    _formEncodingEquality.hash(formEncoding),
+  );
 
   @override
   String toString() =>
       'ContentSerialization(contentType: $contentType, '
-      'textEncoding: $textEncoding)';
+      'textEncoding: $textEncoding, formEncoding: $formEncoding)';
 }

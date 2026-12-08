@@ -82,6 +82,7 @@ void main() {
         const ContentSerialization(
           contentType: ContentType.json,
           textEncoding: TextEncoding.utf8,
+          formEncoding: null,
         ),
         allowEmpty: false,
       ),
@@ -133,6 +134,7 @@ void main() {
         const ContentSerialization(
           contentType: ContentType.json,
           textEncoding: TextEncoding.utf8,
+          formEncoding: null,
         ),
         allowEmpty: true,
       ),
@@ -158,6 +160,7 @@ void main() {
         const ContentSerialization(
           contentType: ContentType.json,
           textEncoding: TextEncoding.utf8,
+          formEncoding: null,
         ),
         allowEmpty: true,
       ),
@@ -182,6 +185,7 @@ void main() {
         const ContentSerialization(
           contentType: ContentType.text,
           textEncoding: TextEncoding.latin1,
+          formEncoding: null,
         ),
         allowEmpty: true,
       ),

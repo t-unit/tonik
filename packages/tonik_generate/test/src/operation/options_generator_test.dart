@@ -5371,6 +5371,7 @@ void main() {
         content: const ContentSerialization(
           contentType: ContentType.json,
           textEncoding: TextEncoding.utf8,
+          formEncoding: null,
         ),
       );
       final note = contentHeader(
@@ -5379,6 +5380,7 @@ void main() {
         content: const ContentSerialization(
           contentType: ContentType.text,
           textEncoding: TextEncoding.utf8,
+          formEncoding: null,
         ),
       );
       final operation = Operation(

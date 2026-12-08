@@ -3742,6 +3742,7 @@ String? _queryParameters({required String? q}) {
       const jsonContent = ContentSerialization(
         contentType: ContentType.json,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       );
 
       ClassModel filterModel() => ClassModel(
@@ -3849,6 +3850,7 @@ String? _queryParameters({required String? q}) {
           content: const ContentSerialization(
             contentType: ContentType.text,
             textEncoding: TextEncoding.latin1,
+            formEncoding: null,
           ),
           allowEmptyValue: true,
         );
@@ -3970,6 +3972,7 @@ String? _queryParameters({required String? q}) {
           content: const ContentSerialization(
             contentType: ContentType.text,
             textEncoding: TextEncoding.utf8,
+            formEncoding: null,
           ),
         );
 

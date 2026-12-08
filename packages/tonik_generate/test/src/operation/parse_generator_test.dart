@@ -6143,10 +6143,12 @@ AnonymousResponse _parseResponse(Response response) {
       const jsonContent = ContentSerialization(
         contentType: ContentType.json,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       );
       const textContent = ContentSerialization(
         contentType: ContentType.text,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       );
 
       ClassModel classModel(String name) => ClassModel(

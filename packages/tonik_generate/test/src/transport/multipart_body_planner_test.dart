@@ -372,6 +372,7 @@ Object? test() {
       const jsonContent = ContentSerialization(
         contentType: ContentType.json,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       );
 
       ResponseHeaderObject contentHeader(
@@ -476,6 +477,7 @@ Object? test() {
             const ContentSerialization(
               contentType: ContentType.text,
               textEncoding: TextEncoding.utf8,
+              formEncoding: null,
             ),
           ),
         });
@@ -731,6 +733,7 @@ Object? test() {
             const ContentSerialization(
               contentType: ContentType.text,
               textEncoding: TextEncoding.utf8,
+              formEncoding: null,
             ),
             isRequired: false,
           ),

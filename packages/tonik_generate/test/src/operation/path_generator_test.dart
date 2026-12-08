@@ -4825,6 +4825,7 @@ void main() {
     const jsonContent = ContentSerialization(
       contentType: ContentType.json,
       textEncoding: TextEncoding.utf8,
+      formEncoding: null,
     );
 
     ClassModel classModel(String name) => ClassModel(
@@ -5080,6 +5081,7 @@ void main() {
         content: const ContentSerialization(
           contentType: ContentType.text,
           textEncoding: TextEncoding.latin1,
+          formEncoding: null,
         ),
       );
 

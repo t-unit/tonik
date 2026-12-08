@@ -6,6 +6,7 @@ import 'package:tonik_parse/tonik_parse.dart';
 const ContentSerialization _jsonContent = ContentSerialization(
   contentType: ContentType.json,
   textEncoding: TextEncoding.utf8,
+  formEncoding: null,
 );
 
 const _pointContent = {
@@ -215,6 +216,7 @@ void main() {
       const ContentSerialization(
         contentType: ContentType.json,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       ),
     );
   });
@@ -241,6 +243,7 @@ void main() {
       const ContentSerialization(
         contentType: ContentType.json,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       ),
     );
     expect(parameter.model, isA<IntegerModel>());
@@ -267,6 +270,7 @@ void main() {
       const ContentSerialization(
         contentType: ContentType.text,
         textEncoding: TextEncoding.latin1,
+        formEncoding: null,
       ),
     );
     expect(parameter.model, isA<StringModel>());
@@ -293,6 +297,7 @@ void main() {
       const ContentSerialization(
         contentType: ContentType.text,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       ),
     );
     expect(header.model, isA<StringModel>());
@@ -327,6 +332,7 @@ void main() {
       const ContentSerialization(
         contentType: ContentType.text,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       ),
     );
     expect(parameter.model, isA<StringModel>());
@@ -364,6 +370,7 @@ void main() {
       const ContentSerialization(
         contentType: ContentType.text,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       ),
     );
     expect(parameter.model, isA<StringModel>());
@@ -673,6 +680,7 @@ void main() {
         const ContentSerialization(
           contentType: ContentType.text,
           textEncoding: TextEncoding.utf8,
+          formEncoding: null,
         ),
       );
       expect(parameter.model, isA<StringModel>());
@@ -707,6 +715,7 @@ void main() {
       const ContentSerialization(
         contentType: ContentType.text,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       ),
     );
     expect(parameter.model, isA<StringModel>());
@@ -738,6 +747,7 @@ void main() {
       const ContentSerialization(
         contentType: ContentType.text,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       ),
     );
     expect(
