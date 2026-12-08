@@ -566,6 +566,67 @@ Object? test() {
         );
       });
 
+      test('null-checks a required form content header of an optional '
+          'part', () {
+        final content = contentWithHeaders({
+          'X-Filter': contentHeader(
+            'X-Filter',
+            filterModel(),
+            const ContentSerialization(
+              contentType: ContentType.form,
+              textEncoding: TextEncoding.utf8,
+              formEncoding: null,
+            ),
+          ),
+        }, isPartRequired: false);
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$multipartParts = <TonikMultipartPart>[];
+              if (body.value != null) {
+                final _$valueHeaders = <String, String>{};
+                _$valueHeaders[r'X-Filter'] = valueFilter!
+                    .toForm(
+                      '',
+                      explode: true,
+                      allowEmpty: true,
+                      useQueryComponent: true,
+                      textEncoding: utf8,
+                    )
+                    .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                    .join('&');
+                for (final headerValue in _$valueHeaders.values) {
+                  if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                    throw EncodingException(
+                      'Multipart header values must not contain line breaks.',
+                    );
+                  }
+                }
+                _$multipartParts.add(
+                  TonikMultipartPart(
+                    name: r'value',
+                    bytes: utf8.encode(body.value!),
+                    contentType: r'text/plain',
+                    headers: _$valueHeaders,
+                  ),
+                );
+              }
+              if (_$multipartParts.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return TonikMultipartBody(_$multipartParts);
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
       test('sends json null for a required json content header with a '
           'nullable model', () {
         final content = contentWithHeaders({

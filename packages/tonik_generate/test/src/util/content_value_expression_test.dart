@@ -200,4 +200,149 @@ void main() {
     ''';
     expect(collapseWhitespace(actual), collapseWhitespace(format(expected)));
   });
+
+  group('form content', () {
+    Property stringProperty(String name) => Property(
+      name: name,
+      model: StringModel(context: context),
+      isRequired: true,
+      isNullable: false,
+      isDeprecated: false,
+      examples: const [],
+      defaultValue: null,
+      isReadOnly: false,
+      isWriteOnly: false,
+      nameOverride: null,
+      description: null,
+    );
+
+    ClassModel filterModel(List<Property> properties) => ClassModel(
+      isDeprecated: false,
+      context: context,
+      properties: properties,
+      examples: const [],
+      name: 'Filter',
+      nameOverride: null,
+      description: null,
+      additionalPropertiesPolicy: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    test('passes per-property encoding to the form string', () {
+      final reserved = stringProperty('reserved');
+      final actual = emitEncodeMethod(
+        build(
+          filterModel([reserved]),
+          ContentSerialization(
+            contentType: ContentType.form,
+            textEncoding: TextEncoding.utf8,
+            formEncoding: {
+              reserved: const FieldEncoding(
+                allowReserved: true,
+                style: null,
+                explode: null,
+              ),
+            },
+          ),
+          allowEmpty: true,
+        ),
+      );
+
+      const expected = r'''
+        class Temp {
+          String encode() {
+            return filter
+                .toForm(
+                  '',
+                  explode: true,
+                  allowEmpty: true,
+                  useQueryComponent: true,
+                  textEncoding: utf8,
+                  fieldEncodings: <String, FormFieldEncoding>{
+                    r'reserved': const FormFieldEncoding(allowReserved: true),
+                  },
+                )
+                .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                .join('&')
+                .uriEncode(allowEmpty: true, textEncoding: utf8);
+          }
+        }
+      ''';
+      expect(collapseWhitespace(actual), collapseWhitespace(format(expected)));
+    });
+
+    test('builds the form string in the declared charset and percent-encodes '
+        'it as utf8', () {
+      final actual = emitEncodeMethod(
+        build(
+          filterModel(const []),
+          const ContentSerialization(
+            contentType: ContentType.form,
+            textEncoding: TextEncoding.latin1,
+            formEncoding: null,
+          ),
+          allowEmpty: false,
+        ),
+      );
+
+      const expected = r'''
+        class Temp {
+          String encode() {
+            return filter
+                .toForm(
+                  '',
+                  explode: true,
+                  allowEmpty: true,
+                  useQueryComponent: true,
+                  textEncoding: latin1,
+                )
+                .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                .join('&')
+                .uriEncode(allowEmpty: false, textEncoding: utf8);
+          }
+        }
+      ''';
+      expect(collapseWhitespace(actual), collapseWhitespace(format(expected)));
+    });
+
+    test('sends the form string as a literal header value', () {
+      final actual = emitEncodeMethod(
+        buildContentHeaderValueExpression(
+          refer('filter'),
+          filterModel(const []),
+          const ContentSerialization(
+            contentType: ContentType.form,
+            textEncoding: TextEncoding.utf8,
+            formEncoding: null,
+          ),
+          nameManager: nameManager,
+          package: 'api',
+          helperContext: InlineHelperContext(nameManager: nameManager),
+          contextClass: 'listItems',
+          contextProperty: 'filter',
+          receiverIsPromotedNonNull: false,
+        ),
+      );
+
+      const expected = r'''
+        class Temp {
+          String encode() {
+            return filter
+                .toForm(
+                  '',
+                  explode: true,
+                  allowEmpty: true,
+                  useQueryComponent: true,
+                  textEncoding: utf8,
+                )
+                .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                .join('&');
+          }
+        }
+      ''';
+      expect(collapseWhitespace(actual), collapseWhitespace(format(expected)));
+    });
+  });
 }

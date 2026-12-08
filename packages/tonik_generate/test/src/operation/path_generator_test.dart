@@ -5108,6 +5108,93 @@ void main() {
       );
     });
 
+    group('form content', () {
+      const formContent = ContentSerialization(
+        contentType: ContentType.form,
+        textEncoding: TextEncoding.utf8,
+        formEncoding: null,
+      );
+
+      test('percent-encodes the form string as one segment value', () {
+        final param = contentParam(
+          rawName: 'filter',
+          model: classModel('Filter'),
+          content: formContent,
+        );
+
+        final method = generator.generatePathMethod(
+          operationFor('/items/{filter}', {param}),
+          [(normalizedName: 'filter', parameter: param)],
+        );
+
+        const expected = r'''
+          class Temp {
+            List<String> _path({required Filter filter}) {
+              return [
+                r'items',
+                filter
+                    .toForm(
+                      '',
+                      explode: true,
+                      allowEmpty: true,
+                      useQueryComponent: true,
+                      textEncoding: utf8,
+                    )
+                    .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                    .join('&')
+                    .uriEncode(allowEmpty: false, textEncoding: utf8),
+              ];
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(method)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('emits an empty segment for a nullable form content parameter '
+          'passed null', () {
+        final param = contentParam(
+          rawName: 'filter',
+          model: nullable(classModel('Filter')),
+          content: formContent,
+        );
+
+        final method = generator.generatePathMethod(
+          operationFor('/items/{filter}', {param}),
+          [(normalizedName: 'filter', parameter: param)],
+        );
+
+        const expected = r'''
+          class Temp {
+            List<String> _path({required Filter? filter}) {
+              return [
+                r'items',
+                (filter == null
+                    ? r''
+                    : filter
+                          .toForm(
+                            '',
+                            explode: true,
+                            allowEmpty: true,
+                            useQueryComponent: true,
+                            textEncoding: utf8,
+                          )
+                          .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                          .join('&')
+                          .uriEncode(allowEmpty: false, textEncoding: utf8)),
+              ];
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(method)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+    });
+
     test('declares a recursive encode helper before the returned segments', () {
       final tree = MapModel(
         name: 'Tree',
