@@ -733,11 +733,7 @@ class const ParseGenerator({
     final headerResult = _decodeHeaders(response, helperContext);
 
     if (headerResult.unsupported.isNotEmpty) {
-      final unsupported = headerResult.unsupported.first;
-      return generateSimpleDecodingExceptionExpression(
-        '${unsupported.reason} at ${unsupported.headerName}',
-        raw: true,
-      ).statement;
+      return headerResult.unsupported.first.statement;
     }
 
     if (bodyDecode != null && bodyDecode.varName == null) {
@@ -807,11 +803,7 @@ class const ParseGenerator({
     final headerResult = _decodeHeaders(response, helperContext);
 
     if (headerResult.unsupported.isNotEmpty) {
-      final unsupported = headerResult.unsupported.first;
-      return generateSimpleDecodingExceptionExpression(
-        '${unsupported.reason} at ${unsupported.headerName}',
-        raw: true,
-      ).statement;
+      return headerResult.unsupported.first.statement;
     }
 
     if (bodyDecode != null && bodyDecode.varName == null) {
@@ -889,14 +881,14 @@ class const ParseGenerator({
   ({
     Map<String, Expression> supported,
     List<Code> statements,
-    List<({String headerName, String reason})> unsupported,
+    List<Expression> unsupported,
     List<String> neverHeaders,
   })
   _decodeHeaders(ResponseObject response, InlineHelperContext helperContext) {
     final supported = <String, Expression>{};
     final contentStatements = <Code>[];
     final contentHelpers = <InlineHelper>[];
-    final unsupported = <({String headerName, String reason})>[];
+    final unsupported = <Expression>[];
     final neverHeaders = <String>[];
     final normalizedProperties = normalizeResponseProperties(response);
     final normalizedHeaders = normalizedProperties.where(
@@ -925,15 +917,52 @@ class const ParseGenerator({
       switch (resolvedHeader.serialization) {
         case ResponseHeaderStyle(explode: final styleExplode):
           explode = styleExplode;
-        case final ContentSerialization content:
-          final isRequired = norm.property.isRequired;
-          if (content.contentType != ContentType.json) {
-            supported[normalizedName] = isRequired
-                ? _requiredContentHeaderValue(headerValue, rawHeaderName)
-                : headerValue;
+        case ContentSerialization(contentType: ContentType.form):
+          final model = norm.property.model;
+          final pureThrowMessage = formDecodingPureThrowMessage(model);
+          if (pureThrowMessage != null) {
+            unsupported.add(
+              generateFormDecodingExceptionExpression(
+                '$pureThrowMessage at $rawHeaderName',
+                raw: true,
+              ),
+            );
             continue;
           }
 
+          final isRequired = norm.property.isRequired;
+          final Expression formValue;
+          if (isRequired) {
+            formValue = _requiredContentHeaderValue(headerValue, rawHeaderName);
+          } else {
+            final headerVar = '_\$${normalizedName}Header';
+            contentStatements.add(
+              declareFinal(headerVar).assign(headerValue).statement,
+            );
+            formValue = refer(headerVar);
+          }
+          supported[normalizedName] = buildFromFormValueExpression(
+            formValue,
+            model: model,
+            isRequired: isRequired,
+            nameManager: nameManager,
+            package: package,
+            contextProperty: rawHeaderName,
+            explode: literalTrue,
+            useImmutableCollections: useImmutableCollections,
+          ).expression;
+          continue;
+        case ContentSerialization(
+          contentType: ContentType.text ||
+              ContentType.bytes ||
+              ContentType.multipart,
+        ):
+          supported[normalizedName] = norm.property.isRequired
+              ? _requiredContentHeaderValue(headerValue, rawHeaderName)
+              : headerValue;
+          continue;
+        case ContentSerialization(contentType: ContentType.json):
+          final isRequired = norm.property.isRequired;
           final jsonVar = '_\$${normalizedName}Json';
           Expression decodeJson(Expression value) => refer(
             'decodeJsonHeaderValue',
@@ -975,7 +1004,12 @@ class const ParseGenerator({
       );
 
       if (unsupportedReason != null) {
-        unsupported.add((headerName: rawHeaderName, reason: unsupportedReason));
+        unsupported.add(
+          generateSimpleDecodingExceptionExpression(
+            '$unsupportedReason at $rawHeaderName',
+            raw: true,
+          ),
+        );
         continue;
       }
 
