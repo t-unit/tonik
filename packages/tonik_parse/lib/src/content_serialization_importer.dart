@@ -1,6 +1,7 @@
 import 'package:logging/logging.dart';
 import 'package:tonik_core/tonik_core.dart' as core;
 import 'package:tonik_parse/src/content_type_resolver.dart';
+import 'package:tonik_parse/src/form_encoding_importer.dart';
 import 'package:tonik_parse/src/media_type_resolver.dart';
 import 'package:tonik_parse/src/model/media_type.dart';
 import 'package:tonik_parse/src/model/reference.dart';
@@ -39,6 +40,7 @@ class ContentSerializationImporter({
 
     final core.ContentType contentType;
     final core.Model model;
+    Map<core.Property, core.FieldEncoding>? formEncoding;
     switch (resolveContentType(
       rawContentType,
       contentTypes: contentTypes,
@@ -54,13 +56,25 @@ class ContentSerializationImporter({
         model = schema == null
             ? core.StringModel(context: context)
             : modelImporter.importSchema(schema, context);
-      case core.ContentType.bytes ||
-          core.ContentType.form ||
-          core.ContentType.multipart:
+      case core.ContentType.form when schema != null:
+        contentType = core.ContentType.form;
+        model = modelImporter.importSchema(schema, context);
+        final encoding = mediaType.encoding;
+        if (encoding != null && encoding.isNotEmpty) {
+          formEncoding = importFormEncoding(encoding, model, log: log);
+        }
+      case core.ContentType.form:
+        log.warning(
+          'Content media type $rawContentType at $context has no schema. '
+          'Treating the value as a plain string.',
+        );
+        contentType = core.ContentType.text;
+        model = core.StringModel(context: context);
+      case core.ContentType.bytes || core.ContentType.multipart:
         log.warning(
           'Content media type $rawContentType at $context is not supported '
           'for parameters and headers. Treating the value as a plain string. '
-          'Map it to json or text under contentTypes in tonik.yaml to '
+          'Map it to json, text or form under contentTypes in tonik.yaml to '
           'change this.',
         );
         contentType = core.ContentType.text;
@@ -69,7 +83,9 @@ class ContentSerializationImporter({
 
     final textEncoding = resolveTextEncoding(
       rawContentType,
-      applicable: contentType == core.ContentType.text,
+      applicable:
+          contentType == core.ContentType.text ||
+          contentType == core.ContentType.form,
     );
     if (textEncoding.wireContentType != rawContentType) {
       log.warning(
@@ -83,7 +99,7 @@ class ContentSerializationImporter({
       content: core.ContentSerialization(
         contentType: contentType,
         textEncoding: textEncoding.encoding,
-        formEncoding: null,
+        formEncoding: formEncoding,
       ),
       defaultValue: schema?.rawDefault,
     );

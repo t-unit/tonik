@@ -385,6 +385,59 @@ void main() {
     });
   });
 
+  group('form', () {
+    const filter = FormFilter(a: 'x y', b: 'p&q=é');
+
+    test('object is form-encoded for every location', () async {
+      final response = await buildApi().formObject(
+        filterPath: filter,
+        filterQuery: filter,
+        filterHeader: filter,
+        filterCookie: filter,
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(
+        request.uri.path,
+        '/v1/form/a%3Dx%2By%26b%3Dp%2526q%253D%25C3%25A9',
+      );
+      expect(
+        request.uri.query,
+        'filter=a%3Dx%2By%26b%3Dp%2526q%253D%25C3%25A9',
+      );
+      expect(request.headers['x-filter'], 'a=x+y&b=p%26q%3D%C3%A9');
+      expect(
+        request.headers['cookie'],
+        'filter=a%3Dx%2By%26b%3Dp%2526q%253D%25C3%25A9',
+      );
+    });
+
+    test('OAS 3.0 object is form-encoded as one query value', () async {
+      final api = oas30.ContentApi(
+        oas30.CustomServer(baseUrl: baseUrl, serverConfig: testServerConfig()),
+      );
+      final response = await api.legacyFormQuery(
+        filter: const oas30.FormFilter(a: 'x y', b: 'p&q=é'),
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.path, '/v1/legacy/query/form');
+      expect(
+        request.uri.query,
+        'filter=a%3Dx%2By%26b%3Dp%2526q%253D%25C3%25A9',
+      );
+    });
+
+    test('response header decodes to the object', () async {
+      final response = await buildApi().formResponseHeader();
+
+      final success = requireSuccess(response);
+      expect(success.value.xFilter, filter);
+    });
+  });
+
   group('response header', () {
     test('server json decodes without percent-decoding', () async {
       final response = await buildApi().responseHeaders();
