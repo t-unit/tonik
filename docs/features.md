@@ -343,7 +343,6 @@ A parameter or header may declare `content` instead of `schema`. Tonik serialize
 
 - A required parameter with a nullable JSON schema sends `null` when passed `null`. Optional parameters passed `null` are omitted.
 - A form value is form-encoded first, then escaped for its location. `FormFilter(a: 'x y', b: 'p&q=é')` is sent as `?filter=a%3Dx%2By%26b%3Dp%2526q%253D%25C3%25A9` in a query and as `X-Filter: a=x+y&b=p%26q%3D%C3%A9` in a header.
-- `application/octet-stream` and `multipart/form-data` content becomes a `String` that you serialize yourself.
 
 See [URI Encoding](uri_encoding.md#content-parameters) for the percent-encoding details.
 
