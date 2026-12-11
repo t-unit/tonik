@@ -917,29 +917,72 @@ class const ParseGenerator({
       switch (resolvedHeader.serialization) {
         case ResponseHeaderStyle(explode: final styleExplode):
           explode = styleExplode;
-        case ContentSerialization(contentType: ContentType.form):
+        case ContentSerialization(
+          contentType: ContentType.form,
+          :final textEncoding,
+        ):
           final model = norm.property.model;
+          final isRequired = norm.property.isRequired;
           final pureThrowMessage = formDecodingPureThrowMessage(model);
           if (pureThrowMessage != null) {
-            unsupported.add(
-              generateFormDecodingExceptionExpression(
-                '$pureThrowMessage at $rawHeaderName',
-                raw: true,
-              ),
+            final exception = generateFormDecodingExceptionExpression(
+              '$pureThrowMessage at $rawHeaderName',
+              raw: true,
             );
+            if (isRequired) {
+              unsupported.add(exception);
+              continue;
+            }
+            // An optional header the server leaves out must not fail the
+            // whole response.
+            contentStatements.add(
+              Block.of([
+                const Code('if ('),
+                headerValue
+                    .ifNullThen(literalString(''))
+                    .parenthesized
+                    .property('isNotEmpty')
+                    .code,
+                const Code(') {'),
+                exception.statement,
+                const Code('}'),
+              ]),
+            );
+            supported[normalizedName] = literalNull;
             continue;
           }
 
-          final isRequired = norm.property.isRequired;
+          final transcode = _formHeaderNeedsTranscode(textEncoding);
           final Expression formValue;
           if (isRequired) {
-            formValue = _requiredContentHeaderValue(headerValue, rawHeaderName);
+            final value = _requiredContentHeaderValue(
+              headerValue,
+              rawHeaderName,
+            );
+            formValue = transcode ? _transcodeLatin1FormHeader(value) : value;
           } else {
             final headerVar = '_\$${normalizedName}Header';
             contentStatements.add(
               declareFinal(headerVar).assign(headerValue).statement,
             );
-            formValue = refer(headerVar);
+            if (transcode) {
+              final formVar = '_\$${normalizedName}Form';
+              contentStatements.add(
+                declareFinal(formVar)
+                    .assign(
+                      refer(headerVar)
+                          .equalTo(literalNull)
+                          .conditional(
+                            literalNull,
+                            _transcodeLatin1FormHeader(refer(headerVar)),
+                          ),
+                    )
+                    .statement,
+              );
+              formValue = refer(formVar);
+            } else {
+              formValue = refer(headerVar);
+            }
           }
           supported[normalizedName] = buildFromFormValueExpression(
             formValue,
@@ -1036,6 +1079,25 @@ class const ParseGenerator({
       neverHeaders: neverHeaders,
     );
   }
+
+  // fromForm percent-decodes as UTF-8, so latin1 escapes are rewritten first.
+  bool _formHeaderNeedsTranscode(TextEncoding textEncoding) =>
+      switch (textEncoding) {
+        TextEncoding.latin1 => true,
+        TextEncoding.utf8 || TextEncoding.ascii => false,
+      };
+
+  // Clients expose header bytes as latin1 characters, so codeUnits are the
+  // raw bytes.
+  Expression _transcodeLatin1FormHeader(Expression value) =>
+      refer('decodeResponseForm', 'package:tonik_util/tonik_util.dart').call(
+        [value.property('codeUnits')],
+        {
+          'contentType': specLiteralString(
+            'application/x-www-form-urlencoded; charset=iso-8859-1',
+          ),
+        },
+      );
 
   // decodeSimpleString only null-checks; it never percent-decodes, so the
   // literal content value passes through unchanged.

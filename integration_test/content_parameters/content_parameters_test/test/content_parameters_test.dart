@@ -436,6 +436,20 @@ void main() {
       final success = requireSuccess(response);
       expect(success.value.xFilter, filter);
     });
+
+    test('latin1 response header decodes percent-encoded bytes', () async {
+      final response = await buildApi().latin1FormResponseHeader();
+
+      final success = requireSuccess(response);
+      expect(success.value.xFilter, const FormFilter(a: 'x y', b: 'é'));
+    });
+
+    test('absent optional free-form response header decodes to null', () async {
+      final response = await buildApi().formMapResponseHeader();
+
+      final success = requireSuccess(response);
+      expect(success.value.xMeta, isNull);
+    });
   });
 
   group('response header', () {

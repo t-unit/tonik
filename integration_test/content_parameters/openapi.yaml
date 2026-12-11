@@ -586,6 +586,35 @@ paths:
                   schema:
                     $ref: '#/components/schemas/FormFilter'
 
+  /response-headers/form-latin1:
+    get:
+      operationId: latin1FormResponseHeader
+      tags: [content]
+      responses:
+        '204':
+          description: Required latin1 form header
+          headers:
+            X-Filter:
+              required: true
+              content:
+                application/x-www-form-urlencoded; charset=iso-8859-1:
+                  schema:
+                    $ref: '#/components/schemas/FormFilter'
+
+  /response-headers/form-map:
+    get:
+      operationId: formMapResponseHeader
+      tags: [content]
+      responses:
+        '204':
+          description: Optional free-form form header the server omits
+          headers:
+            X-Meta:
+              content:
+                application/x-www-form-urlencoded:
+                  schema:
+                    type: object
+
 components:
   parameters:
     FilterQuery:
