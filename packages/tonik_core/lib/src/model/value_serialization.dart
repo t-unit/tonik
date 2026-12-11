@@ -116,8 +116,8 @@ final class const ContentSerialization({
   required final ContentType contentType,
   required final TextEncoding textEncoding,
 
-  /// Per-property encoding for form content, keyed by identity on the
-  /// parameter model's resolved [Property] instances.
+  /// Per-property encoding for form content. The generator matches entries
+  /// to the model's properties by name.
   required final Map<Property, FieldEncoding>? formEncoding,
 }) implements
     QueryParameterSerialization,

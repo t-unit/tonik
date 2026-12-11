@@ -3,8 +3,6 @@ import 'package:tonik_core/tonik_core.dart' as core;
 import 'package:tonik_parse/src/model/encoding.dart';
 import 'package:tonik_parse/src/model/serialization_style.dart';
 
-/// Imports the `encoding` block of form-urlencoded content.
-///
 /// Unmatched keys and read-only properties are dropped: the former have no
 /// field to describe, the latter are never sent. No per-property content-type
 /// default is applied, unlike the multipart path.
