@@ -733,11 +733,7 @@ class const ParseGenerator({
     final headerResult = _decodeHeaders(response, helperContext);
 
     if (headerResult.unsupported.isNotEmpty) {
-      final unsupported = headerResult.unsupported.first;
-      return generateSimpleDecodingExceptionExpression(
-        '${unsupported.reason} at ${unsupported.headerName}',
-        raw: true,
-      ).statement;
+      return headerResult.unsupported.first.statement;
     }
 
     if (bodyDecode != null && bodyDecode.varName == null) {
@@ -807,11 +803,7 @@ class const ParseGenerator({
     final headerResult = _decodeHeaders(response, helperContext);
 
     if (headerResult.unsupported.isNotEmpty) {
-      final unsupported = headerResult.unsupported.first;
-      return generateSimpleDecodingExceptionExpression(
-        '${unsupported.reason} at ${unsupported.headerName}',
-        raw: true,
-      ).statement;
+      return headerResult.unsupported.first.statement;
     }
 
     if (bodyDecode != null && bodyDecode.varName == null) {
@@ -889,14 +881,14 @@ class const ParseGenerator({
   ({
     Map<String, Expression> supported,
     List<Code> statements,
-    List<({String headerName, String reason})> unsupported,
+    List<Expression> unsupported,
     List<String> neverHeaders,
   })
   _decodeHeaders(ResponseObject response, InlineHelperContext helperContext) {
     final supported = <String, Expression>{};
     final contentStatements = <Code>[];
     final contentHelpers = <InlineHelper>[];
-    final unsupported = <({String headerName, String reason})>[];
+    final unsupported = <Expression>[];
     final neverHeaders = <String>[];
     final normalizedProperties = normalizeResponseProperties(response);
     final normalizedHeaders = normalizedProperties.where(
@@ -925,15 +917,95 @@ class const ParseGenerator({
       switch (resolvedHeader.serialization) {
         case ResponseHeaderStyle(explode: final styleExplode):
           explode = styleExplode;
-        case final ContentSerialization content:
+        case ContentSerialization(
+          contentType: ContentType.form,
+          :final textEncoding,
+        ):
+          final model = norm.property.model;
           final isRequired = norm.property.isRequired;
-          if (content.contentType != ContentType.json) {
-            supported[normalizedName] = isRequired
-                ? _requiredContentHeaderValue(headerValue, rawHeaderName)
-                : headerValue;
+          final pureThrowMessage = formDecodingPureThrowMessage(model);
+          if (pureThrowMessage != null) {
+            final exception = generateFormDecodingExceptionExpression(
+              '$pureThrowMessage at $rawHeaderName',
+              raw: true,
+            );
+            if (isRequired) {
+              unsupported.add(exception);
+              continue;
+            }
+            // An optional header the server leaves out must not fail the
+            // whole response.
+            contentStatements.add(
+              Block.of([
+                const Code('if ('),
+                headerValue
+                    .ifNullThen(literalString(''))
+                    .parenthesized
+                    .property('isNotEmpty')
+                    .code,
+                const Code(') {'),
+                exception.statement,
+                const Code('}'),
+              ]),
+            );
+            supported[normalizedName] = literalNull;
             continue;
           }
 
+          final transcode = _formHeaderNeedsTranscode(textEncoding);
+          final Expression formValue;
+          if (isRequired) {
+            final value = _requiredContentHeaderValue(
+              headerValue,
+              rawHeaderName,
+            );
+            formValue = transcode ? _transcodeLatin1FormHeader(value) : value;
+          } else {
+            final headerVar = '_\$${normalizedName}Header';
+            contentStatements.add(
+              declareFinal(headerVar).assign(headerValue).statement,
+            );
+            if (transcode) {
+              final formVar = '_\$${normalizedName}Form';
+              contentStatements.add(
+                declareFinal(formVar)
+                    .assign(
+                      refer(headerVar)
+                          .equalTo(literalNull)
+                          .conditional(
+                            literalNull,
+                            _transcodeLatin1FormHeader(refer(headerVar)),
+                          ),
+                    )
+                    .statement,
+              );
+              formValue = refer(formVar);
+            } else {
+              formValue = refer(headerVar);
+            }
+          }
+          supported[normalizedName] = buildFromFormValueExpression(
+            formValue,
+            model: model,
+            isRequired: isRequired,
+            nameManager: nameManager,
+            package: package,
+            contextProperty: rawHeaderName,
+            explode: literalTrue,
+            useImmutableCollections: useImmutableCollections,
+          ).expression;
+          continue;
+        case ContentSerialization(
+          contentType: ContentType.text ||
+              ContentType.bytes ||
+              ContentType.multipart,
+        ):
+          supported[normalizedName] = norm.property.isRequired
+              ? _requiredContentHeaderValue(headerValue, rawHeaderName)
+              : headerValue;
+          continue;
+        case ContentSerialization(contentType: ContentType.json):
+          final isRequired = norm.property.isRequired;
           final jsonVar = '_\$${normalizedName}Json';
           Expression decodeJson(Expression value) => refer(
             'decodeJsonHeaderValue',
@@ -975,7 +1047,12 @@ class const ParseGenerator({
       );
 
       if (unsupportedReason != null) {
-        unsupported.add((headerName: rawHeaderName, reason: unsupportedReason));
+        unsupported.add(
+          generateSimpleDecodingExceptionExpression(
+            '$unsupportedReason at $rawHeaderName',
+            raw: true,
+          ),
+        );
         continue;
       }
 
@@ -1002,6 +1079,25 @@ class const ParseGenerator({
       neverHeaders: neverHeaders,
     );
   }
+
+  // fromForm percent-decodes as UTF-8, so latin1 escapes are rewritten first.
+  bool _formHeaderNeedsTranscode(TextEncoding textEncoding) =>
+      switch (textEncoding) {
+        TextEncoding.latin1 => true,
+        TextEncoding.utf8 || TextEncoding.ascii => false,
+      };
+
+  // Clients expose header bytes as latin1 characters, so codeUnits are the
+  // raw bytes.
+  Expression _transcodeLatin1FormHeader(Expression value) =>
+      refer('decodeResponseForm', 'package:tonik_util/tonik_util.dart').call(
+        [value.property('codeUnits')],
+        {
+          'contentType': specLiteralString(
+            'application/x-www-form-urlencoded; charset=iso-8859-1',
+          ),
+        },
+      );
 
   // decodeSimpleString only null-checks; it never percent-decodes, so the
   // literal content value passes through unchanged.

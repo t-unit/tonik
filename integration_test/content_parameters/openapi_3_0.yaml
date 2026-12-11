@@ -27,8 +27,32 @@ paths:
         '204':
           description: No content
 
+  /legacy/query/form:
+    get:
+      operationId: legacyFormQuery
+      tags: [content]
+      parameters:
+        - name: filter
+          in: query
+          required: true
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                $ref: '#/components/schemas/FormFilter'
+      responses:
+        '204':
+          description: No content
+
 components:
   schemas:
+    FormFilter:
+      type: object
+      required: [a, b]
+      properties:
+        a:
+          type: string
+        b:
+          type: string
     Coordinates:
       type: object
       required: [lat, long]

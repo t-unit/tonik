@@ -7,7 +7,7 @@ import 'package:tonik_generate/src/util/spec_literal_string.dart';
 import 'package:tonik_generate/src/util/text_encoding_expression.dart';
 
 BuiltExpression buildToFormValueExpression(
-  String valueExpression,
+  Expression receiver,
   Model model, {
   required bool useQueryComponent,
   required TextEncoding textEncoding,
@@ -16,7 +16,6 @@ BuiltExpression buildToFormValueExpression(
   bool receiverIsPromotedNonNull = false,
   Map<Property, FieldEncoding>? encoding,
 }) {
-  final receiver = refer(valueExpression);
   final resolved = model.resolved;
   final codec = textEncodingExpression(textEncoding);
 

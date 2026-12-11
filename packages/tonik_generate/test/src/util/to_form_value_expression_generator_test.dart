@@ -47,7 +47,7 @@ void main() {
         isWriteOnly: false,
       );
       final result = buildToFormValueExpression(
-        'value.value',
+        refer('value').property('value'),
         model,
         useQueryComponent: true,
         textEncoding: TextEncoding.latin1,
@@ -96,7 +96,7 @@ void main() {
         isWriteOnly: false,
       );
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         textEncoding: TextEncoding.utf8,
@@ -131,7 +131,7 @@ void main() {
         isWriteOnly: false,
       );
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         textEncoding: TextEncoding.utf8,
@@ -150,7 +150,7 @@ void main() {
 
     test('nullable unsupported binary body preserves its encoding error', () {
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         AliasModel(
           name: 'NullableBinary',
           model: BinaryModel(context: context),
@@ -191,7 +191,7 @@ void main() {
       );
 
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         textEncoding: TextEncoding.utf8,
@@ -252,7 +252,7 @@ void main() {
       );
 
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         encoding: {
@@ -319,7 +319,7 @@ void main() {
       );
 
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         encoding: {
@@ -374,7 +374,7 @@ void main() {
       );
 
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         encoding: {
@@ -439,7 +439,7 @@ void main() {
       );
 
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         encoding: {
@@ -568,7 +568,7 @@ void main() {
       );
 
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         textEncoding: TextEncoding.utf8,
@@ -634,7 +634,7 @@ void main() {
       );
 
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         encoding: {
@@ -699,7 +699,7 @@ void main() {
       );
 
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         encoding: {
@@ -764,7 +764,7 @@ void main() {
       );
 
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         encoding: {
@@ -842,7 +842,7 @@ void main() {
       );
 
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         textEncoding: TextEncoding.utf8,
@@ -889,7 +889,7 @@ void main() {
       );
 
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         textEncoding: TextEncoding.utf8,
@@ -947,7 +947,7 @@ void main() {
       );
 
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         textEncoding: TextEncoding.utf8,
@@ -1044,7 +1044,7 @@ void main() {
       );
 
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         textEncoding: TextEncoding.utf8,
@@ -1072,7 +1072,7 @@ void main() {
 
     test('AnyModel body renders directly via encodeAnyToForm', () {
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         AnyModel(context: context),
         useQueryComponent: true,
         textEncoding: TextEncoding.utf8,
@@ -1094,7 +1094,7 @@ void main() {
 
     test('AnyModel body omits useQueryComponent when false', () {
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         AnyModel(context: context),
         useQueryComponent: false,
         textEncoding: TextEncoding.utf8,
@@ -1123,7 +1123,7 @@ void main() {
       );
 
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         textEncoding: TextEncoding.utf8,
@@ -1140,7 +1140,7 @@ void main() {
 
     test('BinaryModel body throws an encoding exception', () {
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         BinaryModel(context: context),
         useQueryComponent: true,
         textEncoding: TextEncoding.utf8,
@@ -1157,7 +1157,7 @@ void main() {
 
     test('NeverModel body throws an encoding exception', () {
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         NeverModel(context: context, isNullable: false),
         useQueryComponent: true,
         textEncoding: TextEncoding.utf8,
@@ -1201,7 +1201,7 @@ void main() {
       );
 
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         textEncoding: TextEncoding.utf8,
@@ -1220,7 +1220,7 @@ void main() {
 
     test('StringModel body renders the bare value without a key', () {
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         StringModel(context: context),
         useQueryComponent: true,
         textEncoding: TextEncoding.utf8,
@@ -1240,7 +1240,7 @@ void main() {
 
     test('IntegerModel body renders the bare value without a key', () {
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         IntegerModel(context: context),
         useQueryComponent: true,
         textEncoding: TextEncoding.utf8,
@@ -1278,7 +1278,7 @@ void main() {
       );
 
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         textEncoding: TextEncoding.utf8,
@@ -1310,7 +1310,7 @@ void main() {
       );
 
       final result = buildToFormValueExpression(
-        'body',
+        refer('body'),
         model,
         useQueryComponent: true,
         textEncoding: TextEncoding.utf8,

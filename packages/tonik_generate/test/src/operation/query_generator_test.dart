@@ -3742,6 +3742,7 @@ String? _queryParameters({required String? q}) {
       const jsonContent = ContentSerialization(
         contentType: ContentType.json,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       );
 
       ClassModel filterModel() => ClassModel(
@@ -3849,6 +3850,7 @@ String? _queryParameters({required String? q}) {
           content: const ContentSerialization(
             contentType: ContentType.text,
             textEncoding: TextEncoding.latin1,
+            formEncoding: null,
           ),
           allowEmptyValue: true,
         );
@@ -3970,6 +3972,7 @@ String? _queryParameters({required String? q}) {
           content: const ContentSerialization(
             contentType: ContentType.text,
             textEncoding: TextEncoding.utf8,
+            formEncoding: null,
           ),
         );
 
@@ -4208,6 +4211,157 @@ String? _queryParameters({required String? q}) {
         expect(
           collapseWhitespace(emitInClass(method)),
           collapseWhitespace(format(expected)),
+        );
+      });
+
+      group('form content', () {
+        const formContent = ContentSerialization(
+          contentType: ContentType.form,
+          textEncoding: TextEncoding.utf8,
+          formEncoding: null,
+        );
+
+        test('percent-encodes the form string as one query value', () {
+          final param = contentParam(
+            rawName: 'filter',
+            model: filterModel(),
+            content: formContent,
+          );
+
+          final method = generator.generateQueryParametersMethod(
+            buildOperation(param),
+            [(normalizedName: 'filter', parameter: param)],
+          );
+
+          const expected = r'''
+            class Temp {
+              String? _queryParameters({required Filter filter}) {
+                final _$entries = <ParameterEntry>[];
+                _$entries.add((
+                  name: r'filter',
+                  value: filter
+                      .toForm(
+                        '',
+                        explode: true,
+                        allowEmpty: true,
+                        useQueryComponent: true,
+                        textEncoding: utf8,
+                      )
+                      .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                      .join('&')
+                      .uriEncode(allowEmpty: false, textEncoding: utf8),
+                ));
+                if (_$entries.isEmpty) {
+                  return null;
+                }
+                return _$entries
+                    .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                    .join('&');
+              }
+            }
+          ''';
+          expect(
+            collapseWhitespace(emitInClass(method)),
+            collapseWhitespace(format(expected)),
+          );
+        });
+
+        test('omits an optional form content parameter passed null', () {
+          final param = contentParam(
+            rawName: 'filter',
+            model: filterModel(),
+            content: formContent,
+            isRequired: false,
+          );
+
+          final method = generator.generateQueryParametersMethod(
+            buildOperation(param),
+            [(normalizedName: 'filter', parameter: param)],
+          );
+
+          const expected = r'''
+            class Temp {
+              String? _queryParameters({Filter? filter}) {
+                final _$entries = <ParameterEntry>[];
+                if (filter != null) {
+                  _$entries.add((
+                    name: r'filter',
+                    value: filter
+                        .toForm(
+                          '',
+                          explode: true,
+                          allowEmpty: true,
+                          useQueryComponent: true,
+                          textEncoding: utf8,
+                        )
+                        .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                        .join('&')
+                        .uriEncode(allowEmpty: false, textEncoding: utf8),
+                  ));
+                }
+                if (_$entries.isEmpty) {
+                  return null;
+                }
+                return _$entries
+                    .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                    .join('&');
+              }
+            }
+          ''';
+          expect(
+            collapseWhitespace(emitInClass(method)),
+            collapseWhitespace(format(expected)),
+          );
+        });
+
+        test(
+          'omits a required nullable form content parameter passed null',
+          () {
+            final param = contentParam(
+              rawName: 'filter',
+              model: nullable(filterModel()),
+              content: formContent,
+            );
+
+            final method = generator.generateQueryParametersMethod(
+              buildOperation(param),
+              [(normalizedName: 'filter', parameter: param)],
+            );
+
+            const expected = r'''
+              class Temp {
+                String? _queryParameters({required Filter? filter}) {
+                  final _$entries = <ParameterEntry>[];
+                  if (filter != null) {
+                    _$entries.add((
+                      name: r'filter',
+                      value: filter
+                          .toForm(
+                            '',
+                            explode: true,
+                            allowEmpty: true,
+                            useQueryComponent: true,
+                            textEncoding: utf8,
+                          )
+                          .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                          .join('&')
+                          .uriEncode(allowEmpty: false, textEncoding: utf8),
+                    ));
+                  }
+                  if (_$entries.isEmpty) {
+                    return null;
+                  }
+                  return _$entries
+                      .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                      .join('&');
+                }
+              }
+            ''';
+            expect(
+              collapseWhitespace(emitInClass(method)),
+              collapseWhitespace(format(expected)),
+            );
+          },
         );
       });
     });

@@ -6,6 +6,7 @@ import 'package:tonik_parse/tonik_parse.dart';
 const ContentSerialization _jsonContent = ContentSerialization(
   contentType: ContentType.json,
   textEncoding: TextEncoding.utf8,
+  formEncoding: null,
 );
 
 const _pointContent = {
@@ -215,6 +216,7 @@ void main() {
       const ContentSerialization(
         contentType: ContentType.json,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       ),
     );
   });
@@ -241,6 +243,7 @@ void main() {
       const ContentSerialization(
         contentType: ContentType.json,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       ),
     );
     expect(parameter.model, isA<IntegerModel>());
@@ -267,6 +270,7 @@ void main() {
       const ContentSerialization(
         contentType: ContentType.text,
         textEncoding: TextEncoding.latin1,
+        formEncoding: null,
       ),
     );
     expect(parameter.model, isA<StringModel>());
@@ -293,6 +297,7 @@ void main() {
       const ContentSerialization(
         contentType: ContentType.text,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       ),
     );
     expect(header.model, isA<StringModel>());
@@ -301,12 +306,12 @@ void main() {
       'Content media type application/octet-stream at '
       'components/parameters/Blob is not supported for parameters and '
       'headers. Treating the value as a plain string. '
-      'Map it to json or text under contentTypes in tonik.yaml to change '
-      'this.',
+      'Map it to json, text or form under contentTypes in tonik.yaml to '
+      'change this.',
     );
   });
 
-  test('imports form content as text string with a warning', () {
+  test('imports form content query parameter with its schema model', () {
     final api = _import(
       parameters: {
         'Filter': {
@@ -314,7 +319,7 @@ void main() {
           'in': 'query',
           'content': {
             'application/x-www-form-urlencoded': {
-              'schema': {'type': 'object'},
+              'schema': {r'$ref': '#/components/schemas/Point'},
             },
           },
         },
@@ -325,18 +330,133 @@ void main() {
     expect(
       parameter.serialization,
       const ContentSerialization(
+        contentType: ContentType.form,
+        textEncoding: TextEncoding.utf8,
+        formEncoding: null,
+      ),
+    );
+    expect((parameter.model as ClassModel).name, 'Point');
+    expect(warnings, isEmpty);
+  });
+
+  test('imports form content response header with its schema model', () {
+    final api = _import(
+      headers: {
+        'Filter': {
+          'content': {
+            'application/x-www-form-urlencoded': {
+              'schema': {r'$ref': '#/components/schemas/Point'},
+            },
+          },
+        },
+      },
+    );
+
+    final header = _single<ResponseHeaderObject>(api.responseHeaders);
+    expect(
+      header.serialization,
+      const ContentSerialization(
+        contentType: ContentType.form,
+        textEncoding: TextEncoding.utf8,
+        formEncoding: null,
+      ),
+    );
+    expect((header.model as ClassModel).name, 'Point');
+    expect(warnings, isEmpty);
+  });
+
+  test('imports form content field encodings', () {
+    final api = _import(
+      parameters: {
+        'Filter': {
+          'name': 'filter',
+          'in': 'query',
+          'content': {
+            'application/x-www-form-urlencoded': {
+              'schema': {r'$ref': '#/components/schemas/Point'},
+              'encoding': {
+                'lat': {'allowReserved': true},
+              },
+            },
+          },
+        },
+      },
+    );
+
+    final parameter = _single<QueryParameterObject>(api.queryParameters);
+    final lat = (parameter.model as ClassModel).properties.singleWhere(
+      (property) => property.name == 'lat',
+    );
+    expect(
+      parameter.serialization,
+      ContentSerialization(
+        contentType: ContentType.form,
+        textEncoding: TextEncoding.utf8,
+        formEncoding: {
+          lat: const FieldEncoding(
+            allowReserved: true,
+            style: null,
+            explode: null,
+          ),
+        },
+      ),
+    );
+    expect(warnings, isEmpty);
+  });
+
+  test('imports form content with latin1 charset', () {
+    final api = _import(
+      parameters: {
+        'Filter': {
+          'name': 'filter',
+          'in': 'header',
+          'content': {
+            'application/x-www-form-urlencoded; charset=iso-8859-1': {
+              'schema': {r'$ref': '#/components/schemas/Point'},
+            },
+          },
+        },
+      },
+    );
+
+    final header = _single<RequestHeaderObject>(api.requestHeaders);
+    expect(
+      header.serialization,
+      const ContentSerialization(
+        contentType: ContentType.form,
+        textEncoding: TextEncoding.latin1,
+        formEncoding: null,
+      ),
+    );
+    expect(warnings, isEmpty);
+  });
+
+  test('imports schemaless form content as text string with a warning', () {
+    final api = _import(
+      parameters: {
+        'Filter': {
+          'name': 'filter',
+          'in': 'query',
+          'content': {'application/x-www-form-urlencoded': <String, Object?>{}},
+        },
+      },
+    );
+
+    final parameter = _single<QueryParameterObject>(api.queryParameters);
+    expect(
+      parameter.serialization,
+      const ContentSerialization(
         contentType: ContentType.text,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       ),
     );
     expect(parameter.model, isA<StringModel>());
     expect(
       warnings.single.message,
       'Content media type application/x-www-form-urlencoded at '
-      'components/parameters/Filter is not supported for parameters and '
-      'headers. Treating the value as a plain string. '
-      'Map it to json or text under contentTypes in tonik.yaml to change '
-      'this.',
+      'components/parameters/Filter has no schema. Treating the value as a '
+      'plain string.',
     );
   });
 
@@ -364,6 +484,7 @@ void main() {
       const ContentSerialization(
         contentType: ContentType.text,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       ),
     );
     expect(parameter.model, isA<StringModel>());
@@ -673,6 +794,7 @@ void main() {
         const ContentSerialization(
           contentType: ContentType.text,
           textEncoding: TextEncoding.utf8,
+          formEncoding: null,
         ),
       );
       expect(parameter.model, isA<StringModel>());
@@ -680,8 +802,8 @@ void main() {
         warnings.single.message,
         'Content media type application/xml at components/parameters/Filter '
         'is not supported for parameters and headers. Treating the value as a '
-        'plain string. Map it to json or text under contentTypes in tonik.yaml '
-        'to change this.',
+        'plain string. Map it to json, text or form under contentTypes in '
+        'tonik.yaml to change this.',
       );
     },
   );
@@ -707,6 +829,7 @@ void main() {
       const ContentSerialization(
         contentType: ContentType.text,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       ),
     );
     expect(parameter.model, isA<StringModel>());
@@ -714,8 +837,8 @@ void main() {
       warnings.single.message,
       'Content media type multipart/form-data at components/parameters/Filter '
       'is not supported for parameters and headers. Treating the value as a '
-      'plain string. Map it to json or text under contentTypes in tonik.yaml '
-      'to change this.',
+      'plain string. Map it to json, text or form under contentTypes in '
+      'tonik.yaml to change this.',
     );
   });
 
@@ -738,6 +861,7 @@ void main() {
       const ContentSerialization(
         contentType: ContentType.text,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       ),
     );
     expect(
