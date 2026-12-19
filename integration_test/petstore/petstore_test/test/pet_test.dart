@@ -178,7 +178,7 @@ void main() {
     });
 
     test('default', () async {
-      final petApi = buildPetApi(responseStatus: '123');
+      final petApi = buildPetApi(responseStatus: '523');
 
       final pet = await petApi.addPet(
         body: const PetPostBodyRequestBodyJson(
@@ -194,7 +194,7 @@ void main() {
         ),
       );
       final success = requireSuccess(pet);
-      expect(success.response.statusCode, 123);
+      expect(success.response.statusCode, 523);
       expect(success.value, isA<AddPetResponseDefault>());
     });
   });
@@ -393,11 +393,11 @@ void main() {
     });
 
     test('default', () async {
-      final petApi = buildPetApi(responseStatus: '111');
+      final petApi = buildPetApi(responseStatus: '511');
 
       final pet = await petApi.deletePet(petId: 1, apiKey: '%%%%@@@@@');
       final success = requireSuccess(pet);
-      expect(success.response.statusCode, 111);
+      expect(success.response.statusCode, 511);
     });
   });
 
