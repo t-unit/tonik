@@ -259,7 +259,7 @@ void main() {
       const expectedMethod = '''
         Object? toJson() => {
           r'name': this.name,
-          if (this.nickname != null) r'nickname': this.nickname,
+          r'nickname': ?this.nickname,
         };
         ''';
 
@@ -268,6 +268,209 @@ void main() {
         collapseWhitespace(format(generatedClass.accept(emitter).toString())),
         contains(collapseWhitespace(format(expectedMethod))),
       );
+    });
+
+    test('generates null-aware entry for optional class property', () {
+      final addressModel = ClassModel(
+        isDeprecated: false,
+        name: 'Address',
+        properties: const [],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final model = ClassModel(
+        isDeprecated: false,
+        name: 'User',
+        properties: [
+          Property(
+            name: 'address',
+            model: addressModel,
+            isRequired: false,
+            isNullable: false,
+            isDeprecated: false,
+            examples: const [],
+            defaultValue: null,
+            isReadOnly: false,
+            isWriteOnly: false,
+            nameOverride: null,
+            description: null,
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      const expectedMethod = '''
+        Object? toJson() => {r'address': ?this.address?.toJson()};
+        ''';
+
+      final generatedClass = generator.generateClass(model);
+      expect(
+        collapseWhitespace(format(generatedClass.accept(emitter).toString())),
+        contains(collapseWhitespace(format(expectedMethod))),
+      );
+    });
+
+    group('optional property whose toJson can return null keeps the '
+        'null check on the field', () {
+      late AnyOfModel anyOfModel;
+
+      setUp(() {
+        anyOfModel = AnyOfModel(
+          isDeprecated: false,
+          name: 'Contact',
+          models: [
+            (discriminatorValue: null, model: StringModel(context: context)),
+            (discriminatorValue: null, model: IntegerModel(context: context)),
+          ],
+          discriminator: null,
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+          defaultValue: null,
+        );
+      });
+
+      ClassModel userWithOptionalProperty(Model propertyModel) => ClassModel(
+        isDeprecated: false,
+        name: 'User',
+        properties: [
+          Property(
+            name: 'contact',
+            model: propertyModel,
+            isRequired: false,
+            isNullable: false,
+            isDeprecated: false,
+            examples: const [],
+            defaultValue: null,
+            isReadOnly: false,
+            isWriteOnly: false,
+            nameOverride: null,
+            description: null,
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      test('anyOf property', () {
+        const expectedMethod = '''
+          Object? toJson() => {
+            if (this.contact != null) r'contact': this.contact?.toJson(),
+          };
+          ''';
+
+        final generatedClass = generator.generateClass(
+          userWithOptionalProperty(anyOfModel),
+        );
+        expect(
+          collapseWhitespace(format(generatedClass.accept(emitter).toString())),
+          contains(collapseWhitespace(format(expectedMethod))),
+        );
+      });
+
+      test('alias of an anyOf property', () {
+        final alias = AliasModel(
+          name: 'ContactAlias',
+          model: anyOfModel,
+          isNullable: false,
+          context: context,
+          examples: const [],
+          defaultValue: null,
+          nameOverride: null,
+          description: null,
+          isDeprecated: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+
+        const expectedMethod = '''
+          Object? toJson() => {
+            if (this.contact != null) r'contact': this.contact?.toJson(),
+          };
+          ''';
+
+        final generatedClass = generator.generateClass(
+          userWithOptionalProperty(alias),
+        );
+        expect(
+          collapseWhitespace(format(generatedClass.accept(emitter).toString())),
+          contains(collapseWhitespace(format(expectedMethod))),
+        );
+      });
+
+      test('oneOf property with an anyOf member', () {
+        final oneOfModel = OneOfModel(
+          isDeprecated: false,
+          name: 'ContactChoice',
+          models: [
+            (discriminatorValue: null, model: anyOfModel),
+            (discriminatorValue: null, model: BooleanModel(context: context)),
+          ],
+          discriminator: null,
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+          defaultValue: null,
+        );
+
+        const expectedMethod = '''
+          Object? toJson() => {
+            if (this.contact != null) r'contact': this.contact?.toJson(),
+          };
+          ''';
+
+        final generatedClass = generator.generateClass(
+          userWithOptionalProperty(oneOfModel),
+        );
+        expect(
+          collapseWhitespace(format(generatedClass.accept(emitter).toString())),
+          contains(collapseWhitespace(format(expectedMethod))),
+        );
+      });
+
+      test('any-typed property', () {
+        const expectedMethod = '''
+          Object? toJson() => {
+            if (this.contact != null)
+              r'contact': encodeUnknownJson(this.contact, context: r'User.contact'),
+          };
+          ''';
+
+        final generatedClass = generator.generateClass(
+          userWithOptionalProperty(AnyModel(context: context)),
+        );
+        expect(
+          collapseWhitespace(format(generatedClass.accept(emitter).toString())),
+          contains(collapseWhitespace(format(expectedMethod))),
+        );
+      });
     });
 
     test('generates toJson method with raw property names', () {

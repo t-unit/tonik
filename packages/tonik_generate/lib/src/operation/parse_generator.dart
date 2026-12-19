@@ -771,7 +771,7 @@ class const ParseGenerator({
 
     return Block.of([
       ..._generateNeverHeaderChecks(headerResult.neverHeaders),
-      if (bodyDecode != null) ...bodyDecode.statements,
+      ...?bodyDecode?.statements,
       ...headerResult.statements,
       refer(wrapperName, wrapperUrl).call([], wrapperArgs).returned.statement,
     ]);
@@ -830,7 +830,7 @@ class const ParseGenerator({
     final responseUrl = sourceFileUrl(package, 'response', responseBaseName);
     return Block.of([
       ..._generateNeverHeaderChecks(headerResult.neverHeaders),
-      if (bodyDecode != null) ...bodyDecode.statements,
+      ...?bodyDecode?.statements,
       ...headerResult.statements,
       refer(
         contentType != null && response.bodyCount > 1
