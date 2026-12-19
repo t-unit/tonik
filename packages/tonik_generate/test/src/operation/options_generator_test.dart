@@ -5371,6 +5371,7 @@ void main() {
         content: const ContentSerialization(
           contentType: ContentType.json,
           textEncoding: TextEncoding.utf8,
+          formEncoding: null,
         ),
       );
       final note = contentHeader(
@@ -5379,6 +5380,7 @@ void main() {
         content: const ContentSerialization(
           contentType: ContentType.text,
           textEncoding: TextEncoding.utf8,
+          formEncoding: null,
         ),
       );
       final operation = Operation(
@@ -5418,6 +5420,87 @@ void main() {
             _$headers['Accept'] = r'*/*';
             _$headers[r'X-Filter'] = encodeJsonHeaderValue(xFilter.toJson());
             _$headers[r'X-Note'] = xNote;
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(format(library.accept(emitter).toString())),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('assigns form content as the literal form string', () {
+      final filter = contentHeader(
+        rawName: 'X-Filter',
+        model: ClassModel(
+          isDeprecated: false,
+          context: context,
+          properties: const [],
+          examples: const [],
+          name: 'Filter',
+          nameOverride: null,
+          description: null,
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        content: const ContentSerialization(
+          contentType: ContentType.form,
+          textEncoding: TextEncoding.utf8,
+          formEncoding: null,
+        ),
+      );
+      final operation = Operation(
+        operationId: 'search',
+        context: context,
+        tags: const {},
+        isDeprecated: false,
+        path: '/search',
+        method: HttpMethod.get,
+        headers: {filter},
+        queryParameters: const {},
+        pathParameters: const {},
+        cookieParameters: const {},
+        responses: const {},
+        securitySchemes: const {},
+        nameOverride: null,
+        summary: null,
+        description: null,
+        requestBody: null,
+      );
+
+      final method = generator.generateOptionsMethod(operation, [
+        (normalizedName: 'xFilter', parameter: filter),
+      ], []);
+      final clazz = Class(
+        (b) => b
+          ..name = 'Temp'
+          ..methods.add(method),
+      );
+      final library = Library((b) => b..body.add(clazz));
+
+      const expected = r'''
+        class Temp {
+          Options _options({required Filter xFilter}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            _$headers[r'X-Filter'] = xFilter
+                .toForm(
+                  '',
+                  explode: true,
+                  allowEmpty: true,
+                  useQueryComponent: true,
+                  textEncoding: utf8,
+                )
+                .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                .join('&');
             return Options(
               method: 'GET',
               headers: _$headers,

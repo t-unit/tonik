@@ -2,7 +2,6 @@
 
 - Proper OpenAPI 3.2 support
   - Sequential media beyond [typed NDJSON, JSONL, JSON-seq, and SSE responses](streaming_responses.md): non-streaming array decoding without `itemSchema` using normal `schema` handling, and streamed requests and multipart streams
-  - Parameter and header encoding/decoding via `content` for `application/octet-stream`, `application/x-www-form-urlencoded`, and `multipart/form-data`
   - `in: "querystring"` parameter location (entire query string as single parameter)
   - `additionalOperations` map for non-standard HTTP methods (e.g., `COPY`, `MOVE`)
   - `style: "cookie"` serialization with semicolon separators and no automatic percent-encoding
@@ -35,6 +34,7 @@
 **Encoding & Content:**
 - XML de- and encoding
 - `prefixEncoding` / `itemEncoding` on Media Type and Encoding Objects, including positional multipart encoding
+- `application/octet-stream` and `multipart/form-data` `content` for parameters and headers
 
 **References:**
 - External/remote `$ref` references (to other files or URLs)

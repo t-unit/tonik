@@ -4,6 +4,7 @@ import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/inline_helper_context.dart';
 import 'package:tonik_generate/src/util/text_encoding_expression.dart';
+import 'package:tonik_generate/src/util/to_form_value_expression_generator.dart';
 import 'package:tonik_generate/src/util/to_json_value_expression_generator.dart';
 import 'package:tonik_generate/src/util/type_reference_generator.dart';
 
@@ -30,36 +31,50 @@ BuiltExpression buildContentUriValueExpression(
   required bool receiverIsPromotedNonNull,
   bool useImmutableCollections = false,
 }) {
-  if (content.contentType != ContentType.json) {
-    return BuiltExpression.simple(
-      value.property('uriEncode').call([], {
-        'allowEmpty': literalBool(allowEmpty),
-        'textEncoding': textEncodingExpression(content.textEncoding),
-      }),
-    );
-  }
-
-  final json = _buildContentJsonExpression(
-    value,
-    model,
-    nameManager: nameManager,
-    package: package,
-    helperContext: helperContext,
-    contextClass: contextClass,
-    contextProperty: contextProperty,
-    receiverIsPromotedNonNull: receiverIsPromotedNonNull,
-    useImmutableCollections: useImmutableCollections,
-  );
-  return BuiltExpression(
-    body: refer('jsonEncode', 'dart:convert')
-        .call([json.unsafeRawBody])
-        .property('uriEncode')
-        .call([], {
+  switch (content.contentType) {
+    case ContentType.json:
+      final json = _buildContentJsonExpression(
+        value,
+        model,
+        nameManager: nameManager,
+        package: package,
+        helperContext: helperContext,
+        contextClass: contextClass,
+        contextProperty: contextProperty,
+        receiverIsPromotedNonNull: receiverIsPromotedNonNull,
+        useImmutableCollections: useImmutableCollections,
+      );
+      return BuiltExpression(
+        body: refer('jsonEncode', 'dart:convert')
+            .call([json.unsafeRawBody])
+            .property('uriEncode')
+            .call([], {
+              'allowEmpty': literalBool(allowEmpty),
+              'textEncoding': refer('utf8', 'dart:convert'),
+            }),
+        inlineFunctions: json.inlineFunctions,
+      );
+    case ContentType.form:
+      // The form string is already in its charset, so its bytes are utf8.
+      return BuiltExpression.simple(
+        _buildContentFormExpression(
+          value,
+          model,
+          content,
+          receiverIsPromotedNonNull: receiverIsPromotedNonNull,
+        ).property('uriEncode').call([], {
           'allowEmpty': literalBool(allowEmpty),
           'textEncoding': refer('utf8', 'dart:convert'),
         }),
-    inlineFunctions: json.inlineFunctions,
-  );
+      );
+    case ContentType.text || ContentType.bytes || ContentType.multipart:
+      return BuiltExpression.simple(
+        value.property('uriEncode').call([], {
+          'allowEmpty': literalBool(allowEmpty),
+          'textEncoding': textEncodingExpression(content.textEncoding),
+        }),
+      );
+  }
 }
 
 // Headers are literal, so nothing is percent-encoded.
@@ -75,29 +90,53 @@ BuiltExpression buildContentHeaderValueExpression(
   required bool receiverIsPromotedNonNull,
   bool useImmutableCollections = false,
 }) {
-  if (content.contentType != ContentType.json) {
-    return BuiltExpression.simple(value);
+  switch (content.contentType) {
+    case ContentType.json:
+      final json = _buildContentJsonExpression(
+        value,
+        model,
+        nameManager: nameManager,
+        package: package,
+        helperContext: helperContext,
+        contextClass: contextClass,
+        contextProperty: contextProperty,
+        receiverIsPromotedNonNull: receiverIsPromotedNonNull,
+        useImmutableCollections: useImmutableCollections,
+      );
+      return BuiltExpression(
+        body: refer(
+          'encodeJsonHeaderValue',
+          'package:tonik_util/tonik_util.dart',
+        ).call([json.unsafeRawBody]),
+        inlineFunctions: json.inlineFunctions,
+      );
+    case ContentType.form:
+      return BuiltExpression.simple(
+        _buildContentFormExpression(
+          value,
+          model,
+          content,
+          receiverIsPromotedNonNull: receiverIsPromotedNonNull,
+        ),
+      );
+    case ContentType.text || ContentType.bytes || ContentType.multipart:
+      return BuiltExpression.simple(value);
   }
-
-  final json = _buildContentJsonExpression(
-    value,
-    model,
-    nameManager: nameManager,
-    package: package,
-    helperContext: helperContext,
-    contextClass: contextClass,
-    contextProperty: contextProperty,
-    receiverIsPromotedNonNull: receiverIsPromotedNonNull,
-    useImmutableCollections: useImmutableCollections,
-  );
-  return BuiltExpression(
-    body: refer(
-      'encodeJsonHeaderValue',
-      'package:tonik_util/tonik_util.dart',
-    ).call([json.unsafeRawBody]),
-    inlineFunctions: json.inlineFunctions,
-  );
 }
+
+Expression _buildContentFormExpression(
+  Expression value,
+  Model model,
+  ContentSerialization content, {
+  required bool receiverIsPromotedNonNull,
+}) => buildToFormValueExpression(
+  value,
+  model,
+  useQueryComponent: true,
+  textEncoding: content.textEncoding,
+  encoding: content.formEncoding,
+  receiverIsPromotedNonNull: receiverIsPromotedNonNull,
+).expression;
 
 BuiltExpression _buildContentJsonExpression(
   Expression value,

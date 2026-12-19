@@ -153,6 +153,7 @@ void main() {
       const ContentSerialization(
         contentType: ContentType.json,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       ),
     );
   });

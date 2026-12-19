@@ -392,10 +392,12 @@ Map<String, String> _options({
     const jsonContent = ContentSerialization(
       contentType: ContentType.json,
       textEncoding: TextEncoding.utf8,
+      formEncoding: null,
     );
     const textContent = ContentSerialization(
       contentType: ContentType.text,
       textEncoding: TextEncoding.utf8,
+      formEncoding: null,
     );
 
     ClassModel classModel(String name) => ClassModel(
@@ -531,6 +533,46 @@ Map<String, String> _options({
             _$headers['Accept'] = r'*/*';
             if (xFilter != null) {
               _$headers[r'X-Filter'] = encodeJsonHeaderValue(xFilter.toJson());
+            }
+            return _$headers;
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(
+          generate([(normalizedName: 'xFilter', parameter: header)]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('omits a required nullable form content header passed null', () {
+      final header = contentHeader(
+        rawName: 'X-Filter',
+        model: nullable(classModel('Filter')),
+        content: const ContentSerialization(
+          contentType: ContentType.form,
+          textEncoding: TextEncoding.utf8,
+          formEncoding: null,
+        ),
+      );
+
+      const expected = r'''
+        class Temp {
+          Map<String, String> _options({required Filter? xFilter}) {
+            final _$headers = <String, String>{};
+            _$headers['Accept'] = r'*/*';
+            if (xFilter != null) {
+              _$headers[r'X-Filter'] = xFilter
+                  .toForm(
+                    '',
+                    explode: true,
+                    allowEmpty: true,
+                    useQueryComponent: true,
+                    textEncoding: utf8,
+                  )
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .join('&');
             }
             return _$headers;
           }

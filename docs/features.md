@@ -331,7 +331,7 @@ Examples render on every class, enum, typedef, composite, and property, and on a
 
 ### Content-Based Parameters and Headers
 
-A parameter or header may declare `content` instead of `schema`. Tonik serializes the value like a request body of that media type, then escapes it for its location. JSON and text media types are supported. `style`, `explode` and `allowReserved` don't apply.
+A parameter or header may declare `content` instead of `schema`. Tonik serializes the value like a request body of that media type, then escapes it for its location. JSON, text and `application/x-www-form-urlencoded` media types are supported. `style`, `explode` and `allowReserved` don't apply.
 
 | Location | Wire form | Example |
 |----------|-----------|---------|
@@ -339,10 +339,10 @@ A parameter or header may declare `content` instead of `schema`. Tonik serialize
 | `in: path` | Percent-encoded as one path segment | `Coordinates(lat: 10, long: 60)` → `/v1/path/json-object/%7B%22lat%22%3A10%2C%22long%22%3A60%7D` |
 | `in: header` | Literal; JSON escapes non-ASCII as `\uXXXX` | `Person(name: 'Zoë')` → `X-Person: {"name":"Zo\u00eb"}` |
 | `in: cookie` | Percent-encoded, like query | `Filter(a: 'b,c; d')` → `Cookie: prefs=%7B%22a%22%3A%22b%2Cc%3B%20d%22%7D` |
-| Response header | Decoded like a body; never percent-decoded | `X-Filter: {"a":"x,y%41"}` → `Filter(a: 'x,y%41')` |
+| Response header | Decoded like a body; JSON and text are never percent-decoded | `X-Filter: {"a":"x,y%41"}` → `Filter(a: 'x,y%41')` |
 
 - A required parameter with a nullable JSON schema sends `null` when passed `null`. Optional parameters passed `null` are omitted.
-- `application/octet-stream`, `application/x-www-form-urlencoded` and `multipart/form-data` are not supported yet. The parameter becomes a `String` that you serialize yourself.
+- A form value is form-encoded first, then escaped for its location. `FormFilter(a: 'x y', b: 'p&q=é')` is sent as `?filter=a%3Dx%2By%26b%3Dp%2526q%253D%25C3%25A9` in a query and as `X-Filter: a=x+y&b=p%26q%3D%C3%A9` in a header.
 
 See [URI Encoding](uri_encoding.md#content-parameters) for the percent-encoding details.
 

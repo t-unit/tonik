@@ -22,6 +22,16 @@ if (context.request.path.endsWith('/response-headers')) {
         .withStatusCode(204)
         .withHeader('X-Filter', 'null')
         .skipDefaultBehaviour()
+} else if (context.request.path.endsWith('/response-headers/form')) {
+    respond()
+        .withStatusCode(204)
+        .withHeader('X-Filter', 'a=x+y&b=p%26q%3D%C3%A9')
+        .skipDefaultBehaviour()
+} else if (context.request.path.endsWith('/response-headers/form-latin1')) {
+    respond()
+        .withStatusCode(204)
+        .withHeader('X-Filter', 'a=x+y&b=%E9')
+        .skipDefaultBehaviour()
 } else if (context.request.path.endsWith('/response-headers/malformed')) {
     respond()
         .withStatusCode(204)

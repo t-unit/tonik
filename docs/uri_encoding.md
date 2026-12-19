@@ -95,6 +95,13 @@ as:
 ?value=a%26b%3Dc%2Bd%23e%2Ff%3Fg%20h%20%C3%A9
 ```
 
+A form value is percent-encoded twice: once inside the form string, then again as one value.
+`FormFilter(a: 'x y', b: 'p&q=é')` becomes the form string `a=x+y&b=p%26q%3D%C3%A9`, which is sent as:
+
+```
+?filter=a%3Dx%2By%26b%3Dp%2526q%253D%25C3%25A9
+```
+
 See [Content-Based Parameters and Headers](features.md#content-based-parameters-and-headers).
 
 ## Form-body array properties

@@ -154,6 +154,11 @@ class const PathGenerator({
 
       switch (param.parameter.serialization) {
         case final ContentSerialization content:
+          final guardNull = contentParameterGuardsNull(
+            isRequired: true,
+            model: param.parameter.model,
+            content: content,
+          );
           final value = buildContentUriValueExpression(
             refer(param.normalizedName),
             param.parameter.model,
@@ -164,16 +169,12 @@ class const PathGenerator({
             helperContext: helperContext,
             contextClass: operation.operationId,
             contextProperty: param.parameter.rawName,
-            receiverIsPromotedNonNull: false,
+            receiverIsPromotedNonNull: guardNull,
             useImmutableCollections: useImmutableCollections,
           );
           inlineHelpers.addAll(value.inlineFunctions);
           currentConcatParts.add(
-            contentParameterGuardsNull(
-                  isRequired: true,
-                  model: param.parameter.model,
-                  content: content,
-                )
+            guardNull
                 ? orEmptyWhenNull(value.unsafeRawBody, '')
                 : value.unsafeRawBody,
           );

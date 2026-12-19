@@ -2306,10 +2306,12 @@ void main() {
       const textContent = ContentSerialization(
         contentType: ContentType.text,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       );
       const jsonContent = ContentSerialization(
         contentType: ContentType.json,
         textEncoding: TextEncoding.utf8,
+        formEncoding: null,
       );
 
       RequestHeaderObject requestHeader(ContentSerialization? content) =>
@@ -2661,6 +2663,62 @@ void main() {
         expect(path.model, same(models[2]));
         expect(cookie.model, same(models[3]));
         expect(response.model, same(models[4]));
+        expect(logRecords, isEmpty);
+      });
+
+      test('keeps model and form encoding of form-content query parameter', () {
+        final nameProperty = Property(
+          name: 'name',
+          model: StringModel(context: context),
+          isRequired: true,
+          isNullable: false,
+          isDeprecated: false,
+          examples: const [],
+          defaultValue: null,
+          isReadOnly: false,
+          isWriteOnly: false,
+          nameOverride: null,
+          description: null,
+        );
+        final model = ClassModel(
+          name: 'Filter',
+          properties: [nameProperty],
+          context: context,
+          isDeprecated: false,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        final encoding = {
+          nameProperty: const FieldEncoding(
+            allowReserved: true,
+            style: EncodingStyle.form,
+            explode: true,
+          ),
+        };
+        final parameter = queryParameter(
+          ContentSerialization(
+            contentType: ContentType.form,
+            textEncoding: TextEncoding.utf8,
+            formEncoding: encoding,
+          ),
+        )..model = model;
+
+        normalizer.apply(
+          documentWithOperation(
+            context: context,
+            operationQueryParameters: {parameter},
+          ),
+        );
+
+        final content = parameter.serialization as ContentSerialization;
+        expect(parameter.model, same(model));
+        expect(content.formEncoding!.keys.single, same(nameProperty));
+        expect(content.formEncoding, encoding);
         expect(logRecords, isEmpty);
       });
 
