@@ -21,6 +21,7 @@ void main() {
     ),
     servers: [],
     paths: {},
+    security: null,
     components: Components(
       schemas: {
         'TestModel': Schema(

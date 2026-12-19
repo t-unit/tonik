@@ -411,4 +411,110 @@ void main() {
       });
     }
   });
+
+  group('Top-level security requirements', () {
+    core.ApiDocument importWithTopLevelKey(String key) => Importer().import({
+      'openapi': '3.2.0',
+      'info': {'title': 'Top-level Security Test API', 'version': '1.0.0'},
+      'security': [
+        {key: <String>[]},
+      ],
+      'paths': {
+        '/inherits': {
+          'get': {
+            'operationId': 'inherits',
+            'responses': {
+              '200': {'description': 'Success'},
+            },
+          },
+        },
+        '/opts-out': {
+          'get': {
+            'operationId': 'optsOut',
+            'security': <Object>[],
+            'responses': {
+              '200': {'description': 'Success'},
+            },
+          },
+        },
+        '/overrides': {
+          'get': {
+            'operationId': 'overrides',
+            'security': [
+              {'bearer_auth': <String>[]},
+            ],
+            'responses': {
+              '200': {'description': 'Success'},
+            },
+          },
+        },
+      },
+      'components': {
+        'securitySchemes': {
+          'api_key': {
+            'type': 'apiKey',
+            'description': 'API key',
+            'name': 'X-API-Key',
+            'in': 'header',
+          },
+          'bearer_auth': {
+            'type': 'http',
+            'description': 'Bearer token',
+            'scheme': 'bearer',
+          },
+        },
+      },
+    });
+
+    List<String?> schemeDescriptionsOf(
+      core.ApiDocument api,
+      String operationId,
+    ) => api.operations
+        .firstWhere((o) => o.operationId == operationId)
+        .securitySchemes
+        .map((s) => s.description)
+        .toList();
+
+    test('operation without security inherits the top-level requirement', () {
+      final api = importWithTopLevelKey('api_key');
+
+      expect(schemeDescriptionsOf(api, 'inherits'), ['API key']);
+    });
+
+    test('operation with an empty security list opts out', () {
+      final api = importWithTopLevelKey('api_key');
+
+      expect(schemeDescriptionsOf(api, 'optsOut'), isEmpty);
+    });
+
+    test('operation security replaces the top-level requirement', () {
+      final api = importWithTopLevelKey('api_key');
+
+      expect(schemeDescriptionsOf(api, 'overrides'), ['Bearer token']);
+    });
+
+    test('resolves a top-level pointer key to the named scheme', () {
+      final api = importWithTopLevelKey('#/components/securitySchemes/api_key');
+
+      expect(schemeDescriptionsOf(api, 'inherits'), ['API key']);
+    });
+
+    test('ignores a top-level key that names no scheme', () {
+      final api = importWithTopLevelKey('missing');
+
+      expect(schemeDescriptionsOf(api, 'inherits'), isEmpty);
+    });
+
+    test(
+      'document security schemes include schemes used only at top level',
+      () {
+        final api = importWithTopLevelKey('api_key');
+
+        expect(
+          api.securitySchemes.map((s) => s.description),
+          unorderedEquals(['API key', 'Bearer token']),
+        );
+      },
+    );
+  });
 }

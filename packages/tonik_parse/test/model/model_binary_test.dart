@@ -22,6 +22,7 @@ void main() {
       ),
       servers: [],
       paths: {},
+      security: null,
       components: Components(
         schemas: {},
         responses: {},
@@ -191,6 +192,7 @@ void main() {
       ),
       servers: [],
       paths: {},
+      security: null,
       components: Components(
         schemas: {
           'FileData': Schema(
@@ -332,6 +334,7 @@ void main() {
       ),
       servers: [],
       paths: {},
+      security: null,
       components: Components(
         schemas: {},
         responses: {},
