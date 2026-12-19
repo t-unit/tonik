@@ -702,7 +702,7 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
 
       const expectedMethod = '''
         @override
-        Object? toJson() => {if (this.userId2 != null) r'userId': this.userId2};
+        Object? toJson() => {r'userId': ?this.userId2};
       ''';
 
       expect(

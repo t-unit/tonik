@@ -44,8 +44,8 @@ Stream<Map<String, Object>> decodeSse(Stream<List<int>> source) {
       }
       final value = <String, Object>{
         'data': data.join('\n'),
-        if (event != null) 'event': event!,
-        if (id != null) 'id': id!,
+        'event': ?event,
+        'id': ?id,
         if (retry != null) 'retry': _parseRetry(retry!),
       };
       resetEvent();

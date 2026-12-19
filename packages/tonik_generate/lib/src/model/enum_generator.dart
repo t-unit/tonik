@@ -29,10 +29,7 @@ class const EnumGenerator({required final NameManager nameManager}) {
 
     final library = Library((b) {
       final generated = generateEnum(model, publicEnumName);
-      b.body.addAll([
-        if (generated.typedefValue != null) generated.typedefValue!,
-        generated.enumValue,
-      ]);
+      b.body.addAll([?generated.typedefValue, generated.enumValue]);
     });
 
     final formatter = DartFormatter(

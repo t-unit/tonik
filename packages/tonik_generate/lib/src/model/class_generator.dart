@@ -876,17 +876,20 @@ class const ClassGenerator({
       inlineHelpers.addAll(valueBuilt.inlineFunctions);
 
       final keyLiteral = specLiteralStringCode(property.name);
-      if (!requiredInRequest && !property.isNullable) {
-        mapEntries
-          ..add(Code('if (this.$name != null) $keyLiteral: '))
-          ..add(valueBuilt.unsafeRawBody.code)
-          ..add(const Code(','));
-      } else {
-        mapEntries
-          ..add(Code('$keyLiteral: '))
-          ..add(valueBuilt.unsafeRawBody.code)
-          ..add(const Code(','));
-      }
+      final omitWhenNull = !requiredInRequest && !property.isNullable;
+      final entryPrefix = switch (omitWhenNull) {
+        // A null-aware `?value` would drop the key where today the map
+        // holds `key: null`, e.g. for an anyOf that matched no member.
+        true when _toJsonCanReturnNull(property.model, {}) => Code(
+          'if (this.$name != null) $keyLiteral: ',
+        ),
+        true => Code('$keyLiteral: ?'),
+        false => Code('$keyLiteral: '),
+      };
+      mapEntries
+        ..add(entryPrefix)
+        ..add(valueBuilt.unsafeRawBody.code)
+        ..add(const Code(','));
     }
 
     final toJsonApPolicy = activeApPolicy(model.additionalPropertiesPolicy);
@@ -1774,4 +1777,17 @@ class const ClassGenerator({
 
     return Block.of(codes);
   }
+}
+
+bool _toJsonCanReturnNull(Model model, Set<Model> visited) {
+  if (!visited.add(model)) return false;
+  bool memberCanBeNull(Model member) =>
+      member.isEffectivelyNullable || _toJsonCanReturnNull(member, visited);
+  return switch (model) {
+    AnyOfModel() || AnyModel() => true,
+    AliasModel(:final model) => _toJsonCanReturnNull(model, visited),
+    OneOfModel(:final models) => models.any((m) => memberCanBeNull(m.model)),
+    AllOfModel(:final models) => models.any(memberCanBeNull),
+    _ => false,
+  };
 }
