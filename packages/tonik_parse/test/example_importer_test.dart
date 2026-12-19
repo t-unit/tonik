@@ -26,12 +26,11 @@ void main() {
       final result = importer.fromSchema(schema);
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: null,
           summary: null,
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: 'hello',
         ),
       ]);
@@ -57,28 +56,25 @@ void main() {
       final result = importer.fromSchema(schema);
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: null,
           summary: null,
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: 'a',
         ),
-        core.Example(
+        core.DataExample(
           name: null,
           summary: null,
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: 'b',
         ),
-        core.Example(
+        core.DataExample(
           name: null,
           summary: null,
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: 'c',
         ),
       ]);
@@ -108,12 +104,11 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: null,
           summary: null,
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: {'k': 1},
         ),
       ]);
@@ -137,20 +132,18 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: 'first',
           summary: 'First case',
           description: 'desc',
           serializedValue: null,
-          hasValue: true,
           value: {'k': 1},
         ),
-        core.Example(
+        core.DataExample(
           name: 'second',
           summary: null,
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: 42,
         ),
       ]);
@@ -170,20 +163,18 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: null,
           summary: null,
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: 'a',
         ),
-        core.Example(
+        core.DataExample(
           name: null,
           summary: null,
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: 'b',
         ),
       ]);
@@ -201,12 +192,11 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: null,
           summary: null,
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: 'media-level',
         ),
       ]);
@@ -226,12 +216,11 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: 'inline',
           summary: null,
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: 1,
         ),
       ]);
@@ -273,12 +262,11 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: 'nullValue',
           summary: 'null is valid JSON',
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: null,
         ),
       ]);
@@ -307,12 +295,11 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: 'shared',
           summary: 'Shared example',
           description: 'shared desc',
           serializedValue: null,
-          hasValue: true,
           value: {'k': 'v'},
         ),
       ]);
@@ -413,12 +400,11 @@ void main() {
       final result = importer.fromParameter(parameter);
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: null,
           summary: null,
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: 'value',
         ),
       ]);
@@ -440,12 +426,11 @@ void main() {
       final result = importer.fromParameter(parameter);
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: 'one',
           summary: 'first',
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: 1,
         ),
       ]);
@@ -472,12 +457,11 @@ void main() {
       final result = importer.fromHeader(header);
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: null,
           summary: null,
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: 'hv',
         ),
       ]);
@@ -499,12 +483,11 @@ void main() {
       final result = importer.fromHeader(header);
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: 'ok',
           summary: null,
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: 'ok-value',
         ),
       ]);
@@ -550,12 +533,11 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: 'shared',
           summary: 'site summary',
           description: 'site desc',
           serializedValue: null,
-          hasValue: true,
           value: {'k': 'v'},
         ),
       ]);
@@ -587,12 +569,11 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: 'shared',
           summary: 'site summary',
           description: 'target desc',
           serializedValue: null,
-          hasValue: true,
           value: 1,
         ),
       ]);
@@ -624,12 +605,11 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: 'shared',
           summary: 'target summary',
           description: 'site desc',
           serializedValue: null,
-          hasValue: true,
           value: 1,
         ),
       ]);
@@ -658,12 +638,11 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: 'shared',
           summary: 'target summary',
           description: 'target desc',
           serializedValue: null,
-          hasValue: true,
           value: 1,
         ),
       ]);
@@ -698,12 +677,11 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: 'a',
           summary: 's',
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: {'k': 1},
         ),
       ]);
@@ -722,12 +700,11 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: 'a',
           summary: null,
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: 'data',
         ),
       ]);
@@ -746,18 +723,17 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: 'nullData',
           summary: 'explicit null',
           description: null,
           serializedValue: null,
-          hasValue: true,
           value: null,
         ),
       ]);
     });
 
-    test('serializedValue alone becomes an Example without a data value', () {
+    test('serializedValue alone becomes a SerializedExample', () {
       final api = loadApi();
       final importer = ExampleImporter(openApiObject: api);
 
@@ -774,13 +750,11 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(
+        core.SerializedExample(
           name: 'wire',
           summary: null,
           description: null,
           serializedValue: '"hello"',
-          hasValue: false,
-          value: null,
         ),
       ]);
       expect(logs.where((r) => r.level == Level.WARNING), isEmpty);
@@ -802,13 +776,12 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(
+        core.DataExample(
           name: 'form',
           summary: null,
           description: null,
-          serializedValue: 'k=1',
-          hasValue: true,
           value: {'k': 1},
+          serializedValue: 'k=1',
         ),
       ]);
     });
@@ -829,13 +802,11 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(
+        core.SerializedExample(
           name: 'both',
           summary: null,
           description: null,
           serializedValue: 'k=1',
-          hasValue: false,
-          value: null,
         ),
       ]);
     });

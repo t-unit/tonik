@@ -257,12 +257,11 @@ void main() {
         ],
         context: context,
         examples: const [
-          Example(
+          DataExample(
             name: null,
             summary: null,
             description: null,
             serializedValue: null,
-            hasValue: true,
             value: 1,
           ),
         ],
@@ -297,12 +296,11 @@ void main() {
         ],
         context: context,
         examples: const [
-          Example(
+          DataExample(
             name: null,
             summary: null,
             description: null,
             serializedValue: null,
-            hasValue: true,
             value: 1,
           ),
         ],

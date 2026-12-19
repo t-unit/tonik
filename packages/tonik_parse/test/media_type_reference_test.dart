@@ -434,7 +434,10 @@ void main() {
     final content = body.content.single as ModelRequestContent;
     expect(content.contentType, ContentType.json);
     expect(content.model, isA<StringModel>());
-    expect(content.examples.single.value, 'example value');
+    expect(
+      content.examples.single,
+      isA<DataExample>().having((e) => e.value, 'value', 'example value'),
+    );
   });
 
   test('header content reports missing media type reference', () {

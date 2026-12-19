@@ -756,12 +756,11 @@ void main() {
           isNullable: false,
           context: Context.initial(),
           examples: const [
-            Example(
+            DataExample(
               name: null,
               summary: null,
               description: null,
               serializedValue: null,
-              hasValue: true,
               value: 'red',
             ),
           ],
@@ -792,12 +791,11 @@ void main() {
           isNullable: false,
           context: Context.initial(),
           examples: const [
-            Example(
+            DataExample(
               name: null,
               summary: null,
               description: null,
               serializedValue: null,
-              hasValue: true,
               value: 'red',
             ),
           ],

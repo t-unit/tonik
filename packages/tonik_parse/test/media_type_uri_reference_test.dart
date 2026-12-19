@@ -76,7 +76,10 @@ void main() {
     expect(body.delivery, ResponseDelivery.ndjson);
     expect(body.model, isA<IntegerModel>());
     expect(body.examples.single.name, 'local');
-    expect(body.examples.single.value, 7);
+    expect(
+      body.examples.single,
+      isA<DataExample>().having((e) => e.value, 'value', 7),
+    );
   });
 
   test('percent-encoded media pointer separators resolve before lookup', () {

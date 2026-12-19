@@ -284,12 +284,11 @@ class Combined {
           models: [StringModel(context: context)],
           context: context,
           examples: const [
-            Example(
+            DataExample(
               name: null,
               summary: null,
               description: null,
               serializedValue: null,
-              hasValue: true,
               value: 1,
             ),
           ],
@@ -320,12 +319,11 @@ class Combined {
           models: [StringModel(context: context)],
           context: context,
           examples: const [
-            Example(
+            DataExample(
               name: null,
               summary: null,
               description: null,
               serializedValue: null,
-              hasValue: true,
               value: 1,
             ),
           ],

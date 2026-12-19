@@ -51,11 +51,8 @@ List<String>? _formatExample(Example example) {
 
   final serializedValue = example.serializedValue?.replaceAll('\r', '');
 
-  if (example.value == null &&
-      serializedValue == null &&
-      name == null &&
-      summary == null &&
-      description == null) {
+  if (example case DataExample(value: null, serializedValue: null)
+      when name == null && summary == null && description == null) {
     return null;
   }
 
@@ -75,7 +72,9 @@ List<String>? _formatExample(Example example) {
     lines.add('///');
   }
 
-  if (example.hasValue) lines.addAll(_renderValue(example.value));
+  if (example case DataExample(:final value)) {
+    lines.addAll(_renderValue(value));
+  }
   if (serializedValue != null) {
     lines
       ..add('/// Serialized:')

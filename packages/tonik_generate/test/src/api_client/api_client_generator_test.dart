@@ -1620,12 +1620,11 @@ void main() {
                 rawContentType: 'application/json\nclass Injected {}',
                 model: StringModel(context: testContext),
                 examples: const [
-                  Example(
+                  DataExample(
                     name: 'request\nname',
                     summary: 'Request\n',
                     description: null,
                     serializedValue: null,
-                    hasValue: true,
                     value: 'alice',
                   ),
                 ],
@@ -1648,12 +1647,11 @@ void main() {
                   rawContentType: 'application/json\r\nresponse\rmedia',
                   contentType: ContentType.json,
                   examples: const [
-                    Example(
+                    DataExample(
                       name: null,
                       summary: 'Response\r\ncontinued',
                       description: null,
                       serializedValue: null,
-                      hasValue: true,
                       value: 'bob',
                     ),
                   ],
@@ -1755,12 +1753,11 @@ void main() {
                   isWriteOnly: false,
                 ),
                 examples: const [
-                  Example(
+                  DataExample(
                     name: 'minimal',
                     summary: null,
                     description: null,
                     serializedValue: null,
-                    hasValue: true,
                     value: {'name': 'alice'},
                   ),
                 ],
@@ -1833,12 +1830,11 @@ void main() {
                   rawContentType: 'application/json',
                   contentType: ContentType.json,
                   examples: const [
-                    Example(
+                    DataExample(
                       name: null,
                       summary: null,
                       description: null,
                       serializedValue: null,
-                      hasValue: true,
                       value: {'id': 1, 'name': 'alice'},
                     ),
                   ],
@@ -1911,12 +1907,11 @@ void main() {
                   rawContentType: 'application/json',
                   contentType: ContentType.json,
                   examples: const [
-                    Example(
+                    DataExample(
                       name: null,
                       summary: null,
                       description: null,
                       serializedValue: null,
-                      hasValue: true,
                       value: 'fallback',
                     ),
                   ],
@@ -1935,12 +1930,11 @@ void main() {
                   rawContentType: 'application/json',
                   contentType: ContentType.json,
                   examples: const [
-                    Example(
+                    DataExample(
                       name: null,
                       summary: null,
                       description: null,
                       serializedValue: null,
-                      hasValue: true,
                       value: 'server-error',
                     ),
                   ],
@@ -1959,12 +1953,11 @@ void main() {
                   rawContentType: 'application/json',
                   contentType: ContentType.json,
                   examples: const [
-                    Example(
+                    DataExample(
                       name: null,
                       summary: null,
                       description: null,
                       serializedValue: null,
-                      hasValue: true,
                       value: 'ok',
                     ),
                   ],
@@ -2032,12 +2025,11 @@ void main() {
                 rawContentType: 'application/json',
                 model: StringModel(context: testContext),
                 examples: const [
-                  Example(
+                  DataExample(
                     name: null,
                     summary: null,
                     description: null,
                     serializedValue: null,
-                    hasValue: true,
                     value: 'json-form',
                   ),
                 ],
@@ -2050,12 +2042,11 @@ void main() {
                 rawContentType: 'application/hal+json',
                 model: StringModel(context: testContext),
                 examples: const [
-                  Example(
+                  DataExample(
                     name: null,
                     summary: null,
                     description: null,
                     serializedValue: null,
-                    hasValue: true,
                     value: 'hal-form',
                   ),
                 ],
@@ -2125,12 +2116,11 @@ void main() {
               model: IntegerModel(context: testContext),
               context: testContext,
               examples: const [
-                Example(
+                DataExample(
                   name: null,
                   summary: null,
                   description: null,
                   serializedValue: null,
-                  hasValue: true,
                   value: 100,
                 ),
               ],
@@ -2153,12 +2143,11 @@ void main() {
               model: StringModel(context: testContext),
               context: testContext,
               examples: const [
-                Example(
+                DataExample(
                   name: 'admin',
                   summary: null,
                   description: null,
                   serializedValue: null,
-                  hasValue: true,
                   value: 'abc-123',
                 ),
               ],
@@ -2241,12 +2230,11 @@ void main() {
                 model: StringModel(context: testContext),
                 context: testContext,
                 examples: const [
-                  Example(
+                  DataExample(
                     name: null,
                     summary: null,
                     description: null,
                     serializedValue: null,
-                    hasValue: true,
                     value: 'abc-123',
                   ),
                 ],

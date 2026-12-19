@@ -18,26 +18,24 @@ class ExampleImporter({required final OpenApiObject openApiObject}) {
     final result = <core.Example>[];
     if (schema.example != null) {
       result.add(
-        core.Example(
+        core.DataExample(
           name: null,
           summary: null,
           description: null,
-          serializedValue: null,
-          hasValue: true,
           value: schema.example,
+          serializedValue: null,
         ),
       );
     }
     if (schema.examples != null) {
       for (final value in schema.examples!) {
         result.add(
-          core.Example(
+          core.DataExample(
             name: null,
             summary: null,
             description: null,
-            serializedValue: null,
-            hasValue: true,
             value: value,
+            serializedValue: null,
           ),
         );
       }
@@ -79,13 +77,12 @@ class ExampleImporter({required final OpenApiObject openApiObject}) {
     final result = <core.Example>[];
     if (example != null) {
       result.add(
-        core.Example(
+        core.DataExample(
           name: null,
           summary: null,
           description: null,
-          serializedValue: null,
-          hasValue: true,
           value: example,
+          serializedValue: null,
         ),
       );
     }
@@ -155,30 +152,37 @@ class ExampleImporter({required final OpenApiObject openApiObject}) {
     String? summaryOverride,
     String? descriptionOverride,
   }) {
-    final hasData = example.hasExplicitDataValue || example.hasExplicitValue;
-    final effectiveValue = example.hasExplicitDataValue
-        ? example.dataValue
-        : example.value;
+    final summary = summaryOverride ?? example.summary;
+    final description = descriptionOverride ?? example.description;
+    final serializedValue = example.serializedValue;
 
-    if (!hasData && example.serializedValue == null) {
-      // tonik doesn't fetch externalValue URLs; drop silently when it is the
-      // only payload.
-      if (example.externalValue == null) {
-        log.warning(
-          'Skipping Example "$name" - none of `value`, `dataValue`, '
-          '`serializedValue`, or `externalValue` is set.',
-        );
-      }
-      return null;
+    if (example.hasExplicitDataValue || example.hasExplicitValue) {
+      return core.DataExample(
+        name: name,
+        summary: summary,
+        description: description,
+        value: example.hasExplicitDataValue ? example.dataValue : example.value,
+        serializedValue: serializedValue,
+      );
     }
 
-    return core.Example(
-      name: name,
-      summary: summaryOverride ?? example.summary,
-      description: descriptionOverride ?? example.description,
-      serializedValue: example.serializedValue,
-      hasValue: hasData,
-      value: effectiveValue,
-    );
+    if (serializedValue != null) {
+      return core.SerializedExample(
+        name: name,
+        summary: summary,
+        description: description,
+        serializedValue: serializedValue,
+      );
+    }
+
+    // tonik doesn't fetch externalValue URLs; drop silently when it is the
+    // only payload.
+    if (example.externalValue == null) {
+      log.warning(
+        'Skipping Example "$name" - none of `value`, `dataValue`, '
+        '`serializedValue`, or `externalValue` is set.',
+      );
+    }
+    return null;
   }
 }

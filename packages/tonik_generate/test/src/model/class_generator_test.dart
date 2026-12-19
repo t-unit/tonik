@@ -541,12 +541,11 @@ class User {
           properties: const [],
           context: context,
           examples: const [
-            Example(
+            DataExample(
               name: null,
               summary: null,
               description: null,
               serializedValue: null,
-              hasValue: true,
               value: {'id': 1, 'name': 'alice'},
             ),
           ],
@@ -579,12 +578,11 @@ class User {
           properties: const [],
           context: context,
           examples: const [
-            Example(
+            DataExample(
               name: null,
               summary: null,
               description: null,
               serializedValue: null,
-              hasValue: true,
               value: 1,
             ),
           ],
@@ -619,12 +617,11 @@ class User {
               isNullable: false,
               isDeprecated: false,
               examples: const [
-                Example(
+                DataExample(
                   name: null,
                   summary: null,
                   description: null,
                   serializedValue: null,
-                  hasValue: true,
                   value: 42,
                 ),
               ],
@@ -669,12 +666,11 @@ class User {
               isNullable: false,
               isDeprecated: false,
               examples: const [
-                Example(
+                DataExample(
                   name: null,
                   summary: null,
                   description: null,
                   serializedValue: null,
-                  hasValue: true,
                   value: 42,
                 ),
               ],
@@ -715,12 +711,11 @@ class User {
           properties: const [],
           context: context,
           examples: const [
-            Example(
+            DataExample(
               name: null,
               summary: null,
               description: null,
               serializedValue: null,
-              hasValue: true,
               value: null,
             ),
           ],
