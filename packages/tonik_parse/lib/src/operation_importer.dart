@@ -230,7 +230,9 @@ class OperationImporter({
 
     for (final requirement in security) {
       for (final schemeName in requirement.keys) {
-        final scheme = securitySchemeImporter.securitySchemes[schemeName];
+        final scheme = securitySchemeImporter.schemeForRequirementKey(
+          schemeName,
+        );
         if (scheme != null) {
           schemes.add(scheme);
         }

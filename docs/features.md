@@ -230,6 +230,7 @@ Tonik does not validate whether an implemented feature is allowed by the declare
 - Reusable Media Type Objects referenced within `#/components/mediaTypes`. External targets and other same-document media targets are unsupported.
 - Inline Example Object `dataValue` and `serializedValue` rendered in generated documentation.
 - Security scheme metadata rendered in generated documentation: the OAuth2 `deviceAuthorization` flow with its `deviceAuthorizationUrl`, `oauth2MetadataUrl`, and `deprecated` schemes.
+- Security requirements that name a scheme by URI, such as `#/components/securitySchemes/api_key`.
 - Server Object `name`, used to name the generated server class (see [Servers](#servers)).
 - `query` operations on Path Item Objects, sent as HTTP `QUERY` requests.
 - Tag Object `summary`, rendered above the tag `description` in the generated API class docs.

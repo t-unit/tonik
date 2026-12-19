@@ -295,4 +295,127 @@ void main() {
       expect(hasBasicAuth, isFalse);
     });
   });
+
+  group('Security requirement keys as URI references', () {
+    List<String?> schemeDescriptionsFor(List<String> keys) {
+      final api = Importer().import({
+        'openapi': '3.2.0',
+        'info': {'title': 'Security URI Test API', 'version': '1.0.0'},
+        'paths': {
+          '/secured': {
+            'get': {
+              'operationId': 'getSecured',
+              'security': [
+                {for (final key in keys) key: <String>[]},
+              ],
+              'responses': {
+                '200': {'description': 'Success'},
+              },
+            },
+          },
+        },
+        'components': {
+          'schemas': {
+            'Pet': {'type': 'string'},
+          },
+          'securitySchemes': {
+            'api_key': {
+              'type': 'apiKey',
+              'description': 'API key',
+              'name': 'X-API-Key',
+              'in': 'header',
+            },
+            'team/key': {
+              'type': 'apiKey',
+              'description': 'Team key',
+              'name': 'X-Team-Key',
+              'in': 'header',
+            },
+            'my key': {
+              'type': 'apiKey',
+              'description': 'Spaced key',
+              'name': 'X-Spaced-Key',
+              'in': 'header',
+            },
+            'b': {
+              'type': 'http',
+              'description': 'Plain b',
+              'scheme': 'basic',
+            },
+            '#/components/securitySchemes/b': {
+              'type': 'http',
+              'description': 'Pointer-named b',
+              'scheme': 'bearer',
+            },
+            'oauth2': {
+              'type': 'oauth2',
+              'description': 'OAuth2',
+              'flows': {
+                'clientCredentials': {
+                  'tokenUrl': 'https://example.com/token',
+                  'scopes': <String, String>{},
+                },
+              },
+            },
+          },
+        },
+      });
+
+      final operation = api.operations.firstWhere(
+        (o) => o.operationId == 'getSecured',
+      );
+      return operation.securitySchemes.map((s) => s.description).toList();
+    }
+
+    test('resolves a same-document pointer key to the named scheme', () {
+      expect(
+        schemeDescriptionsFor(['#/components/securitySchemes/api_key']),
+        ['API key'],
+      );
+    });
+
+    test('resolves a pointer key with an escaped slash', () {
+      expect(
+        schemeDescriptionsFor(['#/components/securitySchemes/team~1key']),
+        ['Team key'],
+      );
+    });
+
+    test('resolves a percent-encoded pointer key', () {
+      expect(
+        schemeDescriptionsFor(['#/components/securitySchemes/my%20key']),
+        ['Spaced key'],
+      );
+    });
+
+    test('prefers a component named like a pointer over its target', () {
+      expect(
+        schemeDescriptionsFor(['#/components/securitySchemes/b']),
+        ['Pointer-named b'],
+      );
+    });
+
+    test('lists a scheme named both by name and by pointer once', () {
+      expect(
+        schemeDescriptionsFor([
+          'api_key',
+          '#/components/securitySchemes/api_key',
+        ]),
+        ['API key'],
+      );
+    });
+
+    for (final key in [
+      '#/components/securitySchemes/missing',
+      '#/components/schemas/Pet',
+      '#/components/securitySchemes/oauth2/flows',
+      '#api_key',
+      './api_key',
+      'other.yaml#/components/securitySchemes/api_key',
+    ]) {
+      test('ignores key $key that names no scheme in this document', () {
+        expect(schemeDescriptionsFor([key]), isEmpty);
+      });
+    }
+  });
 }

@@ -1,5 +1,6 @@
 import 'package:logging/logging.dart';
 import 'package:tonik_core/tonik_core.dart' as core;
+import 'package:tonik_parse/src/local_json_pointer.dart';
 import 'package:tonik_parse/src/model/open_api_object.dart';
 import 'package:tonik_parse/src/model/reference.dart';
 import 'package:tonik_parse/src/model/security_scheme.dart' as parse;
@@ -33,6 +34,20 @@ class SecuritySchemeImporter(final OpenApiObject openApiObject) {
       );
       securitySchemes[name] = coreScheme;
     }
+  }
+
+  /// Looks up a Security Requirement key: a component name first, then a
+  /// same-document pointer to a component. Returns null for anything else.
+  core.SecurityScheme? schemeForRequirementKey(String key) {
+    final byName = securitySchemes[key];
+    if (byName != null) return byName;
+
+    if (!key.startsWith('#') ||
+        !Uri.decodeComponent(key.substring(1)).startsWith('/')) {
+      return null;
+    }
+    final name = LocalJsonPointer.parse(key).componentName('securitySchemes');
+    return name == null ? null : securitySchemes[name];
   }
 
   core.SecurityScheme importSecurityScheme(
