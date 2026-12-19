@@ -208,7 +208,9 @@ class OperationImporter({
       cookieParameters: cookieParams,
       responses: responses,
       requestBody: requestBody,
-      securitySchemes: _importSecuritySchemes(operation.security),
+      securitySchemes: _importSecuritySchemes(
+        operation.security ?? openApiObject.security,
+      ),
       nameOverride: null,
     );
 

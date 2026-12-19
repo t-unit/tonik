@@ -394,7 +394,7 @@ See [Streaming Responses](streaming_responses.md) for usage and limitations.
 | `operationId` | ✅ (used for method naming) |
 | `tags` | ✅ (used for API class grouping) |
 | `deprecated` | ✅ |
-| Operation-level `security` | ✅ (documented in comments) |
+| `security` (top-level and operation-level) | ✅ (documented in comments) |
 
 **Security:** Tonik documents security requirements but does not generate
 authentication code. Configure the selected client with a Dio interceptor or a

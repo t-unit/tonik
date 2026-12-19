@@ -14,6 +14,7 @@ class OpenApiObject({
   required final Map<String, ReferenceWrapper<PathItem>> paths,
   required final Components? components,
   required final List<Tag>? tags,
+  required final List<Map<String, List<String>>>? security,
   final ExternalDocumentation? externalDocs,
   final Map<String, dynamic>? source,
 }) {
@@ -39,6 +40,16 @@ class OpenApiObject({
     tags: (json['tags'] as List<dynamic>?)
         ?.map((e) => Tag.fromJson(e as Map<String, dynamic>))
         .toList(),
+    security: (json['security'] as List<dynamic>?)
+        ?.map(
+          (e) => (e as Map<String, dynamic>).map(
+            (k, e) => MapEntry(
+              k,
+              (e as List<dynamic>).map((e) => e as String).toList(),
+            ),
+          ),
+        )
+        .toList(),
     externalDocs: json['externalDocs'] == null
         ? null
         : ExternalDocumentation.fromJson(
@@ -46,11 +57,9 @@ class OpenApiObject({
           ),
   );
 
-  // We ignore security properties.
-
   @override
   String toString() =>
       'OpenApiObject{openapi: $openapi, info: $info, servers: $servers, '
       'paths: $paths, components: $components, tags: $tags, '
-      'externalDocs: $externalDocs}';
+      'security: $security, externalDocs: $externalDocs}';
 }
