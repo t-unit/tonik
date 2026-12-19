@@ -337,11 +337,7 @@ void main() {
               'name': 'X-Spaced-Key',
               'in': 'header',
             },
-            'b': {
-              'type': 'http',
-              'description': 'Plain b',
-              'scheme': 'basic',
-            },
+            'b': {'type': 'http', 'description': 'Plain b', 'scheme': 'basic'},
             '#/components/securitySchemes/b': {
               'type': 'http',
               'description': 'Pointer-named b',
@@ -368,10 +364,9 @@ void main() {
     }
 
     test('resolves a same-document pointer key to the named scheme', () {
-      expect(
-        schemeDescriptionsFor(['#/components/securitySchemes/api_key']),
-        ['API key'],
-      );
+      expect(schemeDescriptionsFor(['#/components/securitySchemes/api_key']), [
+        'API key',
+      ]);
     });
 
     test('resolves a pointer key with an escaped slash', () {
@@ -382,17 +377,15 @@ void main() {
     });
 
     test('resolves a percent-encoded pointer key', () {
-      expect(
-        schemeDescriptionsFor(['#/components/securitySchemes/my%20key']),
-        ['Spaced key'],
-      );
+      expect(schemeDescriptionsFor(['#/components/securitySchemes/my%20key']), [
+        'Spaced key',
+      ]);
     });
 
     test('prefers a component named like a pointer over its target', () {
-      expect(
-        schemeDescriptionsFor(['#/components/securitySchemes/b']),
-        ['Pointer-named b'],
-      );
+      expect(schemeDescriptionsFor(['#/components/securitySchemes/b']), [
+        'Pointer-named b',
+      ]);
     });
 
     test('lists a scheme named both by name and by pointer once', () {
