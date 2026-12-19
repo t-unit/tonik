@@ -284,7 +284,14 @@ class Combined {
           models: [StringModel(context: context)],
           context: context,
           examples: const [
-            Example(name: null, summary: null, description: null, value: 1),
+            Example(
+              name: null,
+              summary: null,
+              description: null,
+              serializedValue: null,
+              hasValue: true,
+              value: 1,
+            ),
           ],
           nameOverride: null,
           description: null,
@@ -313,7 +320,14 @@ class Combined {
           models: [StringModel(context: context)],
           context: context,
           examples: const [
-            Example(name: null, summary: null, description: null, value: 1),
+            Example(
+              name: null,
+              summary: null,
+              description: null,
+              serializedValue: null,
+              hasValue: true,
+              value: 1,
+            ),
           ],
           nameOverride: null,
           additionalPropertiesPolicy: null,

@@ -30,6 +30,8 @@ void main() {
           name: null,
           summary: null,
           description: null,
+          serializedValue: null,
+          hasValue: true,
           value: 'hello',
         ),
       ]);
@@ -55,9 +57,30 @@ void main() {
       final result = importer.fromSchema(schema);
 
       expect(result, const [
-        core.Example(name: null, summary: null, description: null, value: 'a'),
-        core.Example(name: null, summary: null, description: null, value: 'b'),
-        core.Example(name: null, summary: null, description: null, value: 'c'),
+        core.Example(
+          name: null,
+          summary: null,
+          description: null,
+          serializedValue: null,
+          hasValue: true,
+          value: 'a',
+        ),
+        core.Example(
+          name: null,
+          summary: null,
+          description: null,
+          serializedValue: null,
+          hasValue: true,
+          value: 'b',
+        ),
+        core.Example(
+          name: null,
+          summary: null,
+          description: null,
+          serializedValue: null,
+          hasValue: true,
+          value: 'c',
+        ),
       ]);
     });
   });
@@ -89,6 +112,8 @@ void main() {
           name: null,
           summary: null,
           description: null,
+          serializedValue: null,
+          hasValue: true,
           value: {'k': 1},
         ),
       ]);
@@ -116,12 +141,16 @@ void main() {
           name: 'first',
           summary: 'First case',
           description: 'desc',
+          serializedValue: null,
+          hasValue: true,
           value: {'k': 1},
         ),
         core.Example(
           name: 'second',
           summary: null,
           description: null,
+          serializedValue: null,
+          hasValue: true,
           value: 42,
         ),
       ]);
@@ -141,8 +170,22 @@ void main() {
       );
 
       expect(result, const [
-        core.Example(name: null, summary: null, description: null, value: 'a'),
-        core.Example(name: null, summary: null, description: null, value: 'b'),
+        core.Example(
+          name: null,
+          summary: null,
+          description: null,
+          serializedValue: null,
+          hasValue: true,
+          value: 'a',
+        ),
+        core.Example(
+          name: null,
+          summary: null,
+          description: null,
+          serializedValue: null,
+          hasValue: true,
+          value: 'b',
+        ),
       ]);
     });
 
@@ -162,6 +205,8 @@ void main() {
           name: null,
           summary: null,
           description: null,
+          serializedValue: null,
+          hasValue: true,
           value: 'media-level',
         ),
       ]);
@@ -185,6 +230,8 @@ void main() {
           name: 'inline',
           summary: null,
           description: null,
+          serializedValue: null,
+          hasValue: true,
           value: 1,
         ),
       ]);
@@ -230,6 +277,8 @@ void main() {
           name: 'nullValue',
           summary: 'null is valid JSON',
           description: null,
+          serializedValue: null,
+          hasValue: true,
           value: null,
         ),
       ]);
@@ -262,6 +311,8 @@ void main() {
           name: 'shared',
           summary: 'Shared example',
           description: 'shared desc',
+          serializedValue: null,
+          hasValue: true,
           value: {'k': 'v'},
         ),
       ]);
@@ -366,6 +417,8 @@ void main() {
           name: null,
           summary: null,
           description: null,
+          serializedValue: null,
+          hasValue: true,
           value: 'value',
         ),
       ]);
@@ -391,6 +444,8 @@ void main() {
           name: 'one',
           summary: 'first',
           description: null,
+          serializedValue: null,
+          hasValue: true,
           value: 1,
         ),
       ]);
@@ -417,7 +472,14 @@ void main() {
       final result = importer.fromHeader(header);
 
       expect(result, const [
-        core.Example(name: null, summary: null, description: null, value: 'hv'),
+        core.Example(
+          name: null,
+          summary: null,
+          description: null,
+          serializedValue: null,
+          hasValue: true,
+          value: 'hv',
+        ),
       ]);
     });
 
@@ -441,6 +503,8 @@ void main() {
           name: 'ok',
           summary: null,
           description: null,
+          serializedValue: null,
+          hasValue: true,
           value: 'ok-value',
         ),
       ]);
@@ -490,6 +554,8 @@ void main() {
           name: 'shared',
           summary: 'site summary',
           description: 'site desc',
+          serializedValue: null,
+          hasValue: true,
           value: {'k': 'v'},
         ),
       ]);
@@ -525,6 +591,8 @@ void main() {
           name: 'shared',
           summary: 'site summary',
           description: 'target desc',
+          serializedValue: null,
+          hasValue: true,
           value: 1,
         ),
       ]);
@@ -560,6 +628,8 @@ void main() {
           name: 'shared',
           summary: 'target summary',
           description: 'site desc',
+          serializedValue: null,
+          hasValue: true,
           value: 1,
         ),
       ]);
@@ -592,6 +662,8 @@ void main() {
           name: 'shared',
           summary: 'target summary',
           description: 'target desc',
+          serializedValue: null,
+          hasValue: true,
           value: 1,
         ),
       ]);
@@ -630,6 +702,8 @@ void main() {
           name: 'a',
           summary: 's',
           description: null,
+          serializedValue: null,
+          hasValue: true,
           value: {'k': 1},
         ),
       ]);
@@ -652,6 +726,8 @@ void main() {
           name: 'a',
           summary: null,
           description: null,
+          serializedValue: null,
+          hasValue: true,
           value: 'data',
         ),
       ]);
@@ -674,12 +750,14 @@ void main() {
           name: 'nullData',
           summary: 'explicit null',
           description: null,
+          serializedValue: null,
+          hasValue: true,
           value: null,
         ),
       ]);
     });
 
-    test('serializedValue alone is silently dropped (no warning)', () {
+    test('serializedValue alone becomes an Example without a data value', () {
       final api = loadApi();
       final importer = ExampleImporter(openApiObject: api);
 
@@ -695,8 +773,71 @@ void main() {
         }),
       );
 
-      expect(result, isEmpty);
+      expect(result, const [
+        core.Example(
+          name: 'wire',
+          summary: null,
+          description: null,
+          serializedValue: '"hello"',
+          hasValue: false,
+          value: null,
+        ),
+      ]);
       expect(logs.where((r) => r.level == Level.WARNING), isEmpty);
+    });
+
+    test('serializedValue is kept alongside dataValue', () {
+      final api = loadApi();
+      final importer = ExampleImporter(openApiObject: api);
+
+      final result = importer.fromMediaType(
+        media({
+          'examples': {
+            'form': {
+              'dataValue': {'k': 1},
+              'serializedValue': 'k=1',
+            },
+          },
+        }),
+      );
+
+      expect(result, const [
+        core.Example(
+          name: 'form',
+          summary: null,
+          description: null,
+          serializedValue: 'k=1',
+          hasValue: true,
+          value: {'k': 1},
+        ),
+      ]);
+    });
+
+    test('serializedValue is kept alongside externalValue', () {
+      final api = loadApi();
+      final importer = ExampleImporter(openApiObject: api);
+
+      final result = importer.fromMediaType(
+        media({
+          'examples': {
+            'both': {
+              'externalValue': 'https://example.com/value.json',
+              'serializedValue': 'k=1',
+            },
+          },
+        }),
+      );
+
+      expect(result, const [
+        core.Example(
+          name: 'both',
+          summary: null,
+          description: null,
+          serializedValue: 'k=1',
+          hasValue: false,
+          value: null,
+        ),
+      ]);
     });
   });
 }

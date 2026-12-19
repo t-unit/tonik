@@ -246,7 +246,14 @@ void main() {
       model: IntegerModel(context: context),
       context: context,
       examples: const [
-        Example(name: null, summary: null, description: null, value: 10),
+        Example(
+          name: null,
+          summary: null,
+          description: null,
+          serializedValue: null,
+          hasValue: true,
+          value: 10,
+        ),
       ],
       defaultValue: 10,
       nameOverride: null,

@@ -6,6 +6,13 @@ class const Example({
   required final String? name,
   required final String? summary,
   required final String? description,
+
+  /// The example as it looks on the wire, such as a form-encoded body.
+  required final String? serializedValue,
+
+  /// Whether the example has a data value. When false, [value] is null
+  /// and only [serializedValue] describes the example.
+  required final bool hasValue,
   required final Object? value,
 }) {
   @override
@@ -15,6 +22,8 @@ class const Example({
     return name == other.name &&
         summary == other.summary &&
         description == other.description &&
+        serializedValue == other.serializedValue &&
+        hasValue == other.hasValue &&
         const DeepCollectionEquality().equals(value, other.value);
   }
 
@@ -23,11 +32,14 @@ class const Example({
     name,
     summary,
     description,
+    serializedValue,
+    hasValue,
     const DeepCollectionEquality().hash(value),
   );
 
   @override
   String toString() =>
       'Example(name: $name, summary: $summary, '
-      'description: $description, value: $value)';
+      'description: $description, serializedValue: $serializedValue, '
+      'hasValue: $hasValue, value: $value)';
 }

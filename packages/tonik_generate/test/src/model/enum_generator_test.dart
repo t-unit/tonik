@@ -756,7 +756,14 @@ void main() {
           isNullable: false,
           context: Context.initial(),
           examples: const [
-            Example(name: null, summary: null, description: null, value: 'red'),
+            Example(
+              name: null,
+              summary: null,
+              description: null,
+              serializedValue: null,
+              hasValue: true,
+              value: 'red',
+            ),
           ],
           nameOverride: null,
           description: null,
@@ -785,7 +792,14 @@ void main() {
           isNullable: false,
           context: Context.initial(),
           examples: const [
-            Example(name: null, summary: null, description: null, value: 'red'),
+            Example(
+              name: null,
+              summary: null,
+              description: null,
+              serializedValue: null,
+              hasValue: true,
+              value: 'red',
+            ),
           ],
           nameOverride: null,
           defaultValue: null,

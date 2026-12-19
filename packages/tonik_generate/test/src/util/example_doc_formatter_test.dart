@@ -16,6 +16,8 @@ void main() {
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: 'hi',
           ),
         ]);
@@ -29,6 +31,8 @@ void main() {
             name: 'admin',
             summary: null,
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: 42,
           ),
         ]);
@@ -47,6 +51,8 @@ void main() {
             name: 'admin',
             summary: 'an admin user',
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: 1,
           ),
         ]);
@@ -60,6 +66,8 @@ void main() {
             name: null,
             summary: 'happy path',
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: 1,
           ),
         ]);
@@ -73,6 +81,8 @@ void main() {
             name: 'admin',
             summary: '',
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: 1,
           ),
         ]);
@@ -86,6 +96,8 @@ void main() {
             name: 'ad\rmin',
             summary: 'an admin\ruser',
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: 1,
           ),
         ]);
@@ -99,6 +111,8 @@ void main() {
             name: 'admin\nclass Injected {}',
             summary: 'first\nsecond\n',
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: 1,
           ),
         ]);
@@ -127,6 +141,8 @@ void main() {
             name: 'admin\r\n',
             summary: 'first\r\nsecond',
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: 1,
           ),
         ]);
@@ -147,6 +163,8 @@ void main() {
             name: 'a "quoted" name',
             summary: 'has *stars* and `ticks`',
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: 1,
           ),
         ]);
@@ -165,6 +183,8 @@ void main() {
             name: null,
             summary: null,
             description: 'A typical admin user.',
+            serializedValue: null,
+            hasValue: true,
             value: 1,
           ),
         ]);
@@ -185,6 +205,8 @@ void main() {
             name: null,
             summary: null,
             description: 'line one\nline two',
+            serializedValue: null,
+            hasValue: true,
             value: 1,
           ),
         ]);
@@ -206,6 +228,8 @@ void main() {
             name: null,
             summary: null,
             description: 'line one\rstill line one\nline two',
+            serializedValue: null,
+            hasValue: true,
             value: 1,
           ),
         ]);
@@ -227,6 +251,8 @@ void main() {
             name: null,
             summary: null,
             description: 'line one\r\nline two',
+            serializedValue: null,
+            hasValue: true,
             value: 1,
           ),
         ]);
@@ -244,7 +270,14 @@ void main() {
 
       test('treats empty description as absent', () {
         final result = formatExamplesAsDocs([
-          const Example(name: null, summary: null, description: '', value: 1),
+          const Example(
+            name: null,
+            summary: null,
+            description: '',
+            serializedValue: null,
+            hasValue: true,
+            value: 1,
+          ),
         ]);
 
         expect(result, ['/// **Example**:', '/// ```json', '/// 1', '/// ```']);
@@ -256,6 +289,8 @@ void main() {
             name: null,
             summary: null,
             description: 'See:\n```json\n{"x":1}\n```',
+            serializedValue: null,
+            hasValue: true,
             value: 1,
           ),
         ]);
@@ -281,6 +316,8 @@ void main() {
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: 'plain text',
           ),
         ]);
@@ -299,6 +336,8 @@ void main() {
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: 'first\nsecond',
           ),
         ]);
@@ -318,6 +357,8 @@ void main() {
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: 'first\rsecond',
           ),
         ]);
@@ -336,6 +377,8 @@ void main() {
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: 42,
           ),
         ]);
@@ -354,6 +397,8 @@ void main() {
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: true,
           ),
         ]);
@@ -372,6 +417,8 @@ void main() {
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: [1, 2, 3],
           ),
         ]);
@@ -394,6 +441,8 @@ void main() {
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: {'id': 1, 'name': 'alice'},
           ),
         ]);
@@ -417,6 +466,8 @@ void main() {
               name: 'absent',
               summary: null,
               description: null,
+              serializedValue: null,
+              hasValue: true,
               value: null,
             ),
           ]);
@@ -438,6 +489,8 @@ void main() {
               name: null,
               summary: null,
               description: null,
+              serializedValue: null,
+              hasValue: true,
               value: null,
             ),
           ]);
@@ -454,6 +507,8 @@ void main() {
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: 'before ``` after',
           ),
         ]);
@@ -472,6 +527,8 @@ void main() {
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: 'a ```` b',
           ),
         ]);
@@ -485,6 +542,121 @@ void main() {
       });
     });
 
+    group('serialized value', () {
+      test('renders a labeled serialized fence after the data fence', () {
+        final result = formatExamplesAsDocs([
+          const Example(
+            name: 'a',
+            summary: null,
+            description: null,
+            serializedValue: 'k=1',
+            hasValue: true,
+            value: {'k': 1},
+          ),
+        ]);
+
+        expect(result, [
+          '/// **Example** "a":',
+          '/// ```json',
+          '/// {',
+          '///   "k": 1',
+          '/// }',
+          '/// ```',
+          '/// Serialized:',
+          '/// ```',
+          '/// k=1',
+          '/// ```',
+        ]);
+      });
+
+      test('renders only the serialized fence without a data value', () {
+        final result = formatExamplesAsDocs([
+          const Example(
+            name: null,
+            summary: null,
+            description: null,
+            serializedValue: '"hello"',
+            hasValue: false,
+            value: null,
+          ),
+        ]);
+
+        expect(result, [
+          '/// **Example**:',
+          '/// Serialized:',
+          '/// ```',
+          '/// "hello"',
+          '/// ```',
+        ]);
+      });
+
+      test('renders the serialized fence after the description', () {
+        final result = formatExamplesAsDocs([
+          const Example(
+            name: null,
+            summary: null,
+            description: 'Form body.',
+            serializedValue: 'k=1',
+            hasValue: false,
+            value: null,
+          ),
+        ]);
+
+        expect(result, [
+          '/// **Example**:',
+          '/// Form body.',
+          '///',
+          '/// Serialized:',
+          '/// ```',
+          '/// k=1',
+          '/// ```',
+        ]);
+      });
+
+      test('treats CRLF in serialized value as a single line break', () {
+        final result = formatExamplesAsDocs([
+          const Example(
+            name: null,
+            summary: null,
+            description: null,
+            serializedValue: 'a=1\r\nb=2',
+            hasValue: false,
+            value: null,
+          ),
+        ]);
+
+        expect(result, [
+          '/// **Example**:',
+          '/// Serialized:',
+          '/// ```',
+          '/// a=1',
+          '/// b=2',
+          '/// ```',
+        ]);
+      });
+
+      test('uses a longer fence when serialized value contains backticks', () {
+        final result = formatExamplesAsDocs([
+          const Example(
+            name: null,
+            summary: null,
+            description: null,
+            serializedValue: 'before ``` after',
+            hasValue: false,
+            value: null,
+          ),
+        ]);
+
+        expect(result, [
+          '/// **Example**:',
+          '/// Serialized:',
+          '/// ````',
+          '/// before ``` after',
+          '/// ````',
+        ]);
+      });
+    });
+
     group('multiple examples', () {
       test(
         'separates entries with a blank /// line and preserves source order',
@@ -494,12 +666,16 @@ void main() {
               name: 'a',
               summary: null,
               description: null,
+              serializedValue: null,
+              hasValue: true,
               value: 1,
             ),
             const Example(
               name: 'b',
               summary: null,
               description: null,
+              serializedValue: null,
+              hasValue: true,
               value: 2,
             ),
           ]);
@@ -524,18 +700,24 @@ void main() {
             name: 'kept',
             summary: null,
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: 1,
           ),
           const Example(
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: null,
           ),
           const Example(
             name: 'also-kept',
             summary: null,
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: 2,
           ),
         ]);
@@ -559,12 +741,16 @@ void main() {
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: null,
           ),
           const Example(
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: null,
           ),
         ]);

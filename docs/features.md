@@ -228,7 +228,7 @@ Tonik does not validate whether an implemented feature is allowed by the declare
 - Response Object `summary` and optional `description`, rendered by HTTP status in generated client method docs.
 - Typed NDJSON, JSONL, JSON-seq, and SSE response streams with an explicit, usable `itemSchema`; see [Streaming Responses](streaming_responses.md) for framing and backend limitations.
 - Reusable Media Type Objects referenced within `#/components/mediaTypes`. External targets and other same-document media targets are unsupported.
-- Inline Example Object `dataValue` rendered in generated documentation.
+- Inline Example Object `dataValue` and `serializedValue` rendered in generated documentation.
 - Security scheme metadata rendered in generated documentation: the OAuth2 `deviceAuthorization` flow with its `deviceAuthorizationUrl`, `oauth2MetadataUrl`, and `deprecated` schemes.
 - Server Object `name`, used to name the generated server class (see [Servers](#servers)).
 - `query` operations on Path Item Objects, sent as HTTP `QUERY` requests.
@@ -291,9 +291,9 @@ Validation constraints such as `minimum`, `maximum`, `pattern`, and `minLength` 
 
 ### Examples
 
-Tonik renders OpenAPI examples into dartdoc so they surface in the IDE and in `dart doc` output. Coverage: schema-level `example` (3.0) and `examples` (3.1 array), the named `examples` map at MediaType / Parameter / Header level, `$ref` into `components.examples` with OAS 3.1+ Reference-sibling overrides, and OAS 3.2's `dataValue`.
+Tonik renders OpenAPI examples into dartdoc so they surface in the IDE and in `dart doc` output. Coverage: schema-level `example` (3.0) and `examples` (3.1 array), the named `examples` map at MediaType / Parameter / Header level, `$ref` into `components.examples` with OAS 3.1+ Reference-sibling overrides, and OAS 3.2's `dataValue` and `serializedValue`.
 
-Examples render on every class, enum, typedef, composite, and property, and on api_client method docs as `Parameter examples`, `Request body`, and `Response NNN` sections. `serializedValue` is parsed but is not rendered; examples containing only `serializedValue` are omitted. `externalValue` URLs are not fetched.
+Examples render on every class, enum, typedef, composite, and property, and on api_client method docs as `Parameter examples`, `Request body`, and `Response NNN` sections. A `serializedValue` shows under a `Serialized:` label, after the data value. `externalValue` URLs are not fetched.
 
 ---
 

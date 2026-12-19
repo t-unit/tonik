@@ -22,6 +22,8 @@ class ExampleImporter({required final OpenApiObject openApiObject}) {
           name: null,
           summary: null,
           description: null,
+          serializedValue: null,
+          hasValue: true,
           value: schema.example,
         ),
       );
@@ -33,6 +35,8 @@ class ExampleImporter({required final OpenApiObject openApiObject}) {
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
+            hasValue: true,
             value: value,
           ),
         );
@@ -79,6 +83,8 @@ class ExampleImporter({required final OpenApiObject openApiObject}) {
           name: null,
           summary: null,
           description: null,
+          serializedValue: null,
+          hasValue: true,
           value: example,
         ),
       );
@@ -154,20 +160,15 @@ class ExampleImporter({required final OpenApiObject openApiObject}) {
         ? example.dataValue
         : example.value;
 
-    // externalValue and serializedValue are non-native forms tonik can't
-    // consume; drop silently when one of them is the only payload.
-    if (!hasData &&
-        (example.externalValue != null || example.serializedValue != null)) {
-      return null;
-    }
-
-    if (!hasData &&
-        example.externalValue == null &&
-        example.serializedValue == null) {
-      log.warning(
-        'Skipping Example "$name" - none of `value`, `dataValue`, '
-        '`serializedValue`, or `externalValue` is set.',
-      );
+    if (!hasData && example.serializedValue == null) {
+      // tonik doesn't fetch externalValue URLs; drop silently when it is the
+      // only payload.
+      if (example.externalValue == null) {
+        log.warning(
+          'Skipping Example "$name" - none of `value`, `dataValue`, '
+          '`serializedValue`, or `externalValue` is set.',
+        );
+      }
       return null;
     }
 
@@ -175,6 +176,8 @@ class ExampleImporter({required final OpenApiObject openApiObject}) {
       name: name,
       summary: summaryOverride ?? example.summary,
       description: descriptionOverride ?? example.description,
+      serializedValue: example.serializedValue,
+      hasValue: hasData,
       value: effectiveValue,
     );
   }
