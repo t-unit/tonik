@@ -9,7 +9,6 @@
   - Same-document Media Type Object reference targets outside `components.mediaTypes`
   - Nested Encoding Objects using named `encoding`
   - `defaultMapping` on Discriminator for missing or unknown discriminator values
-  - Same-document URI references in Security Requirement Objects
   - `$self` document identity for same-document reference resolution
 - Advanced OpenAPI 3.1 features (core 3.1 support is shipped — see [Features](features.md#supported-oas-31-features)):
   - Support for `if/then/else` schemas (via custom encoding/decoding checks)
