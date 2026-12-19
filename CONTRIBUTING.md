@@ -4,7 +4,7 @@ Thanks for your interest in contributing!
 
 ## Prerequisites
 
-- **Dart SDK** 3.13+
+- **Dart SDK** 3.14+
 - **[FVM](https://fvm.app/)** (recommended) – run `fvm use` to switch to the pinned SDK version
 - **[Melos](https://melos.invertase.dev/)** – install with `dart pub global activate melos`
 
