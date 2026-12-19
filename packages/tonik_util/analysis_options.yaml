@@ -2,5 +2,11 @@ include: package:very_good_analysis/analysis_options.yaml
 
 linter:
   rules:
-    public_member_api_docs: false
     use_primary_constructors: true
+    avoid_annotating_with_dynamic: true
+    avoid_futureor_void: true
+    avoid_implementing_value_types: true
+    prefer_expression_function_bodies: true
+    prefer_void_to_null: true
+    unnecessary_async: true
+    unsafe_variance: true

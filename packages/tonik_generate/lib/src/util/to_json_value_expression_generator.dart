@@ -737,13 +737,14 @@ Expression _callToBytesMethod(
   }
 }
 
-bool _needsTransformation(Model model, {bool useImmutableCollections = false}) {
-  return _needsTransformationImpl(
-    model,
-    useImmutableCollections: useImmutableCollections,
-    visited: <Model>{},
-  );
-}
+bool _needsTransformation(
+  Model model, {
+  bool useImmutableCollections = false,
+}) => _needsTransformationImpl(
+  model,
+  useImmutableCollections: useImmutableCollections,
+  visited: <Model>{},
+);
 
 bool _needsTransformationImpl(
   Model model, {

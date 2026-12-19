@@ -165,10 +165,8 @@ bool _canEncodeArray(Model model, [Set<Model>? visited]) {
   };
 }
 
-Expression _entriesToBody(Expression entries) {
-  return entries
-      .property('map')
-      .call([formEntryToWireString()])
-      .property('join')
-      .call([literalString('&')]);
-}
+Expression _entriesToBody(Expression entries) => entries
+    .property('map')
+    .call([formEntryToWireString()])
+    .property('join')
+    .call([literalString('&')]);

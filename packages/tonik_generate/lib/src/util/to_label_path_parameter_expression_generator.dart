@@ -12,16 +12,14 @@ BuiltExpression buildToLabelPathParameterExpression(
   PathParameterObject parameter, {
   required bool explode,
   bool isNullChecked = false,
-}) {
-  return BuiltExpression.simple(
-    _buildToLabelPathParameterExpression(
-      parameterName,
-      parameter,
-      explode: literalBool(explode),
-      isNullChecked: isNullChecked,
-    ),
-  );
-}
+}) => BuiltExpression.simple(
+  _buildToLabelPathParameterExpression(
+    parameterName,
+    parameter,
+    explode: literalBool(explode),
+    isNullChecked: isNullChecked,
+  ),
+);
 
 Expression _buildToLabelPathParameterExpression(
   String parameterName,

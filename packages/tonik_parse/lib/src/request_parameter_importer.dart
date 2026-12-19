@@ -427,9 +427,8 @@ class RequestParameterImporter({
     }
   }
 
-  bool _defaultExplodeForQueryParameter(SerializationStyle? style) {
-    return style == SerializationStyle.form || style == null;
-  }
+  bool _defaultExplodeForQueryParameter(SerializationStyle? style) =>
+      style == SerializationStyle.form || style == null;
 
   core.PathParameterEncoding _pathEncoding(SerializationStyle? style) {
     switch (style) {

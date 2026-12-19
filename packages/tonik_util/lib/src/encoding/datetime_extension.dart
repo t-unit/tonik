@@ -59,12 +59,8 @@ extension DateTimeEncodingExtension on DateTime {
   }
 
   /// Formats a number as two digits with leading zero if needed.
-  static String _twoDigits(int n) {
-    return n.toString().padLeft(2, '0');
-  }
+  static String _twoDigits(int n) => n.toString().padLeft(2, '0');
 
   /// Formats a number as three digits with leading zeros if needed.
-  static String _threeDigits(int n) {
-    return n.toString().padLeft(3, '0');
-  }
+  static String _threeDigits(int n) => n.toString().padLeft(3, '0');
 }

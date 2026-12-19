@@ -217,27 +217,25 @@ Expression? _buildEncodedElementsList(
 @visibleForTesting
 bool isUriEncodableElement(Model model) => _isUriEncodableElement(model);
 
-bool _isUriEncodableElement(Model model) {
-  return switch (model) {
-    StringModel() ||
-    BooleanModel() ||
-    DateTimeModel() ||
-    DecimalModel() ||
-    UriModel() ||
-    DateModel() ||
-    IntegerModel() ||
-    DoubleModel() ||
-    NumberModel() ||
-    EnumModel() ||
-    Base64Model() ||
-    AnyModel() ||
-    AnyOfModel() ||
-    OneOfModel() ||
-    AllOfModel() => true,
-    AliasModel(:final model) => _isUriEncodableElement(model),
-    _ => false,
-  };
-}
+bool _isUriEncodableElement(Model model) => switch (model) {
+  StringModel() ||
+  BooleanModel() ||
+  DateTimeModel() ||
+  DecimalModel() ||
+  UriModel() ||
+  DateModel() ||
+  IntegerModel() ||
+  DoubleModel() ||
+  NumberModel() ||
+  EnumModel() ||
+  Base64Model() ||
+  AnyModel() ||
+  AnyOfModel() ||
+  OneOfModel() ||
+  AllOfModel() => true,
+  AliasModel(:final model) => _isUriEncodableElement(model),
+  _ => false,
+};
 
 bool isAnyModelFormValue(Model model) => model.resolved is AnyModel;
 

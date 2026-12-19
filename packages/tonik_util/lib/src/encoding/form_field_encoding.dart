@@ -14,6 +14,9 @@ class const FormFieldEncoding({
   /// object is exploded; in collapse mode arrays are always comma-joined.
   final bool? explode,
 }) {
+  /// Creates encoding options for one form property.
+  this;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||

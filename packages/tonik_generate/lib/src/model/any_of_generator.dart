@@ -34,15 +34,14 @@ class const AnyOfGenerator({
   required final StableModelSorter stableModelSorter,
   final bool useImmutableCollections = false,
 }) {
-  ({String code, String filename}) generate(AnyOfModel model) {
-    return generateCompositeLibrary(
-      model: model,
-      isNullable: model.isNullable,
-      nameManager: nameManager,
-      generateClasses: (actualClassName) =>
-          generateClasses(model, actualClassName),
-    );
-  }
+  ({String code, String filename}) generate(AnyOfModel model) =>
+      generateCompositeLibrary(
+        model: model,
+        isNullable: model.isNullable,
+        nameManager: nameManager,
+        generateClasses: (actualClassName) =>
+            generateClasses(model, actualClassName),
+      );
 
   @visibleForTesting
   List<Spec> generateClasses(AnyOfModel model, [String? className]) {
@@ -84,31 +83,29 @@ class const AnyOfGenerator({
   Method? _buildCopyWith(
     String className,
     List<({String normalizedName, Property property})> normalized,
-  ) {
-    return generateCopyWith(
-      className: className,
-      properties: normalized.map((n) {
-        final model = n.property.model;
-        final resolvedModel = model.resolved;
-        final typeRef = typeReference(
-          n.property.model,
-          nameManager,
-          package,
-          isNullableOverride: n.property.isNullable || !n.property.isRequired,
-          useImmutableCollections: useImmutableCollections,
-        );
-        return (
-          normalizedName: n.normalizedName,
-          typeRef: typeRef,
-          isNullable:
-              (typeRef.isNullable ?? false) ||
-              model.isEffectivelyNullable ||
-              resolvedModel is AnyModel,
-          skipCast: resolvedModel is AnyModel,
-        );
-      }).toList(),
-    );
-  }
+  ) => generateCopyWith(
+    className: className,
+    properties: normalized.map((n) {
+      final model = n.property.model;
+      final resolvedModel = model.resolved;
+      final typeRef = typeReference(
+        n.property.model,
+        nameManager,
+        package,
+        isNullableOverride: n.property.isNullable || !n.property.isRequired,
+        useImmutableCollections: useImmutableCollections,
+      );
+      return (
+        normalizedName: n.normalizedName,
+        typeRef: typeRef,
+        isNullable:
+            (typeRef.isNullable ?? false) ||
+            model.isEffectivelyNullable ||
+            resolvedModel is AnyModel,
+        skipCast: resolvedModel is AnyModel,
+      );
+    }).toList(),
+  );
 
   @visibleForTesting
   Class generateClass(
@@ -656,20 +653,18 @@ class const AnyOfGenerator({
     required String variableName,
     required Reference nullableType,
     required Expression decodeExpression,
-  }) {
-    return Block.of([
-      nullableType.code,
-      Code(' $variableName;'),
-      const Code('\ntry {\n  '),
-      Code('$variableName = '),
-      decodeExpression.code,
-      const Code(';\n} on '),
-      refer('Object', 'dart:core').code,
-      const Code(' catch (_) {\n  '),
-      Code('$variableName = null;'),
-      const Code('\n}\n'),
-    ]);
-  }
+  }) => Block.of([
+    nullableType.code,
+    Code(' $variableName;'),
+    const Code('\ntry {\n  '),
+    Code('$variableName = '),
+    decodeExpression.code,
+    const Code(';\n} on '),
+    refer('Object', 'dart:core').code,
+    const Code(' catch (_) {\n  '),
+    Code('$variableName = null;'),
+    const Code('\n}\n'),
+  ]);
 
   Map<Model, String?> _discriminatorMap(AnyOfModel model) => {
     for (final dm in stableModelSorter.sortDiscriminatedModels(model.models))
@@ -943,9 +938,9 @@ class const AnyOfGenerator({
     AnyOfModel model,
     List<({String normalizedName, Property property})> normalizedProperties,
   ) {
-    final hasRuntimeChecks = normalizedProperties.any((prop) {
-      return prop.property.model.encodingShape == EncodingShape.mixed;
-    });
+    final hasRuntimeChecks = normalizedProperties.any(
+      (prop) => prop.property.model.encodingShape == EncodingShape.mixed,
+    );
 
     final needsValues =
         hasRuntimeChecks ||
@@ -1959,9 +1954,9 @@ class const AnyOfGenerator({
     AnyOfModel model,
     List<({String normalizedName, Property property})> normalizedProperties,
   ) {
-    final hasRuntimeChecks = normalizedProperties.any((prop) {
-      return prop.property.model.encodingShape == EncodingShape.mixed;
-    });
+    final hasRuntimeChecks = normalizedProperties.any(
+      (prop) => prop.property.model.encodingShape == EncodingShape.mixed,
+    );
 
     final needsValues =
         hasRuntimeChecks ||
@@ -2110,9 +2105,9 @@ class const AnyOfGenerator({
     AnyOfModel model,
     List<({String normalizedName, Property property})> normalizedProperties,
   ) {
-    final hasRuntimeChecks = normalizedProperties.any((prop) {
-      return prop.property.model.encodingShape == EncodingShape.mixed;
-    });
+    final hasRuntimeChecks = normalizedProperties.any(
+      (prop) => prop.property.model.encodingShape == EncodingShape.mixed,
+    );
 
     final needsValues =
         hasRuntimeChecks ||

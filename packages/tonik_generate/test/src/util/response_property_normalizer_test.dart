@@ -99,44 +99,39 @@ void main() {
   });
 }
 
-ResponseHeaderObject _header(String name, Context context) {
-  return ResponseHeaderObject(
-    name: name,
-    context: context,
-    description: 'Header $name',
-    model: StringModel(context: context),
-    isRequired: true,
-    isDeprecated: false,
-    serialization: const ResponseHeaderStyle(
-      encoding: ResponseHeaderEncoding.simple,
-      explode: false,
-    ),
-    examples: const [],
-  );
-}
+ResponseHeaderObject _header(String name, Context context) =>
+    ResponseHeaderObject(
+      name: name,
+      context: context,
+      description: 'Header $name',
+      model: StringModel(context: context),
+      isRequired: true,
+      isDeprecated: false,
+      serialization: const ResponseHeaderStyle(
+        encoding: ResponseHeaderEncoding.simple,
+        explode: false,
+      ),
+      examples: const [],
+    );
 
-ResponseBody _body(String contentType, Context context) {
-  return ResponseBody(
-    model: StringModel(context: context),
-    rawContentType: contentType,
-    contentType: contentType == 'text/plain'
-        ? ContentType.text
-        : ContentType.json,
-    examples: const [],
-    delivery: ResponseDelivery.complete,
-  );
-}
+ResponseBody _body(String contentType, Context context) => ResponseBody(
+  model: StringModel(context: context),
+  rawContentType: contentType,
+  contentType: contentType == 'text/plain'
+      ? ContentType.text
+      : ContentType.json,
+  examples: const [],
+  delivery: ResponseDelivery.complete,
+);
 
 ResponseObject _response({
   required Context context,
   required Map<String, ResponseHeader> headers,
   required Set<ResponseBody> bodies,
-}) {
-  return ResponseObject(
-    name: 'TestResponse',
-    context: context,
-    headers: headers,
-    description: 'Test response',
-    bodies: bodies,
-  );
-}
+}) => ResponseObject(
+  name: 'TestResponse',
+  context: context,
+  headers: headers,
+  description: 'Test response',
+  bodies: bodies,
+);

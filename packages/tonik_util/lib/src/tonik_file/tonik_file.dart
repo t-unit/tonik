@@ -20,6 +20,9 @@ sealed class const TonikFile({
   /// When null, the generator uses the OAS property name as a fallback.
   final String? fileName,
 }) {
+  /// Base constructor for the file subclasses.
+  this;
+
   /// Returns the raw binary content.
   ///
   /// For [TonikFileBytes], returns the in-memory bytes directly.
@@ -63,6 +66,9 @@ class const TonikFileBytes(
   final List<int> bytes, {
   super.fileName,
 }) extends TonikFile {
+  /// Creates a file from in-memory [bytes].
+  this;
+
   @override
   List<int> toBytes() => bytes;
 
@@ -94,6 +100,9 @@ class const TonikFilePath(
   final String path, {
   super.fileName,
 }) extends TonikFile {
+  /// Creates a file that reads [path] when its bytes are needed.
+  this;
+
   @override
   List<int> toBytes() => reader.readFileAsBytes(path);
 

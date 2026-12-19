@@ -37,15 +37,14 @@ class const AllOfGenerator({
   required final StableModelSorter stableModelSorter,
   final bool useImmutableCollections = false,
 }) {
-  ({String code, String filename}) generate(AllOfModel model) {
-    return generateCompositeLibrary(
-      model: model,
-      isNullable: model.isNullable,
-      nameManager: nameManager,
-      generateClasses: (actualClassName) =>
-          generateClasses(model, actualClassName),
-    );
-  }
+  ({String code, String filename}) generate(AllOfModel model) =>
+      generateCompositeLibrary(
+        model: model,
+        isNullable: model.isNullable,
+        nameManager: nameManager,
+        generateClasses: (actualClassName) =>
+            generateClasses(model, actualClassName),
+      );
 
   @visibleForTesting
   List<Spec> generateClasses(AllOfModel model, [String? className]) {
@@ -331,14 +330,16 @@ class const AllOfGenerator({
     List<({String normalizedName, Property property})> normalizedProperties, [
     AllOfModel? model,
   ]) {
-    final props = normalizedProperties.map((normalized) {
-      return (
-        normalizedName: normalized.normalizedName,
-        hasCollectionValue:
-            !useImmutableCollections &&
-            isCollectionModel(normalized.property.model),
-      );
-    }).toList();
+    final props = normalizedProperties
+        .map(
+          (normalized) => (
+            normalizedName: normalized.normalizedName,
+            hasCollectionValue:
+                !useImmutableCollections &&
+                isCollectionModel(normalized.property.model),
+          ),
+        )
+        .toList();
 
     if (model != null &&
         activeApPolicy(model.additionalPropertiesPolicy) != null) {
@@ -358,45 +359,43 @@ class const AllOfGenerator({
     String className,
     List<({String normalizedName, Property property})> normalizedProperties,
     AllOfModel model,
-  ) {
-    return Constructor((b) {
-      b
-        ..constant = true
-        ..initializers.add(Code('super(${specLiteralStringCode(className)})'))
-        ..optionalParameters.addAll(
-          normalizedProperties.map((normalized) {
-            return Parameter(
-              (b) => b
-                ..name = normalized.normalizedName
-                ..named = true
-                ..required = !model.isReadOnly
-                ..toThis = true,
-            );
-          }),
-        );
-      if (activeApPolicy(model.additionalPropertiesPolicy) != null) {
-        final apFieldName = nameManager.additionalPropertiesFieldName(
-          normalizedProperties,
-        );
-        b.optionalParameters.add(
-          Parameter(
+  ) => Constructor((b) {
+    b
+      ..constant = true
+      ..initializers.add(Code('super(${specLiteralStringCode(className)})'))
+      ..optionalParameters.addAll(
+        normalizedProperties.map(
+          (normalized) => Parameter(
             (b) => b
-              ..name = apFieldName
+              ..name = normalized.normalizedName
               ..named = true
-              ..required = false
-              ..defaultTo = useImmutableCollections
-                  ? refer(
-                      'IMapConst',
-                      'package:fast_immutable_collections/'
-                          'fast_immutable_collections.dart',
-                    ).constInstance([literalConstMap({})]).code
-                  : const Code('const {}')
+              ..required = !model.isReadOnly
               ..toThis = true,
           ),
-        );
-      }
-    });
-  }
+        ),
+      );
+    if (activeApPolicy(model.additionalPropertiesPolicy) != null) {
+      final apFieldName = nameManager.additionalPropertiesFieldName(
+        normalizedProperties,
+      );
+      b.optionalParameters.add(
+        Parameter(
+          (b) => b
+            ..name = apFieldName
+            ..named = true
+            ..required = false
+            ..defaultTo = useImmutableCollections
+                ? refer(
+                    'IMapConst',
+                    'package:fast_immutable_collections/'
+                        'fast_immutable_collections.dart',
+                  ).constInstance([literalConstMap({})]).code
+                : const Code('const {}')
+            ..toThis = true,
+        ),
+      );
+    }
+  });
 
   Constructor _buildFromJsonConstructor(
     String className,
@@ -524,9 +523,9 @@ class const AllOfGenerator({
     );
 
     // Mixed nested models require runtime shape selection.
-    final hasDynamicModels = normalizedProperties.any((prop) {
-      return prop.property.model.encodingShape == EncodingShape.mixed;
-    });
+    final hasDynamicModels = normalizedProperties.any(
+      (prop) => prop.property.model.encodingShape == EncodingShape.mixed,
+    );
 
     if (hasDynamicModels) {
       final bodyCode = <Code>[
@@ -717,9 +716,9 @@ class const AllOfGenerator({
     }
 
     // Mixed nested models require runtime shape selection.
-    final hasDynamicModels = normalizedProperties.any((prop) {
-      return prop.property.model.encodingShape == EncodingShape.mixed;
-    });
+    final hasDynamicModels = normalizedProperties.any(
+      (prop) => prop.property.model.encodingShape == EncodingShape.mixed,
+    );
 
     if (hasDynamicModels) {
       // Runtime shape checks keep mixed allOf from using simple encoders.
@@ -1334,9 +1333,9 @@ class const AllOfGenerator({
     AllOfModel model,
   ) {
     // Mixed nested models require runtime shape selection.
-    final hasDynamicModels = normalizedProperties.any((prop) {
-      return prop.property.model.encodingShape == EncodingShape.mixed;
-    });
+    final hasDynamicModels = normalizedProperties.any(
+      (prop) => prop.property.model.encodingShape == EncodingShape.mixed,
+    );
 
     if (hasDynamicModels) {
       // Runtime shape checks keep mixed allOf from using simple encoders.
@@ -1403,11 +1402,12 @@ class const AllOfGenerator({
               .statement,
         ];
 
-        final allNullable = normalizedProperties.every((prop) {
-          return prop.property.isNullable ||
+        final allNullable = normalizedProperties.every(
+          (prop) =>
+              prop.property.isNullable ||
               !prop.property.isRequired ||
-              prop.property.model.isEffectivelyNullable;
-        });
+              prop.property.model.isEffectivelyNullable,
+        );
         for (final prop in normalizedProperties) {
           final isFieldNullable =
               prop.property.isNullable ||
@@ -1814,9 +1814,9 @@ class const AllOfGenerator({
     AllOfModel model,
   ) {
     // Mixed nested models require runtime shape validation.
-    final hasDynamicModels = normalizedProperties.any((prop) {
-      return prop.property.model.encodingShape == EncodingShape.mixed;
-    });
+    final hasDynamicModels = normalizedProperties.any(
+      (prop) => prop.property.model.encodingShape == EncodingShape.mixed,
+    );
 
     if (hasDynamicModels) {
       final encodingShapeType = refer(
@@ -1945,11 +1945,12 @@ class const AllOfGenerator({
               .statement,
         ];
 
-        final allNullableLabel = normalizedProperties.every((prop) {
-          return prop.property.isNullable ||
+        final allNullableLabel = normalizedProperties.every(
+          (prop) =>
+              prop.property.isNullable ||
               !prop.property.isRequired ||
-              prop.property.model.isEffectivelyNullable;
-        });
+              prop.property.model.isEffectivelyNullable,
+        );
         for (final prop in normalizedProperties) {
           final isFieldNullable =
               prop.property.isNullable ||
@@ -2093,9 +2094,9 @@ class const AllOfGenerator({
     List<({String normalizedName, Property property})> normalizedProperties,
     AllOfModel model,
   ) {
-    final hasDynamicModels = normalizedProperties.any((prop) {
-      return prop.property.model.encodingShape == EncodingShape.mixed;
-    });
+    final hasDynamicModels = normalizedProperties.any(
+      (prop) => prop.property.model.encodingShape == EncodingShape.mixed,
+    );
 
     if (hasDynamicModels) {
       final encodingShapeType = refer(
@@ -2178,11 +2179,12 @@ class const AllOfGenerator({
               .statement,
         ];
 
-        final allNullableMatrix = normalizedProperties.every((prop) {
-          return prop.property.isNullable ||
+        final allNullableMatrix = normalizedProperties.every(
+          (prop) =>
+              prop.property.isNullable ||
               !prop.property.isRequired ||
-              prop.property.model.isEffectivelyNullable;
-        });
+              prop.property.model.isEffectivelyNullable,
+        );
         for (final prop in normalizedProperties) {
           final isFieldNullable =
               prop.property.isNullable ||
@@ -2316,11 +2318,12 @@ class const AllOfGenerator({
           .statement,
     ];
 
-    final allNullableMatrixPrim = normalizedProperties.every((prop) {
-      return prop.property.isNullable ||
+    final allNullableMatrixPrim = normalizedProperties.every(
+      (prop) =>
+          prop.property.isNullable ||
           !prop.property.isRequired ||
-          prop.property.model.isEffectivelyNullable;
-    });
+          prop.property.model.isEffectivelyNullable,
+    );
     for (final prop in normalizedProperties) {
       final isFieldNullable =
           prop.property.isNullable ||
@@ -2392,9 +2395,9 @@ class const AllOfGenerator({
     List<({String normalizedName, Property property})> normalizedProperties,
     AllOfModel model,
   ) {
-    final hasDynamicModels = normalizedProperties.any((prop) {
-      return prop.property.model.encodingShape == EncodingShape.mixed;
-    });
+    final hasDynamicModels = normalizedProperties.any(
+      (prop) => prop.property.model.encodingShape == EncodingShape.mixed,
+    );
 
     if (hasDynamicModels) {
       final encodingShapeType = refer(
@@ -2456,9 +2459,9 @@ class const AllOfGenerator({
     }
 
     // URI encoding only supports simple property shapes.
-    final hasComplexProperties = normalizedProperties.any((prop) {
-      return prop.property.model.encodingShape == EncodingShape.complex;
-    });
+    final hasComplexProperties = normalizedProperties.any(
+      (prop) => prop.property.model.encodingShape == EncodingShape.complex,
+    );
 
     // The inherited uriEncode throws for complex models.
     if (model.cannotBeSimplyEncoded || hasComplexProperties) {
@@ -2484,11 +2487,12 @@ class const AllOfGenerator({
           .statement,
     ];
 
-    final allNullableUri = normalizedProperties.every((prop) {
-      return prop.property.isNullable ||
+    final allNullableUri = normalizedProperties.every(
+      (prop) =>
+          prop.property.isNullable ||
           !prop.property.isRequired ||
-          prop.property.model.isEffectivelyNullable;
-    });
+          prop.property.model.isEffectivelyNullable,
+    );
     for (final prop in normalizedProperties) {
       final isNullable =
           prop.property.isNullable ||

@@ -19,15 +19,21 @@ class const FilterApplier() {
     var filtered = operations;
 
     if (includeTags.isNotEmpty) {
-      filtered = filtered.where((operation) {
-        return operation.tags.any((tag) => includeTags.contains(tag.name));
-      }).toSet();
+      filtered = filtered
+          .where(
+            (operation) =>
+                operation.tags.any((tag) => includeTags.contains(tag.name)),
+          )
+          .toSet();
     }
 
     if (excludeTags.isNotEmpty) {
-      filtered = filtered.where((operation) {
-        return !operation.tags.any((tag) => excludeTags.contains(tag.name));
-      }).toSet();
+      filtered = filtered
+          .where(
+            (operation) =>
+                !operation.tags.any((tag) => excludeTags.contains(tag.name)),
+          )
+          .toSet();
     }
 
     return filtered;
@@ -47,10 +53,13 @@ class const FilterApplier() {
       return operations;
     }
 
-    return operations.where((operation) {
-      return operation.operationId == null ||
-          !excludeOperations.contains(operation.operationId);
-    }).toSet();
+    return operations
+        .where(
+          (operation) =>
+              operation.operationId == null ||
+              !excludeOperations.contains(operation.operationId),
+        )
+        .toSet();
   }
 
   /// Filters schemas by their name.

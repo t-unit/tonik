@@ -621,37 +621,31 @@ class ApiClientGenerator({
     return result;
   }
 
-  String? _getPathParameterDescription(PathParameter param) {
-    return switch (param) {
-      PathParameterAlias(:final description, :final parameter) =>
-        description ?? _getPathParameterDescription(parameter),
-      PathParameterObject(:final description) => description,
-    };
-  }
+  String? _getPathParameterDescription(PathParameter param) => switch (param) {
+    PathParameterAlias(:final description, :final parameter) =>
+      description ?? _getPathParameterDescription(parameter),
+    PathParameterObject(:final description) => description,
+  };
 
-  String? _getQueryParameterDescription(QueryParameter param) {
-    return switch (param) {
-      QueryParameterAlias(:final description, :final parameter) =>
-        description ?? _getQueryParameterDescription(parameter),
-      QueryParameterObject(:final description) => description,
-    };
-  }
+  String? _getQueryParameterDescription(QueryParameter param) =>
+      switch (param) {
+        QueryParameterAlias(:final description, :final parameter) =>
+          description ?? _getQueryParameterDescription(parameter),
+        QueryParameterObject(:final description) => description,
+      };
 
-  String? _getHeaderDescription(RequestHeader param) {
-    return switch (param) {
-      RequestHeaderAlias(:final description, :final header) =>
-        description ?? _getHeaderDescription(header),
-      RequestHeaderObject(:final description) => description,
-    };
-  }
+  String? _getHeaderDescription(RequestHeader param) => switch (param) {
+    RequestHeaderAlias(:final description, :final header) =>
+      description ?? _getHeaderDescription(header),
+    RequestHeaderObject(:final description) => description,
+  };
 
-  String? _getCookieParameterDescription(CookieParameter param) {
-    return switch (param) {
-      CookieParameterAlias(:final description, :final parameter) =>
-        description ?? _getCookieParameterDescription(parameter),
-      CookieParameterObject(:final description) => description,
-    };
-  }
+  String? _getCookieParameterDescription(CookieParameter param) =>
+      switch (param) {
+        CookieParameterAlias(:final description, :final parameter) =>
+          description ?? _getCookieParameterDescription(parameter),
+        CookieParameterObject(:final description) => description,
+      };
 
   String _formatStatus(ResponseStatus status) => switch (status) {
     ExplicitResponseStatus(:final statusCode) => '$statusCode',

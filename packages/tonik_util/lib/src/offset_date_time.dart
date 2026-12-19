@@ -254,9 +254,8 @@ class const OffsetDateTime._fromUtc(
   }
 
   @override
-  DateTime toLocal() {
-    return DateTime.fromMicrosecondsSinceEpoch(microsecondsSinceEpoch);
-  }
+  DateTime toLocal() =>
+      DateTime.fromMicrosecondsSinceEpoch(microsecondsSinceEpoch);
 
   @override
   int get millisecondsSinceEpoch => _utcDateTime.millisecondsSinceEpoch;
@@ -305,10 +304,9 @@ class const OffsetDateTime._fromUtc(
   int compareTo(DateTime other) => _utcDateTime.compareTo(_toNative(other));
 
   @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        other is DateTime && _utcDateTime.isAtSameMomentAs(_toNative(other));
-  }
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DateTime && _utcDateTime.isAtSameMomentAs(_toNative(other));
 
   @override
   int get hashCode => _utcDateTime.hashCode;

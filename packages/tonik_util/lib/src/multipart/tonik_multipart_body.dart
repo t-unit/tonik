@@ -22,6 +22,10 @@ final class const TonikMultipartPart._({
   /// The optional uploaded filename.
   final String? filename,
 }) {
+  /// Creates a part.
+  ///
+  /// [bytes] and [headers] are copied, so later changes to them have no
+  /// effect.
   factory({
     required String name,
     required List<int> bytes,
@@ -46,9 +50,14 @@ final class TonikMultipartBody._(
   /// The boundary separating the encoded parts.
   required final String boundary,
 }) {
+  /// Creates a body from [parts].
+  ///
+  /// When [boundary] is null, a random one is generated.
   new(List<TonikMultipartPart> parts, {String? boundary})
     : this._(List.unmodifiable(parts), boundary: boundary ?? _newBoundary());
 
+  /// Throws a [FormatException] when [boundary] is empty, longer than 70
+  /// characters, or contains a line break.
   this {
     _validateBoundary(boundary);
   }

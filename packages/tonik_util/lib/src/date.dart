@@ -122,9 +122,8 @@ class Date(
   /// Converts this [Date] to a label-encoded string.
   ///
   /// Uses the year formatting described by [Date] with a label prefix.
-  String toLabel({required bool explode, required bool allowEmpty}) {
-    return '.${uriEncode(allowEmpty: allowEmpty, textEncoding: utf8)}';
-  }
+  String toLabel({required bool explode, required bool allowEmpty}) =>
+      '.${uriEncode(allowEmpty: allowEmpty, textEncoding: utf8)}';
 
   /// Converts this [Date] to a matrix-encoded string.
   ///
@@ -156,10 +155,12 @@ class Date(
     textEncoding: textEncoding,
   );
 
-  Date copyWith({int? year, int? month, int? day}) {
-    return Date(year ?? this.year, month ?? this.month, day ?? this.day)
-      .._validate();
-  }
+  /// Returns a copy with the given fields replaced.
+  ///
+  /// Throws a [FormatException] if the result is not a valid date.
+  Date copyWith({int? year, int? month, int? day}) =>
+      Date(year ?? this.year, month ?? this.month, day ?? this.day)
+        .._validate();
 
   @override
   bool operator ==(Object other) {

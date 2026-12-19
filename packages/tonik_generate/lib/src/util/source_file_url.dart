@@ -6,7 +6,6 @@ import 'package:tonik_generate/src/naming/name_generator.dart';
 /// (e.g. `'model'`, `'operation'`), and the PascalCase [className],
 /// returns a package URL like
 /// `'package:my_api/src/model/my_class.dart'`.
-String sourceFileUrl(String packageName, String category, String className) {
-  return 'package:$packageName/src/$category/'
-      '${NameGenerator.fileNameForClass(className)}';
-}
+String sourceFileUrl(String packageName, String category, String className) =>
+    'package:$packageName/src/$category/'
+    '${NameGenerator.fileNameForClass(className)}';

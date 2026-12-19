@@ -41,28 +41,26 @@ extension ConfigLoader on CliConfig {
     return _parseConfig(yaml);
   }
 
-  static CliConfig _parseConfig(YamlMap yaml) {
-    return CliConfig(
-      spec: _parseString(yaml['spec'], 'spec'),
-      outputDir: _parseString(yaml['outputDir'], 'outputDir'),
-      packageName: _parseString(yaml['packageName'], 'packageName'),
-      logLevel: _parseLogLevel(yaml['logLevel']),
-      nameOverrides: _parseNameOverrides(yaml['nameOverrides']),
-      contentTypes: _parseContentTypes(yaml['contentTypes']),
-      contentMediaTypes: _parseContentMediaTypes(yaml['contentMediaTypes']),
-      filter: _parseFilter(yaml['filter']),
-      deprecated: _parseDeprecated(yaml['deprecated']),
-      enums: _parseEnums(yaml['enums']),
-      transport: _parseTransport(yaml['transport']),
-      useImmutableCollections: _parseBool(
-        yaml['immutableCollections'],
-        'immutableCollections',
-      ),
-      workerCount: _parseWorkerCount(yaml['workerCount']),
-    );
-  }
+  static CliConfig _parseConfig(YamlMap yaml) => CliConfig(
+    spec: _parseString(yaml['spec'], 'spec'),
+    outputDir: _parseString(yaml['outputDir'], 'outputDir'),
+    packageName: _parseString(yaml['packageName'], 'packageName'),
+    logLevel: _parseLogLevel(yaml['logLevel']),
+    nameOverrides: _parseNameOverrides(yaml['nameOverrides']),
+    contentTypes: _parseContentTypes(yaml['contentTypes']),
+    contentMediaTypes: _parseContentMediaTypes(yaml['contentMediaTypes']),
+    filter: _parseFilter(yaml['filter']),
+    deprecated: _parseDeprecated(yaml['deprecated']),
+    enums: _parseEnums(yaml['enums']),
+    transport: _parseTransport(yaml['transport']),
+    useImmutableCollections: _parseBool(
+      yaml['immutableCollections'],
+      'immutableCollections',
+    ),
+    workerCount: _parseWorkerCount(yaml['workerCount']),
+  );
 
-  static int _parseWorkerCount(dynamic value) {
+  static int _parseWorkerCount(Object? value) {
     if (value == null) return 0;
     if (value is! int || value < 0) {
       throw ConfigLoaderException(
@@ -72,7 +70,7 @@ extension ConfigLoader on CliConfig {
     return value;
   }
 
-  static TransportConfig _parseTransport(dynamic value) {
+  static TransportConfig _parseTransport(Object? value) {
     if (value == null) {
       return const TransportConfig(backend: TransportBackend.dio);
     }
@@ -102,7 +100,7 @@ extension ConfigLoader on CliConfig {
         'Invalid config: "transport.backend" must be one of: dio, http',
       );
 
-  static String? _parseString(dynamic value, String fieldName) {
+  static String? _parseString(Object? value, String fieldName) {
     if (value == null) return null;
     if (value is! String) {
       throw ConfigLoaderException(
@@ -112,7 +110,7 @@ extension ConfigLoader on CliConfig {
     return value;
   }
 
-  static bool _parseBool(dynamic value, String fieldName) {
+  static bool _parseBool(Object? value, String fieldName) {
     if (value == null) return false;
     if (value is! bool) {
       throw ConfigLoaderException(
@@ -122,7 +120,7 @@ extension ConfigLoader on CliConfig {
     return value;
   }
 
-  static NameOverridesConfig _parseNameOverrides(dynamic value) {
+  static NameOverridesConfig _parseNameOverrides(Object? value) {
     if (value == null) {
       return const NameOverridesConfig(
         schemas: {},
@@ -158,7 +156,7 @@ extension ConfigLoader on CliConfig {
     );
   }
 
-  static Map<String, String> _parseStringMap(dynamic value, String fieldName) {
+  static Map<String, String> _parseStringMap(Object? value, String fieldName) {
     if (value == null) {
       return const {};
     }
@@ -173,7 +171,7 @@ extension ConfigLoader on CliConfig {
     );
   }
 
-  static Map<String, ContentTypeMapping> _parseContentTypes(dynamic value) {
+  static Map<String, ContentTypeMapping> _parseContentTypes(Object? value) {
     if (value == null) {
       return const {};
     }
@@ -192,7 +190,7 @@ extension ConfigLoader on CliConfig {
     );
   }
 
-  static ContentTypeMapping _parseContentType(dynamic value, String key) {
+  static ContentTypeMapping _parseContentType(Object? value, String key) {
     if (value == null) {
       throw ConfigLoaderException(
         'Invalid config: contentTypes["$key"] cannot be null',
@@ -218,7 +216,7 @@ extension ConfigLoader on CliConfig {
     };
   }
 
-  static Map<String, SchemaContentType> _parseContentMediaTypes(dynamic value) {
+  static Map<String, SchemaContentType> _parseContentMediaTypes(Object? value) {
     if (value == null) {
       return const {};
     }
@@ -237,7 +235,7 @@ extension ConfigLoader on CliConfig {
     );
   }
 
-  static SchemaContentType _parseSchemaContentType(dynamic value, String key) {
+  static SchemaContentType _parseSchemaContentType(Object? value, String key) {
     if (value == null) {
       throw ConfigLoaderException(
         'Invalid config: contentMediaTypes["$key"] cannot be null',
@@ -255,7 +253,7 @@ extension ConfigLoader on CliConfig {
     };
   }
 
-  static FilterConfig _parseFilter(dynamic value) {
+  static FilterConfig _parseFilter(Object? value) {
     if (value == null) {
       return const FilterConfig(
         includeTags: [],
@@ -282,7 +280,7 @@ extension ConfigLoader on CliConfig {
     );
   }
 
-  static List<String> _parseStringList(dynamic value, String fieldName) {
+  static List<String> _parseStringList(Object? value, String fieldName) {
     if (value == null) {
       return const [];
     }
@@ -295,7 +293,7 @@ extension ConfigLoader on CliConfig {
     return value.map((e) => e.toString()).toList();
   }
 
-  static DeprecatedConfig _parseDeprecated(dynamic value) {
+  static DeprecatedConfig _parseDeprecated(Object? value) {
     if (value == null) {
       return const DeprecatedConfig(
         operations: DeprecatedHandling.annotate,
@@ -329,7 +327,7 @@ extension ConfigLoader on CliConfig {
   }
 
   static DeprecatedHandling _parseDeprecatedHandling(
-    dynamic value,
+    Object? value,
     DeprecatedHandling defaultValue,
   ) {
     if (value == null) {
@@ -348,7 +346,7 @@ extension ConfigLoader on CliConfig {
     };
   }
 
-  static EnumConfig _parseEnums(dynamic value) {
+  static EnumConfig _parseEnums(Object? value) {
     if (value == null) {
       return const EnumConfig(
         generateUnknownCase: false,
@@ -370,7 +368,7 @@ extension ConfigLoader on CliConfig {
     );
   }
 
-  static LogLevel? _parseLogLevel(dynamic value) {
+  static LogLevel? _parseLogLevel(Object? value) {
     if (value == null) {
       return null;
     }
@@ -397,26 +395,22 @@ extension ConfigLoader on CliConfig {
     TransportBackend? backend,
     bool? useImmutableCollections,
     int? workerCount,
-  }) {
-    return CliConfig(
-      spec: spec ?? this.spec,
-      outputDir: outputDir ?? this.outputDir,
-      packageName: packageName ?? this.packageName,
-      logLevel: logLevel ?? this.logLevel,
-      nameOverrides: nameOverrides,
-      contentTypes: contentTypes,
-      contentMediaTypes: contentMediaTypes,
-      filter: filter,
-      deprecated: this.deprecated,
-      enums: enums,
-      transport: backend == null
-          ? transport
-          : TransportConfig(backend: backend),
-      useImmutableCollections:
-          useImmutableCollections ?? this.useImmutableCollections,
-      workerCount: workerCount ?? this.workerCount,
-    );
-  }
+  }) => CliConfig(
+    spec: spec ?? this.spec,
+    outputDir: outputDir ?? this.outputDir,
+    packageName: packageName ?? this.packageName,
+    logLevel: logLevel ?? this.logLevel,
+    nameOverrides: nameOverrides,
+    contentTypes: contentTypes,
+    contentMediaTypes: contentMediaTypes,
+    filter: filter,
+    deprecated: this.deprecated,
+    enums: enums,
+    transport: backend == null ? transport : TransportConfig(backend: backend),
+    useImmutableCollections:
+        useImmutableCollections ?? this.useImmutableCollections,
+    workerCount: workerCount ?? this.workerCount,
+  );
 }
 
 /// Exception thrown when configuration loading fails.

@@ -140,7 +140,7 @@ class ModelWorkerPool({
       }
     }
 
-    errorSubscription = errorPort.listen((dynamic msg) {
+    errorSubscription = errorPort.listen((msg) {
       if (aborted) return;
       final parts = msg is List && msg.length >= 2 ? msg : ['$msg', ''];
       abortWith(
@@ -149,7 +149,7 @@ class ModelWorkerPool({
       );
     });
 
-    exitSubscription = exitPort.listen((dynamic _) {
+    exitSubscription = exitPort.listen((_) {
       _exitedWorkers++;
       if (nextExitSlot < exitCompleters.length) {
         exitCompleters[nextExitSlot++].complete();
@@ -174,7 +174,7 @@ class ModelWorkerPool({
       });
     });
 
-    mainSubscription = mainInbox.listen((dynamic msg) {
+    mainSubscription = mainInbox.listen((msg) {
       if (msg is _WorkerHandshake) {
         if (!handshakeCompleters[msg.workerId].isCompleted) {
           handshakeCompleters[msg.workerId].complete(msg.sendPort);

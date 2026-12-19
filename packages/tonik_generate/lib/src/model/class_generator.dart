@@ -44,9 +44,8 @@ class const ClassGenerator({
     ObjectDeclaration.fromModel(model, nameManager.modelName(model)),
   );
 
-  ({String code, String filename}) _generate(ObjectDeclaration model) {
-    return _generateFile(model.name, _generateClasses(model));
-  }
+  ({String code, String filename}) _generate(ObjectDeclaration model) =>
+      _generateFile(model.name, _generateClasses(model));
 
   ({String code, String filename}) _generateFile(
     String name,
@@ -1037,37 +1036,33 @@ class const ClassGenerator({
     return fieldBuilder.build();
   }
 
-  TypeReference _getTypeReference(Property property) {
-    return typeReference(
-      property.model,
-      nameManager,
-      package,
-      isNullableOverride:
-          property.isNullable ||
-          !property.isRequired ||
-          property.isReadOnly ||
-          property.isWriteOnly,
-      useImmutableCollections: useImmutableCollections,
-    );
-  }
+  TypeReference _getTypeReference(Property property) => typeReference(
+    property.model,
+    nameManager,
+    package,
+    isNullableOverride:
+        property.isNullable ||
+        !property.isRequired ||
+        property.isReadOnly ||
+        property.isWriteOnly,
+    useImmutableCollections: useImmutableCollections,
+  );
 
   TypeReference _getSchemaAwareTypeReference(
     Property property,
     ObjectDeclaration model,
-  ) {
-    return typeReference(
-      property.model,
-      nameManager,
-      package,
-      isNullableOverride:
-          property.isNullable ||
-          !property.isRequired ||
-          property.isReadOnly ||
-          property.isWriteOnly ||
-          model.isReadOnly,
-      useImmutableCollections: useImmutableCollections,
-    );
-  }
+  ) => typeReference(
+    property.model,
+    nameManager,
+    package,
+    isNullableOverride:
+        property.isNullable ||
+        !property.isRequired ||
+        property.isReadOnly ||
+        property.isWriteOnly ||
+        model.isReadOnly,
+    useImmutableCollections: useImmutableCollections,
+  );
 
   Method _buildCurrentEncodingShapeGetter() {
     final shapeRef = refer(
@@ -1180,19 +1175,18 @@ class const ClassGenerator({
           .assign(propertyValueScalar(raw))
           .statement;
 
-  Expression _rawScalarExpression(Expression receiver, Model model) {
-    return switch (model.resolved) {
-      OneOfModel() || AnyOfModel() || AllOfModel() =>
-        refer(
-          'encodeAnyValueToString',
-          'package:tonik_util/tonik_util.dart',
-        ).call(
-          [receiver.property('toJson').call([])],
-          {'allowEmpty': refer('allowEmpty')},
-        ),
-      _ => buildRawStringExpression(receiver, model),
-    };
-  }
+  Expression _rawScalarExpression(Expression receiver, Model model) =>
+      switch (model.resolved) {
+        OneOfModel() || AnyOfModel() || AllOfModel() =>
+          refer(
+            'encodeAnyValueToString',
+            'package:tonik_util/tonik_util.dart',
+          ).call(
+            [receiver.property('toJson').call([])],
+            {'allowEmpty': refer('allowEmpty')},
+          ),
+        _ => buildRawStringExpression(receiver, model),
+      };
 
   List<Code> _buildScalarPropertyAssignment({
     required String name,

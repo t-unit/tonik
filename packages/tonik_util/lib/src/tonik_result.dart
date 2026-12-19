@@ -2,7 +2,10 @@
 ///
 /// This class is used to handle the result of an API call, whether it is a
 /// success or an error.
-sealed class const TonikResult<T, Response extends Object>();
+sealed class const TonikResult<T, Response extends Object>() {
+  /// Base constructor for [TonikSuccess] and [TonikError].
+  this;
+}
 
 /// A class representing a successful API call.
 class const TonikSuccess<T, Response extends Object>(
@@ -11,7 +14,10 @@ class const TonikSuccess<T, Response extends Object>(
 
   /// The backend-native response from the API call.
   final Response response,
-) extends TonikResult<T, Response>;
+) extends TonikResult<T, Response> {
+  /// Creates a successful result.
+  this;
+}
 
 /// A class representing an error that occurred during an API call.
 class const TonikError<T, Response extends Object>(
@@ -27,7 +33,10 @@ class const TonikError<T, Response extends Object>(
   /// The backend-native response from the API call. Might be null if the error
   /// occurred before the response was received.
   required final Response? response,
-}) extends TonikResult<T, Response>;
+}) extends TonikResult<T, Response> {
+  /// Creates an error result.
+  this;
+}
 
 /// The type of error that occurred during an API call.
 enum TonikErrorType() {

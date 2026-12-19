@@ -12,19 +12,17 @@ BuiltExpression buildUriEncodeExpression(
   Expression? useQueryComponent,
   bool useImmutableCollections = false,
   Expression? allowReserved,
-}) {
-  return BuiltExpression.simple(
-    _buildUriEncodeExpression(
-      valueExpression,
-      model,
-      allowEmpty: allowEmpty,
-      textEncoding: textEncoding,
-      useQueryComponent: useQueryComponent,
-      useImmutableCollections: useImmutableCollections,
-      allowReserved: allowReserved,
-    ),
-  );
-}
+}) => BuiltExpression.simple(
+  _buildUriEncodeExpression(
+    valueExpression,
+    model,
+    allowEmpty: allowEmpty,
+    textEncoding: textEncoding,
+    useQueryComponent: useQueryComponent,
+    useImmutableCollections: useImmutableCollections,
+    allowReserved: allowReserved,
+  ),
+);
 
 /// A `format: byte` ([Base64Model]) value is percent-encoded from its base64
 /// text, not its raw bytes, so [receiver] is converted with `.toBase64String()`
@@ -48,71 +46,69 @@ Expression _buildUriEncodeExpression(
   Expression? useQueryComponent,
   bool useImmutableCollections = false,
   Expression? allowReserved,
-}) {
-  return switch (model) {
-    StringModel() ||
-    BooleanModel() ||
-    DateTimeModel() ||
-    DecimalModel() ||
-    UriModel() ||
-    DateModel() ||
-    IntegerModel() ||
-    DoubleModel() ||
-    NumberModel() ||
-    BinaryModel() ||
-    Base64Model() ||
-    EnumModel() =>
-      uriEncodeReceiverExpression(
-        model,
-        valueExpression,
-      ).property('uriEncode').call([], {
+}) => switch (model) {
+  StringModel() ||
+  BooleanModel() ||
+  DateTimeModel() ||
+  DecimalModel() ||
+  UriModel() ||
+  DateModel() ||
+  IntegerModel() ||
+  DoubleModel() ||
+  NumberModel() ||
+  BinaryModel() ||
+  Base64Model() ||
+  EnumModel() =>
+    uriEncodeReceiverExpression(
+      model,
+      valueExpression,
+    ).property('uriEncode').call([], {
+      'allowEmpty': allowEmpty,
+      'textEncoding': textEncoding,
+      'useQueryComponent': ?useQueryComponent,
+      'allowReserved': ?allowReserved,
+    }),
+  AnyModel() || AnyOfModel() || OneOfModel() || AllOfModel() =>
+    refer('encodeAnyToUri', 'package:tonik_util/tonik_util.dart').call(
+      [valueExpression],
+      {
         'allowEmpty': allowEmpty,
         'textEncoding': textEncoding,
         'useQueryComponent': ?useQueryComponent,
         'allowReserved': ?allowReserved,
-      }),
-    AnyModel() || AnyOfModel() || OneOfModel() || AllOfModel() =>
-      refer('encodeAnyToUri', 'package:tonik_util/tonik_util.dart').call(
-        [valueExpression],
-        {
-          'allowEmpty': allowEmpty,
-          'textEncoding': textEncoding,
-          'useQueryComponent': ?useQueryComponent,
-          'allowReserved': ?allowReserved,
-        },
-      ),
-    MapModel() => _buildMapUriEncodeExpression(
-      valueExpression,
-      model,
-      allowEmpty: allowEmpty,
-      textEncoding: textEncoding,
-      useQueryComponent: useQueryComponent,
-      allowReserved: allowReserved,
+      },
     ),
-    final ListModel m => _buildListUriEncodeExpression(
-      valueExpression,
-      m.content,
-      allowEmpty: allowEmpty,
-      textEncoding: textEncoding,
-      useQueryComponent: useQueryComponent,
-      useImmutableCollections: useImmutableCollections,
-      allowReserved: allowReserved,
-      isContentNullable: m.isContentNullable || m.content.isEffectivelyNullable,
-    ),
-    AliasModel() => _buildUriEncodeExpression(
-      valueExpression,
-      model.model,
-      allowEmpty: allowEmpty,
-      textEncoding: textEncoding,
-      useQueryComponent: useQueryComponent,
-      useImmutableCollections: useImmutableCollections,
-      allowReserved: allowReserved,
-    ),
-    _ => generateEncodingExceptionExpression(
-      'Unsupported model type for URI encoding.',
-    ),
-  };
-}
+  MapModel() => _buildMapUriEncodeExpression(
+    valueExpression,
+    model,
+    allowEmpty: allowEmpty,
+    textEncoding: textEncoding,
+    useQueryComponent: useQueryComponent,
+    allowReserved: allowReserved,
+  ),
+  final ListModel m => _buildListUriEncodeExpression(
+    valueExpression,
+    m.content,
+    allowEmpty: allowEmpty,
+    textEncoding: textEncoding,
+    useQueryComponent: useQueryComponent,
+    useImmutableCollections: useImmutableCollections,
+    allowReserved: allowReserved,
+    isContentNullable: m.isContentNullable || m.content.isEffectivelyNullable,
+  ),
+  AliasModel() => _buildUriEncodeExpression(
+    valueExpression,
+    model.model,
+    allowEmpty: allowEmpty,
+    textEncoding: textEncoding,
+    useQueryComponent: useQueryComponent,
+    useImmutableCollections: useImmutableCollections,
+    allowReserved: allowReserved,
+  ),
+  _ => generateEncodingExceptionExpression(
+    'Unsupported model type for URI encoding.',
+  ),
+};
 
 Expression _buildListUriEncodeExpression(
   Expression valueExpression,

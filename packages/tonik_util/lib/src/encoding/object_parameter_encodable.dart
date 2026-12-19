@@ -18,6 +18,9 @@ import 'package:tonik_util/src/encoding/property_value_style_encoders.dart';
 /// passes in, so it stays readable in obfuscated builds.
 abstract class const ObjectParameterEncodable(final String _typeName)
     implements ParameterEncodable, UriEncodable {
+  /// Creates the base for a model whose type name appears in error messages.
+  this;
+
   /// Returns raw property values for the requested empty-value policy.
   Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) =>
       throw EncodingException(
@@ -39,10 +42,9 @@ abstract class const ObjectParameterEncodable(final String _typeName)
     required bool explode,
     required bool allowEmpty,
     bool literal = false,
-  }) {
-    return parameterProperties(allowEmpty: allowEmpty)
-        .toSimple(explode: explode, allowEmpty: allowEmpty, literal: literal);
-  }
+  }) =>
+      parameterProperties(allowEmpty: allowEmpty)
+          .toSimple(explode: explode, allowEmpty: allowEmpty, literal: literal);
 
   @override
   List<ParameterEntry> toForm(
@@ -53,33 +55,29 @@ abstract class const ObjectParameterEncodable(final String _typeName)
     bool useQueryComponent = false,
     bool allowReserved = false,
     Map<String, FormFieldEncoding> fieldEncodings = const {},
-  }) {
-    return parameterProperties(allowEmpty: allowEmpty).toForm(
-      paramName,
-      explode: explode,
-      allowEmpty: allowEmpty,
-      useQueryComponent: useQueryComponent,
-      allowReserved: allowReserved,
-      fieldEncodings: fieldEncodings,
-      textEncoding: textEncoding,
-    );
-  }
+  }) => parameterProperties(allowEmpty: allowEmpty).toForm(
+    paramName,
+    explode: explode,
+    allowEmpty: allowEmpty,
+    useQueryComponent: useQueryComponent,
+    allowReserved: allowReserved,
+    fieldEncodings: fieldEncodings,
+    textEncoding: textEncoding,
+  );
 
   @override
-  String toLabel({required bool explode, required bool allowEmpty}) {
-    return parameterProperties(allowEmpty: allowEmpty)
-        .toLabel(explode: explode, allowEmpty: allowEmpty);
-  }
+  String toLabel({required bool explode, required bool allowEmpty}) =>
+      parameterProperties(allowEmpty: allowEmpty)
+          .toLabel(explode: explode, allowEmpty: allowEmpty);
 
   @override
   String toMatrix(
     String paramName, {
     required bool explode,
     required bool allowEmpty,
-  }) {
-    return parameterProperties(allowEmpty: allowEmpty)
-        .toMatrix(paramName, explode: explode, allowEmpty: allowEmpty);
-  }
+  }) =>
+      parameterProperties(allowEmpty: allowEmpty)
+          .toMatrix(paramName, explode: explode, allowEmpty: allowEmpty);
 
   @override
   List<ParameterEntry> toDeepObject(
@@ -87,38 +85,32 @@ abstract class const ObjectParameterEncodable(final String _typeName)
     required bool explode,
     required bool allowEmpty,
     bool allowReserved = false,
-  }) {
-    return parameterProperties(allowEmpty: allowEmpty).toDeepObject(
-      paramName,
-      explode: explode,
-      allowEmpty: allowEmpty,
-      allowReserved: allowReserved,
-    );
-  }
+  }) => parameterProperties(allowEmpty: allowEmpty).toDeepObject(
+    paramName,
+    explode: explode,
+    allowEmpty: allowEmpty,
+    allowReserved: allowReserved,
+  );
 
   @override
   List<ParameterEntry> toPipeDelimited(
     String paramName, {
     required bool allowEmpty,
     bool allowReserved = false,
-  }) {
-    return parameterProperties(allowEmpty: allowEmpty).toPipeDelimited(
-      paramName,
-      allowEmpty: allowEmpty,
-      allowReserved: allowReserved,
-    );
-  }
+  }) => parameterProperties(allowEmpty: allowEmpty).toPipeDelimited(
+    paramName,
+    allowEmpty: allowEmpty,
+    allowReserved: allowReserved,
+  );
 
   @override
   List<ParameterEntry> toSpaceDelimited(
     String paramName, {
     required bool allowEmpty,
     bool allowReserved = false,
-  }) {
-    return parameterProperties(allowEmpty: allowEmpty).toSpaceDelimited(
-      paramName,
-      allowEmpty: allowEmpty,
-      allowReserved: allowReserved,
-    );
-  }
+  }) => parameterProperties(allowEmpty: allowEmpty).toSpaceDelimited(
+    paramName,
+    allowEmpty: allowEmpty,
+    allowReserved: allowReserved,
+  );
 }

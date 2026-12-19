@@ -758,6 +758,9 @@ String encodeAnyValueToString(Object? value, {required bool allowEmpty}) {
   return encodeUnknownFlatScalar(value, context: 'map parameter value');
 }
 
+/// Encodes an untyped value as a [PropertyValue].
+///
+/// A list becomes an array value. Any other value becomes a scalar value.
 PropertyValue encodeAnyValueToPropertyValue(
   Object? value, {
   required bool allowEmpty,

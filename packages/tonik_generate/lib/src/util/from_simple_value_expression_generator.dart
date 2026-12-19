@@ -9,32 +9,30 @@ import 'package:tonik_util/tonik_util.dart';
 
 /// Returns the reason why simple decoding is not supported for the given model,
 /// or `null` if simple decoding is supported.
-String? getSimpleDecodingUnsupportedReason(Model model) {
-  return switch (model) {
-    StringModel() ||
-    IntegerModel() ||
-    NumberModel() ||
-    DoubleModel() ||
-    DecimalModel() ||
-    BooleanModel() ||
-    DateTimeModel() ||
-    DateModel() ||
-    UriModel() ||
-    BinaryModel() ||
-    Base64Model() ||
-    EnumModel() ||
-    ClassModel() ||
-    AllOfModel() ||
-    OneOfModel() ||
-    AnyModel() ||
-    AnyOfModel() => null,
-    NeverModel() => 'NeverModel does not permit any value',
-    ListModel(:final content) => _getListContentUnsupportedReason(content),
-    AliasModel(:final model) => getSimpleDecodingUnsupportedReason(model),
-    MapModel(:final valueModel) => _getMapValueUnsupportedReason(valueModel),
-    NamedModel() || CompositeModel() => 'Unsupported model type: $model',
-  };
-}
+String? getSimpleDecodingUnsupportedReason(Model model) => switch (model) {
+  StringModel() ||
+  IntegerModel() ||
+  NumberModel() ||
+  DoubleModel() ||
+  DecimalModel() ||
+  BooleanModel() ||
+  DateTimeModel() ||
+  DateModel() ||
+  UriModel() ||
+  BinaryModel() ||
+  Base64Model() ||
+  EnumModel() ||
+  ClassModel() ||
+  AllOfModel() ||
+  OneOfModel() ||
+  AnyModel() ||
+  AnyOfModel() => null,
+  NeverModel() => 'NeverModel does not permit any value',
+  ListModel(:final content) => _getListContentUnsupportedReason(content),
+  AliasModel(:final model) => getSimpleDecodingUnsupportedReason(model),
+  MapModel(:final valueModel) => _getMapValueUnsupportedReason(valueModel),
+  NamedModel() || CompositeModel() => 'Unsupported model type: $model',
+};
 
 String? _getMapValueUnsupportedReason(Model model) {
   if (model is AliasModel) {
@@ -47,31 +45,29 @@ String? _getMapValueUnsupportedReason(Model model) {
   return getSimpleDecodingUnsupportedReason(model);
 }
 
-String? _getListContentUnsupportedReason(Model content) {
-  return switch (content) {
-    StringModel() ||
-    IntegerModel() ||
-    NumberModel() ||
-    DoubleModel() ||
-    DecimalModel() ||
-    BooleanModel() ||
-    DateTimeModel() ||
-    DateModel() ||
-    UriModel() ||
-    BinaryModel() ||
-    Base64Model() ||
-    EnumModel() ||
-    OneOfModel() ||
-    AllOfModel() ||
-    AnyModel() ||
-    AnyOfModel() => null,
-    NeverModel() => 'NeverModel does not permit any value',
-    ClassModel() => 'Lists of objects are not supported in simple encoding',
-    ListModel() => 'Nested lists are not supported in simple encoding',
-    AliasModel(:final model) => _getListContentUnsupportedReason(model),
-    NamedModel() || CompositeModel() => 'Unsupported model type: $content',
-  };
-}
+String? _getListContentUnsupportedReason(Model content) => switch (content) {
+  StringModel() ||
+  IntegerModel() ||
+  NumberModel() ||
+  DoubleModel() ||
+  DecimalModel() ||
+  BooleanModel() ||
+  DateTimeModel() ||
+  DateModel() ||
+  UriModel() ||
+  BinaryModel() ||
+  Base64Model() ||
+  EnumModel() ||
+  OneOfModel() ||
+  AllOfModel() ||
+  AnyModel() ||
+  AnyOfModel() => null,
+  NeverModel() => 'NeverModel does not permit any value',
+  ClassModel() => 'Lists of objects are not supported in simple encoding',
+  ListModel() => 'Nested lists are not supported in simple encoding',
+  AliasModel(:final model) => _getListContentUnsupportedReason(model),
+  NamedModel() || CompositeModel() => 'Unsupported model type: $content',
+};
 
 BuiltExpression buildSimpleValueExpression(
   Expression value, {
@@ -84,22 +80,20 @@ BuiltExpression buildSimpleValueExpression(
   String? contextProperty,
   bool useImmutableCollections = false,
   Expression? isHeader,
-}) {
-  return BuiltExpression.simple(
-    _buildSimpleValueExpression(
-      value,
-      model: model,
-      isRequired: isRequired,
-      nameManager: nameManager,
-      explode: explode,
-      package: package,
-      contextClass: contextClass,
-      contextProperty: contextProperty,
-      useImmutableCollections: useImmutableCollections,
-      isHeader: isHeader,
-    ),
-  );
-}
+}) => BuiltExpression.simple(
+  _buildSimpleValueExpression(
+    value,
+    model: model,
+    isRequired: isRequired,
+    nameManager: nameManager,
+    explode: explode,
+    package: package,
+    contextClass: contextClass,
+    contextProperty: contextProperty,
+    useImmutableCollections: useImmutableCollections,
+    isHeader: isHeader,
+  ),
+);
 
 Expression _buildSimpleValueExpression(
   Expression value, {

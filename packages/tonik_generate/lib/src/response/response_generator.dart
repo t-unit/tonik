@@ -87,26 +87,24 @@ class const ResponseGenerator({
   Method? _buildCopyWith(
     String className,
     List<NormalizedResponseProperty> properties,
-  ) {
-    return generateCopyWith(
-      className: className,
-      properties: properties.map((prop) {
-        final model = prop.property.model;
-        final resolvedModel = model.resolved;
-        final typeRef = _propertyType(prop);
-        final isStreaming = _isStreaming(prop);
-        return (
-          normalizedName: prop.normalizedName,
-          typeRef: typeRef,
-          isNullable:
-              (typeRef.isNullable ?? false) ||
-              (!isStreaming &&
-                  (model.isEffectivelyNullable || resolvedModel is AnyModel)),
-          skipCast: !isStreaming && resolvedModel is AnyModel,
-        );
-      }).toList(),
-    );
-  }
+  ) => generateCopyWith(
+    className: className,
+    properties: properties.map((prop) {
+      final model = prop.property.model;
+      final resolvedModel = model.resolved;
+      final typeRef = _propertyType(prop);
+      final isStreaming = _isStreaming(prop);
+      return (
+        normalizedName: prop.normalizedName,
+        typeRef: typeRef,
+        isNullable:
+            (typeRef.isNullable ?? false) ||
+            (!isStreaming &&
+                (model.isEffectivelyNullable || resolvedModel is AnyModel)),
+        skipCast: !isStreaming && resolvedModel is AnyModel,
+      );
+    }).toList(),
+  );
 
   bool _isStreaming(NormalizedResponseProperty property) =>
       property.body != null &&

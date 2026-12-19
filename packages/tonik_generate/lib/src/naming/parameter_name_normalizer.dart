@@ -30,11 +30,10 @@ class const NormalizedRequestParameters({
   cookieParameters,
 }) {
   @override
-  String toString() {
-    return 'NormalizedRequestParameters(pathParameters: $pathParameters, '
-        'queryParameters: $queryParameters, headers: $headers, '
-        'cookieParameters: $cookieParameters)';
-  }
+  String toString() =>
+      'NormalizedRequestParameters(pathParameters: $pathParameters, '
+      'queryParameters: $queryParameters, headers: $headers, '
+      'cookieParameters: $cookieParameters)';
 }
 
 /// Normalizes request parameters from path, query, header, and
@@ -189,66 +188,58 @@ NormalizedRequestParameters normalizeRequestParameters({
 /// Normalizes path parameter names.
 /// Uses nameOverride if set, otherwise normalizes from rawName.
 List<({String normalizedName, PathParameterObject parameter})>
-_normalizePathParameters(Set<PathParameterObject> parameters) {
-  return parameters
-      .map(
-        (param) => (
-          normalizedName: param.nameOverride != null
-              ? _normalizeName(param.nameOverride!)
-              : _normalizeName(param.rawName),
-          parameter: param,
-        ),
-      )
-      .toList();
-}
+_normalizePathParameters(Set<PathParameterObject> parameters) => parameters
+    .map(
+      (param) => (
+        normalizedName: param.nameOverride != null
+            ? _normalizeName(param.nameOverride!)
+            : _normalizeName(param.rawName),
+        parameter: param,
+      ),
+    )
+    .toList();
 
 /// Normalizes query parameter names.
 /// Uses nameOverride if set, otherwise normalizes from rawName.
 List<({String normalizedName, QueryParameterObject parameter})>
-_normalizeQueryParameters(Set<QueryParameterObject> parameters) {
-  return parameters
-      .map(
-        (param) => (
-          normalizedName: param.nameOverride != null
-              ? _normalizeName(param.nameOverride!)
-              : _normalizeName(param.rawName),
-          parameter: param,
-        ),
-      )
-      .toList();
-}
+_normalizeQueryParameters(Set<QueryParameterObject> parameters) => parameters
+    .map(
+      (param) => (
+        normalizedName: param.nameOverride != null
+            ? _normalizeName(param.nameOverride!)
+            : _normalizeName(param.rawName),
+        parameter: param,
+      ),
+    )
+    .toList();
 
 /// Normalizes header parameter names, removing any 'x-' prefix.
 /// Uses nameOverride if set, otherwise normalizes from rawName.
 List<({String normalizedName, RequestHeaderObject parameter})>
-_normalizeHeaderParameters(Set<RequestHeaderObject> parameters) {
-  return parameters
-      .map(
-        (param) => (
-          normalizedName: param.nameOverride != null
-              ? _normalizeName(param.nameOverride!)
-              : _normalizeHeaderName(param.rawName),
-          parameter: param,
-        ),
-      )
-      .toList();
-}
+_normalizeHeaderParameters(Set<RequestHeaderObject> parameters) => parameters
+    .map(
+      (param) => (
+        normalizedName: param.nameOverride != null
+            ? _normalizeName(param.nameOverride!)
+            : _normalizeHeaderName(param.rawName),
+        parameter: param,
+      ),
+    )
+    .toList();
 
 /// Normalizes cookie parameter names.
 /// Uses nameOverride if set, otherwise normalizes from rawName.
 List<({String normalizedName, CookieParameterObject parameter})>
-_normalizeCookieParameters(Set<CookieParameterObject> parameters) {
-  return parameters
-      .map(
-        (param) => (
-          normalizedName: param.nameOverride != null
-              ? _normalizeName(param.nameOverride!)
-              : _normalizeName(param.rawName),
-          parameter: param,
-        ),
-      )
-      .toList();
-}
+_normalizeCookieParameters(Set<CookieParameterObject> parameters) => parameters
+    .map(
+      (param) => (
+        normalizedName: param.nameOverride != null
+            ? _normalizeName(param.nameOverride!)
+            : _normalizeName(param.rawName),
+        parameter: param,
+      ),
+    )
+    .toList();
 
 /// Normalizes a header name, removing 'x-' prefix if present.
 String _normalizeHeaderName(String name) {

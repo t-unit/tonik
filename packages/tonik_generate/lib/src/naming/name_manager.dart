@@ -182,15 +182,13 @@ class NameManager({
   }
 
   /// Gets a cached or generates a new unique class name for a model.
-  String modelName(Model model) {
-    return modelNames.putIfAbsent(model, () {
-      final name = generator.generateModelName(model, _usedFileNames);
-      if (model case NamedModel(name: final sourceName?)) {
-        _schemaNames.putIfAbsent((model.context, sourceName), () => name);
-      }
-      return name;
-    });
-  }
+  String modelName(Model model) => modelNames.putIfAbsent(model, () {
+    final name = generator.generateModelName(model, _usedFileNames);
+    if (model case NamedModel(name: final sourceName?)) {
+      _schemaNames.putIfAbsent((model.context, sourceName), () => name);
+    }
+    return name;
+  });
 
   String rawObjectName(String name) => _rawObjectNames.putIfAbsent(
     name,
@@ -227,51 +225,43 @@ class NameManager({
   /// types to implementation names.
   ({String baseName, Map<String, String> implementationNames}) responseNames(
     Response response,
-  ) {
-    return responseAndImplementationNames.putIfAbsent(response, () {
-      final baseName = generator.generateResponseName(response, _usedFileNames);
-      final implementationNames = <String, String>{};
+  ) => responseAndImplementationNames.putIfAbsent(response, () {
+    final baseName = generator.generateResponseName(response, _usedFileNames);
+    final implementationNames = <String, String>{};
 
-      if (response is ResponseObject && response.bodies.length > 1) {
-        for (final body in response.bodies) {
-          implementationNames[body.rawContentType] = generator
-              .generateResponseImplementationName(
-                baseName,
-                body,
-                _usedFileNames,
-              );
-        }
+    if (response is ResponseObject && response.bodies.length > 1) {
+      for (final body in response.bodies) {
+        implementationNames[body.rawContentType] = generator
+            .generateResponseImplementationName(baseName, body, _usedFileNames);
       }
+    }
 
-      return (baseName: baseName, implementationNames: implementationNames);
-    });
-  }
+    return (baseName: baseName, implementationNames: implementationNames);
+  });
 
   /// Gets a cached or generates a new unique operation name in PascalCase.
   ///
   /// Used for operation class names (e.g., `Switch`, `GetUser`).
   /// For API client method names, use [operationMethodName] instead.
-  String operationName(Operation operation) {
-    return operationNames.putIfAbsent(operation, () {
-      final name = generator.generateOperationName(operation, _usedFileNames);
-      _operationFilenames.add(fileNameForClass(name));
-      return name;
-    });
-  }
+  String operationName(Operation operation) =>
+      operationNames.putIfAbsent(operation, () {
+        final name = generator.generateOperationName(operation, _usedFileNames);
+        _operationFilenames.add(fileNameForClass(name));
+        return name;
+      });
 
   /// Resolves and caches a base filename that does not collide with an
   /// operation filename.
   ///
   /// All operation names must be generated before calling this method.
-  String operationBaseFilename(String preferredFilename) {
-    return _operationBaseFilenames.putIfAbsent(preferredFilename, () {
-      var filename = preferredFilename;
-      while (_operationFilenames.contains(filename)) {
-        filename = '${filename.substring(0, filename.length - 5)}_base.dart';
-      }
-      return filename;
-    });
-  }
+  String operationBaseFilename(String preferredFilename) =>
+      _operationBaseFilenames.putIfAbsent(preferredFilename, () {
+        var filename = preferredFilename;
+        while (_operationFilenames.contains(filename)) {
+          filename = '${filename.substring(0, filename.length - 5)}_base.dart';
+        }
+        return filename;
+      });
 
   /// Gets a camelCase method name for an operation, suitable for use
   /// in API client classes.
@@ -285,11 +275,10 @@ class NameManager({
   }
 
   /// Gets a cached or generates a new unique API class name for a tag.
-  String tagName(Tag tag) {
-    return tagNames.putIfAbsent(tag, () {
-      return generator.generateTagName(tag, _usedFileNames);
-    });
-  }
+  String tagName(Tag tag) => tagNames.putIfAbsent(
+    tag,
+    () => generator.generateTagName(tag, _usedFileNames),
+  );
 
   /// Generates a unique variant name for composite model variants.
   ///
@@ -309,14 +298,15 @@ class NameManager({
   }) {
     final cacheKey = (parentClassName, model, discriminatorValue);
 
-    return variantNames.putIfAbsent(cacheKey, () {
-      return generator.generateVariantName(
+    return variantNames.putIfAbsent(
+      cacheKey,
+      () => generator.generateVariantName(
         parentClassName,
         model,
         discriminatorValue,
         _usedFileNames,
-      );
-    });
+      ),
+    );
   }
 
   /// Returns the base name and subclass names for a request body.
@@ -325,38 +315,33 @@ class NameManager({
   /// names are used for the concrete implementations for each content type.
   (String baseName, Map<String, String> subclassNames) requestBodyNames(
     RequestBody requestBody,
-  ) {
-    return requestBodyNameCache.putIfAbsent(
-      requestBody,
-      () => generator.generateRequestBodyNames(requestBody, _usedFileNames),
-    );
-  }
+  ) => requestBodyNameCache.putIfAbsent(
+    requestBody,
+    () => generator.generateRequestBodyNames(requestBody, _usedFileNames),
+  );
 
   /// Returns the base name and subclass names for a response wrapper.
   ///
   /// The base name is used for the sealed class, while the subclass
   /// names are used for the concrete implementations for each status.
   (String baseName, Map<ResponseStatus, String> subclassNames)
-  responseWrapperNames(Operation operation) {
-    return responseWrapperNameCache.putIfAbsent(
-      operation,
-      () => generator.generateResponseWrapperNames(
-        operationName(operation),
-        operation.responses,
-        _usedFileNames,
-      ),
-    );
-  }
+  responseWrapperNames(Operation operation) =>
+      responseWrapperNameCache.putIfAbsent(
+        operation,
+        () => generator.generateResponseWrapperNames(
+          operationName(operation),
+          operation.responses,
+          _usedFileNames,
+        ),
+      );
 
   /// Creates a cache key from a list of servers.
   ///
   /// Lists with equal content generate the same key.
   @visibleForTesting
-  String createServerCacheKey(List<Server> servers) {
-    return servers
-        .map((s) => '${s.url}|${s.name ?? "null"}|${s.description ?? "null"}')
-        .join(',');
-  }
+  String createServerCacheKey(List<Server> servers) => servers
+      .map((s) => '${s.url}|${s.name ?? "null"}|${s.description ?? "null"}')
+      .join(',');
 
   /// Generates names for a list of servers at once, using a smart algorithm
   /// that creates concise, intuitive names.
@@ -388,13 +373,14 @@ class NameManager({
   /// [serverName] should be the already-generated name from [serverNames].
   String serverVariableEnumName(String serverName, ServerVariable variable) {
     final cacheKey = (serverName, variable.name);
-    return serverVariableEnumNames.putIfAbsent(cacheKey, () {
-      return generator.generateServerVariableEnumName(
+    return serverVariableEnumNames.putIfAbsent(
+      cacheKey,
+      () => generator.generateServerVariableEnumName(
         serverName,
         variable,
         _usedFileNames,
-      );
-    });
+      ),
+    );
   }
 
   /// Picks a static-member name for a class property's default value.
@@ -413,38 +399,36 @@ class NameManager({
   /// cannot drift on variant naming.
   ({List<String> valueNames, String? fallbackName}) enumVariantNames(
     EnumModel<dynamic> model,
-  ) {
-    return _enumVariantNamesCache.putIfAbsent(model, () {
-      final values = model.values.toList();
-      final inputs = [
-        ...values.map((v) => v.nameOverride ?? v.value.toString()),
-        if (model.fallbackValue != null)
-          model.fallbackValue!.nameOverride ??
-              model.fallbackValue!.value.toString(),
-      ];
-      final normalized = normalizeEnumValues(
-        inputs,
-        additionalReservedNames: {
-          r'$rawValue',
-          if (model is DateTimeEnumModel) 'toDateTime',
-        },
-      );
-      final result = (
-        valueNames: List<String>.unmodifiable(
-          normalized.take(values.length).map((n) => n.normalizedName),
-        ),
-        fallbackName: model.fallbackValue != null
-            ? normalized[values.length].normalizedName
-            : null,
-      );
-      assert(
-        (result.fallbackName == null) == (model.fallbackValue == null),
-        'enumVariantNames: fallbackName must be non-null iff '
-        'model.fallbackValue is non-null',
-      );
-      return result;
-    });
-  }
+  ) => _enumVariantNamesCache.putIfAbsent(model, () {
+    final values = model.values.toList();
+    final inputs = [
+      ...values.map((v) => v.nameOverride ?? v.value.toString()),
+      if (model.fallbackValue != null)
+        model.fallbackValue!.nameOverride ??
+            model.fallbackValue!.value.toString(),
+    ];
+    final normalized = normalizeEnumValues(
+      inputs,
+      additionalReservedNames: {
+        r'$rawValue',
+        if (model is DateTimeEnumModel) 'toDateTime',
+      },
+    );
+    final result = (
+      valueNames: List<String>.unmodifiable(
+        normalized.take(values.length).map((n) => n.normalizedName),
+      ),
+      fallbackName: model.fallbackValue != null
+          ? normalized[values.length].normalizedName
+          : null,
+    );
+    assert(
+      (result.fallbackName == null) == (model.fallbackValue == null),
+      'enumVariantNames: fallbackName must be non-null iff '
+      'model.fallbackValue is non-null',
+    );
+    return result;
+  });
 
   /// Picks a field name for a class's additional-properties map.
   ///

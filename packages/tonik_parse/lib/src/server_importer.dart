@@ -10,14 +10,16 @@ class ServerImporter({required final OpenApiObject openApiObject}) {
   }
 
   Server _importServer(parse.Server server) {
-    final variables = server.variables?.entries.map((entry) {
-      return ServerVariable(
-        name: entry.key,
-        defaultValue: entry.value.defaultValue,
-        enumValues: entry.value.enumValues,
-        description: entry.value.description,
-      );
-    }).toList();
+    final variables = server.variables?.entries
+        .map(
+          (entry) => ServerVariable(
+            name: entry.key,
+            defaultValue: entry.value.defaultValue,
+            enumValues: entry.value.enumValues,
+            description: entry.value.description,
+          ),
+        )
+        .toList();
 
     return Server(
       url: server.url,

@@ -369,20 +369,22 @@ class const ContentTypeNormalizer() {
     );
   }
 
-  Model _normalizeModel(Model model, ContentType contentType, Context context) {
-    return switch (contentType) {
-      ContentType.bytes when model is! BinaryModel => _replaceToBinary(
-        model,
-        context,
-      ),
-      ContentType.text when model is! StringModel => _replaceToString(
-        model,
-        context,
-      ),
-      ContentType.json => model,
-      _ => model,
-    };
-  }
+  Model _normalizeModel(
+    Model model,
+    ContentType contentType,
+    Context context,
+  ) => switch (contentType) {
+    ContentType.bytes when model is! BinaryModel => _replaceToBinary(
+      model,
+      context,
+    ),
+    ContentType.text when model is! StringModel => _replaceToString(
+      model,
+      context,
+    ),
+    ContentType.json => model,
+    _ => model,
+  };
 
   Model _replaceToBinary(Model originalModel, Context context) {
     log.warning(

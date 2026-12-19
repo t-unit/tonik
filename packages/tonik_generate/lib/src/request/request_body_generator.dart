@@ -76,15 +76,13 @@ class const RequestBodyGenerator({
     return [baseClass, ...subClasses];
   }
 
-  Class _generateBaseClass(String className) {
-    return Class(
-      (b) => b
-        ..name = className
-        ..sealed = true
-        ..annotations.add(refer('immutable', 'package:meta/meta.dart'))
-        ..constructors.add(Constructor((b) => b..constant = true)),
-    );
-  }
+  Class _generateBaseClass(String className) => Class(
+    (b) => b
+      ..name = className
+      ..sealed = true
+      ..annotations.add(refer('immutable', 'package:meta/meta.dart'))
+      ..constructors.add(Constructor((b) => b..constant = true)),
+  );
 
   List<Class> _generateSubClasses(
     RequestBodyObject requestBody,
@@ -142,11 +140,10 @@ class const RequestBodyGenerator({
     }).toList();
   }
 
-  Method _buildHashCodeMethod(bool hasCollectionValue) {
-    return generateHashCodeMethod(
-      properties: [
-        (normalizedName: 'value', hasCollectionValue: hasCollectionValue),
-      ],
-    );
-  }
+  Method _buildHashCodeMethod(bool hasCollectionValue) =>
+      generateHashCodeMethod(
+        properties: [
+          (normalizedName: 'value', hasCollectionValue: hasCollectionValue),
+        ],
+      );
 }

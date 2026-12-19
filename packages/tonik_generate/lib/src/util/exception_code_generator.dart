@@ -5,61 +5,51 @@ import 'package:tonik_generate/src/util/spec_literal_string.dart';
 Expression generateFormatExceptionExpression(
   String message, {
   bool raw = false,
-}) {
-  return _generateExceptionExpression('FormatException', message, raw: raw);
-}
+}) => _generateExceptionExpression('FormatException', message, raw: raw);
 
 /// Generates a throw expression for SimpleDecodingException.
 Expression generateSimpleDecodingExceptionExpression(
   String message, {
   bool raw = false,
-}) {
-  return _generateExceptionExpression(
-    'SimpleDecodingException',
-    message,
-    importUrl: 'package:tonik_util/tonik_util.dart',
-    raw: raw,
-  );
-}
+}) => _generateExceptionExpression(
+  'SimpleDecodingException',
+  message,
+  importUrl: 'package:tonik_util/tonik_util.dart',
+  raw: raw,
+);
 
 /// Generates a throw expression for JsonDecodingException.
 Expression generateJsonDecodingExceptionExpression(
   String message, {
   bool raw = false,
-}) {
-  return _generateExceptionExpression(
-    'JsonDecodingException',
-    message,
-    importUrl: 'package:tonik_util/tonik_util.dart',
-    raw: raw,
-  );
-}
+}) => _generateExceptionExpression(
+  'JsonDecodingException',
+  message,
+  importUrl: 'package:tonik_util/tonik_util.dart',
+  raw: raw,
+);
 
 /// Generates a throw expression for ResponseDecodingException.
 Expression generateResponseDecodingExceptionExpression(
   String message, {
   bool raw = false,
-}) {
-  return _generateExceptionExpression(
-    'ResponseDecodingException',
-    message,
-    importUrl: 'package:tonik_util/tonik_util.dart',
-    raw: raw,
-  );
-}
+}) => _generateExceptionExpression(
+  'ResponseDecodingException',
+  message,
+  importUrl: 'package:tonik_util/tonik_util.dart',
+  raw: raw,
+);
 
 /// Generates a throw expression for FormDecodingException.
 Expression generateFormDecodingExceptionExpression(
   String message, {
   bool raw = false,
-}) {
-  return _generateExceptionExpression(
-    'FormDecodingException',
-    message,
-    importUrl: 'package:tonik_util/tonik_util.dart',
-    raw: raw,
-  );
-}
+}) => _generateExceptionExpression(
+  'FormDecodingException',
+  message,
+  importUrl: 'package:tonik_util/tonik_util.dart',
+  raw: raw,
+);
 
 /// Generates a throw expression for JsonDecodingException.
 ///
@@ -67,27 +57,23 @@ Expression generateFormDecodingExceptionExpression(
 Expression generateDecodingExceptionExpression(
   String message, {
   bool raw = false,
-}) {
-  return _generateExceptionExpression(
-    'JsonDecodingException',
-    message,
-    importUrl: 'package:tonik_util/tonik_util.dart',
-    raw: raw,
-  );
-}
+}) => _generateExceptionExpression(
+  'JsonDecodingException',
+  message,
+  importUrl: 'package:tonik_util/tonik_util.dart',
+  raw: raw,
+);
 
 /// Generates a throw expression for EncodingException.
 Expression generateEncodingExceptionExpression(
   String message, {
   bool raw = false,
-}) {
-  return _generateExceptionExpression(
-    'EncodingException',
-    message,
-    importUrl: 'package:tonik_util/tonik_util.dart',
-    raw: raw,
-  );
-}
+}) => _generateExceptionExpression(
+  'EncodingException',
+  message,
+  importUrl: 'package:tonik_util/tonik_util.dart',
+  raw: raw,
+);
 
 Expression _generateExceptionExpression(
   String type,

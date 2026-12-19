@@ -4460,51 +4460,47 @@ FieldEncoding _reserved(bool allowReserved) =>
 Map<Property, FieldEncoding> _formEncodingByName(
   ClassModel model,
   Map<String, FieldEncoding> byName,
-) {
-  return {
-    for (final entry in byName.entries)
-      model.properties.firstWhere((p) => p.name == entry.key): entry.value,
-  };
-}
+) => {
+  for (final entry in byName.entries)
+    model.properties.firstWhere((p) => p.name == entry.key): entry.value,
+};
 
 Operation _formOperation({
   required String operationId,
   required ClassModel model,
   required Map<String, FieldEncoding> encoding,
   required Context context,
-}) {
-  return Operation(
-    operationId: operationId,
-    path: '/$operationId',
-    method: HttpMethod.post,
-    requestBody: RequestBodyObject(
-      name: operationId,
-      context: context,
-      description: null,
-      isRequired: true,
-      content: {
-        ModelRequestContent(
-          model: model,
-          contentType: ContentType.form,
-          rawContentType: 'application/x-www-form-urlencoded',
-          examples: const [],
-          formEncoding: _formEncodingByName(model, encoding),
-          wireContentType: null,
-          textEncoding: TextEncoding.utf8,
-        ),
-      },
-    ),
-    responses: const {},
-    pathParameters: const {},
-    cookieParameters: const {},
-    queryParameters: const {},
-    headers: const {},
+}) => Operation(
+  operationId: operationId,
+  path: '/$operationId',
+  method: HttpMethod.post,
+  requestBody: RequestBodyObject(
+    name: operationId,
     context: context,
-    tags: const {},
-    isDeprecated: false,
-    securitySchemes: const {},
-    nameOverride: null,
-    summary: null,
     description: null,
-  );
-}
+    isRequired: true,
+    content: {
+      ModelRequestContent(
+        model: model,
+        contentType: ContentType.form,
+        rawContentType: 'application/x-www-form-urlencoded',
+        examples: const [],
+        formEncoding: _formEncodingByName(model, encoding),
+        wireContentType: null,
+        textEncoding: TextEncoding.utf8,
+      ),
+    },
+  ),
+  responses: const {},
+  pathParameters: const {},
+  cookieParameters: const {},
+  queryParameters: const {},
+  headers: const {},
+  context: context,
+  tags: const {},
+  isDeprecated: false,
+  securitySchemes: const {},
+  nameOverride: null,
+  summary: null,
+  description: null,
+);

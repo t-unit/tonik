@@ -72,30 +72,24 @@ class const TestEncodableModel({
     required bool explode,
     required bool allowEmpty,
     bool allowReserved = false,
-  }) {
-    return [
-      (name: '$paramName[name]', value: name),
-      (name: '$paramName[value]', value: value.toString()),
-    ];
-  }
+  }) => [
+    (name: '$paramName[name]', value: name),
+    (name: '$paramName[value]', value: value.toString()),
+  ];
 
   @override
   List<ParameterEntry> toPipeDelimited(
     String paramName, {
     required bool allowEmpty,
     bool allowReserved = false,
-  }) {
-    return [(name: paramName, value: 'name|$name|value|$value')];
-  }
+  }) => [(name: paramName, value: 'name|$name|value|$value')];
 
   @override
   List<ParameterEntry> toSpaceDelimited(
     String paramName, {
     required bool allowEmpty,
     bool allowReserved = false,
-  }) {
-    return [(name: paramName, value: 'name%20$name%20value%20$value')];
-  }
+  }) => [(name: paramName, value: 'name%20$name%20value%20$value')];
 
   @override
   Object? toJson() => {'name': name, 'value': value};

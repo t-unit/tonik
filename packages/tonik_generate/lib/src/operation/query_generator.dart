@@ -179,18 +179,16 @@ class const QueryGenerator({
     }
   }
 
-  Code _generateReturnStatement() {
-    return Block.of([
-      const Code(r'if (_$entries.isEmpty) {'),
-      const Code('  return null;'),
-      const Code('}'),
-      refer(r'_$entries')
-          .property('map')
-          .call([formEntryToWireString()])
-          .property('join')
-          .call([literalString('&')])
-          .returned
-          .statement,
-    ]);
-  }
+  Code _generateReturnStatement() => Block.of([
+    const Code(r'if (_$entries.isEmpty) {'),
+    const Code('  return null;'),
+    const Code('}'),
+    refer(r'_$entries')
+        .property('map')
+        .call([formEntryToWireString()])
+        .property('join')
+        .call([literalString('&')])
+        .returned
+        .statement,
+  ]);
 }

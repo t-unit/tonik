@@ -10,17 +10,15 @@ BuiltExpression buildLabelParameterExpression(
   required Expression explode,
   required Expression allowEmpty,
   bool isNullable = false,
-}) {
-  return BuiltExpression.simple(
-    _buildLabelParameterExpression(
-      valueExpression,
-      model,
-      explode: explode,
-      allowEmpty: allowEmpty,
-      isNullable: isNullable,
-    ),
-  );
-}
+}) => BuiltExpression.simple(
+  _buildLabelParameterExpression(
+    valueExpression,
+    model,
+    explode: explode,
+    allowEmpty: allowEmpty,
+    isNullable: isNullable,
+  ),
+);
 
 Expression _buildLabelParameterExpression(
   Expression valueExpression,
@@ -308,9 +306,7 @@ Expression _buildAnyModelLabelExpression(
   Expression valueExpression, {
   required Expression explode,
   required Expression allowEmpty,
-}) {
-  return refer(
-    'encodeAnyToLabel',
-    'package:tonik_util/tonik_util.dart',
-  ).call([valueExpression], {'explode': explode, 'allowEmpty': allowEmpty});
-}
+}) => refer(
+  'encodeAnyToLabel',
+  'package:tonik_util/tonik_util.dart',
+).call([valueExpression], {'explode': explode, 'allowEmpty': allowEmpty});

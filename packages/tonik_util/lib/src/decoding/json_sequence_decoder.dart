@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+/// Decodes a JSON text sequence (RFC 7464) into one JSON value per record.
 Stream<Object?> decodeJsonSequence(Stream<List<int>> source) {
   late final StreamController<Object?> controller;
   late final StreamSubscription<List<int>> subscription;

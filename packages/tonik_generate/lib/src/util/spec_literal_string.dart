@@ -13,9 +13,8 @@ import 'package:code_builder/code_builder.dart';
 /// - No newlines, no `"""`, and doesn't end with `"` → `r"""value"""`
 /// - Otherwise → `'escaped value'` (non-raw, with `\`, `'`, `$`, `\n`, `\r`
 ///   escaped)
-Expression specLiteralString(String value) {
-  return CodeExpression(Code(specLiteralStringCode(value)));
-}
+Expression specLiteralString(String value) =>
+    CodeExpression(Code(specLiteralStringCode(value)));
 
 /// Returns a string literal source code snippet for [value].
 ///
@@ -45,11 +44,9 @@ String specLiteralStringCode(String value) {
   return "'$escaped'";
 }
 
-String _escapeForSingleQuotedDartString(String value) {
-  return value
-      .replaceAll(r'\', r'\\')
-      .replaceAll("'", r"\'")
-      .replaceAll(r'$', r'\$')
-      .replaceAll('\n', r'\n')
-      .replaceAll('\r', r'\r');
-}
+String _escapeForSingleQuotedDartString(String value) => value
+    .replaceAll(r'\', r'\\')
+    .replaceAll("'", r"\'")
+    .replaceAll(r'$', r'\$')
+    .replaceAll('\n', r'\n')
+    .replaceAll('\r', r'\r');

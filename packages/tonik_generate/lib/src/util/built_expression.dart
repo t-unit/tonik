@@ -84,9 +84,7 @@ List<Code> spliceInlineHelpers(Iterable<InlineHelper> helpers) {
 
 List<InlineHelper> collectInlineFunctions(
   Iterable<BuiltExpression> expressions,
-) {
-  return dedupHelpers(expressions.expand((e) => e.inlineFunctions));
-}
+) => dedupHelpers(expressions.expand((e) => e.inlineFunctions));
 
 /// Statement-shape sibling of [BuiltExpression] for builders that emit a
 /// sequence rather than a single expression (delimited / form-query

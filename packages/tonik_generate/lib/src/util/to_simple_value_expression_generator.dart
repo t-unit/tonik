@@ -8,44 +8,42 @@ import 'package:tonik_generate/src/util/map_property_value_expression_builder.da
 /// throw expression rather than a real value. Path-generator pre-flight
 /// guards must use this — a parallel switch would drift and re-introduce
 /// the bug where a throw is concatenated with a literal path suffix.
-String? simpleEncodingThrowReason(Model model) {
-  return switch (model) {
-    NeverModel() => 'never-typed values',
-    BinaryModel() => 'binary values',
-    ListModel(:final content) => _listContentThrowReason(content),
-    MapModel() => switch (buildMapPropertyValueConversion(
-      refer('_'),
-      model,
-      isNullable: false,
-      context: model.name ?? 'map parameter value',
-    )) {
-      SupportedMapPropertyValueConversion() => null,
-      UnsupportedMapPropertyValueConversion() => 'map with complex value types',
-    },
-    AliasModel(:final model) => simpleEncodingThrowReason(model),
-    ClassModel() ||
-    EnumModel() ||
-    AllOfModel() ||
-    OneOfModel() ||
-    AnyOfModel() ||
-    StringModel() ||
-    IntegerModel() ||
-    DoubleModel() ||
-    NumberModel() ||
-    BooleanModel() ||
-    DateTimeModel() ||
-    DateModel() ||
-    DecimalModel() ||
-    UriModel() ||
-    Base64Model() ||
-    AnyModel() => null,
-    // Catch-all throws so a newly-added Model subtype surfaces at runtime
-    // instead of silently returning null (drift protection). NamedModel and
-    // CompositeModel are mixins on the sealed Model, so the analyzer does
-    // not let us enumerate "every concrete subtype" exhaustively here.
-    _ => _unreachableModelType('simpleEncodingThrowReason'),
-  };
-}
+String? simpleEncodingThrowReason(Model model) => switch (model) {
+  NeverModel() => 'never-typed values',
+  BinaryModel() => 'binary values',
+  ListModel(:final content) => _listContentThrowReason(content),
+  MapModel() => switch (buildMapPropertyValueConversion(
+    refer('_'),
+    model,
+    isNullable: false,
+    context: model.name ?? 'map parameter value',
+  )) {
+    SupportedMapPropertyValueConversion() => null,
+    UnsupportedMapPropertyValueConversion() => 'map with complex value types',
+  },
+  AliasModel(:final model) => simpleEncodingThrowReason(model),
+  ClassModel() ||
+  EnumModel() ||
+  AllOfModel() ||
+  OneOfModel() ||
+  AnyOfModel() ||
+  StringModel() ||
+  IntegerModel() ||
+  DoubleModel() ||
+  NumberModel() ||
+  BooleanModel() ||
+  DateTimeModel() ||
+  DateModel() ||
+  DecimalModel() ||
+  UriModel() ||
+  Base64Model() ||
+  AnyModel() => null,
+  // Catch-all throws so a newly-added Model subtype surfaces at runtime
+  // instead of silently returning null (drift protection). NamedModel and
+  // CompositeModel are mixins on the sealed Model, so the analyzer does
+  // not let us enumerate "every concrete subtype" exhaustively here.
+  _ => _unreachableModelType('simpleEncodingThrowReason'),
+};
 
 Never _unreachableModelType(String fn) =>
     throw UnsupportedError('Unreachable Model subtype in $fn');
@@ -143,18 +141,16 @@ BuiltExpression buildSimpleValueExpression(
   required bool allowEmpty,
   bool isNullable = false,
   bool literal = false,
-}) {
-  return BuiltExpression.simple(
-    _buildSimpleSerializationExpression(
-      accessor,
-      model,
-      isNullable: isNullable,
-      explode: explode,
-      allowEmpty: allowEmpty,
-      literal: literal,
-    ),
-  );
-}
+}) => BuiltExpression.simple(
+  _buildSimpleSerializationExpression(
+    accessor,
+    model,
+    isNullable: isNullable,
+    explode: explode,
+    allowEmpty: allowEmpty,
+    literal: literal,
+  ),
+);
 
 Expression _buildSimpleSerializationExpression(
   Expression receiver,

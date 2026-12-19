@@ -13,18 +13,16 @@ BuiltExpression buildSimpleParameterExpression(
   required Expression allowEmpty,
   bool isNullable = false,
   Expression? literal,
-}) {
-  return BuiltExpression.simple(
-    _buildSimpleParameterExpression(
-      valueExpression,
-      model,
-      explode: explode,
-      allowEmpty: allowEmpty,
-      isNullable: isNullable,
-      literal: literal,
-    ),
-  );
-}
+}) => BuiltExpression.simple(
+  _buildSimpleParameterExpression(
+    valueExpression,
+    model,
+    explode: explode,
+    allowEmpty: allowEmpty,
+    isNullable: isNullable,
+    literal: literal,
+  ),
+);
 
 Map<String, Expression> _simpleArgs(
   Expression explode,
