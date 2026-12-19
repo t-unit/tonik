@@ -12,10 +12,11 @@ void main() {
     group('headings', () {
       test('renders bare Example heading when name/summary absent', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
             value: 'hi',
           ),
         ]);
@@ -25,10 +26,11 @@ void main() {
 
       test('includes name in heading when set', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: 'admin',
             summary: null,
             description: null,
+            serializedValue: null,
             value: 42,
           ),
         ]);
@@ -43,10 +45,11 @@ void main() {
 
       test('appends summary after em dash when set', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: 'admin',
             summary: 'an admin user',
             description: null,
+            serializedValue: null,
             value: 1,
           ),
         ]);
@@ -56,10 +59,11 @@ void main() {
 
       test('renders summary without name', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: null,
             summary: 'happy path',
             description: null,
+            serializedValue: null,
             value: 1,
           ),
         ]);
@@ -69,10 +73,11 @@ void main() {
 
       test('treats empty summary as absent', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: 'admin',
             summary: '',
             description: null,
+            serializedValue: null,
             value: 1,
           ),
         ]);
@@ -82,10 +87,11 @@ void main() {
 
       test('removes carriage returns from name and summary', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: 'ad\rmin',
             summary: 'an admin\ruser',
             description: null,
+            serializedValue: null,
             value: 1,
           ),
         ]);
@@ -95,10 +101,11 @@ void main() {
 
       test('comments multiline names and trailing summary newlines', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: 'admin\nclass Injected {}',
             summary: 'first\nsecond\n',
             description: null,
+            serializedValue: null,
             value: 1,
           ),
         ]);
@@ -123,10 +130,11 @@ void main() {
 
       test('normalizes CRLF and trailing newlines in example names', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: 'admin\r\n',
             summary: 'first\r\nsecond',
             description: null,
+            serializedValue: null,
             value: 1,
           ),
         ]);
@@ -143,10 +151,11 @@ void main() {
 
       test('passes through markdown-special chars in name and summary', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: 'a "quoted" name',
             summary: 'has *stars* and `ticks`',
             description: null,
+            serializedValue: null,
             value: 1,
           ),
         ]);
@@ -161,10 +170,11 @@ void main() {
     group('description', () {
       test('renders description block between heading and code fence', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: 'A typical admin user.',
+            serializedValue: null,
             value: 1,
           ),
         ]);
@@ -181,10 +191,11 @@ void main() {
 
       test('prefixes each description line', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: 'line one\nline two',
+            serializedValue: null,
             value: 1,
           ),
         ]);
@@ -202,10 +213,11 @@ void main() {
 
       test('removes lone carriage returns within a description line', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: 'line one\rstill line one\nline two',
+            serializedValue: null,
             value: 1,
           ),
         ]);
@@ -223,10 +235,11 @@ void main() {
 
       test('treats CRLF in description as a single line break', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: 'line one\r\nline two',
+            serializedValue: null,
             value: 1,
           ),
         ]);
@@ -244,7 +257,13 @@ void main() {
 
       test('treats empty description as absent', () {
         final result = formatExamplesAsDocs([
-          const Example(name: null, summary: null, description: '', value: 1),
+          const DataExample(
+            name: null,
+            summary: null,
+            description: '',
+            serializedValue: null,
+            value: 1,
+          ),
         ]);
 
         expect(result, ['/// **Example**:', '/// ```json', '/// 1', '/// ```']);
@@ -252,10 +271,11 @@ void main() {
 
       test('escapes a description line that opens a markdown fence', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: 'See:\n```json\n{"x":1}\n```',
+            serializedValue: null,
             value: 1,
           ),
         ]);
@@ -277,10 +297,11 @@ void main() {
     group('value rendering', () {
       test('renders string value in an untagged fence', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
             value: 'plain text',
           ),
         ]);
@@ -295,10 +316,11 @@ void main() {
 
       test('renders multi-line string value with each line prefixed', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
             value: 'first\nsecond',
           ),
         ]);
@@ -314,10 +336,11 @@ void main() {
 
       test('removes carriage returns from string values', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
             value: 'first\rsecond',
           ),
         ]);
@@ -332,10 +355,11 @@ void main() {
 
       test('renders int value as JSON', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
             value: 42,
           ),
         ]);
@@ -350,10 +374,11 @@ void main() {
 
       test('renders bool value as JSON', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
             value: true,
           ),
         ]);
@@ -368,10 +393,11 @@ void main() {
 
       test('renders list value as pretty JSON', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
             value: [1, 2, 3],
           ),
         ]);
@@ -390,10 +416,11 @@ void main() {
 
       test('renders map value as pretty JSON', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
             value: {'id': 1, 'name': 'alice'},
           ),
         ]);
@@ -413,10 +440,11 @@ void main() {
         'renders explicit-null value as JSON null when heading is present',
         () {
           final result = formatExamplesAsDocs([
-            const Example(
+            const DataExample(
               name: 'absent',
               summary: null,
               description: null,
+              serializedValue: null,
               value: null,
             ),
           ]);
@@ -434,10 +462,11 @@ void main() {
         'skips an example whose value is null and has no other metadata',
         () {
           final result = formatExamplesAsDocs([
-            const Example(
+            const DataExample(
               name: null,
               summary: null,
               description: null,
+              serializedValue: null,
               value: null,
             ),
           ]);
@@ -450,10 +479,11 @@ void main() {
     group('fence escaping', () {
       test('uses a longer fence when value contains a triple-backtick run', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
             value: 'before ``` after',
           ),
         ]);
@@ -468,10 +498,11 @@ void main() {
 
       test('uses a fence one longer than the longest backtick run', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
             value: 'a ```` b',
           ),
         ]);
@@ -485,21 +516,129 @@ void main() {
       });
     });
 
+    group('serialized value', () {
+      test('renders a labeled serialized fence after the data fence', () {
+        final result = formatExamplesAsDocs([
+          const DataExample(
+            name: 'a',
+            summary: null,
+            description: null,
+            value: {'k': 1},
+            serializedValue: 'k=1',
+          ),
+        ]);
+
+        expect(result, [
+          '/// **Example** "a":',
+          '/// ```json',
+          '/// {',
+          '///   "k": 1',
+          '/// }',
+          '/// ```',
+          '/// Serialized:',
+          '/// ```',
+          '/// k=1',
+          '/// ```',
+        ]);
+      });
+
+      test('renders only the serialized fence without a data value', () {
+        final result = formatExamplesAsDocs([
+          const SerializedExample(
+            name: null,
+            summary: null,
+            description: null,
+            serializedValue: '"hello"',
+          ),
+        ]);
+
+        expect(result, [
+          '/// **Example**:',
+          '/// Serialized:',
+          '/// ```',
+          '/// "hello"',
+          '/// ```',
+        ]);
+      });
+
+      test('renders the serialized fence after the description', () {
+        final result = formatExamplesAsDocs([
+          const SerializedExample(
+            name: null,
+            summary: null,
+            description: 'Form body.',
+            serializedValue: 'k=1',
+          ),
+        ]);
+
+        expect(result, [
+          '/// **Example**:',
+          '/// Form body.',
+          '///',
+          '/// Serialized:',
+          '/// ```',
+          '/// k=1',
+          '/// ```',
+        ]);
+      });
+
+      test('treats CRLF in serialized value as a single line break', () {
+        final result = formatExamplesAsDocs([
+          const SerializedExample(
+            name: null,
+            summary: null,
+            description: null,
+            serializedValue: 'a=1\r\nb=2',
+          ),
+        ]);
+
+        expect(result, [
+          '/// **Example**:',
+          '/// Serialized:',
+          '/// ```',
+          '/// a=1',
+          '/// b=2',
+          '/// ```',
+        ]);
+      });
+
+      test('uses a longer fence when serialized value contains backticks', () {
+        final result = formatExamplesAsDocs([
+          const SerializedExample(
+            name: null,
+            summary: null,
+            description: null,
+            serializedValue: 'before ``` after',
+          ),
+        ]);
+
+        expect(result, [
+          '/// **Example**:',
+          '/// Serialized:',
+          '/// ````',
+          '/// before ``` after',
+          '/// ````',
+        ]);
+      });
+    });
+
     group('multiple examples', () {
       test(
         'separates entries with a blank /// line and preserves source order',
         () {
           final result = formatExamplesAsDocs([
-            const Example(
+            const DataExample(
               name: 'a',
               summary: null,
               description: null,
+              serializedValue: null,
               value: 1,
             ),
-            const Example(
+            const DataExample(
               name: 'b',
               summary: null,
               description: null,
+              serializedValue: null,
               value: 2,
             ),
           ]);
@@ -520,22 +659,25 @@ void main() {
 
       test('omits skipped null-only entries from the output', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: 'kept',
             summary: null,
             description: null,
+            serializedValue: null,
             value: 1,
           ),
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
             value: null,
           ),
-          const Example(
+          const DataExample(
             name: 'also-kept',
             summary: null,
             description: null,
+            serializedValue: null,
             value: 2,
           ),
         ]);
@@ -555,16 +697,18 @@ void main() {
 
       test('returns empty list when every entry is skipped', () {
         final result = formatExamplesAsDocs([
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
             value: null,
           ),
-          const Example(
+          const DataExample(
             name: null,
             summary: null,
             description: null,
+            serializedValue: null,
             value: null,
           ),
         ]);

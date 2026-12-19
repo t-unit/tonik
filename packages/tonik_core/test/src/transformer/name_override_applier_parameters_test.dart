@@ -246,7 +246,13 @@ void main() {
       model: IntegerModel(context: context),
       context: context,
       examples: const [
-        Example(name: null, summary: null, description: null, value: 10),
+        DataExample(
+          name: null,
+          summary: null,
+          description: null,
+          serializedValue: null,
+          value: 10,
+        ),
       ],
       defaultValue: 10,
       nameOverride: null,
@@ -285,7 +291,15 @@ void main() {
     );
     expect(renamed.model, same(shared.model));
     expect(renamed.context, context);
-    expect(renamed.examples.single.value, 10);
+    expect(renamed.examples, const [
+      DataExample(
+        name: null,
+        summary: null,
+        description: null,
+        value: 10,
+        serializedValue: null,
+      ),
+    ]);
     expect(renamed.defaultValue, 10);
   });
 

@@ -206,10 +206,16 @@ void main() {
       'inline',
       'local',
     ]);
-    expect(bodies[0].examples.map((example) => example.value), [3, 7]);
+    expect(bodies[0].examples, [
+      isA<DataExample>().having((e) => e.value, 'value', 3),
+      isA<DataExample>().having((e) => e.value, 'value', 7),
+    ]);
     expect(bodies[1].delivery, ResponseDelivery.complete);
     expect(bodies[1].model, isA<StringModel>());
-    expect(bodies[1].examples.single.value, 'complete');
+    expect(
+      bodies[1].examples.single,
+      isA<DataExample>().having((e) => e.value, 'value', 'complete'),
+    );
   });
 
   test('malformed example references retain their parse error', () {

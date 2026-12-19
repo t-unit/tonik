@@ -541,10 +541,11 @@ class User {
           properties: const [],
           context: context,
           examples: const [
-            Example(
+            DataExample(
               name: null,
               summary: null,
               description: null,
+              serializedValue: null,
               value: {'id': 1, 'name': 'alice'},
             ),
           ],
@@ -577,7 +578,13 @@ class User {
           properties: const [],
           context: context,
           examples: const [
-            Example(name: null, summary: null, description: null, value: 1),
+            DataExample(
+              name: null,
+              summary: null,
+              description: null,
+              serializedValue: null,
+              value: 1,
+            ),
           ],
           nameOverride: null,
           additionalPropertiesPolicy: null,
@@ -610,10 +617,11 @@ class User {
               isNullable: false,
               isDeprecated: false,
               examples: const [
-                Example(
+                DataExample(
                   name: null,
                   summary: null,
                   description: null,
+                  serializedValue: null,
                   value: 42,
                 ),
               ],
@@ -658,10 +666,11 @@ class User {
               isNullable: false,
               isDeprecated: false,
               examples: const [
-                Example(
+                DataExample(
                   name: null,
                   summary: null,
                   description: null,
+                  serializedValue: null,
                   value: 42,
                 ),
               ],
@@ -702,7 +711,13 @@ class User {
           properties: const [],
           context: context,
           examples: const [
-            Example(name: null, summary: null, description: null, value: null),
+            DataExample(
+              name: null,
+              summary: null,
+              description: null,
+              serializedValue: null,
+              value: null,
+            ),
           ],
           nameOverride: null,
           additionalPropertiesPolicy: null,

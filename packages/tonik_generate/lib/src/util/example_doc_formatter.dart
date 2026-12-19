@@ -49,10 +49,10 @@ List<String>? _formatExample(Example example) {
     final s => s,
   };
 
-  if (example.value == null &&
-      name == null &&
-      summary == null &&
-      description == null) {
+  final serializedValue = example.serializedValue?.replaceAll('\r', '');
+
+  if (example case DataExample(value: null, serializedValue: null)
+      when name == null && summary == null && description == null) {
     return null;
   }
 
@@ -72,7 +72,14 @@ List<String>? _formatExample(Example example) {
     lines.add('///');
   }
 
-  lines.addAll(_renderValue(example.value));
+  if (example case DataExample(:final value)) {
+    lines.addAll(_renderValue(value));
+  }
+  if (serializedValue != null) {
+    lines
+      ..add('/// Serialized:')
+      ..addAll(_renderFence(serializedValue, ''));
+  }
   return lines;
 }
 
@@ -88,17 +95,11 @@ String _heading({required String? name, required String? summary}) {
   return buf.toString();
 }
 
-List<String> _renderValue(Object? value) {
-  final String payload;
-  final String fenceLang;
-  if (value is String) {
-    payload = value.replaceAll('\r', '');
-    fenceLang = '';
-  } else {
-    payload = _jsonEncoder.convert(value);
-    fenceLang = 'json';
-  }
+List<String> _renderValue(Object? value) => value is String
+    ? _renderFence(value.replaceAll('\r', ''), '')
+    : _renderFence(_jsonEncoder.convert(value), 'json');
 
+List<String> _renderFence(String payload, String fenceLang) {
   final fenceLen = _maxBacktickRun(payload) + 1;
   final fence = '`' * (fenceLen < 3 ? 3 : fenceLen);
 

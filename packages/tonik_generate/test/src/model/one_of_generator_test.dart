@@ -257,7 +257,13 @@ void main() {
         ],
         context: context,
         examples: const [
-          Example(name: null, summary: null, description: null, value: 1),
+          DataExample(
+            name: null,
+            summary: null,
+            description: null,
+            serializedValue: null,
+            value: 1,
+          ),
         ],
         nameOverride: null,
         description: null,
@@ -290,7 +296,13 @@ void main() {
         ],
         context: context,
         examples: const [
-          Example(name: null, summary: null, description: null, value: 1),
+          DataExample(
+            name: null,
+            summary: null,
+            description: null,
+            serializedValue: null,
+            value: 1,
+          ),
         ],
         nameOverride: null,
         discriminator: null,

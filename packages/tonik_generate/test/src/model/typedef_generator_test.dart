@@ -1414,10 +1414,11 @@ void main() {
           model: StringModel(context: context),
           context: context,
           examples: const [
-            Example(
+            DataExample(
               name: null,
               summary: null,
               description: null,
+              serializedValue: null,
               value: 'abc-123',
             ),
           ],
@@ -1449,10 +1450,11 @@ void main() {
           context: context,
           description: 'A user id.',
           examples: const [
-            Example(
+            DataExample(
               name: null,
               summary: null,
               description: null,
+              serializedValue: null,
               value: 'abc-123',
             ),
           ],
@@ -1484,10 +1486,11 @@ void main() {
           content: StringModel(context: context),
           context: context,
           examples: const [
-            Example(
+            DataExample(
               name: null,
               summary: null,
               description: null,
+              serializedValue: null,
               value: ['red', 'green'],
             ),
           ],
@@ -1519,10 +1522,11 @@ void main() {
           valueModel: IntegerModel(context: context),
           context: context,
           examples: const [
-            Example(
+            DataExample(
               name: null,
               summary: null,
               description: null,
+              serializedValue: null,
               value: {'a': 1},
             ),
           ],

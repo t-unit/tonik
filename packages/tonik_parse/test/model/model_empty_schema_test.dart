@@ -94,7 +94,10 @@ void main() {
       expect(anyValue.isReadOnly, isTrue);
       expect(anyValue.nameOverride, 'JsonValue');
       expect(anyValue.defaultValue, 42);
-      expect(anyValue.examples.single.value, 7);
+      expect(
+        anyValue.examples.single,
+        isA<DataExample>().having((e) => e.value, 'value', 7),
+      );
     },
   );
 
