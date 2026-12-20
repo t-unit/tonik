@@ -414,6 +414,12 @@ class const AnyOfGenerator({
               .thrown
               .statement,
         );
+      } else if (resolvedModel is TupleModel) {
+        codes.add(
+          generateEncodingExceptionExpression(
+            'Tuple values are not supported for encoding',
+          ).statement,
+        );
       } else if (resolvedModel is MapModel) {
         codes.add(
           generateEncodingExceptionExpression(
@@ -577,6 +583,12 @@ class const AnyOfGenerator({
               ])
               .thrown
               .statement,
+        );
+      } else if (resolvedModel is TupleModel) {
+        codes.add(
+          generateEncodingExceptionExpression(
+            'Tuple values are not supported for encoding',
+          ).statement,
         );
       } else if (resolvedModel is MapModel) {
         codes.add(
@@ -1402,6 +1414,12 @@ class const AnyOfGenerator({
               .thrown
               .statement,
         );
+      } else if (resolvedModel is TupleModel) {
+        codes.add(
+          generateEncodingExceptionExpression(
+            'Tuple values are not supported for encoding',
+          ).statement,
+        );
       } else if (resolvedModel is MapModel) {
         codes.add(
           generateEncodingExceptionExpression(
@@ -1654,7 +1672,7 @@ class const AnyOfGenerator({
       final fieldModel = n.property.model.resolved;
       final isAnyModel = fieldModel.resolved is AnyModel;
       final isSimple = fieldModel.encodingShape == EncodingShape.simple;
-      final isList = fieldModel is ListModel;
+      final isList = fieldModel is ListModel || fieldModel is TupleModel;
       final isMap = fieldModel is MapModel;
 
       body.add(Code('if (this.$name != null) {'));
@@ -1889,6 +1907,12 @@ class const AnyOfGenerator({
               ])
               .thrown
               .statement,
+        );
+      } else if (resolvedModel is TupleModel) {
+        codes.add(
+          generateEncodingExceptionExpression(
+            'Tuple values are not supported for encoding',
+          ).statement,
         );
       } else if (resolvedModel is MapModel) {
         codes.add(
@@ -2406,6 +2430,12 @@ class const AnyOfGenerator({
               ])
               .thrown
               .statement,
+        );
+      } else if (resolvedModel is TupleModel) {
+        codes.add(
+          generateEncodingExceptionExpression(
+            'Tuple values are not supported for encoding',
+          ).statement,
         );
       } else if (resolvedModel is MapModel) {
         codes.add(
