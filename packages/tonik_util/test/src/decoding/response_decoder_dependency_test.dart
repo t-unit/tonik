@@ -23,7 +23,7 @@ void main() {
     );
     expect(decoderSource, isNot(contains("import 'package:dio/")));
     expect(decoderSource, isNot(contains('DioMediaType')));
-    expect(pubspec, contains('  http_parser: ^4.1.2'));
-    expect(workspacePubspec, contains('  http_parser: ^4.1.2'));
+    expect(pubspec, contains('  http_parser: ^4.1.3'));
+    expect(workspacePubspec, contains('  http_parser: ^4.1.3'));
   });
 }
