@@ -338,6 +338,7 @@ bool _isReadOnly(Model model, Set<Model> active) {
         isReadOnly || _isReadOnly(model, active),
       ClassModel(:final isReadOnly) ||
       ListModel(:final isReadOnly) ||
+      TupleModel(:final isReadOnly) ||
       MapModel(:final isReadOnly) ||
       EnumModel(:final isReadOnly) ||
       AllOfModel(:final isReadOnly) ||

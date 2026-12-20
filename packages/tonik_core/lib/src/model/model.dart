@@ -25,6 +25,7 @@ sealed class Model({required final Context context}) {
     ClassModel(:final isNullable) => isNullable,
     EnumModel(:final isNullable) => isNullable,
     ListModel(:final isNullable) => isNullable,
+    TupleModel(:final isNullable) => isNullable,
     MapModel(:final isNullable) => isNullable,
     AllOfModel(:final isNullable) => isNullable,
     OneOfModel(:final isNullable) => isNullable,
@@ -37,6 +38,7 @@ sealed class Model({required final Context context}) {
   String get _ref => switch (this) {
     AliasModel(:final name) => 'AliasModel($name)',
     ListModel(:final name) => 'ListModel($name)',
+    TupleModel(:final name) => 'TupleModel($name)',
     MapModel(:final name) => 'MapModel($name)',
     ClassModel(:final name) => 'ClassModel($name)',
     DateTimeEnumModel(:final name) => 'DateTimeEnumModel($name)',
@@ -290,7 +292,7 @@ class TupleModel({
   required var bool isWriteOnly,
 }) extends Model with NamedModel {
   @override
-  EncodingShape get encodingShape => throw UnimplementedError();
+  EncodingShape get encodingShape => EncodingShape.complex;
 
   @override
   String toString() =>

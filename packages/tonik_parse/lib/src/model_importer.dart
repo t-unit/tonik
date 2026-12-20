@@ -394,6 +394,15 @@ class ModelImporter._(
       return;
     }
 
+    // Tuple type.
+    if (firstType == 'array' && schema.prefixItems != null) {
+      final tupleModel = _tupleShell(name, schema, context)
+        ..isNullable = schema.isNullable ?? hasNullType;
+      _logModelAdded(tupleModel);
+      _registerModel(tupleModel, schema);
+      return;
+    }
+
     // Array type.
     if (firstType == 'array') {
       final listModel = ListModel(
@@ -449,10 +458,11 @@ class ModelImporter._(
         schema.anyOf != null) {
       return false;
     }
-    // Unsupported enum shapes and items without a type must still accept
-    // scalar values. AnyModel approximates their constraints permissively.
+    // Unsupported enum shapes and items or prefixItems without a type must
+    // still accept scalar values. AnyModel approximates their constraints
+    // permissively.
     if (schema.enumValues != null) return _schemaTypes(schema).isEmpty;
-    return schema.items != null &&
+    return (schema.items != null || schema.prefixItems != null) &&
         (schema.properties == null || schema.properties!.isEmpty) &&
         schema.additionalProperties == null;
   }
@@ -618,6 +628,12 @@ class ModelImporter._(
       return;
     }
 
+    if (firstType == 'array' && existingModel is TupleModel) {
+      _populateTupleShell(schema, context, existingModel);
+      applyExamples(existingModel, examples);
+      return;
+    }
+
     if (firstType == 'array') {
       _populateArrayShell(name, schema, context, existingModel as ListModel);
       applyExamples(existingModel, examples);
@@ -701,6 +717,10 @@ class ModelImporter._(
         m.examples = examples;
       case final ListModel m:
         _logSkippedExamples('ListModel', m.name, m.examples, examples);
+      case final TupleModel m when m.examples.isEmpty:
+        m.examples = examples;
+      case final TupleModel m:
+        _logSkippedExamples('TupleModel', m.name, m.examples, examples);
       case final MapModel m when m.examples.isEmpty:
         m.examples = examples;
       case final MapModel m:
@@ -1061,6 +1081,8 @@ class ModelImporter._(
         oneOf: schema.oneOf,
         not: schema.not,
         items: schema.items,
+        prefixItems: schema.prefixItems,
+        minItems: schema.minItems,
         properties: schema.properties,
         description: schema.description,
         isNullable: schema.isNullable ?? hasNullType,
@@ -1139,6 +1161,54 @@ class ModelImporter._(
     shell
       ..content = _resolveSchemaRef(null, items, modelContext)
       ..isContentNullable = items.isNullable ?? items.hasNullType;
+  }
+
+  /// Creates a [TupleModel] with placeholder elements so that recursive
+  /// references can resolve to it before its positions are imported.
+  TupleModel _tupleShell(String? name, Schema schema, Context context) =>
+      TupleModel(
+        elements: <TupleElement>[],
+        rest: null,
+        isRestNullable: false,
+        rejectsExtraItems: false,
+        context: context,
+        name: name,
+        isNullable: schema.isNullable ?? schema.hasNullType,
+        isReadOnly: schema.isReadOnly ?? false,
+        isWriteOnly: schema.isWriteOnly ?? false,
+        examples: const [],
+        nameOverride: null,
+      );
+
+  /// Fills the positions and rest of a [TupleModel] from `prefixItems`,
+  /// `minItems` and `items`.
+  void _populateTupleShell(Schema schema, Context context, TupleModel shell) {
+    final prefixItems = schema.prefixItems ?? const <Schema>[];
+    final minItems = schema.minItems ?? 0;
+    final tupleContext = context.push('prefixItems');
+
+    shell.elements = [
+      for (final (index, itemSchema) in prefixItems.indexed)
+        TupleElement(
+          model: _resolveSchemaRef(
+            null,
+            itemSchema,
+            tupleContext.push('$index'),
+          ),
+          isNullable: itemSchema.isNullable ?? itemSchema.hasNullType,
+          isRequired: index < minItems,
+        ),
+    ];
+
+    final items = schema.items;
+    if (items == null) return;
+    if (items.isBooleanSchema == false) {
+      shell.rejectsExtraItems = true;
+      return;
+    }
+    shell
+      ..rest = _resolveSchemaRef(null, items, context.push('items'))
+      ..isRestNullable = items.isNullable ?? items.hasNullType;
   }
 
   /// Populates a ClassModel shell.
@@ -1380,6 +1450,9 @@ class ModelImporter._(
         existing.name = modelName;
         _registerModel(existing, schema);
       case MapModel(name: null):
+        existing.name = modelName;
+        _registerModel(existing, schema);
+      case TupleModel(name: null):
         existing.name = modelName;
         _registerModel(existing, schema);
       default:
@@ -1719,6 +1792,11 @@ class ModelImporter._(
       ),
       'integer' => IntegerModel(context: context),
       'boolean' => BooleanModel(context: context),
+      'array' when schema.prefixItems != null => _parseTuple(
+        name,
+        schema,
+        context,
+      ),
       'array' => _parseArray(name, schema, context),
       _ => _parseClassModel(name, schema, context),
     };
@@ -1812,6 +1890,24 @@ class ModelImporter._(
     _addModelToSet(oneOfModel, schema);
     _populateMultiTypeShell(schema, hasNullType, context, oneOfModel);
     return oneOfModel;
+  }
+
+  TupleModel _parseTuple(String? name, Schema schema, Context context) {
+    // Register early, like _parseArray, so recursive references resolve to
+    // this tuple instead of parsing it again.
+    final tupleModel = _tupleShell(name, schema, context)
+      ..examples = exampleImporter.fromSchema(schema);
+
+    final register = name != null && _findNamedModel(name, schema) == null;
+    _rememberSchemaModel(tupleModel, schema);
+
+    if (register) {
+      _logModelAdded(tupleModel);
+      _registerModel(tupleModel, schema);
+    }
+
+    _populateTupleShell(schema, context, tupleModel);
+    return tupleModel;
   }
 
   ListModel _parseArray(String? name, Schema schema, Context context) {
@@ -2270,6 +2366,7 @@ class ModelImporter._(
       schema.oneOf == null &&
       schema.not == null &&
       schema.items == null &&
+      schema.prefixItems == null &&
       (schema.properties == null || schema.properties!.isEmpty) &&
       schema.additionalProperties == null &&
       schema.isBooleanSchema == null;
@@ -2553,6 +2650,7 @@ class ModelImporter._(
         r'$defs': value.defs,
         'properties': value.properties,
         'items': value.items,
+        'prefixItems': value.prefixItems,
         'allOf': value.allOf,
         'oneOf': value.oneOf,
         'anyOf': value.anyOf,

@@ -142,6 +142,7 @@ class StableModelSorter() {
         EnumModel(:final name) => 'EnumModel{$name}',
         AliasModel(:final name) => 'AliasModel{$name}',
         ListModel(:final name) => 'ListModel{$name}',
+        TupleModel(:final name) => 'TupleModel{$name}',
         MapModel(:final name) => 'MapModel{$name}',
         _ => model.runtimeType.toString(),
       };
@@ -189,6 +190,12 @@ class StableModelSorter() {
         'ListModel',
         name,
         content,
+        visited,
+        depth,
+        preserveCompoundOrder: preserveCompoundOrder,
+      ),
+      final TupleModel tuple => _tupleKey(
+        tuple,
         visited,
         depth,
         preserveCompoundOrder: preserveCompoundOrder,
@@ -243,6 +250,32 @@ class StableModelSorter() {
         'stableKey not implemented for ${model.runtimeType}',
       ),
     };
+  }
+
+  String _tupleKey(
+    TupleModel tuple,
+    Set<Model> visited,
+    int depth, {
+    required bool preserveCompoundOrder,
+  }) {
+    String key(Model model) => _computeKey(
+      model,
+      visited,
+      depth + 1,
+      preserveCompoundOrder: preserveCompoundOrder,
+    );
+    final elements = tuple.elements
+        .map(
+          (e) =>
+              '${key(e.model)}'
+              '${e.isNullable ? '?' : ''}${e.isRequired ? '' : '~'}',
+        )
+        .join(',');
+    final rest = tuple.rest;
+    final restKey = rest == null
+        ? (tuple.rejectsExtraItems ? 'closed' : 'open')
+        : 'rest:${key(rest)}${tuple.isRestNullable ? '?' : ''}';
+    return 'TupleModel{${tuple.name},[$elements],$restKey}';
   }
 
   String _nestedModelKey(

@@ -233,4 +233,31 @@ void main() {
       expect(nameSchema.isReadOnly, isNull);
     });
   });
+
+  group('Schema tuple keywords', () {
+    test('parses prefixItems and minItems', () {
+      final schema = Schema.fromJson({
+        'type': 'array',
+        'prefixItems': [
+          {'type': 'integer'},
+          {'type': 'string'},
+        ],
+        'minItems': 1,
+        'items': false,
+      });
+
+      expect(schema.prefixItems, hasLength(2));
+      expect(schema.prefixItems![0].type, ['integer']);
+      expect(schema.prefixItems![1].type, ['string']);
+      expect(schema.minItems, 1);
+      expect(schema.items?.isBooleanSchema, isFalse);
+    });
+
+    test('leaves prefixItems and minItems null when absent', () {
+      final schema = Schema.fromJson({'type': 'array'});
+
+      expect(schema.prefixItems, isNull);
+      expect(schema.minItems, isNull);
+    });
+  });
 }

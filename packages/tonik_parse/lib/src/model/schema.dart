@@ -31,6 +31,12 @@ class Schema({
   final Object? rawConst,
   final bool hasConst = false,
 
+  /// JSON Schema 2020-12 `prefixItems`: one schema per array position.
+  final List<Schema>? prefixItems,
+
+  /// `minItems`, read only to decide which tuple positions are required.
+  final int? minItems,
+
   /// Indicates if this schema is a boolean schema (true/false).
   ///
   /// - `true`: Always validates (accepts any value)
@@ -110,6 +116,10 @@ class Schema({
       oneOf: const _SchemaListConverter().fromJson(map['oneOf'] as List?),
       not: const SchemaConverter().fromJson(map['not']),
       items: const SchemaConverter().fromJson(map['items']),
+      prefixItems: const _SchemaListConverter().fromJson(
+        map['prefixItems'] as List?,
+      ),
+      minItems: (map['minItems'] as num?)?.toInt(),
       properties: const SchemaMapConverter().fromJson(
         map['properties'] as Map<String, dynamic>?,
       ),
@@ -157,12 +167,14 @@ class Schema({
 
   // We ignore externalDocs, xml, title, multipleOf, maximum,
   // exclusiveMaximum, minimum, exclusiveMinimum, maxLength, minLength, pattern,
-  // maxItems, minItems, maxProperties, minProperties.
+  // maxItems, maxProperties, minProperties. minItems is only read to shape
+  // tuples.
   @override
   String toString() =>
       'Schema{ref: $ref, type: $type, format: $format, required: $required, '
       'enumerated: $enumerated, allOf: $allOf, anyOf: $anyOf, oneOf: $oneOf, '
-      'not: $not, items: $items, properties: $properties, description: '
+      'not: $not, items: $items, prefixItems: $prefixItems, '
+      'minItems: $minItems, properties: $properties, description: '
       '$description, isNullable: $isNullable, discriminator: $discriminator, '
       'isDeprecated: $isDeprecated, uniqueItems: $uniqueItems, '
       'xDartName: $xDartName, xDartEnum: $xDartEnum, '
