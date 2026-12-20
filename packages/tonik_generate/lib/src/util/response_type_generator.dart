@@ -98,7 +98,7 @@ TypeReference nativeResponseTypeForOperation(
     ? backend.streamingNativeResponseType
     : backend.nativeResponseType;
 
-TypeReference responseBodyType(
+Reference responseBodyType(
   ResponseBody body,
   NameManager nameManager,
   String package,

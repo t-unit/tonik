@@ -56,7 +56,11 @@ void main() {
           textEncoding: TextEncoding.utf8,
         );
 
-        final type = requestContentTypeReference(content, manager, 'example');
+        final type = requestContentTypeReference(
+          content,
+          manager,
+          'example',
+        ) as TypeReference;
 
         expect(type.symbol, 'UploadAlias');
         expect(type.url, 'package:example/src/model/upload_alias.dart');
@@ -98,7 +102,11 @@ void main() {
           textEncoding: TextEncoding.utf8,
         );
 
-        final type = requestContentTypeReference(content, manager, 'example');
+        final type = requestContentTypeReference(
+          content,
+          manager,
+          'example',
+        ) as TypeReference;
 
         expect(type.symbol, 'UploadAlias');
         expect(type.url, 'package:example/src/model/upload_alias.dart');
@@ -130,13 +138,17 @@ void main() {
             textEncoding: TextEncoding.utf8,
           );
 
-          final type = requestContentTypeReference(content, manager, 'example');
+          final type = requestContentTypeReference(
+            content,
+            manager,
+            'example',
+          ) as TypeReference;
           final optionalType = requestContentTypeReference(
             content,
             manager,
             'example',
             isNullableOverride: true,
-          );
+          ) as TypeReference;
 
           expect(type.symbol, 'Upload');
           expect(type.isNullable, isFalse);
@@ -258,7 +270,8 @@ void main() {
       test('returns TonikFile TypeReference for BinaryModel', () {
         final model = BinaryModel(context: context);
 
-        final result = typeReference(model, nameManager, package);
+        final result =
+            typeReference(model, nameManager, package) as TypeReference;
 
         expect(result.symbol, 'TonikFile');
         expect(result.url, 'package:tonik_util/tonik_util.dart');
@@ -274,7 +287,7 @@ void main() {
           nameManager,
           package,
           isNullableOverride: true,
-        );
+        ) as TypeReference;
 
         expect(result.symbol, 'TonikFile');
         expect(result.url, 'package:tonik_util/tonik_util.dart');
@@ -296,7 +309,8 @@ void main() {
           isWriteOnly: false,
         );
 
-        final result = typeReference(model, nameManager, package);
+        final result =
+            typeReference(model, nameManager, package) as TypeReference;
 
         expect(result.symbol, 'List');
         expect(result.url, 'dart:core');
@@ -321,7 +335,8 @@ void main() {
           isWriteOnly: false,
         );
 
-        final result = typeReference(model, nameManager, package);
+        final result =
+            typeReference(model, nameManager, package) as TypeReference;
 
         expect(result.symbol, 'List');
         expect(result.url, 'dart:core');
@@ -337,7 +352,8 @@ void main() {
       test('returns Never TypeReference for NeverModel', () {
         final model = NeverModel(context: context, isNullable: false);
 
-        final result = typeReference(model, nameManager, package);
+        final result =
+            typeReference(model, nameManager, package) as TypeReference;
 
         expect(result.symbol, 'Never');
         expect(result.url, 'dart:core');
@@ -347,7 +363,8 @@ void main() {
       test('returns Never? TypeReference for nullable NeverModel', () {
         final model = NeverModel(context: context, isNullable: true);
 
-        final result = typeReference(model, nameManager, package);
+        final result =
+            typeReference(model, nameManager, package) as TypeReference;
 
         expect(result.symbol, 'Never');
         expect(result.url, 'dart:core');
@@ -357,7 +374,8 @@ void main() {
       test('returns TonikFile TypeReference for Base64Model', () {
         final model = Base64Model(context: context);
 
-        final result = typeReference(model, nameManager, package);
+        final result =
+            typeReference(model, nameManager, package) as TypeReference;
 
         expect(result.symbol, 'TonikFile');
         expect(result.url, 'package:tonik_util/tonik_util.dart');
@@ -373,7 +391,7 @@ void main() {
           nameManager,
           package,
           isNullableOverride: true,
-        );
+        ) as TypeReference;
 
         expect(result.symbol, 'TonikFile');
         expect(result.url, 'package:tonik_util/tonik_util.dart');
@@ -395,7 +413,8 @@ void main() {
           isWriteOnly: false,
         );
 
-        final result = typeReference(model, nameManager, package);
+        final result =
+            typeReference(model, nameManager, package) as TypeReference;
 
         expect(result.symbol, 'List');
         expect(result.url, 'dart:core');
@@ -421,7 +440,8 @@ void main() {
           isWriteOnly: false,
         );
 
-        final result = typeReference(model, nameManager, package);
+        final result =
+            typeReference(model, nameManager, package) as TypeReference;
 
         expect(result.symbol, 'List');
         expect(result.url, 'dart:core');
@@ -453,7 +473,8 @@ void main() {
           isWriteOnly: false,
         );
 
-        final result = typeReference(model, nameManager, package);
+        final result =
+            typeReference(model, nameManager, package) as TypeReference;
 
         expect(result.symbol, 'Map');
         expect(result.url, 'dart:core');
@@ -479,7 +500,8 @@ void main() {
           isWriteOnly: false,
         );
 
-        final result = typeReference(model, nameManager, package);
+        final result =
+            typeReference(model, nameManager, package) as TypeReference;
 
         expect(result.symbol, 'Map');
         expect(result.url, 'dart:core');
@@ -521,7 +543,7 @@ void main() {
           nameManager,
           package,
           useImmutableCollections: true,
-        );
+        ) as TypeReference;
 
         expect(result.symbol, 'IList');
         expect(result.url, ficUrl);
@@ -548,7 +570,7 @@ void main() {
           nameManager,
           package,
           useImmutableCollections: true,
-        );
+        ) as TypeReference;
 
         expect(result.symbol, 'IList');
         expect(result.url, ficUrl);
@@ -573,7 +595,7 @@ void main() {
           nameManager,
           package,
           useImmutableCollections: true,
-        );
+        ) as TypeReference;
 
         expect(result.symbol, 'IMap');
         expect(result.url, ficUrl);
@@ -601,7 +623,7 @@ void main() {
           nameManager,
           package,
           useImmutableCollections: true,
-        );
+        ) as TypeReference;
 
         expect(result.symbol, 'IMap');
         expect(result.url, ficUrl);
@@ -637,7 +659,7 @@ void main() {
           nameManager,
           package,
           useImmutableCollections: true,
-        );
+        ) as TypeReference;
 
         expect(result.symbol, 'IList');
         expect(result.url, ficUrl);
@@ -675,7 +697,7 @@ void main() {
           nameManager,
           package,
           useImmutableCollections: true,
-        );
+        ) as TypeReference;
 
         expect(result.symbol, 'IMap');
         expect(result.url, ficUrl);
@@ -697,7 +719,8 @@ void main() {
           isWriteOnly: false,
         );
 
-        final result = typeReference(model, nameManager, package);
+        final result =
+            typeReference(model, nameManager, package) as TypeReference;
 
         expect(result.symbol, 'List');
         expect(result.url, 'dart:core');
@@ -734,7 +757,7 @@ void main() {
           nameManager,
           package,
           useImmutableCollections: true,
-        );
+        ) as TypeReference;
 
         expect(result.symbol, 'IList');
         expect(result.url, ficUrl);
@@ -748,7 +771,7 @@ void main() {
           nameManager,
           package,
           useImmutableCollections: true,
-        );
+        ) as TypeReference;
 
         expect(result.symbol, 'String');
         expect(result.url, 'dart:core');
@@ -771,7 +794,8 @@ void main() {
       test('returns nullable Object for AnyModel by default', () {
         final model = AnyModel(context: context);
 
-        final result = typeReference(model, nameManager, package);
+        final result =
+            typeReference(model, nameManager, package) as TypeReference;
 
         expect(result.symbol, 'Object');
         expect(result.url, 'dart:core');
@@ -788,7 +812,7 @@ void main() {
             nameManager,
             package,
             isNullableOverride: true,
-          );
+          ) as TypeReference;
 
           expect(result.symbol, 'Object');
           expect(result.url, 'dart:core');
@@ -810,7 +834,8 @@ void main() {
           isWriteOnly: false,
         );
 
-        final result = typeReference(model, nameManager, package);
+        final result =
+            typeReference(model, nameManager, package) as TypeReference;
 
         expect(result.symbol, 'List');
         expect(result.url, 'dart:core');

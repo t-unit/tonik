@@ -60,7 +60,7 @@ class const AllOfGenerator({
       );
       final isNullable = m.isEffectivelyNullable;
       return Property(
-        name: typeRef.symbol,
+        name: typeRef.typeSymbol,
         model: m,
         isRequired: !isNullable,
         isNullable: isNullable,
@@ -109,7 +109,7 @@ class const AllOfGenerator({
       );
       final isNullable = m.isEffectivelyNullable;
       return Property(
-        name: typeRef.symbol,
+        name: typeRef.typeSymbol,
         model: m,
         isRequired: !isNullable,
         isNullable: isNullable,
@@ -2578,7 +2578,7 @@ class const AllOfGenerator({
         normalizedName: normalized.normalizedName,
         typeRef: typeRef,
         isNullable:
-            (typeRef.isNullable ?? false) ||
+            typeRef.isNullableType ||
             propModel.isEffectivelyNullable ||
             resolvedModel is AnyModel,
         // Skip cast for AnyModel since its typedef is Object?

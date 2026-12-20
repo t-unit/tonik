@@ -190,6 +190,32 @@ BuiltExpression _buildFromJson(
         useImmutableCollections: useImmutableCollections,
         receiverOverride: receiverOverride,
       );
+    case TupleModel():
+      if (_shouldUseHelper(model, helperContext)) {
+        return _buildNamedTypedefHelperCall(
+          value: value,
+          model: model,
+          nameManager: nameManager,
+          helperContext: helperContext,
+          package: package,
+          contextClass: contextClass,
+          contextProperty: contextProperty,
+          isNullable: nullable,
+          useImmutableCollections: useImmutableCollections,
+          receiverOverride: receiverOverride,
+        );
+      }
+      final location = [?contextClass, ?contextProperty].join('.');
+      return _buildTupleFromJsonBody(
+        receiver,
+        model,
+        nameManager,
+        helperContext,
+        package: package,
+        location: location.isEmpty ? model.name : location,
+        isNullable: nullable,
+        useImmutableCollections: useImmutableCollections,
+      );
     case ClassModel() || AllOfModel() || OneOfModel() || AnyOfModel():
       final className = nameManager.modelName(model);
       final expr = refer(
@@ -404,6 +430,23 @@ BuiltExpression _buildListFromJsonBody(
         refer('Object?', 'dart:core'),
       ]);
       result = mapList(listExpr, mapFunction);
+
+    case final TupleModel tupleModel:
+      final inner = _buildFromJson(
+        'e',
+        model: tupleModel,
+        nameManager: nameManager,
+        package: package,
+        helperContext: helperContext,
+        contextClass: contextClass,
+        contextProperty: contextProperty,
+        useImmutableCollections: useImmutableCollections,
+      );
+      inlineFunctions.addAll(inner.inlineFunctions);
+      final listExpr = receiver.property(listDecoder).call([], contextParam, [
+        refer('Object?', 'dart:core'),
+      ]);
+      result = mapList(listExpr, elementClosure(inner.unsafeRawBody));
 
     case final MapModel mapModel:
       final inner = _buildMapFromJsonExpression(
@@ -778,9 +821,20 @@ BuiltExpression _buildTypedefHelperBody({
         );
       }
       return BuiltExpression(body: result, inlineFunctions: inlineFunctions);
+    case final TupleModel tupleModel:
+      return _buildTupleFromJsonBody(
+        refer('v'),
+        tupleModel,
+        nameManager,
+        helperContext,
+        package: package,
+        location: helperContextClass,
+        isNullable: false,
+        useImmutableCollections: useImmutableCollections,
+      );
     default:
       throw ArgumentError(
-        'Decode helper only valid for named MapModel/ListModel; '
+        'Decode helper only valid for named MapModel/ListModel/TupleModel; '
         'got ${model.runtimeType}',
       );
   }
@@ -788,6 +842,155 @@ BuiltExpression _buildTypedefHelperBody({
 
 const _ficUrl =
     'package:fast_immutable_collections/fast_immutable_collections.dart';
+
+/// Builds a switch expression that decodes a JSON array into the record of
+/// [model].
+///
+/// [location] names the tuple in `context:` arguments, with `[i]` appended
+/// for each position and `.rest` for rest items. A `null` [location] leaves
+/// the context out.
+BuiltExpression _buildTupleFromJsonBody(
+  Expression receiver,
+  TupleModel model,
+  NameManager nameManager,
+  InlineHelperContext helperContext, {
+  required String package,
+  required String? location,
+  required bool isNullable,
+  required bool useImmutableCollections,
+}) {
+  final inlineFunctions = <InlineHelper>[];
+  final list = refer('list');
+  final length = list.property('length');
+  final elements = model.elements;
+  final requiredCount = elements.where((e) => e.isRequired).length;
+
+  BuiltExpression decode(
+    String value,
+    Model element, {
+    required bool isNullable,
+    required String? context,
+  }) {
+    final built = _buildFromJson(
+      value,
+      model: element,
+      nameManager: nameManager,
+      package: package,
+      helperContext: helperContext,
+      contextClass: context,
+      isNullable: isNullable,
+      useImmutableCollections: useImmutableCollections,
+    );
+    inlineFunctions.addAll(built.inlineFunctions);
+    return built;
+  }
+
+  Expression present(int index) => index == 0
+      ? list.property('isNotEmpty')
+      : length.greaterThan(literalNum(index));
+
+  final positional = <Expression>[
+    for (final (index, element) in elements.indexed)
+      () {
+        final decoded = decode(
+          'list[$index]',
+          element.model,
+          isNullable: element.isNullable,
+          context: location == null ? null : '$location[$index]',
+        ).unsafeRawBody;
+        return element.isRequired
+            ? decoded
+            : present(index).conditional(decoded, literalNull);
+      }(),
+  ];
+
+  final named = <String, Expression>{};
+  final rest = model.rest;
+  if (rest != null) {
+    final restDecoder = decode(
+      'e',
+      rest,
+      isNullable: model.isRestNullable,
+      context: location == null ? null : '$location.rest',
+    ).unsafeRawBody;
+    final mapped = list
+        .property('skip')
+        .call([literalNum(elements.length)])
+        .property('map')
+        .call([
+          Method(
+            (b) => b
+              ..requiredParameters.add(Parameter((p) => p..name = 'e'))
+              ..body = restDecoder.code,
+          ).closure,
+        ]);
+    named['rest'] = useImmutableCollections
+        ? refer('IList', _ficUrl).call([mapped])
+        : mapped.property('toList').call([]);
+  }
+
+  final guards = <Expression>[
+    if (model.rejectsExtraItems && elements.isEmpty)
+      list.property('isEmpty')
+    else if (model.rejectsExtraItems && requiredCount == elements.length)
+      length.equalTo(literalNum(elements.length))
+    else ...[
+      if (requiredCount == 1) list.property('isNotEmpty'),
+      if (requiredCount > 1) length.greaterOrEqualTo(literalNum(requiredCount)),
+      if (model.rejectsExtraItems)
+        length.lessOrEqualTo(literalNum(elements.length)),
+    ],
+  ];
+  final guard = guards.isEmpty ? null : guards.reduce((a, b) => a.and(b));
+
+  final name = model.name;
+  final targetType = name != null
+      ? refer(
+          nameManager.modelName(model),
+          sourceFileUrl(package, 'model', nameManager.modelName(model)),
+        )
+      : TypeReference(
+          (b) => b
+            ..symbol = 'List'
+            ..url = 'dart:core'
+            ..types.add(refer('Object?', 'dart:core')),
+        );
+  final invalid = refer('invalid');
+  final throwInvalid =
+      refer('InvalidTypeException', 'package:tonik_util/tonik_util.dart').call(
+        [],
+        {
+          'value': invalid.property('toString').call([]),
+          'targetType': targetType,
+          if (location != null) 'context': specLiteralString(location),
+        },
+      ).thrown;
+
+  final body = _BlockExpression(
+    Block.of([
+      const Code('switch ('),
+      receiver.code,
+      const Code(') {'),
+      if (isNullable) const Code('null => null,'),
+      const Code('final '),
+      TypeReference(
+        (b) => b
+          ..symbol = 'List'
+          ..url = 'dart:core'
+          ..types.add(refer('Object?', 'dart:core')),
+      ).code,
+      const Code(' list'),
+      if (guard != null) ...[const Code(' when '), guard.code],
+      const Code(' => '),
+      literalRecord(positional, named).code,
+      const Code(', final invalid => '),
+      throwInvalid.code,
+      const Code(',}'),
+    ]),
+  );
+
+  return BuiltExpression(body: body, inlineFunctions: inlineFunctions);
+}
 
 Expression _wrapImmutable(
   String symbol,
@@ -839,4 +1042,14 @@ Map<String, Expression> _buildContextParam(
   final location = [?contextClass, ?contextProperty].join('.');
   if (location.isEmpty) return const <String, Expression>{};
   return {'context': specLiteralString(location)};
+}
+
+/// An expression emitted from a [Block] of code pieces.
+///
+/// Unlike [CodeExpression], its [code] is an expression, so closures whose
+/// body it is stay lambdas (`(e) => switch (e) {...}`).
+class const _BlockExpression(final Block block) extends Expression {
+  @override
+  R accept<R>(ExpressionVisitor<R> visitor, [R? context]) =>
+      visitor.visitCodeExpression(CodeExpression(block), context);
 }

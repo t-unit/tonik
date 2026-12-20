@@ -106,6 +106,10 @@ void main() {
       containsCode('''
         factory Value.fromJson(Object? json) {
           try {
+            return ValueString(json.decodeJsonString(context: r'Value'));
+          } on DecodingException catch (_) {
+          } on FormatException catch (_) {}
+          try {
             return ValueTuple(
               switch (json) {
                 final List<Object?> list when list.length >= 2 => (
@@ -120,10 +124,6 @@ void main() {
               },
             );
           } on Object catch (_) {}
-          try {
-            return ValueString(json.decodeJsonString(context: r'Value'));
-          } on DecodingException catch (_) {
-          } on FormatException catch (_) {}
           throw JsonDecodingException(r'Invalid JSON for Value');
         }
       '''),

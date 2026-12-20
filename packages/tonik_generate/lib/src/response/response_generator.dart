@@ -98,7 +98,7 @@ class const ResponseGenerator({
         normalizedName: prop.normalizedName,
         typeRef: typeRef,
         isNullable:
-            (typeRef.isNullable ?? false) ||
+            typeRef.isNullableType ||
             (!isStreaming &&
                 (model.isEffectivelyNullable || resolvedModel is AnyModel)),
         skipCast: !isStreaming && resolvedModel is AnyModel,
@@ -110,7 +110,7 @@ class const ResponseGenerator({
       property.body != null &&
       property.body!.delivery != ResponseDelivery.complete;
 
-  TypeReference _propertyType(NormalizedResponseProperty property) =>
+  Reference _propertyType(NormalizedResponseProperty property) =>
       property.body != null
       ? responseBodyType(
           property.body!,

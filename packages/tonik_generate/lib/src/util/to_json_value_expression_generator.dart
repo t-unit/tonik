@@ -247,6 +247,19 @@ BuiltExpression _buildSerializationExpression(
         forceNonNullReceiver: forceNonNullReceiver,
         useImmutableCollections: useImmutableCollections,
       );
+    case TupleModel():
+      return _handleTupleExpression(
+        receiver,
+        model,
+        !receiverIsPromotedNonNull && (isNullable || model.isNullable),
+        nameManager: nameManager,
+        package: package,
+        helperContext: helperContext,
+        contextClass: contextClass,
+        contextProperty: contextProperty,
+        forceNonNullReceiver: forceNonNullReceiver,
+        useImmutableCollections: useImmutableCollections,
+      );
     case MapModel():
       return _handleMapExpression(
         receiver,
@@ -570,6 +583,168 @@ BuiltExpression _handleMapExpressionBody(
   );
 }
 
+BuiltExpression _handleTupleExpression(
+  Expression receiver,
+  TupleModel model,
+  bool isNullable, {
+  required NameManager nameManager,
+  required InlineHelperContext helperContext,
+  String? package,
+  String? contextClass,
+  String? contextProperty,
+  bool forceNonNullReceiver = false,
+  bool useImmutableCollections = false,
+}) {
+  if (_shouldUseHelper(model, helperContext)) {
+    return _buildNamedTypedefEncodeHelperCall(
+      receiver: receiver,
+      model: model,
+      nameManager: nameManager,
+      helperContext: helperContext,
+      package: package,
+      contextClass: contextClass,
+      contextProperty: contextProperty,
+      forceNonNullReceiver: forceNonNullReceiver,
+      isNullable: isNullable,
+      useImmutableCollections: useImmutableCollections,
+    );
+  }
+
+  return _handleTupleExpressionBody(
+    receiver,
+    model,
+    isNullable,
+    nameManager: nameManager,
+    package: package,
+    helperContext: helperContext,
+    contextClass: contextClass,
+    contextProperty: contextProperty,
+    forceNonNullReceiver: forceNonNullReceiver,
+    useImmutableCollections: useImmutableCollections,
+  );
+}
+
+/// Encodes a tuple record as a JSON array.
+///
+/// Tuples whose positions are all required become a list literal. Tuples
+/// with optional positions go through `encodeJsonTuple`, which drops
+/// trailing nulls and rejects gaps at runtime.
+BuiltExpression _handleTupleExpressionBody(
+  Expression receiver,
+  TupleModel model,
+  bool isNullable, {
+  required NameManager nameManager,
+  required InlineHelperContext helperContext,
+  String? package,
+  String? contextClass,
+  String? contextProperty,
+  bool forceNonNullReceiver = false,
+  bool useImmutableCollections = false,
+}) {
+  final inlineFunctions = <InlineHelper>[];
+  final useSwitch = isNullable && !forceNonNullReceiver;
+  final value = useSwitch
+      ? refer('value')
+      : (forceNonNullReceiver ? receiver.nullChecked : receiver);
+
+  Expression encode(
+    Expression target,
+    Model element, {
+    required bool nullable,
+  }) {
+    final built = _buildSerializationExpression(
+      target,
+      element,
+      nullable,
+      nameManager: nameManager,
+      package: package,
+      helperContext: helperContext,
+      contextClass: contextClass,
+      contextProperty: contextProperty,
+      useImmutableCollections: useImmutableCollections,
+    );
+    inlineFunctions.addAll(built.inlineFunctions);
+    return built.unsafeRawBody;
+  }
+
+  final elements = model.elements;
+  final positions = [
+    for (final (index, element) in elements.indexed)
+      encode(
+        value.property('\$${index + 1}'),
+        element.model,
+        nullable: element.isNullable || !element.isRequired,
+      ),
+  ];
+
+  final rest = model.rest;
+  Expression? restExpression;
+  if (rest != null) {
+    final restList = value.property('rest');
+    if (_needsTransformation(
+      rest,
+      useImmutableCollections: useImmutableCollections,
+    )) {
+      final inner = encode(refer('e'), rest, nullable: model.isRestNullable);
+      restExpression = restList.property('map').call([
+        Method(
+          (b) => b
+            ..requiredParameters.add(Parameter((p) => p..name = 'e'))
+            ..body = inner.code,
+        ).closure,
+      ]);
+    } else {
+      restExpression = restList;
+    }
+  }
+
+  final requiredCount = elements.where((e) => e.isRequired).length;
+  final Expression encoded;
+  if (requiredCount == elements.length) {
+    encoded = literalList([...positions, ?restExpression?.spread]);
+  } else {
+    final nullablePositions = <int>{
+      for (final (index, element) in elements.indexed)
+        if (!element.isRequired && element.isNullable) index,
+    };
+    final location = [?contextClass, ?contextProperty].join('.');
+    final context = location.isEmpty ? model.name : location;
+    encoded = refer('encodeJsonTuple', 'package:tonik_util/tonik_util.dart')
+        .call(
+          [literalList(positions)],
+          {
+            'minItems': literalNum(requiredCount),
+            if (nullablePositions.isNotEmpty)
+              'nullablePositions': literalConstSet(nullablePositions),
+            'rest': ?restExpression,
+            if (context != null) 'context': specLiteralString(context),
+          },
+        );
+  }
+
+  if (!useSwitch) {
+    return BuiltExpression(body: encoded, inlineFunctions: inlineFunctions);
+  }
+  final body = _BlockExpression(
+    Block.of([
+      const Code('switch ('),
+      receiver.code,
+      const Code(') { null => null, final value => '),
+      encoded.code,
+      const Code(',}'),
+    ]),
+  );
+  return BuiltExpression(body: body, inlineFunctions: inlineFunctions);
+}
+
+/// An expression emitted from a [Block] of code pieces whose [code] is an
+/// expression, so closures with it as their body stay lambdas.
+class const _BlockExpression(final Block block) extends Expression {
+  @override
+  R accept<R>(ExpressionVisitor<R> visitor, [R? context]) =>
+      visitor.visitCodeExpression(CodeExpression(block), context);
+}
+
 bool _shouldUseHelper(Model model, InlineHelperContext helperContext) {
   if (model is! NamedModel) return false;
   if (model.name == null) return false;
@@ -631,8 +806,19 @@ BuiltExpression _buildNamedTypedefEncodeHelperCall({
             contextProperty: contextProperty,
             useImmutableCollections: useImmutableCollections,
           ),
+          TupleModel() => _handleTupleExpressionBody(
+            paramRef,
+            model,
+            false,
+            nameManager: nameManager,
+            package: resolvedPackage,
+            helperContext: helperContext,
+            contextClass: contextClass,
+            contextProperty: contextProperty,
+            useImmutableCollections: useImmutableCollections,
+          ),
           _ => throw ArgumentError(
-            'Encode helper only valid for named MapModel/ListModel; '
+            'Encode helper only valid for named MapModel/ListModel/TupleModel; '
             'got ${model.runtimeType} for typedef "$typedefName"',
           ),
         };

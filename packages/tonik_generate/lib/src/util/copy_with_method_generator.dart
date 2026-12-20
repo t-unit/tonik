@@ -1,8 +1,9 @@
 import 'package:code_builder/code_builder.dart';
+import 'package:tonik_generate/src/util/type_reference_generator.dart';
 
 typedef CopyWithProperty = ({
   String normalizedName,
-  TypeReference typeRef,
+  Reference typeRef,
   bool isNullable,
   bool skipCast,
 });
@@ -23,6 +24,7 @@ Method? generateCopyWith({
 
     final originalType = prop.typeRef;
     final isDartCoreObjectNullable =
+        originalType is TypeReference &&
         originalType.symbol == 'Object' &&
         originalType.url == 'dart:core' &&
         (originalType.isNullable ?? false);
@@ -44,7 +46,7 @@ Method? generateCopyWith({
               ..named = true
               ..type = prop.isNullable
                   ? refer('Object?', 'dart:core')
-                  : prop.typeRef.rebuild((b) => b..isNullable = true)
+                  : prop.typeRef.asNullable
               ..defaultTo = prop.isNullable ? refer('_sentinel').code : null,
           ),
         ),
@@ -62,10 +64,7 @@ Method? generateCopyWith({
           ..returnType = refer(className)
           ..namedParameters.addEntries(
             properties.map(
-              (prop) => MapEntry(
-                prop.normalizedName,
-                prop.typeRef.rebuild((b) => b..isNullable = true),
-              ),
+              (prop) => MapEntry(prop.normalizedName, prop.typeRef.asNullable),
             ),
           ),
       )

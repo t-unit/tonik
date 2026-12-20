@@ -15,7 +15,7 @@ final Logger _log = Logger('DefaultResolution');
 class const ResolvedDefault({
   required final String memberName,
   required final Expression value,
-  required final TypeReference type,
+  required final Reference type,
 });
 
 @immutable
@@ -23,7 +23,7 @@ class const RuntimeResolvedDefault({
   required final String memberName,
   required final Method getter,
 }) {
-  TypeReference get type => getter.returns! as TypeReference;
+  Reference get type => getter.returns!;
 }
 
 @immutable

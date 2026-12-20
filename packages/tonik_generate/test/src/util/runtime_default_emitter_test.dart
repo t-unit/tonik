@@ -6,6 +6,7 @@ import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_generator.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/util/default_resolution.dart';
+import 'package:tonik_generate/src/util/type_reference_generator.dart';
 
 void main() {
   late Context context;
@@ -394,7 +395,7 @@ static IList<DateTime> get windowsDefault => IList(
 
         expect(result, isNotNull);
         expect(result!.type.symbol, 'DateTime');
-        expect(result.type.isNullable, isTrue);
+        expect(result.type.isNullableType, isTrue);
         expect(result.getter.lambda, isTrue);
         expect(
           collapseWhitespace(renderGetter(result.getter)),
@@ -439,7 +440,7 @@ static DateTime? get startsAtDefault => r'2024-01-01T00:00:00Z'
 
       expect(result, isNotNull);
       expect(result!.type.symbol, 'Pricing');
-      expect(result.type.isNullable, isTrue);
+      expect(result.type.isNullableType, isTrue);
       expect(result.getter.lambda, isTrue);
       expect(
         collapseWhitespace(renderGetter(result.getter)),
@@ -490,7 +491,7 @@ static Pricing? get pricingDefault =>
 
         expect(result, isNotNull);
         expect(result!.type.symbol, 'Status');
-        expect(result.type.isNullable, isTrue);
+        expect(result.type.isNullableType, isTrue);
         expect(result.getter.lambda, isTrue);
         expect(
           collapseWhitespace(renderGetter(result.getter)),

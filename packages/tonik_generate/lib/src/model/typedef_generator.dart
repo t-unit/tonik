@@ -30,8 +30,21 @@ class const TypedefGenerator({
       _generateFile(generateTupleTypedef(model));
 
   @visibleForTesting
-  TypeDef generateTupleTypedef(TupleModel model) =>
-      throw UnimplementedError('TupleModel typedefs');
+  TypeDef generateTupleTypedef(TupleModel model) => TypeDef(
+    (b) => b
+      ..name = nameManager.modelName(model)
+      ..definition = tupleRecordType(
+        model,
+        nameManager,
+        package,
+        useImmutableCollections: useImmutableCollections,
+        elementType: (element, {required isNullable}) =>
+            _reachesRecursiveTypedef(element, model)
+            ? refer('Object?', 'dart:core')
+            : null,
+      )
+      ..docs.addAll(formatDocsWithExamples(null, model.examples)),
+  );
 
   @visibleForTesting
   TypeDef generateAliasTypedef(AliasModel model) {
@@ -117,7 +130,7 @@ class const TypedefGenerator({
   /// that case we erase to `Object?` for the typedef RHS only — runtime
   /// recursion is broken by the inline `_decode<Type>` / `_encode<Type>`
   /// helpers emitted at every use site.
-  TypeReference _safeContentTypeReference(Model owner, Model content) {
+  Reference _safeContentTypeReference(Model owner, Model content) {
     if (_reachesRecursiveTypedef(content, owner)) {
       return TypeReference(
         (b) => b
@@ -153,6 +166,11 @@ class const TypedefGenerator({
       if (m is ListModel) {
         if (m.name != null && isRecursive(m)) return true;
         return walk(m.content);
+      }
+      if (m is TupleModel) {
+        if (m.name != null && isRecursive(m)) return true;
+        return m.elements.any((element) => walk(element.model)) ||
+            (m.rest != null && walk(m.rest!));
       }
       return false;
     }

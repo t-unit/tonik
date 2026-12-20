@@ -54,6 +54,7 @@ class ModelFileGenerator({
       AllOfModel() => allOfGenerator.generate(model),
       AliasModel() => typedefGenerator.generateAlias(model),
       ListModel() => typedefGenerator.generateList(model),
+      TupleModel() => typedefGenerator.generateTuple(model),
       MapModel() => typedefGenerator.generateMap(model),
       _ => null,
     };

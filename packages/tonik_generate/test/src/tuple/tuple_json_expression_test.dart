@@ -76,7 +76,11 @@ void main() {
     name: name,
   );
 
-  ClassModel user() => tupleHolder(const [], context: context, name: 'User');
+  late ClassModel userModel;
+  setUp(() {
+    userModel = tupleHolder(const [], context: context, name: 'User');
+  });
+  ClassModel user() => userModel;
 
   group('decode', () {
     test('named tuple with required positions', () {

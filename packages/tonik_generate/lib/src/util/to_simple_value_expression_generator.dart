@@ -12,6 +12,7 @@ String? simpleEncodingThrowReason(Model model) => switch (model) {
   NeverModel() => 'never-typed values',
   BinaryModel() => 'binary values',
   ListModel(:final content) => _listContentThrowReason(content),
+  TupleModel() => 'tuple values',
   MapModel() => switch (buildMapPropertyValueConversion(
     refer('_'),
     model,
@@ -54,7 +55,11 @@ String? _listContentThrowReason(Model content) {
     // _handleListExpression's AnyModel branch would emit
     // `list.toSimple(...)` which has no extension on `List<Object?>` — the
     // predicate intercepts before codegen so the bad code never lands.
-    NeverModel() || BinaryModel() || ListModel() || AnyModel() => unsupported,
+    NeverModel() ||
+    BinaryModel() ||
+    ListModel() ||
+    TupleModel() ||
+    AnyModel() => unsupported,
     MapModel() => switch (buildMapPropertyValueConversion(
       refer('_'),
       content,

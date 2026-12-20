@@ -226,7 +226,7 @@ List<MultipartAccessSegment> _accessPath(
       for (final candidate in resolved.models)
         (
           normalizedName: normalizeSingle(
-            typeReference(candidate, nameManager, package).symbol,
+            typeReference(candidate, nameManager, package).typeSymbol,
             preserveNumbers: true,
           ),
           originalValue: candidate,

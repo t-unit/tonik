@@ -233,6 +233,13 @@ class const OneOfGenerator({
         useImmutableCollections: useImmutableCollections,
       );
 
+      final tupleComparisons = <String, TupleComparison>{
+        'value': ?tupleComparison(
+          discriminatedModel.model,
+          useImmutableCollections: useImmutableCollections,
+          isNullable: discriminatedModel.model.isEffectivelyNullable,
+        ),
+      };
       final hasCollectionValue = usesDeepCollectionEquality(
         discriminatedModel.model,
         useImmutableCollections: useImmutableCollections,
@@ -270,8 +277,17 @@ class const OneOfGenerator({
                     hasCollectionValue: hasCollectionValue,
                   ),
                 ],
+                tupleComparisons: tupleComparisons,
               ),
-              _buildHashCodeMethod(hasCollectionValue),
+              generateHashCodeMethod(
+                properties: [
+                  (
+                    normalizedName: 'value',
+                    hasCollectionValue: hasCollectionValue,
+                  ),
+                ],
+                tupleComparisons: tupleComparisons,
+              ),
             ]),
         ),
       );
@@ -431,6 +447,7 @@ class const OneOfGenerator({
             m.discriminatorValue != null &&
             m.model.resolved is! PrimitiveModel &&
             m.model.resolved is! ListModel &&
+            m.model.resolved is! TupleModel &&
             m.model.resolved is! MapModel &&
             m.model.resolved is! AnyModel &&
             m.model.resolved is! NeverModel,
@@ -543,6 +560,7 @@ class const OneOfGenerator({
 
       final Expression decodeArg;
       if (resolvedType is ListModel ||
+          resolvedType is TupleModel ||
           resolvedType is MapModel ||
           resolvedType is PrimitiveModel) {
         final decodeBuilt = buildFromJsonValueExpression(
@@ -605,6 +623,12 @@ class const OneOfGenerator({
     return Block.of([...spliceInlineHelpers(inlineHelpers), ...blocks]);
   }
 
+  String _unencodableVariantName(Model resolved) => switch (resolved) {
+    AnyModel() => 'AnyModel',
+    TupleModel() => 'Tuple',
+    _ => 'NeverModel',
+  };
+
   Reference? _scalarRuntimeType(Model resolved) => switch (resolved) {
     DoubleModel() => refer('double', 'dart:core'),
     NumberModel() => refer('num', 'dart:core'),
@@ -658,6 +682,7 @@ class const OneOfGenerator({
             m.discriminatorValue != null &&
             m.model.resolved is! PrimitiveModel &&
             m.model.resolved is! ListModel &&
+            m.model.resolved is! TupleModel &&
             m.model.resolved is! MapModel &&
             m.model.resolved is! AnyModel &&
             m.model.resolved is! NeverModel,
@@ -774,7 +799,9 @@ class const OneOfGenerator({
 
       final resolvedType = modelType.resolved;
 
-      if (resolvedType is AnyModel || resolvedType is NeverModel) {
+      if (resolvedType is AnyModel ||
+          resolvedType is NeverModel ||
+          resolvedType is TupleModel) {
         // AnyModel/NeverModel cannot be meaningfully decoded from parameter
         // encoding — skip so other variants remain reachable.
         continue;
@@ -929,11 +956,13 @@ class const OneOfGenerator({
       final encodingShape = m.model.encodingShape;
       final discriminatorValue = m.discriminatorValue;
 
-      if (resolvedType is AnyModel || resolvedType is NeverModel) {
+      if (resolvedType is AnyModel ||
+          resolvedType is NeverModel ||
+          resolvedType is TupleModel) {
         caseCodes.addAll([
           Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
           generateEncodingExceptionExpression(
-            '${resolvedType is AnyModel ? 'AnyModel' : 'NeverModel'}'
+            '${_unencodableVariantName(resolvedType)}'
             ' variant cannot be simple-encoded',
           ).code,
           const Code(','),
@@ -1188,9 +1217,11 @@ class const OneOfGenerator({
           ..add(const Code(','));
       }
 
-      if (resolvedType is AnyModel || resolvedType is NeverModel) {
+      if (resolvedType is AnyModel ||
+          resolvedType is NeverModel ||
+          resolvedType is TupleModel) {
         addThrowArm(
-          '${resolvedType is AnyModel ? 'AnyModel' : 'NeverModel'}'
+          '${_unencodableVariantName(resolvedType)}'
           ' variant cannot be form-encoded',
         );
       } else if (model.discriminator != null &&
@@ -1288,13 +1319,6 @@ class const OneOfGenerator({
     );
   }
 
-  Method _buildHashCodeMethod(bool hasCollectionValue) =>
-      generateHashCodeMethod(
-        properties: [
-          (normalizedName: 'value', hasCollectionValue: hasCollectionValue),
-        ],
-      );
-
   Method _generateCurrentEncodingShapeGetter(
     OneOfModel model,
     Map<DiscriminatedModel, String> variantNames,
@@ -1305,7 +1329,7 @@ class const OneOfGenerator({
       final variantName = variantNames[m]!;
       final resolvedType = m.model.resolved;
       final isSimple = m.model.encodingShape == EncodingShape.simple;
-      final isList = resolvedType is ListModel;
+      final isList = resolvedType is ListModel || resolvedType is TupleModel;
       final isMap = resolvedType is MapModel;
 
       if (resolvedType is AnyModel || resolvedType is NeverModel) {
@@ -1397,12 +1421,14 @@ class const OneOfGenerator({
       final encodingShape = m.model.encodingShape;
       final discriminatorValue = m.discriminatorValue;
 
-      if (resolvedType is AnyModel || resolvedType is NeverModel) {
+      if (resolvedType is AnyModel ||
+          resolvedType is NeverModel ||
+          resolvedType is TupleModel) {
         caseCodes
           ..add(Code('$variantName() => '))
           ..add(
             generateEncodingExceptionExpression(
-              '${resolvedType is AnyModel ? 'AnyModel' : 'NeverModel'}'
+              '${_unencodableVariantName(resolvedType)}'
               ' variant cannot be parameter encoded',
             ).code,
           );
@@ -1561,11 +1587,13 @@ class const OneOfGenerator({
       final encodingShape = m.model.encodingShape;
       final discriminatorValue = m.discriminatorValue;
 
-      if (resolvedType is AnyModel || resolvedType is NeverModel) {
+      if (resolvedType is AnyModel ||
+          resolvedType is NeverModel ||
+          resolvedType is TupleModel) {
         caseCodes.addAll([
           Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
           generateEncodingExceptionExpression(
-            '${resolvedType is AnyModel ? 'AnyModel' : 'NeverModel'}'
+            '${_unencodableVariantName(resolvedType)}'
             ' variant cannot be label-encoded',
           ).code,
           const Code(','),
@@ -1753,11 +1781,13 @@ class const OneOfGenerator({
       final variantName = variantNames[m]!;
       final resolvedType = m.model.resolved;
 
-      if (resolvedType is AnyModel || resolvedType is NeverModel) {
+      if (resolvedType is AnyModel ||
+          resolvedType is NeverModel ||
+          resolvedType is TupleModel) {
         caseCodes.addAll([
           Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
           generateEncodingExceptionExpression(
-            '${resolvedType is AnyModel ? 'AnyModel' : 'NeverModel'}'
+            '${_unencodableVariantName(resolvedType)}'
             ' variant cannot be matrix-encoded',
           ).code,
           const Code(','),
@@ -1827,11 +1857,13 @@ class const OneOfGenerator({
       final modelType = m.model;
       final resolvedType = modelType.resolved;
 
-      if (resolvedType is AnyModel || resolvedType is NeverModel) {
+      if (resolvedType is AnyModel ||
+          resolvedType is NeverModel ||
+          resolvedType is TupleModel) {
         caseCodes.addAll([
           Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
           generateEncodingExceptionExpression(
-            '${resolvedType is AnyModel ? 'AnyModel' : 'NeverModel'}'
+            '${_unencodableVariantName(resolvedType)}'
             ' variant cannot be URI encoded',
           ).code,
           const Code(','),

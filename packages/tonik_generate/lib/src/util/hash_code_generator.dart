@@ -1,4 +1,5 @@
 import 'package:code_builder/code_builder.dart';
+import 'package:tonik_generate/src/util/equals_method_generator.dart';
 
 /// Generates a hash code method for a class with the given properties.
 ///
@@ -6,7 +7,11 @@ import 'package:code_builder/code_builder.dart';
 /// and whether it's a collection.
 Method generateHashCodeMethod({
   required List<({String normalizedName, bool hasCollectionValue})> properties,
+  Map<String, TupleComparison> tupleComparisons = const {},
 }) {
+  if (tupleComparisons.isNotEmpty) {
+    return _generateHashCodeWithTuples(properties, tupleComparisons);
+  }
   final methodBuilder = MethodBuilder()
     ..name = 'hashCode'
     ..type = MethodType.getter
@@ -87,4 +92,52 @@ Method generateHashCodeMethod({
 
   methodBuilder.body = Block.of(codeLines);
   return methodBuilder.build();
+}
+
+Method _generateHashCodeWithTuples(
+  List<({String normalizedName, bool hasCollectionValue})> properties,
+  Map<String, TupleComparison> tupleComparisons,
+) {
+  Expression hashOf(({String normalizedName, bool hasCollectionValue}) prop) {
+    final name = prop.normalizedName;
+    final tuple = tupleComparisons[name];
+    if (tuple != null) {
+      return refer('deepEquals')
+          .property('hash')
+          .call([CodeExpression(Code(tupleFieldsList('this.$name', tuple)))]);
+    }
+    if (prop.hasCollectionValue) {
+      return refer('deepEquals')
+          .property('hash')
+          .call([refer('this').property(name)]);
+    }
+    return refer('this').property(name);
+  }
+
+  final hashes = properties.map(hashOf).toList();
+  return Method(
+    (b) => b
+      ..name = 'hashCode'
+      ..type = MethodType.getter
+      ..returns = refer('int', 'dart:core')
+      ..annotations.add(refer('override', 'dart:core'))
+      ..body = Block.of([
+        declareConst('deepEquals')
+            .assign(
+              refer(
+                'DeepCollectionEquality',
+                'package:collection/collection.dart',
+              ).call([]),
+            )
+            .statement,
+        (hashes.length == 1
+                ? hashes.single
+                : refer(
+                    'Object',
+                    'dart:core',
+                  ).property('hashAll').call([literalList(hashes)]))
+            .returned
+            .statement,
+      ]),
+  );
 }

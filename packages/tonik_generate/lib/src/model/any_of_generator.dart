@@ -58,7 +58,7 @@ class const AnyOfGenerator({
             useImmutableCollections: useImmutableCollections,
           );
           return Property(
-            name: typeRef.symbol,
+            name: typeRef.typeSymbol,
             model: discriminated.model,
             isRequired: false,
             isNullable: true,
@@ -99,7 +99,7 @@ class const AnyOfGenerator({
         normalizedName: n.normalizedName,
         typeRef: typeRef,
         isNullable:
-            (typeRef.isNullable ?? false) ||
+            typeRef.isNullableType ||
             model.isEffectivelyNullable ||
             resolvedModel is AnyModel,
         skipCast: resolvedModel is AnyModel,
@@ -130,7 +130,7 @@ class const AnyOfGenerator({
             useImmutableCollections: useImmutableCollections,
           );
           return Property(
-            name: typeRef.symbol,
+            name: typeRef.typeSymbol,
             model: discriminated.model,
             isRequired: false,
             isNullable: true,
@@ -217,6 +217,16 @@ class const AnyOfGenerator({
         )
         .toList();
 
+    // anyOf fields are always nullable.
+    final tupleComparisons = <String, TupleComparison>{
+      for (final n in normalized)
+        n.normalizedName: ?tupleComparison(
+          n.property.model,
+          useImmutableCollections: useImmutableCollections,
+          isNullable: true,
+        ),
+    };
+
     return Class((b) {
       b
         ..name = actualClassName
@@ -287,8 +297,12 @@ class const AnyOfGenerator({
           generateEqualsMethod(
             className: actualClassName,
             properties: propsForEquality,
+            tupleComparisons: tupleComparisons,
           ),
-          generateHashCodeMethod(properties: propsForEquality),
+          generateHashCodeMethod(
+            properties: propsForEquality,
+            tupleComparisons: tupleComparisons,
+          ),
           ?effectiveCopyWithGetter,
         ])
         ..fields.addAll(fields);

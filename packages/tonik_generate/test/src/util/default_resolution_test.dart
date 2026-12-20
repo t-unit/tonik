@@ -4,6 +4,7 @@ import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_generator.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/util/default_resolution.dart';
+import 'package:tonik_generate/src/util/type_reference_generator.dart';
 
 void main() {
   late NameManager nameManager;
@@ -199,7 +200,7 @@ void main() {
       );
 
       expect(result, isNotNull);
-      expect(result!.type.isNullable, isTrue);
+      expect(result!.type.isNullableType, isTrue);
       expect(result.type.accept(emitter).toString(), 'String?');
     });
 

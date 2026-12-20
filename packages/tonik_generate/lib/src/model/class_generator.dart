@@ -180,6 +180,18 @@ class const ClassGenerator({
         hasCollectionValue: !useImmutableCollections,
       ));
     }
+    final tupleComparisons = <String, TupleComparison>{
+      for (final prop in normalizedProperties)
+        prop.normalizedName: ?tupleComparison(
+          prop.property.model,
+          useImmutableCollections: useImmutableCollections,
+          isNullable:
+              prop.property.isNullable ||
+              !prop.property.isRequired ||
+              prop.property.isReadOnly ||
+              prop.property.isWriteOnly,
+        ),
+    };
 
     return Class((b) {
       b
@@ -249,8 +261,15 @@ class const ClassGenerator({
       b.methods.addAll([
         _buildToJsonMethod(model),
         ?effectiveCopyWithGetter,
-        generateEqualsMethod(className: className, properties: equalityProps),
-        generateHashCodeMethod(properties: equalityProps),
+        generateEqualsMethod(
+          className: className,
+          properties: equalityProps,
+          tupleComparisons: tupleComparisons,
+        ),
+        generateHashCodeMethod(
+          properties: equalityProps,
+          tupleComparisons: tupleComparisons,
+        ),
         _buildCurrentEncodingShapeGetter(),
         ?_buildParameterPropertiesMethod(
           model,
@@ -381,7 +400,7 @@ class const ClassGenerator({
         normalizedName: prop.normalizedName,
         typeRef: typeRef,
         isNullable:
-            (typeRef.isNullable ?? false) ||
+            typeRef.isNullableType ||
             propModel.isEffectivelyNullable ||
             resolvedModel is AnyModel,
         skipCast: resolvedModel is AnyModel,
@@ -1036,7 +1055,7 @@ class const ClassGenerator({
     return fieldBuilder.build();
   }
 
-  TypeReference _getTypeReference(Property property) => typeReference(
+  Reference _getTypeReference(Property property) => typeReference(
     property.model,
     nameManager,
     package,
@@ -1048,7 +1067,7 @@ class const ClassGenerator({
     useImmutableCollections: useImmutableCollections,
   );
 
-  TypeReference _getSchemaAwareTypeReference(
+  Reference _getSchemaAwareTypeReference(
     Property property,
     ObjectDeclaration model,
   ) => typeReference(

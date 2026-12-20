@@ -11,7 +11,7 @@ const _ficUrl =
 bool isNullableParameterType(Model model) =>
     model.isEffectivelyNullable || model.resolved is AnyModel;
 
-TypeReference requestContentTypeReference(
+Reference requestContentTypeReference(
   RequestContent content,
   NameManager nameManager,
   String package, {
@@ -34,8 +34,11 @@ TypeReference requestContentTypeReference(
   ),
 };
 
-/// Generates a TypeReference from a model.
-TypeReference typeReference(
+/// Generates a type reference from a model.
+///
+/// Inline tuples produce a [RecordType]; every other model a
+/// [TypeReference].
+Reference typeReference(
   Model model,
   NameManager nameManager,
   String package, {
@@ -76,6 +79,13 @@ TypeReference typeReference(
         ),
       ])
       ..isNullable = isNullableOverride || m.isNullable,
+  ),
+  final TupleModel m when model.name == null => tupleRecordType(
+    m,
+    nameManager,
+    package,
+    isNullableOverride: isNullableOverride,
+    useImmutableCollections: useImmutableCollections,
   ),
   final AliasModel m when m.name == null => typeReference(
     m.model,
@@ -169,6 +179,53 @@ TypeReference typeReference(
       ..isNullable = isNullableOverride,
   ),
 };
+
+/// Returns the record type of [model]: one positional field per position,
+/// nullable when the position is optional or its schema allows null, and a
+/// named `rest` list field when the tuple has rest items.
+///
+/// [elementType] overrides how a position's model is referenced, which lets
+/// typedefs erase recursive self references.
+RecordType tupleRecordType(
+  TupleModel model,
+  NameManager nameManager,
+  String package, {
+  bool isNullableOverride = false,
+  bool useImmutableCollections = false,
+  Reference? Function(Model model, {required bool isNullable})? elementType,
+}) {
+  Reference reference(Model element, {required bool isNullable}) =>
+      elementType?.call(element, isNullable: isNullable) ??
+      typeReference(
+        element,
+        nameManager,
+        package,
+        isNullableOverride: isNullable,
+        useImmutableCollections: useImmutableCollections,
+      );
+
+  final rest = model.rest;
+  return RecordType(
+    (b) => b
+      ..positionalFieldTypes.addAll([
+        for (final element in model.elements)
+          reference(
+            element.model,
+            isNullable: element.isNullable || !element.isRequired,
+          ),
+      ])
+      ..namedFieldTypes.addAll({
+        if (rest != null)
+          'rest': TypeReference(
+            (b) => b
+              ..symbol = useImmutableCollections ? 'IList' : 'List'
+              ..url = useImmutableCollections ? _ficUrl : 'dart:core'
+              ..types.add(reference(rest, isNullable: model.isRestNullable)),
+          ),
+      })
+      ..isNullable = isNullableOverride || model.isNullable,
+  );
+}
 
 /// Returns a TypeReference for [Map<String, Object?>].
 ///
@@ -342,3 +399,27 @@ LiteralMapExpression buildEmptyMapStringObject() => literalMap(
       ..url = 'dart:core',
   ),
 );
+
+/// Type details that hold for both [TypeReference]s and the [RecordType]s
+/// that [typeReference] returns for inline tuples.
+extension GeneratedTypeReference on Reference {
+  /// Whether the referenced type is nullable.
+  bool get isNullableType => switch (this) {
+    final TypeReference type => type.isNullable ?? false,
+    final RecordType type => type.isNullable ?? false,
+    _ => false,
+  };
+
+  /// The same type, made nullable.
+  Reference get asNullable => switch (this) {
+    final TypeReference type => type.rebuild((b) => b..isNullable = true),
+    final RecordType type => type.rebuild((b) => b..isNullable = true),
+    final other => other,
+  };
+
+  /// A name for the type, used to name composite members after it.
+  String get typeSymbol => switch (this) {
+    RecordType() => 'Tuple',
+    _ => symbol!,
+  };
+}
