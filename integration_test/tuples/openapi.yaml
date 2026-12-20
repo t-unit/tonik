@@ -1,0 +1,219 @@
+openapi: 3.1.0
+info:
+  title: Tuples API
+  description: >-
+    OpenAPI specification exercising prefixItems tuples, which Tonik generates
+    as Dart records.
+  version: 1.0.0
+
+servers:
+  - url: https://api.example.com/v1
+
+tags:
+  - name: tuples
+    description: Operations exercising prefixItems tuples.
+
+paths:
+  /pair:
+    get:
+      operationId: getPair
+      tags:
+        - tuples
+      responses:
+        '200':
+          description: A fixed (int, String) tuple.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pair'
+  /pair/echo:
+    post:
+      operationId: echoPair
+      tags:
+        - tuples
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pair'
+      responses:
+        '200':
+          description: The request body, echoed back.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pair'
+  /holder/echo:
+    post:
+      operationId: echoHolder
+      tags:
+        - tuples
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Holder'
+      responses:
+        '200':
+          description: The request body, echoed back.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Holder'
+  /optional-tail:
+    get:
+      operationId: getOptionalTail
+      tags:
+        - tuples
+      responses:
+        '200':
+          description: A tuple whose second position is missing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptionalTail'
+  /loose/echo:
+    post:
+      operationId: echoLoose
+      tags:
+        - tuples
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Loose'
+      responses:
+        '200':
+          description: The request body, echoed back.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Loose'
+  /measurement:
+    get:
+      operationId: getMeasurement
+      tags:
+        - tuples
+      responses:
+        '200':
+          description: A tuple followed by rest items.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Measurement'
+  /closed:
+    get:
+      operationId: getClosed
+      tags:
+        - tuples
+      responses:
+        '200':
+          description: A closed tuple that the server sends with an extra item.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Closed'
+  /value/{variant}:
+    get:
+      operationId: getValue
+      tags:
+        - tuples
+      parameters:
+        - name: variant
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A oneOf of a string and a tuple.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Value'
+
+components:
+  schemas:
+    Pair:
+      type: array
+      prefixItems:
+        - type: integer
+        - type: string
+      minItems: 2
+      maxItems: 2
+
+    Holder:
+      type: object
+      required:
+        - pair
+        - entry
+      properties:
+        pair:
+          $ref: '#/components/schemas/Pair'
+        entry:
+          type: array
+          prefixItems:
+            - type: string
+            - type: array
+              items:
+                type: integer
+          minItems: 2
+          maxItems: 2
+        stamp:
+          type: array
+          prefixItems:
+            - type: string
+              format: date-time
+            - $ref: '#/components/schemas/Tag'
+          minItems: 1
+
+    Tag:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+
+    OptionalTail:
+      type: array
+      prefixItems:
+        - type: integer
+        - type: string
+      minItems: 1
+
+    Loose:
+      type: array
+      prefixItems:
+        - type: integer
+        - type: string
+
+    Measurement:
+      type: array
+      prefixItems:
+        - type: integer
+        - type: string
+      minItems: 2
+      items:
+        type: number
+
+    Closed:
+      type: array
+      prefixItems:
+        - type: integer
+        - type: string
+      minItems: 2
+      items: false
+
+    Value:
+      oneOf:
+        - type: string
+        - type: array
+          prefixItems:
+            - type: integer
+            - type: integer
+          minItems: 2
+          maxItems: 2

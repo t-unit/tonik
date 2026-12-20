@@ -26,6 +26,13 @@ class const TypedefGenerator({
   ({String code, String filename}) generateMap(MapModel model) =>
       _generateFile(generateMapTypedef(model));
 
+  ({String code, String filename}) generateTuple(TupleModel model) =>
+      _generateFile(generateTupleTypedef(model));
+
+  @visibleForTesting
+  TypeDef generateTupleTypedef(TupleModel model) =>
+      throw UnimplementedError('TupleModel typedefs');
+
   @visibleForTesting
   TypeDef generateAliasTypedef(AliasModel model) {
     final isNullable = model.isNullable;

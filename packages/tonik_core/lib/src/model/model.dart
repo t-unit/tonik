@@ -254,6 +254,52 @@ class ListModel({
       'examples: $examples}';
 }
 
+/// A position of a [TupleModel], built from one `prefixItems` entry.
+class TupleElement({
+  required var Model model,
+
+  /// Whether the element schema itself allows `null`.
+  required var bool isNullable,
+
+  /// Whether the position is below `minItems` and so always present.
+  required var bool isRequired,
+}) {
+  @override
+  String toString() =>
+      'TupleElement{model: ${model._ref}, isNullable: $isNullable, '
+      'isRequired: $isRequired}';
+}
+
+/// An array schema with `prefixItems`, generated as a Dart record.
+class TupleModel({
+  required var List<TupleElement> elements,
+
+  /// Model of the elements after the prefix (`items`). `null` means the
+  /// record has no `rest` field.
+  required var Model? rest,
+  required var bool isRestNullable,
+
+  /// Whether `items: false` forbids elements after the prefix.
+  required var bool rejectsExtraItems,
+  required super.context,
+  required var List<Example> examples,
+  @override required var String? name,
+  @override required var String? nameOverride,
+  required var bool isNullable,
+  required var bool isReadOnly,
+  required var bool isWriteOnly,
+}) extends Model with NamedModel {
+  @override
+  EncodingShape get encodingShape => throw UnimplementedError();
+
+  @override
+  String toString() =>
+      'TupleModel{name: $name, nameOverride: $nameOverride, '
+      'elements: $elements, rest: ${rest?._ref}, '
+      'isRestNullable: $isRestNullable, '
+      'rejectsExtraItems: $rejectsExtraItems, examples: $examples}';
+}
+
 class ClassModel({
   required var List<Property> properties,
   required super.context,
