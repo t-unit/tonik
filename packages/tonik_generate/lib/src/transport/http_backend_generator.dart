@@ -22,7 +22,7 @@ final class const HttpBackendGenerator({
 
   @override
   List<DependencyDescriptor> get dependencies => const [
-    DependencyDescriptor(name: 'http', versionConstraint: '^1.6.0'),
+    DependencyDescriptor(name: 'http', versionConstraint: '^1.7.0'),
   ];
 
   @override

@@ -35,7 +35,7 @@ void main() {
 
       expect(backend, isA<HttpBackendGenerator>());
       expect(backend.dependencies, [
-        const DependencyDescriptor(name: 'http', versionConstraint: '^1.6.0'),
+        const DependencyDescriptor(name: 'http', versionConstraint: '^1.7.0'),
       ]);
       expect(backend.nativeClientType.symbol, 'Client');
       expect(backend.nativeClientType.url, 'package:http/http.dart');

@@ -207,7 +207,7 @@ void main() {
 
       final pubspec = loadYaml(content) as YamlMap;
       final dependencies = pubspec['dependencies'] as YamlMap;
-      expect(dependencies['fast_immutable_collections'], '^12.0.0');
+      expect(dependencies['fast_immutable_collections'], '^12.1.0');
     });
 
     test('does not include fast_immutable_collections when disabled', () {
@@ -299,7 +299,7 @@ void main() {
       expect(httpPubspec['dependencies'], {
         'big_decimal': '^0.7.0',
         'collection': '^1.19.1',
-        'http': '^1.6.0',
+        'http': '^1.7.0',
         'meta': '^1.19.0',
         'tonik_util': '^0.11.1',
       });
