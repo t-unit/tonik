@@ -1,9 +1,18 @@
 import 'dart:async';
 import 'dart:convert';
 
+/// Decodes an NDJSON byte stream into one JSON value per line.
+///
+/// Empty lines are skipped. A line that is not valid JSON becomes a stream
+/// error, and decoding goes on with the next line. Unlike
+/// [decodeJsonLines], a carriage return inside a line is an error.
 Stream<Object?> decodeNdjson(Stream<List<int>> source) =>
     _decodeJsonLines(source, rejectRawCarriageReturns: true);
 
+/// Decodes a JSON Lines byte stream into one JSON value per line.
+///
+/// Empty lines are skipped. A line that is not valid JSON becomes a stream
+/// error, and decoding goes on with the next line.
 Stream<Object?> decodeJsonLines(Stream<List<int>> source) =>
     _decodeJsonLines(source, rejectRawCarriageReturns: false);
 

@@ -94,29 +94,27 @@ MultipartPartFixture multipartPartFixture({
   bool isWriteOnly = false,
   Object? defaultValue,
   PartEncoding? encoding,
-}) {
-  return MultipartPartFixture(
-    name: name,
-    model: model,
-    isRequired: isRequired,
-    isNullable: isNullable,
-    isDeprecated: false,
-    isReadOnly: isReadOnly,
-    isWriteOnly: isWriteOnly,
-    examples: const [],
-    defaultValue: defaultValue,
-    hasExplicitEncoding: encoding != null,
-    encoding:
-        encoding ??
-        const PartEncoding(
-          contentType: null,
-          rawContentType: null,
-          headers: null,
-          style: null,
-          explode: null,
-          allowReserved: null,
-          wireContentType: null,
-          textEncoding: TextEncoding.utf8,
-        ),
-  );
-}
+}) => MultipartPartFixture(
+  name: name,
+  model: model,
+  isRequired: isRequired,
+  isNullable: isNullable,
+  isDeprecated: false,
+  isReadOnly: isReadOnly,
+  isWriteOnly: isWriteOnly,
+  examples: const [],
+  defaultValue: defaultValue,
+  hasExplicitEncoding: encoding != null,
+  encoding:
+      encoding ??
+      const PartEncoding(
+        contentType: null,
+        rawContentType: null,
+        headers: null,
+        style: null,
+        explode: null,
+        allowReserved: null,
+        wireContentType: null,
+        textEncoding: TextEncoding.utf8,
+      ),
+);

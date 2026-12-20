@@ -4,6 +4,11 @@ import 'package:tonik_util/src/decoding/response_decoder.dart';
 import 'package:tonik_util/src/tonik_cancellation.dart';
 import 'package:tonik_util/src/tonik_result.dart';
 
+/// Decodes a streamed response body into one [TonikResult] per item.
+///
+/// [frame] splits the raw bytes into items and [decode] converts each item.
+/// An item that fails to decode yields a [TonikError], and the stream goes on.
+/// A failing [source] yields one [TonikError] and ends the stream.
 Stream<TonikResult<T, R>> decodeResponseStream<T, R extends Object>(
   Stream<List<int>> source,
   Stream<Object?> Function(Stream<List<int>>) frame,

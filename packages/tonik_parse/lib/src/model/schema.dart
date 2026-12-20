@@ -44,109 +44,107 @@ class Schema({
   /// OpenAPI 3.1 array of inline example values.
   final List<Object?>? examples,
 }) {
-  factory fromJson(Object? json) {
-    return switch (json) {
-      final bool boolSchema => Schema(
-        ref: null,
-        type: [],
-        format: null,
-        required: null,
-        enumerated: null,
-        allOf: null,
-        anyOf: null,
-        oneOf: null,
-        not: null,
-        items: null,
-        properties: null,
-        description: null,
-        isNullable: null,
-        discriminator: null,
-        isDeprecated: null,
-        uniqueItems: null,
-        xDartName: null,
-        xDartEnum: null,
-        defs: null,
-        contentEncoding: null,
-        contentMediaType: null,
-        contentSchema: null,
-        rawDefault: null,
-        isBooleanSchema: boolSchema,
+  factory fromJson(Object? json) => switch (json) {
+    final bool boolSchema => Schema(
+      ref: null,
+      type: [],
+      format: null,
+      required: null,
+      enumerated: null,
+      allOf: null,
+      anyOf: null,
+      oneOf: null,
+      not: null,
+      items: null,
+      properties: null,
+      description: null,
+      isNullable: null,
+      discriminator: null,
+      isDeprecated: null,
+      uniqueItems: null,
+      xDartName: null,
+      xDartEnum: null,
+      defs: null,
+      contentEncoding: null,
+      contentMediaType: null,
+      contentSchema: null,
+      rawDefault: null,
+      isBooleanSchema: boolSchema,
+    ),
+    // Bare type strings (e.g., 'string' instead of {'type': 'string'}).
+    final String typeString => Schema(
+      ref: null,
+      type: [typeString],
+      format: null,
+      required: null,
+      enumerated: null,
+      allOf: null,
+      anyOf: null,
+      oneOf: null,
+      not: null,
+      items: null,
+      properties: null,
+      description: null,
+      isNullable: null,
+      discriminator: null,
+      isDeprecated: null,
+      uniqueItems: null,
+      xDartName: null,
+      xDartEnum: null,
+      defs: null,
+      contentEncoding: null,
+      contentMediaType: null,
+      contentSchema: null,
+      rawDefault: null,
+    ),
+    final Map<String, dynamic> map => Schema(
+      ref: map[r'$ref'] == null ? null : parseReference(map[r'$ref']),
+      type: const _SchemaTypeConverter().fromJson(map['type']),
+      format: map['format'] as String?,
+      required: (map['required'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
+      enumerated: map['enum'] as List<dynamic>?,
+      allOf: const _SchemaListConverter().fromJson(map['allOf'] as List?),
+      anyOf: const _SchemaListConverter().fromJson(map['anyOf'] as List?),
+      oneOf: const _SchemaListConverter().fromJson(map['oneOf'] as List?),
+      not: const SchemaConverter().fromJson(map['not']),
+      items: const SchemaConverter().fromJson(map['items']),
+      properties: const SchemaMapConverter().fromJson(
+        map['properties'] as Map<String, dynamic>?,
       ),
-      // Bare type strings (e.g., 'string' instead of {'type': 'string'}).
-      final String typeString => Schema(
-        ref: null,
-        type: [typeString],
-        format: null,
-        required: null,
-        enumerated: null,
-        allOf: null,
-        anyOf: null,
-        oneOf: null,
-        not: null,
-        items: null,
-        properties: null,
-        description: null,
-        isNullable: null,
-        discriminator: null,
-        isDeprecated: null,
-        uniqueItems: null,
-        xDartName: null,
-        xDartEnum: null,
-        defs: null,
-        contentEncoding: null,
-        contentMediaType: null,
-        contentSchema: null,
-        rawDefault: null,
+      description: map['description'] as String?,
+      isNullable: map['nullable'] as bool?,
+      discriminator: map['discriminator'] == null
+          ? null
+          : Discriminator.fromJson(
+              map['discriminator'] as Map<String, dynamic>,
+            ),
+      isDeprecated: map['deprecated'] as bool?,
+      uniqueItems: map['uniqueItems'] as bool?,
+      xDartName: map['x-dart-name'] as String?,
+      xDartEnum: (map['x-dart-enum'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
+      defs: const SchemaMapConverter().fromJson(
+        map[r'$defs'] as Map<String, dynamic>?,
       ),
-      final Map<String, dynamic> map => Schema(
-        ref: map[r'$ref'] == null ? null : parseReference(map[r'$ref']),
-        type: const _SchemaTypeConverter().fromJson(map['type']),
-        format: map['format'] as String?,
-        required: (map['required'] as List<dynamic>?)
-            ?.map((e) => e as String)
-            .toList(),
-        enumerated: map['enum'] as List<dynamic>?,
-        allOf: const _SchemaListConverter().fromJson(map['allOf'] as List?),
-        anyOf: const _SchemaListConverter().fromJson(map['anyOf'] as List?),
-        oneOf: const _SchemaListConverter().fromJson(map['oneOf'] as List?),
-        not: const SchemaConverter().fromJson(map['not']),
-        items: const SchemaConverter().fromJson(map['items']),
-        properties: const SchemaMapConverter().fromJson(
-          map['properties'] as Map<String, dynamic>?,
-        ),
-        description: map['description'] as String?,
-        isNullable: map['nullable'] as bool?,
-        discriminator: map['discriminator'] == null
-            ? null
-            : Discriminator.fromJson(
-                map['discriminator'] as Map<String, dynamic>,
-              ),
-        isDeprecated: map['deprecated'] as bool?,
-        uniqueItems: map['uniqueItems'] as bool?,
-        xDartName: map['x-dart-name'] as String?,
-        xDartEnum: (map['x-dart-enum'] as List<dynamic>?)
-            ?.map((e) => e as String)
-            .toList(),
-        defs: const SchemaMapConverter().fromJson(
-          map[r'$defs'] as Map<String, dynamic>?,
-        ),
-        contentEncoding: map['contentEncoding'] as String?,
-        contentMediaType: map['contentMediaType'] as String?,
-        contentSchema: const SchemaConverter().fromJson(map['contentSchema']),
-        additionalProperties: const _AdditionalPropertiesConverter().fromJson(
-          map['additionalProperties'],
-        ),
-        isReadOnly: map['readOnly'] as bool?,
-        isWriteOnly: map['writeOnly'] as bool?,
-        rawDefault: map['default'],
-        rawConst: map['const'],
-        hasConst: map.containsKey('const'),
-        example: map['example'],
-        examples: map['examples'] as List<dynamic>?,
+      contentEncoding: map['contentEncoding'] as String?,
+      contentMediaType: map['contentMediaType'] as String?,
+      contentSchema: const SchemaConverter().fromJson(map['contentSchema']),
+      additionalProperties: const _AdditionalPropertiesConverter().fromJson(
+        map['additionalProperties'],
       ),
-      _ => throw const FormatException('Failed to load Schema.'),
-    };
-  }
+      isReadOnly: map['readOnly'] as bool?,
+      isWriteOnly: map['writeOnly'] as bool?,
+      rawDefault: map['default'],
+      rawConst: map['const'],
+      hasConst: map.containsKey('const'),
+      example: map['example'],
+      examples: map['examples'] as List<dynamic>?,
+    ),
+    _ => throw const FormatException('Failed to load Schema.'),
+  };
 
   // bool | Schema | null
 
@@ -187,7 +185,7 @@ class const _AdditionalPropertiesConverter() {
 }
 
 class const _SchemaTypeConverter() {
-  List<String?> fromJson(dynamic json) {
+  List<String?> fromJson(Object? json) {
     if (json == null) return [];
     if (json is String) return [json];
     if (json is List) {

@@ -31,26 +31,24 @@ void main() {
       required Model model,
       required bool explode,
       required bool allowEmpty,
-    }) {
-      return QueryParameterObject(
-        name: name,
-        rawName: rawName,
-        description: null,
-        model: model,
-        isRequired: true,
-        isDeprecated: false,
-        serialization: QueryParameterStyle(
-          encoding: QueryParameterEncoding.form,
-          explode: explode,
-          allowReserved: false,
-        ),
-        allowEmptyValue: allowEmpty,
-        context: context,
-        examples: const [],
-        defaultValue: null,
-        nameOverride: null,
-      );
-    }
+    }) => QueryParameterObject(
+      name: name,
+      rawName: rawName,
+      description: null,
+      model: model,
+      isRequired: true,
+      isDeprecated: false,
+      serialization: QueryParameterStyle(
+        encoding: QueryParameterEncoding.form,
+        explode: explode,
+        allowReserved: false,
+      ),
+      allowEmptyValue: allowEmpty,
+      context: context,
+      examples: const [],
+      defaultValue: null,
+      nameOverride: null,
+    );
 
     String emitCodes(BuiltStatements codes) {
       final method = Method(

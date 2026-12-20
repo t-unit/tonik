@@ -458,48 +458,47 @@ class ModelImporter._(
   }
 
   /// Returns true if the type string represents a primitive type.
-  bool _isPrimitiveType(String? type, Schema schema) {
-    return switch (type) {
-      'string' when schema.enumValues != null => false,
-      'string' => true,
-      'number' => true,
-      'integer' when schema.enumValues != null => false,
-      'integer' => true,
-      'boolean' => true,
-      _ => false,
-    };
-  }
+  bool _isPrimitiveType(String? type, Schema schema) => switch (type) {
+    'string' when schema.enumValues != null => false,
+    'string' => true,
+    'number' => true,
+    'integer' when schema.enumValues != null => false,
+    'integer' => true,
+    'boolean' => true,
+    _ => false,
+  };
 
   /// Creates a primitive model from the type string.
-  Model? _createPrimitiveModel(String? type, Schema schema, Context context) {
-    return switch (type) {
-      'string' when schema.format == 'date-time' => DateTimeModel(
-        context: context,
-      ),
-      'string' when schema.format == 'date' => DateModel(context: context),
-      'string'
-          when [
-            'decimal',
-            'currency',
-            'money',
-            'number',
-          ].contains(schema.format) =>
-        DecimalModel(context: context),
-      'string' when schema.format == 'uri' || schema.format == 'url' =>
-        UriModel(context: context),
-      'string' when schema.contentEncoding != null =>
-        _resolveContentEncodedModel(schema, context),
-      'string' when schema.format == 'binary' => BinaryModel(context: context),
-      'string' when schema.format == 'byte' => Base64Model(context: context),
-      'string' => StringModel(context: context),
-      'number' when schema.format == 'float' || schema.format == 'double' =>
-        DoubleModel(context: context),
-      'number' => NumberModel(context: context),
-      'integer' => IntegerModel(context: context),
-      'boolean' => BooleanModel(context: context),
-      _ => null,
-    };
-  }
+  Model? _createPrimitiveModel(String? type, Schema schema, Context context) =>
+      switch (type) {
+        'string' when schema.format == 'date-time' => DateTimeModel(
+          context: context,
+        ),
+        'string' when schema.format == 'date' => DateModel(context: context),
+        'string'
+            when [
+              'decimal',
+              'currency',
+              'money',
+              'number',
+            ].contains(schema.format) =>
+          DecimalModel(context: context),
+        'string' when schema.format == 'uri' || schema.format == 'url' =>
+          UriModel(context: context),
+        'string' when schema.contentEncoding != null =>
+          _resolveContentEncodedModel(schema, context),
+        'string' when schema.format == 'binary' => BinaryModel(
+          context: context,
+        ),
+        'string' when schema.format == 'byte' => Base64Model(context: context),
+        'string' => StringModel(context: context),
+        'number' when schema.format == 'float' || schema.format == 'double' =>
+          DoubleModel(context: context),
+        'number' => NumberModel(context: context),
+        'integer' => IntegerModel(context: context),
+        'boolean' => BooleanModel(context: context),
+        _ => null,
+      };
 
   /// Populates a named schema shell created during pass 1.
   ///
@@ -1491,22 +1490,20 @@ class ModelImporter._(
     }
   }
 
-  bool hasAnnotationSiblings(Schema schema) {
-    return schema.description != null ||
-        (schema.isDeprecated ?? false) ||
-        (schema.isNullable ?? false) ||
-        schema.hasNullType ||
-        (schema.isReadOnly ?? false) ||
-        (schema.isWriteOnly ?? false) ||
-        schema.rawDefault != null;
-  }
+  bool hasAnnotationSiblings(Schema schema) =>
+      schema.description != null ||
+      (schema.isDeprecated ?? false) ||
+      (schema.isNullable ?? false) ||
+      schema.hasNullType ||
+      (schema.isReadOnly ?? false) ||
+      (schema.isWriteOnly ?? false) ||
+      schema.rawDefault != null;
 
-  bool _hasStructuralSiblings(Schema schema) {
-    return schema.properties != null ||
-        schema.allOf != null ||
-        schema.oneOf != null ||
-        schema.anyOf != null;
-  }
+  bool _hasStructuralSiblings(Schema schema) =>
+      schema.properties != null ||
+      schema.allOf != null ||
+      schema.oneOf != null ||
+      schema.anyOf != null;
 
   Model _resolveReference(String? name, Schema schema, Context context) {
     final ref = schema.ref!;
@@ -2263,20 +2260,19 @@ class ModelImporter._(
   /// Returns `true` when the schema carries no meaningful constraints,
   /// i.e. it is equivalent to the JSON Schema "empty schema" `{}` which
   /// accepts any value.
-  bool _isEmptySchema(Schema schema) {
-    return schema.ref == null &&
-        schema.type.isEmpty &&
-        schema.format == null &&
-        schema.enumValues == null &&
-        schema.allOf == null &&
-        schema.anyOf == null &&
-        schema.oneOf == null &&
-        schema.not == null &&
-        schema.items == null &&
-        (schema.properties == null || schema.properties!.isEmpty) &&
-        schema.additionalProperties == null &&
-        schema.isBooleanSchema == null;
-  }
+  bool _isEmptySchema(Schema schema) =>
+      schema.ref == null &&
+      schema.type.isEmpty &&
+      schema.format == null &&
+      schema.enumValues == null &&
+      schema.allOf == null &&
+      schema.anyOf == null &&
+      schema.oneOf == null &&
+      schema.not == null &&
+      schema.items == null &&
+      (schema.properties == null || schema.properties!.isEmpty) &&
+      schema.additionalProperties == null &&
+      schema.isBooleanSchema == null;
 
   ClassModel _parseClassModel(
     String? name,

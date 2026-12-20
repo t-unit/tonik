@@ -20,14 +20,8 @@ class StableModelSorter() {
   final _semanticCache = <Model, String>{};
 
   /// Returns the stable key for [model], computing and caching it if needed.
-  String stableKeyOf(Model model) {
-    return _cache[model] ??= _computeKey(
-      model,
-      {},
-      0,
-      preserveCompoundOrder: true,
-    );
-  }
+  String stableKeyOf(Model model) =>
+      _cache[model] ??= _computeKey(model, {}, 0, preserveCompoundOrder: true);
 
   String _semanticKeyOf(Model model) => _semanticCache[model] ??= _computeKey(
     model,
@@ -88,9 +82,8 @@ class StableModelSorter() {
   /// 1. Context path length (shorter first)
   /// 2. Context path string (lexicographic)
   /// 3. Stable model structure key
-  List<Model> sortModels(Iterable<Model> models) {
-    return models.toList()..sort(_compareModelsStably);
-  }
+  List<Model> sortModels(Iterable<Model> models) =>
+      models.toList()..sort(_compareModelsStably);
 
   /// Returns a deterministically sorted list of discriminated [models].
   ///
@@ -99,9 +92,7 @@ class StableModelSorter() {
   /// 2. Model comparison (via context path then stable key)
   List<DiscriminatedModel> sortDiscriminatedModels(
     Iterable<DiscriminatedModel> models,
-  ) {
-    return models.toList()..sort(_compareDiscriminatedModelsStably);
-  }
+  ) => models.toList()..sort(_compareDiscriminatedModelsStably);
 
   int _compareModelsStably(Model a, Model b) {
     final aLen = a.context.path.length;
@@ -344,33 +335,30 @@ class StableModelSorter() {
   }
 
   /// Computes compound member keys in declaration order.
-  String _orderedModels(List<Model> models, Set<Model> visited, int depth) {
-    return models
-        .map(
-          (m) =>
-              _computeKey(m, visited, depth + 1, preserveCompoundOrder: true),
-        )
-        .join(',');
-  }
+  String _orderedModels(List<Model> models, Set<Model> visited, int depth) =>
+      models
+          .map(
+            (m) =>
+                _computeKey(m, visited, depth + 1, preserveCompoundOrder: true),
+          )
+          .join(',');
 
   /// Computes discriminated member keys in declaration order.
   String _orderedDiscriminatedModels(
     List<DiscriminatedModel> models,
     Set<Model> visited,
     int depth,
-  ) {
-    return models
-        .map((dm) {
-          final modelKey = _computeKey(
-            dm.model,
-            visited,
-            depth + 1,
-            preserveCompoundOrder: true,
-          );
-          return '${dm.discriminatorValue}:$modelKey';
-        })
-        .join(',');
-  }
+  ) => models
+      .map((dm) {
+        final modelKey = _computeKey(
+          dm.model,
+          visited,
+          depth + 1,
+          preserveCompoundOrder: true,
+        );
+        return '${dm.discriminatorValue}:$modelKey';
+      })
+      .join(',');
 
   String _stableSortedModels(
     Iterable<Model> models,

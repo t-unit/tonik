@@ -265,14 +265,12 @@ class const ParseGenerator({
     ]);
   }
 
-  Code _mediaTypeRangeGuard(String mediaTypeRange) {
-    return Block.of([
-      refer('matchesMediaTypeRange', 'package:tonik_util/tonik_util.dart').code,
-      const Code(r'(_$mediaType, '),
-      Code(specLiteralStringCode(mediaTypeRange)),
-      const Code(')'),
-    ]);
-  }
+  Code _mediaTypeRangeGuard(String mediaTypeRange) => Block.of([
+    refer('matchesMediaTypeRange', 'package:tonik_util/tonik_util.dart').code,
+    const Code(r'(_$mediaType, '),
+    Code(specLiteralStringCode(mediaTypeRange)),
+    const Code(')'),
+  ]);
 
   Code _caseBody(
     Operation operation,
@@ -843,24 +841,23 @@ class const ParseGenerator({
     ]);
   }
 
-  List<Code> _generateNeverHeaderChecks(List<String> neverHeaders) {
-    return neverHeaders.map((headerName) {
-      final headerValue = backendGenerator.responseHeaderValue(
-        refer('response'),
-        headerName,
-      );
-      return Block.of([
-        const Code('if ('),
-        headerValue.code,
-        const Code(' != null) {'),
-        generateSimpleDecodingExceptionExpression(
-          'NeverModel does not permit any value at $headerName',
-          raw: true,
-        ).statement,
-        const Code('}'),
-      ]);
-    }).toList();
-  }
+  List<Code> _generateNeverHeaderChecks(List<String> neverHeaders) =>
+      neverHeaders.map((headerName) {
+        final headerValue = backendGenerator.responseHeaderValue(
+          refer('response'),
+          headerName,
+        );
+        return Block.of([
+          const Code('if ('),
+          headerValue.code,
+          const Code(' != null) {'),
+          generateSimpleDecodingExceptionExpression(
+            'NeverModel does not permit any value at $headerName',
+            raw: true,
+          ).statement,
+          const Code('}'),
+        ]);
+      }).toList();
 
   String _normalizedBodyPropertyName(
     ResponseObject response,
@@ -1226,9 +1223,8 @@ class const ParseGenerator({
     return 0;
   }
 
-  bool _isMediaTypeRange(String mediaType) {
-    return mediaType == '*/*' || _isTypeMediaRange(mediaType);
-  }
+  bool _isMediaTypeRange(String mediaType) =>
+      mediaType == '*/*' || _isTypeMediaRange(mediaType);
 
   bool _isTypeMediaRange(String mediaType) {
     final slashIndex = mediaType.indexOf('/');

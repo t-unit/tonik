@@ -5,69 +5,67 @@ import 'package:tonik/src/config/log_level.dart';
 import 'package:tonik_core/tonik_core.dart';
 
 /// Builds the argument parser used by the Tonik executable.
-ArgParser buildCliParser() {
-  return ArgParser()
-    ..addFlag(
-      'help',
-      abbr: 'h',
-      negatable: false,
-      help: 'Print this usage information.',
-    )
-    ..addOption(
-      'config',
-      abbr: 'c',
-      help: 'Path to configuration file (defaults to tonik.yaml).',
-      valueHelp: 'path',
-    )
-    ..addOption(
-      'output-dir',
-      abbr: 'o',
-      help: 'Directory where generated project will be placed.',
-      valueHelp: 'path',
-    )
-    ..addFlag(
-      'overwrite',
-      negatable: false,
-      help: 'Allow generation into a non-empty package directory.',
-    )
-    ..addOption(
-      'package-name',
-      abbr: 'p',
-      help: 'Name of the package to generate.',
-      valueHelp: 'name',
-    )
-    ..addOption(
-      'spec',
-      help: 'Path to OpenAPI document.',
-      abbr: 's',
-      valueHelp: 'path',
-    )
-    ..addOption(
-      'log-level',
-      help: 'Set the logging level (verbose, info, warn, silent).',
-      allowed: ['verbose', 'info', 'warn', 'silent'],
-    )
-    ..addOption(
-      'backend',
-      help: 'Set the generated transport backend (dio or http).',
-      allowed: ['dio', 'http'],
-    )
-    ..addFlag(
-      'immutable-collections',
-      help:
-          'Use IList/IMap from fast_immutable_collections '
-          'instead of List/Map.',
-      negatable: false,
-    )
-    ..addOption(
-      'workers',
-      help:
-          'Number of worker isolates for parallel model file generation. '
-          '0 (default) auto-sizes to (numberOfProcessors - 1) clamped '
-          'to 1..16; 1 forces serial; >= 2 sets the worker count.',
-      valueHelp: 'n',
-    );
-}
+ArgParser buildCliParser() => ArgParser()
+  ..addFlag(
+    'help',
+    abbr: 'h',
+    negatable: false,
+    help: 'Print this usage information.',
+  )
+  ..addOption(
+    'config',
+    abbr: 'c',
+    help: 'Path to configuration file (defaults to tonik.yaml).',
+    valueHelp: 'path',
+  )
+  ..addOption(
+    'output-dir',
+    abbr: 'o',
+    help: 'Directory where generated project will be placed.',
+    valueHelp: 'path',
+  )
+  ..addFlag(
+    'overwrite',
+    negatable: false,
+    help: 'Allow generation into a non-empty package directory.',
+  )
+  ..addOption(
+    'package-name',
+    abbr: 'p',
+    help: 'Name of the package to generate.',
+    valueHelp: 'name',
+  )
+  ..addOption(
+    'spec',
+    help: 'Path to OpenAPI document.',
+    abbr: 's',
+    valueHelp: 'path',
+  )
+  ..addOption(
+    'log-level',
+    help: 'Set the logging level (verbose, info, warn, silent).',
+    allowed: ['verbose', 'info', 'warn', 'silent'],
+  )
+  ..addOption(
+    'backend',
+    help: 'Set the generated transport backend (dio or http).',
+    allowed: ['dio', 'http'],
+  )
+  ..addFlag(
+    'immutable-collections',
+    help:
+        'Use IList/IMap from fast_immutable_collections '
+        'instead of List/Map.',
+    negatable: false,
+  )
+  ..addOption(
+    'workers',
+    help:
+        'Number of worker isolates for parallel model file generation. '
+        '0 (default) auto-sizes to (numberOfProcessors - 1) clamped '
+        'to 1..16; 1 forces serial; >= 2 sets the worker count.',
+    valueHelp: 'n',
+  );
 
 /// Merges parsed CLI arguments over a file configuration.
 ///

@@ -72,6 +72,10 @@ String decodeResponseText(List<int>? bytes, {String? contentType}) {
   }
 }
 
+/// Decodes a form-encoded response body into a UTF-8 form string.
+///
+/// The `charset` parameter in [contentType] selects the decoder, as in
+/// [decodeResponseText]. Percent-encoded bytes are converted to UTF-8 too.
 String decodeResponseForm(List<int>? bytes, {String? contentType}) {
   final charsetName = _extractCharset(contentType);
   if (bytes == null ||
@@ -123,6 +127,8 @@ String _decodeUsingNamedCharset(
   return encoding.decode(bytes);
 }
 
+/// Throws a [ResponseDecodingException] when [contentType] names a charset
+/// other than UTF-8.
 void validateResponseStreamCharset(String? contentType) {
   final charsetName = _extractCharset(contentType);
   if (charsetName != null && _normalizeCharsetName(charsetName) != 'utf-8') {

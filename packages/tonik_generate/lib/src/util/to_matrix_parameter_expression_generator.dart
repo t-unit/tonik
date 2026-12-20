@@ -11,18 +11,16 @@ BuiltExpression buildMatrixParameterExpression(
   required Expression explode,
   required Expression allowEmpty,
   bool isNullable = false,
-}) {
-  return BuiltExpression.simple(
-    _buildMatrixParameterExpression(
-      valueExpression,
-      model,
-      paramName: paramName,
-      explode: explode,
-      allowEmpty: allowEmpty,
-      isNullable: isNullable,
-    ),
-  );
-}
+}) => BuiltExpression.simple(
+  _buildMatrixParameterExpression(
+    valueExpression,
+    model,
+    paramName: paramName,
+    explode: explode,
+    allowEmpty: allowEmpty,
+    isNullable: isNullable,
+  ),
+);
 
 Expression _buildMatrixParameterExpression(
   Expression valueExpression,
@@ -105,16 +103,14 @@ Expression _buildMatrixParameterExpression(
 /// (i.e., does not unconditionally throw).
 ///
 /// Used by OneOf/AnyOf generators to decide whether to destructure the variant.
-bool matrixParameterExpressionUsesValue(Model model) {
-  return switch (model) {
-    BinaryModel() => false,
-    MapModel() => _mapMatrixUsesValue(model),
-    ListModel(:final content) =>
-      (model.isEffectivelyNullable && content.resolved is MapModel) ||
-          _listMatrixContentUsesValue(content),
-    _ => true,
-  };
-}
+bool matrixParameterExpressionUsesValue(Model model) => switch (model) {
+  BinaryModel() => false,
+  MapModel() => _mapMatrixUsesValue(model),
+  ListModel(:final content) =>
+    (model.isEffectivelyNullable && content.resolved is MapModel) ||
+        _listMatrixContentUsesValue(content),
+  _ => true,
+};
 
 bool _mapMatrixUsesValue(MapModel model) {
   final conversion = buildMapPropertyValueConversion(
@@ -126,26 +122,22 @@ bool _mapMatrixUsesValue(MapModel model) {
   return conversion is SupportedMapPropertyValueConversion;
 }
 
-bool _listMatrixContentUsesValue(Model content) {
-  return switch (content) {
-    ClassModel() || ListModel() => false,
-    MapModel() => _mapMatrixUsesValue(content),
-    AliasModel(:final model) => _listMatrixContentUsesValue(model),
-    _ => true,
-  };
-}
+bool _listMatrixContentUsesValue(Model content) => switch (content) {
+  ClassModel() || ListModel() => false,
+  MapModel() => _mapMatrixUsesValue(content),
+  AliasModel(:final model) => _listMatrixContentUsesValue(model),
+  _ => true,
+};
 
 Expression _buildAnyModelMatrixExpression(
   Expression valueExpression, {
   required Expression paramName,
   required Expression explode,
   required Expression allowEmpty,
-}) {
-  return refer('encodeAnyToMatrix', 'package:tonik_util/tonik_util.dart').call(
-    [valueExpression, paramName],
-    {'explode': explode, 'allowEmpty': allowEmpty},
-  );
-}
+}) => refer('encodeAnyToMatrix', 'package:tonik_util/tonik_util.dart').call(
+  [valueExpression, paramName],
+  {'explode': explode, 'allowEmpty': allowEmpty},
+);
 
 Expression _buildListMatrixExpression(
   Expression valueExpression,

@@ -7,6 +7,9 @@ import 'package:meta/meta.dart';
 /// `array(['x'])`, and an array's element boundaries must be preserved so an
 /// encoder can choose between repeated keys and a comma-joined value.
 sealed class const PropertyValue() {
+  /// Base constructor for the value subclasses.
+  this;
+
   /// A single raw (unescaped) value.
   const factory scalar(String value) = ScalarPropertyValue;
 
@@ -19,11 +22,17 @@ sealed class const PropertyValue() {
 final class const ScalarPropertyValue(
   /// The raw (unescaped) value.
   final String value,
-) extends PropertyValue;
+) extends PropertyValue {
+  /// Creates a scalar value.
+  this;
+}
 
 /// A [PropertyValue] holding raw array elements.
 @immutable
 final class const ArrayPropertyValue(
   /// The raw (unescaped) elements.
   final List<String> values,
-) extends PropertyValue;
+) extends PropertyValue {
+  /// Creates an array value.
+  this;
+}

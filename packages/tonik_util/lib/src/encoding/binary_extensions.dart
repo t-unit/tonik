@@ -15,7 +15,5 @@ extension BinaryToStringEncoder on List<int> {
   /// Encodes this binary data (`List<int>`) to a base64 string.
   ///
   /// This is used when serializing base64-encoded binary data to JSON.
-  String encodeToBase64String() {
-    return base64.encode(this);
-  }
+  String encodeToBase64String() => base64.encode(this);
 }

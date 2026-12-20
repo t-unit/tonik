@@ -12,17 +12,15 @@ BuiltStatements buildToFormQueryParameterCode(
   bool explode = false,
   bool allowEmpty = true,
   bool allowReserved = false,
-}) {
-  return BuiltStatements.simple(
-    _buildToFormQueryParameterCode(
-      parameterName,
-      parameter,
-      explode: explode,
-      allowEmpty: allowEmpty,
-      allowReserved: allowReserved,
-    ),
-  );
-}
+}) => BuiltStatements.simple(
+  _buildToFormQueryParameterCode(
+    parameterName,
+    parameter,
+    explode: explode,
+    allowEmpty: allowEmpty,
+    allowReserved: allowReserved,
+  ),
+);
 
 List<Code> _buildToFormQueryParameterCode(
   String parameterName,

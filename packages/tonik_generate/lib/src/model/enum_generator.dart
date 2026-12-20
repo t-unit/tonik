@@ -353,65 +353,59 @@ class const EnumGenerator({required final NameManager nameManager}) {
   Method _generateToDateTimeMethod(
     String actualEnumName,
     String? fallbackNormalizedName,
-  ) {
-    return Method(
-      (b) => b
-        ..name = 'toDateTime'
-        ..returns = refer('DateTime', 'dart:core')
-        ..docs.addAll([
-          '/// Parses this value as a date-time, preserving its UTC offset.',
-          '///',
-          '/// Conversion uses `OffsetDateTime.parse`, with Dart date-time',
-          '/// normalization and microsecond precision. It does not change the',
-          '/// original string used for enum identity and serialization.',
-          '///',
-          '/// Throws `DecodingException` if the literal cannot be parsed.',
-          if (fallbackNormalizedName != null)
-            '/// Throws `StateError` for the unknown fallback value.',
-        ])
-        ..body = Block.of([
-          if (fallbackNormalizedName != null) ...[
-            Code('if (this == $actualEnumName.$fallbackNormalizedName) {'),
-            refer('StateError', 'dart:core')
-                .call([
-                  literalString(
-                    'Cannot convert unknown enum value to DateTime',
-                  ),
-                ])
-                .thrown
-                .statement,
-            const Code('}'),
-          ],
-          refer('OffsetDateTime', 'package:tonik_util/tonik_util.dart')
-              .property('parse')
-              .call([refer('this').property(_rawValueGetterName)])
-              .returned
+  ) => Method(
+    (b) => b
+      ..name = 'toDateTime'
+      ..returns = refer('DateTime', 'dart:core')
+      ..docs.addAll([
+        '/// Parses this value as a date-time, preserving its UTC offset.',
+        '///',
+        '/// Conversion uses `OffsetDateTime.parse`, with Dart date-time',
+        '/// normalization and microsecond precision. It does not change the',
+        '/// original string used for enum identity and serialization.',
+        '///',
+        '/// Throws `DecodingException` if the literal cannot be parsed.',
+        if (fallbackNormalizedName != null)
+          '/// Throws `StateError` for the unknown fallback value.',
+      ])
+      ..body = Block.of([
+        if (fallbackNormalizedName != null) ...[
+          Code('if (this == $actualEnumName.$fallbackNormalizedName) {'),
+          refer('StateError', 'dart:core')
+              .call([
+                literalString('Cannot convert unknown enum value to DateTime'),
+              ])
+              .thrown
               .statement,
-        ]),
-    );
-  }
+          const Code('}'),
+        ],
+        refer('OffsetDateTime', 'package:tonik_util/tonik_util.dart')
+            .property('parse')
+            .call([refer('this').property(_rawValueGetterName)])
+            .returned
+            .statement,
+      ]),
+  );
 
   Method _generateGuardedRawValueGetter<T>(
     String actualEnumName,
     String fallbackNormalizedName,
-  ) {
-    return Method(
-      (b) => b
-        ..annotations.add(refer('override', 'dart:core'))
-        ..name = _rawValueGetterName
-        ..type = MethodType.getter
-        ..returns = refer(T.toString(), 'dart:core')
-        ..body = Block.of([
-          Code('if (this == $actualEnumName.$fallbackNormalizedName) {'),
-          generateEncodingExceptionExpression(
-            'Cannot encode unknown enum value',
-            raw: true,
-          ).statement,
-          const Code('}'),
-          refer('this').property(_rawValueFieldName).returned.statement,
-        ]),
-    );
-  }
+  ) => Method(
+    (b) => b
+      ..annotations.add(refer('override', 'dart:core'))
+      ..name = _rawValueGetterName
+      ..type = MethodType.getter
+      ..returns = refer(T.toString(), 'dart:core')
+      ..body = Block.of([
+        Code('if (this == $actualEnumName.$fallbackNormalizedName) {'),
+        generateEncodingExceptionExpression(
+          'Cannot encode unknown enum value',
+          raw: true,
+        ).statement,
+        const Code('}'),
+        refer('this').property(_rawValueFieldName).returned.statement,
+      ]),
+  );
 
   List<EnumValue> _generateEnumValues<T>(
     EnumModel<T> model,

@@ -121,37 +121,36 @@ class SecuritySchemeImporter(final OpenApiObject openApiObject) {
     }
   }
 
-  core.OAuth2Flows _parseOAuth2Flows(parse.OAuth2Flows flows) {
-    return core.OAuth2Flows(
-      implicit: _parseOAuth2Flow(
-        'implicit',
-        flows.implicit,
-        requiresAuthorizationUrl: true,
-      ),
-      password: _parseOAuth2Flow(
-        'password',
-        flows.password,
-        requiresTokenUrl: true,
-      ),
-      clientCredentials: _parseOAuth2Flow(
-        'clientCredentials',
-        flows.clientCredentials,
-        requiresTokenUrl: true,
-      ),
-      authorizationCode: _parseOAuth2Flow(
-        'authorizationCode',
-        flows.authorizationCode,
-        requiresAuthorizationUrl: true,
-        requiresTokenUrl: true,
-      ),
-      deviceAuthorization: _parseOAuth2Flow(
-        'deviceAuthorization',
-        flows.deviceAuthorization,
-        requiresDeviceAuthorizationUrl: true,
-        requiresTokenUrl: true,
-      ),
-    );
-  }
+  core.OAuth2Flows _parseOAuth2Flows(parse.OAuth2Flows flows) =>
+      core.OAuth2Flows(
+        implicit: _parseOAuth2Flow(
+          'implicit',
+          flows.implicit,
+          requiresAuthorizationUrl: true,
+        ),
+        password: _parseOAuth2Flow(
+          'password',
+          flows.password,
+          requiresTokenUrl: true,
+        ),
+        clientCredentials: _parseOAuth2Flow(
+          'clientCredentials',
+          flows.clientCredentials,
+          requiresTokenUrl: true,
+        ),
+        authorizationCode: _parseOAuth2Flow(
+          'authorizationCode',
+          flows.authorizationCode,
+          requiresAuthorizationUrl: true,
+          requiresTokenUrl: true,
+        ),
+        deviceAuthorization: _parseOAuth2Flow(
+          'deviceAuthorization',
+          flows.deviceAuthorization,
+          requiresDeviceAuthorizationUrl: true,
+          requiresTokenUrl: true,
+        ),
+      );
 
   core.OAuth2Flow? _parseOAuth2Flow(
     String flowName,

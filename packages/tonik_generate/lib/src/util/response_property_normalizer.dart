@@ -70,12 +70,14 @@ List<NormalizedResponseProperty> normalizeResponseProperties(
       return normalizedProperties.indexOf(a) - normalizedProperties.indexOf(b);
     });
 
-  return sorted.map((norm) {
-    return (
-      normalizedName: norm.normalizedName,
-      property: norm.property,
-      header: headerMap[norm.property],
-      body: headerMap.containsKey(norm.property) ? null : selectedBody,
-    );
-  }).toList();
+  return sorted
+      .map(
+        (norm) => (
+          normalizedName: norm.normalizedName,
+          property: norm.property,
+          header: headerMap[norm.property],
+          body: headerMap.containsKey(norm.property) ? null : selectedBody,
+        ),
+      )
+      .toList();
 }

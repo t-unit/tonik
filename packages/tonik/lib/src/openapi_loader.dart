@@ -48,7 +48,7 @@ Map<String, dynamic> loadOpenApiDocument(String path) {
 }
 
 /// Converts a YAML document to a Map
-Map<String, dynamic> _convertYamlToMap(dynamic yaml) {
+Map<String, dynamic> _convertYamlToMap(Object? yaml) {
   if (yaml is! YamlMap) {
     throw OpenApiLoaderException('Root of OpenAPI document must be an object');
   }
@@ -56,7 +56,7 @@ Map<String, dynamic> _convertYamlToMap(dynamic yaml) {
 }
 
 /// Recursively converts YAML nodes to JSON-compatible types
-dynamic _convertYamlNode(dynamic yaml) {
+dynamic _convertYamlNode(Object? yaml) {
   if (yaml is YamlMap) {
     return yaml.map(
       (key, value) => MapEntry(key.toString(), _convertYamlNode(value)),

@@ -9,6 +9,7 @@ final class TonikCancellation._(
   final Completer<void> _completer,
   var Object? _reason,
 ) {
+  /// Creates a signal that is not cancelled yet.
   factory() => TonikCancellation._(Completer<void>(), null);
 
   /// Whether cancellation has been requested.

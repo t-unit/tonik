@@ -3,6 +3,9 @@ abstract class const DecodingException(
   /// The error message.
   final String message,
 ) implements Exception {
+  /// Creates a decoding exception with [message].
+  this;
+
   @override
   String toString() => 'DecodingException: $message';
 }
@@ -15,6 +18,7 @@ class const InvalidFormatException({
   /// The expected format description.
   required final String format,
 }) extends DecodingException {
+  /// Creates an exception for a [value] that does not match [format].
   this : super('Invalid format for value "$value". Expected format: $format');
 
   @override
@@ -32,6 +36,7 @@ class const InvalidTypeException({
   /// The context of the conversion failure, if any.
   final String? context,
 }) extends DecodingException {
+  /// Creates an exception for a [value] that cannot be read as [targetType].
   this
     : super(
         'Cannot convert "$value" to type '
@@ -43,14 +48,26 @@ class const InvalidTypeException({
 }
 
 /// Exception thrown when a value cannot be decoded using fromSimple.
-class const SimpleDecodingException(super.message) extends DecodingException;
+class const SimpleDecodingException(super.message) extends DecodingException {
+  /// Creates the exception with [message].
+  this;
+}
 
 /// Exception thrown when a value cannot be decoded using fromJson.
-class const JsonDecodingException(super.message) extends DecodingException;
+class const JsonDecodingException(super.message) extends DecodingException {
+  /// Creates the exception with [message].
+  this;
+}
 
 /// Exception thrown when a value cannot be decoded using fromFormat.
-class const FormDecodingException(super.message) extends DecodingException;
+class const FormDecodingException(super.message) extends DecodingException {
+  /// Creates the exception with [message].
+  this;
+}
 
 /// Exception thrown when a response body cannot be decoded due to
 /// content-type mismatch or decoding failure.
-class const ResponseDecodingException(super.message) extends DecodingException;
+class const ResponseDecodingException(super.message) extends DecodingException {
+  /// Creates the exception with [message].
+  this;
+}

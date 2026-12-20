@@ -1,6 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
+/// Decodes a server-sent events byte stream into one map per event.
+///
+/// Each map has a `data` entry. It also has `event`, `id` and `retry`
+/// entries when the event sets them.
 Stream<Map<String, Object>> decodeSse(Stream<List<int>> source) {
   late final StreamController<Map<String, Object>> controller;
   late final StreamSubscription<String> subscription;

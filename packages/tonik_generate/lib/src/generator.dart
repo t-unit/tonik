@@ -46,9 +46,8 @@ class const Generator() {
 
   /// Reserves one processor for main; gains flatten above 16 on every spec
   /// benchmarked.
-  static int clampAutoWorkerCount(int processorCount) {
-    return (processorCount - 1).clamp(1, 16);
-  }
+  static int clampAutoWorkerCount(int processorCount) =>
+      (processorCount - 1).clamp(1, 16);
 
   Future<void> generate({
     required ApiDocument apiDocument,

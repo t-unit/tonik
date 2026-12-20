@@ -119,20 +119,18 @@ class NameGenerator() {
   }
 
   /// Get a type-based name for primitive models
-  String? _getPrimitiveModelName(Model model) {
-    return switch (model) {
-      StringModel() => 'String',
-      IntegerModel() => 'Int',
-      BooleanModel() => 'Bool',
-      NumberModel() => 'Number',
-      DateModel() => 'Date',
-      DateTimeModel() => 'DateTime',
-      DoubleModel() => 'Double',
-      DecimalModel() => 'Decimal',
-      UriModel() => 'Uri',
-      _ => null,
-    };
-  }
+  String? _getPrimitiveModelName(Model model) => switch (model) {
+    StringModel() => 'String',
+    IntegerModel() => 'Int',
+    BooleanModel() => 'Bool',
+    NumberModel() => 'Number',
+    DateModel() => 'Date',
+    DateTimeModel() => 'DateTime',
+    DoubleModel() => 'Double',
+    DecimalModel() => 'Decimal',
+    UriModel() => 'Uri',
+    _ => null,
+  };
 
   /// Generates a meaningful discriminator name based on the model type.
   ///
@@ -146,30 +144,28 @@ class NameGenerator() {
   /// - ClassModel with name 'User' → 'User'
   /// - ClassModel without name → 'class'
   /// - Model with alias → uses alias name or recurses to wrapped model
-  String _generateDiscriminatorName(Model model) {
-    return switch (model) {
-      AliasModel(:final name?) => _sanitizeName(name),
-      AliasModel(:final model) => _generateDiscriminatorName(model),
-      StringModel() => 'string',
-      IntegerModel() => 'int',
-      BooleanModel() => 'bool',
-      NumberModel() => 'number',
-      DateModel() => 'date',
-      DateTimeModel() => 'dateTime',
-      DoubleModel() => 'double',
-      DecimalModel() => 'decimal',
-      UriModel() => 'uri',
-      AllOfModel() => model.name ?? 'allOf',
-      AnyOfModel() => model.name ?? 'anyOf',
-      OneOfModel() => model.name ?? 'oneOf',
-      ClassModel() => model.name ?? 'class',
-      EnumModel() => model.name ?? 'enum',
-      BinaryModel() => 'binary',
-      Base64Model() => 'base64',
-      ListModel() => 'list',
-      _ => 'unknown',
-    };
-  }
+  String _generateDiscriminatorName(Model model) => switch (model) {
+    AliasModel(:final name?) => _sanitizeName(name),
+    AliasModel(:final model) => _generateDiscriminatorName(model),
+    StringModel() => 'string',
+    IntegerModel() => 'int',
+    BooleanModel() => 'bool',
+    NumberModel() => 'number',
+    DateModel() => 'date',
+    DateTimeModel() => 'dateTime',
+    DoubleModel() => 'double',
+    DecimalModel() => 'decimal',
+    UriModel() => 'uri',
+    AllOfModel() => model.name ?? 'allOf',
+    AnyOfModel() => model.name ?? 'anyOf',
+    OneOfModel() => model.name ?? 'oneOf',
+    ClassModel() => model.name ?? 'class',
+    EnumModel() => model.name ?? 'enum',
+    BinaryModel() => 'binary',
+    Base64Model() => 'base64',
+    ListModel() => 'list',
+    _ => 'unknown',
+  };
 
   /// Generates a unique response class name from a Response object.
   ///
@@ -704,12 +700,10 @@ class NameGenerator() {
   String generateDefaultMemberName({
     required String propertyName,
     required Set<String> reservedNames,
-  }) {
-    return _pickWithSuffix(
-      baseName: '${propertyName}Default',
-      reservedNames: reservedNames,
-    );
-  }
+  }) => _pickWithSuffix(
+    baseName: '${propertyName}Default',
+    reservedNames: reservedNames,
+  );
 
   /// Picks a field name for the additional-properties map on a class,
   /// avoiding collisions with the already-normalised property names.
@@ -718,12 +712,10 @@ class NameGenerator() {
   /// is appended starting at 2. Scoped to a single class body.
   String generateAdditionalPropertiesFieldName({
     required Set<String> reservedNames,
-  }) {
-    return _pickWithSuffix(
-      baseName: 'additionalProperties',
-      reservedNames: reservedNames,
-    );
-  }
+  }) => _pickWithSuffix(
+    baseName: 'additionalProperties',
+    reservedNames: reservedNames,
+  );
 
   String _pickWithSuffix({
     required String baseName,

@@ -82,14 +82,13 @@ void main() {
   });
 
   group('ExampleImporter.fromMediaType', () {
-    OpenApiObject loadApi({Map<String, dynamic> components = const {}}) {
-      return OpenApiObject.fromJson(<String, dynamic>{
-        'openapi': '3.1.0',
-        'info': {'title': 'T', 'version': '1.0.0'},
-        'paths': <String, dynamic>{},
-        'components': components,
-      });
-    }
+    OpenApiObject loadApi({Map<String, dynamic> components = const {}}) =>
+        OpenApiObject.fromJson(<String, dynamic>{
+          'openapi': '3.1.0',
+          'info': {'title': 'T', 'version': '1.0.0'},
+          'paths': <String, dynamic>{},
+          'components': components,
+        });
 
     MediaType media(Map<String, dynamic> json) => MediaType.fromJson(json);
 
@@ -495,14 +494,13 @@ void main() {
   });
 
   group(r'ExampleImporter - $ref Reference siblings (OAS 3.1+ §4.8.23)', () {
-    OpenApiObject loadApi({Map<String, dynamic> components = const {}}) {
-      return OpenApiObject.fromJson(<String, dynamic>{
-        'openapi': '3.1.0',
-        'info': {'title': 'T', 'version': '1.0.0'},
-        'paths': <String, dynamic>{},
-        'components': components,
-      });
-    }
+    OpenApiObject loadApi({Map<String, dynamic> components = const {}}) =>
+        OpenApiObject.fromJson(<String, dynamic>{
+          'openapi': '3.1.0',
+          'info': {'title': 'T', 'version': '1.0.0'},
+          'paths': <String, dynamic>{},
+          'components': components,
+        });
 
     MediaType media(Map<String, dynamic> json) => MediaType.fromJson(json);
 
@@ -650,14 +648,13 @@ void main() {
   });
 
   group('ExampleImporter - OAS 3.2 dataValue and serializedValue', () {
-    OpenApiObject loadApi({Map<String, dynamic> components = const {}}) {
-      return OpenApiObject.fromJson(<String, dynamic>{
-        'openapi': '3.2.0',
-        'info': {'title': 'T', 'version': '1.0.0'},
-        'paths': <String, dynamic>{},
-        'components': components,
-      });
-    }
+    OpenApiObject loadApi({Map<String, dynamic> components = const {}}) =>
+        OpenApiObject.fromJson(<String, dynamic>{
+          'openapi': '3.2.0',
+          'info': {'title': 'T', 'version': '1.0.0'},
+          'paths': <String, dynamic>{},
+          'components': components,
+        });
 
     MediaType media(Map<String, dynamic> json) => MediaType.fromJson(json);
 

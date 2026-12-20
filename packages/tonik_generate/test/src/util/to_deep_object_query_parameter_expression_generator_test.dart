@@ -40,26 +40,24 @@ void main() {
       required bool explode,
       required bool allowEmpty,
       bool allowReserved = false,
-    }) {
-      return QueryParameterObject(
-        name: name,
-        rawName: rawName,
-        description: null,
-        model: model,
-        isRequired: true,
-        isDeprecated: false,
-        serialization: QueryParameterStyle(
-          encoding: QueryParameterEncoding.deepObject,
-          explode: explode,
-          allowReserved: allowReserved,
-        ),
-        allowEmptyValue: allowEmpty,
-        context: context,
-        examples: const [],
-        defaultValue: null,
-        nameOverride: null,
-      );
-    }
+    }) => QueryParameterObject(
+      name: name,
+      rawName: rawName,
+      description: null,
+      model: model,
+      isRequired: true,
+      isDeprecated: false,
+      serialization: QueryParameterStyle(
+        encoding: QueryParameterEncoding.deepObject,
+        explode: explode,
+        allowReserved: allowReserved,
+      ),
+      allowEmptyValue: allowEmpty,
+      context: context,
+      examples: const [],
+      defaultValue: null,
+      nameOverride: null,
+    );
 
     test('generates code for class model', () {
       final parameter = createParameter(

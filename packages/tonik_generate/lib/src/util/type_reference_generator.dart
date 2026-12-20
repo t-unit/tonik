@@ -41,136 +41,134 @@ TypeReference typeReference(
   String package, {
   bool isNullableOverride = false,
   bool useImmutableCollections = false,
-}) {
-  return switch (model) {
-    // Named ListModels are emitted as typedefs at the top level — references
-    // to them must use the typedef name (handled by the NamedModel branch
-    // below), not the underlying List<...> expansion. The expansion happens
-    // exactly once in TypedefGenerator.generateListTypedef.
-    final ListModel m when model.name == null => TypeReference(
-      (b) => b
-        ..symbol = useImmutableCollections ? 'IList' : 'List'
-        ..url = useImmutableCollections ? _ficUrl : 'dart:core'
-        ..types.add(
-          typeReference(
-            m.content,
-            nameManager,
-            package,
-            isNullableOverride: m.isContentNullable,
-            useImmutableCollections: useImmutableCollections,
-          ),
-        )
-        ..isNullable = isNullableOverride || m.isNullable,
-    ),
-    final MapModel m when model.name == null => TypeReference(
-      (b) => b
-        ..symbol = useImmutableCollections ? 'IMap' : 'Map'
-        ..url = useImmutableCollections ? _ficUrl : 'dart:core'
-        ..types.addAll([
-          refer('String', 'dart:core'),
-          typeReference(
-            m.valueModel,
-            nameManager,
-            package,
-            isNullableOverride: m.isValueNullable,
-            useImmutableCollections: useImmutableCollections,
-          ),
-        ])
-        ..isNullable = isNullableOverride || m.isNullable,
-    ),
-    final AliasModel m when m.name == null => typeReference(
-      m.model,
-      nameManager,
-      package,
-      isNullableOverride: m.isNullable || isNullableOverride,
-      useImmutableCollections: useImmutableCollections,
-    ),
-    final NamedModel m => TypeReference(
-      (b) => b
-        ..symbol = nameManager.modelName(m)
-        ..url = sourceFileUrl(package, 'model', nameManager.modelName(m))
-        ..isNullable = isNullableOverride || ((m is EnumModel) && m.isNullable),
-    ),
-    StringModel _ => TypeReference(
-      (b) => b
-        ..symbol = 'String'
-        ..url = 'dart:core'
-        ..isNullable = isNullableOverride,
-    ),
-    IntegerModel _ => TypeReference(
-      (b) => b
-        ..symbol = 'int'
-        ..url = 'dart:core'
-        ..isNullable = isNullableOverride,
-    ),
-    DoubleModel _ => TypeReference(
-      (b) => b
-        ..symbol = 'double'
-        ..url = 'dart:core'
-        ..isNullable = isNullableOverride,
-    ),
-    NumberModel _ => TypeReference(
-      (b) => b
-        ..symbol = 'num'
-        ..url = 'dart:core'
-        ..isNullable = isNullableOverride,
-    ),
-    BooleanModel _ => TypeReference(
-      (b) => b
-        ..symbol = 'bool'
-        ..url = 'dart:core'
-        ..isNullable = isNullableOverride,
-    ),
-    DateTimeModel _ => TypeReference(
-      (b) => b
-        ..symbol = 'DateTime'
-        ..url = 'dart:core'
-        ..isNullable = isNullableOverride,
-    ),
-    DateModel _ => TypeReference(
-      (b) => b
-        ..symbol = 'Date'
-        ..url = 'package:tonik_util/tonik_util.dart'
-        ..isNullable = isNullableOverride,
-    ),
-    DecimalModel _ => TypeReference(
-      (b) => b
-        ..symbol = 'BigDecimal'
-        ..url = 'package:big_decimal/big_decimal.dart'
-        ..isNullable = isNullableOverride,
-    ),
-    UriModel _ => TypeReference(
-      (b) => b
-        ..symbol = 'Uri'
-        ..url = 'dart:core'
-        ..isNullable = isNullableOverride,
-    ),
-    BinaryModel _ || Base64Model _ => TypeReference(
-      (b) => b
-        ..symbol = 'TonikFile'
-        ..url = 'package:tonik_util/tonik_util.dart'
-        ..isNullable = isNullableOverride,
-    ),
-    final NeverModel m => TypeReference(
-      (b) => b
-        ..symbol = 'Never'
-        ..url = 'dart:core'
-        ..isNullable = isNullableOverride || m.isNullable,
-    ),
-    AnyModel _ => TypeReference(
-      (b) => b
-        ..symbol = 'Object'
-        ..url = 'dart:core'
-        ..isNullable = true,
-    ),
-    final CompositeModel m => TypeReference(
-      (b) => b
-        ..symbol = nameManager.modelName(m)
-        ..url = sourceFileUrl(package, 'model', nameManager.modelName(m))
-        ..isNullable = isNullableOverride,
-    ),
-  };
-}
+}) => switch (model) {
+  // Named ListModels are emitted as typedefs at the top level — references
+  // to them must use the typedef name (handled by the NamedModel branch
+  // below), not the underlying List<...> expansion. The expansion happens
+  // exactly once in TypedefGenerator.generateListTypedef.
+  final ListModel m when model.name == null => TypeReference(
+    (b) => b
+      ..symbol = useImmutableCollections ? 'IList' : 'List'
+      ..url = useImmutableCollections ? _ficUrl : 'dart:core'
+      ..types.add(
+        typeReference(
+          m.content,
+          nameManager,
+          package,
+          isNullableOverride: m.isContentNullable,
+          useImmutableCollections: useImmutableCollections,
+        ),
+      )
+      ..isNullable = isNullableOverride || m.isNullable,
+  ),
+  final MapModel m when model.name == null => TypeReference(
+    (b) => b
+      ..symbol = useImmutableCollections ? 'IMap' : 'Map'
+      ..url = useImmutableCollections ? _ficUrl : 'dart:core'
+      ..types.addAll([
+        refer('String', 'dart:core'),
+        typeReference(
+          m.valueModel,
+          nameManager,
+          package,
+          isNullableOverride: m.isValueNullable,
+          useImmutableCollections: useImmutableCollections,
+        ),
+      ])
+      ..isNullable = isNullableOverride || m.isNullable,
+  ),
+  final AliasModel m when m.name == null => typeReference(
+    m.model,
+    nameManager,
+    package,
+    isNullableOverride: m.isNullable || isNullableOverride,
+    useImmutableCollections: useImmutableCollections,
+  ),
+  final NamedModel m => TypeReference(
+    (b) => b
+      ..symbol = nameManager.modelName(m)
+      ..url = sourceFileUrl(package, 'model', nameManager.modelName(m))
+      ..isNullable = isNullableOverride || ((m is EnumModel) && m.isNullable),
+  ),
+  StringModel _ => TypeReference(
+    (b) => b
+      ..symbol = 'String'
+      ..url = 'dart:core'
+      ..isNullable = isNullableOverride,
+  ),
+  IntegerModel _ => TypeReference(
+    (b) => b
+      ..symbol = 'int'
+      ..url = 'dart:core'
+      ..isNullable = isNullableOverride,
+  ),
+  DoubleModel _ => TypeReference(
+    (b) => b
+      ..symbol = 'double'
+      ..url = 'dart:core'
+      ..isNullable = isNullableOverride,
+  ),
+  NumberModel _ => TypeReference(
+    (b) => b
+      ..symbol = 'num'
+      ..url = 'dart:core'
+      ..isNullable = isNullableOverride,
+  ),
+  BooleanModel _ => TypeReference(
+    (b) => b
+      ..symbol = 'bool'
+      ..url = 'dart:core'
+      ..isNullable = isNullableOverride,
+  ),
+  DateTimeModel _ => TypeReference(
+    (b) => b
+      ..symbol = 'DateTime'
+      ..url = 'dart:core'
+      ..isNullable = isNullableOverride,
+  ),
+  DateModel _ => TypeReference(
+    (b) => b
+      ..symbol = 'Date'
+      ..url = 'package:tonik_util/tonik_util.dart'
+      ..isNullable = isNullableOverride,
+  ),
+  DecimalModel _ => TypeReference(
+    (b) => b
+      ..symbol = 'BigDecimal'
+      ..url = 'package:big_decimal/big_decimal.dart'
+      ..isNullable = isNullableOverride,
+  ),
+  UriModel _ => TypeReference(
+    (b) => b
+      ..symbol = 'Uri'
+      ..url = 'dart:core'
+      ..isNullable = isNullableOverride,
+  ),
+  BinaryModel _ || Base64Model _ => TypeReference(
+    (b) => b
+      ..symbol = 'TonikFile'
+      ..url = 'package:tonik_util/tonik_util.dart'
+      ..isNullable = isNullableOverride,
+  ),
+  final NeverModel m => TypeReference(
+    (b) => b
+      ..symbol = 'Never'
+      ..url = 'dart:core'
+      ..isNullable = isNullableOverride || m.isNullable,
+  ),
+  AnyModel _ => TypeReference(
+    (b) => b
+      ..symbol = 'Object'
+      ..url = 'dart:core'
+      ..isNullable = true,
+  ),
+  final CompositeModel m => TypeReference(
+    (b) => b
+      ..symbol = nameManager.modelName(m)
+      ..url = sourceFileUrl(package, 'model', nameManager.modelName(m))
+      ..isNullable = isNullableOverride,
+  ),
+};
 
 /// Returns a TypeReference for [Map<String, Object?>].
 ///

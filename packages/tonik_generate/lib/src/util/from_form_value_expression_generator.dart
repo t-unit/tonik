@@ -16,21 +16,19 @@ BuiltExpression buildFromFormValueExpression(
   String? contextProperty,
   Expression? explode,
   bool useImmutableCollections = false,
-}) {
-  return BuiltExpression.simple(
-    _buildFromFormValueExpression(
-      value,
-      model: model,
-      isRequired: isRequired,
-      nameManager: nameManager,
-      package: package,
-      contextClass: contextClass,
-      contextProperty: contextProperty,
-      explode: explode,
-      useImmutableCollections: useImmutableCollections,
-    ),
-  );
-}
+}) => BuiltExpression.simple(
+  _buildFromFormValueExpression(
+    value,
+    model: model,
+    isRequired: isRequired,
+    nameManager: nameManager,
+    package: package,
+    contextClass: contextClass,
+    contextProperty: contextProperty,
+    explode: explode,
+    useImmutableCollections: useImmutableCollections,
+  ),
+);
 
 /// Message of the pure `throw` that [buildFromFormValueExpression] collapses
 /// to for a non-null input value, or null when the built expression

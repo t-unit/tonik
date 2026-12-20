@@ -1,3 +1,7 @@
+/// Merges [source] into [target] in place.
+///
+/// When both hold an object under the same key, the two objects are merged.
+/// Otherwise the value from [source] wins.
 void mergeJsonObject(Map<String, Object?> target, Map<String, Object?> source) {
   for (final entry in source.entries) {
     final previous = target[entry.key];

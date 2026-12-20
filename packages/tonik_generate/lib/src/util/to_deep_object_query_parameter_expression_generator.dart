@@ -107,13 +107,11 @@ Expression _buildMapDeepObjectExpression(
   };
 }
 
-bool _isValidDeepObjectModel(Model model) {
-  return switch (model) {
-    ClassModel() => true,
-    AllOfModel() => true,
-    OneOfModel() => true,
-    AnyOfModel() => true,
-    AliasModel() => _isValidDeepObjectModel(model.resolved),
-    _ => false,
-  };
-}
+bool _isValidDeepObjectModel(Model model) => switch (model) {
+  ClassModel() => true,
+  AllOfModel() => true,
+  OneOfModel() => true,
+  AnyOfModel() => true,
+  AliasModel() => _isValidDeepObjectModel(model.resolved),
+  _ => false,
+};

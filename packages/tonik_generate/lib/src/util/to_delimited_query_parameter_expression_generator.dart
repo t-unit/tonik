@@ -15,18 +15,16 @@ BuiltStatements buildToDelimitedQueryParameterCode(
   bool explode = false,
   bool allowEmpty = true,
   bool allowReserved = false,
-}) {
-  return BuiltStatements.simple(
-    _buildToDelimitedQueryParameterCode(
-      parameterName,
-      parameter,
-      encoding: encoding,
-      explode: explode,
-      allowEmpty: allowEmpty,
-      allowReserved: allowReserved,
-    ),
-  );
-}
+}) => BuiltStatements.simple(
+  _buildToDelimitedQueryParameterCode(
+    parameterName,
+    parameter,
+    encoding: encoding,
+    explode: explode,
+    allowEmpty: allowEmpty,
+    allowReserved: allowReserved,
+  ),
+);
 
 List<Code> _buildToDelimitedQueryParameterCode(
   String parameterName,

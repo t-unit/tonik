@@ -38,7 +38,5 @@ class const Context._(final List<String> path) {
 }
 
 extension on String {
-  String normalize() {
-    return replaceAll(RegExp('^/*'), '').replaceAll('/', '-');
-  }
+  String normalize() => replaceAll(RegExp('^/*'), '').replaceAll('/', '-');
 }
