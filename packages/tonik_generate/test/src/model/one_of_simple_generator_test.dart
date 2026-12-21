@@ -931,7 +931,7 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
   });
 
   group('fromSimple with List/Map variants', () {
-    test('fromSimple throws for MapModel variant', () {
+    test('fromSimple tries variants declared after a map variant', () {
       final mapVariant = MapModel(
         valueModel: StringModel(context: context),
         context: context,
@@ -944,12 +944,44 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
         isWriteOnly: false,
       );
 
+      final person = ClassModel(
+        isDeprecated: false,
+        name: 'Person',
+        properties: [
+          Property(
+            name: 'id',
+            model: IntegerModel(context: context),
+            isRequired: true,
+            isNullable: false,
+            isDeprecated: false,
+            examples: const [],
+            defaultValue: null,
+            isReadOnly: false,
+            isWriteOnly: false,
+            nameOverride: null,
+            description: null,
+          ),
+        ],
+        context: context.push('inline'),
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
       final model = OneOfModel(
         isDeprecated: false,
         name: 'Payload',
         models: [
-          (discriminatorValue: null, model: StringModel(context: context)),
           (discriminatorValue: null, model: mapVariant),
+          (discriminatorValue: null, model: person),
+          (
+            discriminatorValue: null,
+            model: StringModel(context: context.push('inline')),
+          ),
         ],
         context: context,
         examples: const [],
@@ -964,24 +996,37 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
 
       final classes = generator.generateClasses(model);
       final baseClass = classes.firstWhere((c) => c.name == 'Payload');
-      final generated = format(baseClass.accept(emitter).toString());
 
-      // Map variant should throw SimpleDecodingException, not be silently
-      // skipped
+      const expectedMethod = '''
+        factory Payload.fromSimple(
+            String? value, {
+            required bool explode,
+            bool isHeader = false,
+          }) {
+          try {
+            return PayloadPerson(
+              Person.fromSimple(value, explode: explode, isHeader: isHeader),
+            );
+          } on DecodingException catch (_) {
+          } on FormatException catch (_) {}
+          try {
+            return PayloadString(value.decodeSimpleString(context: r'Payload'));
+          } on DecodingException catch (_) {
+          } on FormatException catch (_) {}
+          throw SimpleDecodingException(
+            r'Map types cannot be decoded from simple encoding in Payload',
+          );
+        }
+      ''';
+
       expect(
-        collapseWhitespace(generated),
-        contains(
-          collapseWhitespace(
-            'throw SimpleDecodingException(\n'
-            "r'Map types cannot be decoded from simple encoding "
-            "in Payload',\n);",
-          ),
-        ),
+        collapseWhitespace(format(baseClass.accept(emitter).toString())),
+        contains(collapseWhitespace(expectedMethod)),
       );
     });
 
-    test('fromSimple throws for complex ListModel variant', () {
-      final innerClass = ClassModel(
+    test('fromSimple tries variants declared after a complex list variant', () {
+      final item = ClassModel(
         isDeprecated: false,
         name: 'Item',
         properties: [
@@ -1010,7 +1055,7 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
       );
 
       final listVariant = ListModel(
-        content: innerClass,
+        content: item,
         context: context,
         name: 'Items',
         examples: const [],
@@ -1021,12 +1066,44 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
         isWriteOnly: false,
       );
 
+      final person = ClassModel(
+        isDeprecated: false,
+        name: 'Person',
+        properties: [
+          Property(
+            name: 'id',
+            model: IntegerModel(context: context),
+            isRequired: true,
+            isNullable: false,
+            isDeprecated: false,
+            examples: const [],
+            defaultValue: null,
+            isReadOnly: false,
+            isWriteOnly: false,
+            nameOverride: null,
+            description: null,
+          ),
+        ],
+        context: context.push('inline'),
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
       final model = OneOfModel(
         isDeprecated: false,
         name: 'Payload',
         models: [
-          (discriminatorValue: null, model: StringModel(context: context)),
           (discriminatorValue: null, model: listVariant),
+          (discriminatorValue: null, model: person),
+          (
+            discriminatorValue: null,
+            model: StringModel(context: context.push('inline')),
+          ),
         ],
         context: context,
         examples: const [],
@@ -1041,19 +1118,124 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
 
       final classes = generator.generateClasses(model);
       final baseClass = classes.firstWhere((c) => c.name == 'Payload');
-      final generated = format(baseClass.accept(emitter).toString());
 
-      // Complex List variant should throw SimpleDecodingException, not be
-      // silently skipped
+      const expectedMethod = '''
+        factory Payload.fromSimple(
+            String? value, {
+            required bool explode,
+            bool isHeader = false,
+          }) {
+          try {
+            return PayloadPerson(
+              Person.fromSimple(value, explode: explode, isHeader: isHeader),
+            );
+          } on DecodingException catch (_) {
+          } on FormatException catch (_) {}
+          try {
+            return PayloadString(value.decodeSimpleString(context: r'Payload'));
+          } on DecodingException catch (_) {
+          } on FormatException catch (_) {}
+          throw SimpleDecodingException(
+            r'List types with complex content cannot be decoded from simple encoding in Payload',
+          );
+        }
+      ''';
+
       expect(
-        collapseWhitespace(generated),
-        contains(
-          collapseWhitespace(
-            'throw SimpleDecodingException(\n'
-            "r'List types with complex content cannot be decoded "
-            "from simple encoding in Payload',\n);",
+        collapseWhitespace(format(baseClass.accept(emitter).toString())),
+        contains(collapseWhitespace(expectedMethod)),
+      );
+    });
+
+    test('fromSimple reports the first of several undecodable variants', () {
+      final item = ClassModel(
+        isDeprecated: false,
+        name: 'Item',
+        properties: [
+          Property(
+            name: 'id',
+            model: IntegerModel(context: context),
+            isRequired: true,
+            isNullable: false,
+            isDeprecated: false,
+            examples: const [],
+            defaultValue: null,
+            isReadOnly: false,
+            isWriteOnly: false,
+            nameOverride: null,
+            description: null,
           ),
-        ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      final listVariant = ListModel(
+        content: item,
+        context: context,
+        name: 'Items',
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isContentNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      final mapVariant = MapModel(
+        valueModel: StringModel(context: context),
+        context: context,
+        name: 'Tags',
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isValueNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      final model = OneOfModel(
+        isDeprecated: false,
+        name: 'Payload',
+        models: [
+          (discriminatorValue: null, model: listVariant),
+          (discriminatorValue: null, model: mapVariant),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        discriminator: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final classes = generator.generateClasses(model);
+      final baseClass = classes.firstWhere((c) => c.name == 'Payload');
+
+      const expectedMethod = '''
+        factory Payload.fromSimple(
+            String? value, {
+            required bool explode,
+            bool isHeader = false,
+          }) {
+          throw SimpleDecodingException(
+            r'List types with complex content cannot be decoded from simple encoding in Payload',
+          );
+        }
+      ''';
+
+      expect(
+        collapseWhitespace(format(baseClass.accept(emitter).toString())),
+        contains(collapseWhitespace(expectedMethod)),
       );
     });
 
