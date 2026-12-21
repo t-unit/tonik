@@ -1,0 +1,189 @@
+import 'dart:convert';
+
+import 'package:test/test.dart';
+import 'package:test_helpers/test_helpers.dart';
+import 'package:tonik_util/tonik_util.dart';
+import 'package:tuples_api/tuples_api.dart';
+
+void main() {
+  late ImposterServer server;
+  late TuplesApi api;
+
+  setUpAll(() async {
+    server = await setupImposterServer();
+    api = TuplesApi(
+      CustomServer(baseUrl: 'http://localhost:${server.port}/v1'),
+    );
+  });
+
+  Future<Object?> sentJson() async =>
+      jsonDecode((await server.takeRequest()).body!);
+
+  group('fixed pair', () {
+    test('decodes to a typed record', () async {
+      final (int id, String name) = requireSuccess(await api.getPair()).value;
+
+      expect(id, 1);
+      expect(name, 'one');
+    });
+
+    test('round-trips as a JSON array', () async {
+      final result = await api.echoPair(body: (2, 'two'));
+
+      expect(requireSuccess(result).value, (2, 'two'));
+      expect(await sentJson(), [2, 'two']);
+    });
+  });
+
+  group('class with tuple properties', () {
+    test('round-trips and compares by value', () async {
+      const place = Place(
+        position: (52.5, 13.4),
+        label: (7, 'Berlin'),
+        origin: (1, 'elsewhere'),
+      );
+
+      final result = await api.echoPlace(body: place);
+
+      final echoed = requireSuccess(result).value;
+      expect(echoed, place);
+      expect(echoed.hashCode, place.hashCode);
+      expect(await sentJson(), {
+        'position': [52.5, 13.4],
+        'label': [7, 'Berlin'],
+        'origin': [1, 'elsewhere'],
+      });
+    });
+
+    test('uses the default for a missing tuple and leaves off an optional '
+        'one', () {
+      final place = Place.fromJson(const {
+        'position': [1, 2],
+      });
+
+      expect(place, const Place(position: (1.0, 2.0)));
+      expect(place.origin, (0, 'start'));
+      expect(place.toJson(), {
+        'position': [1.0, 2.0],
+        'origin': [0, 'start'],
+      });
+    });
+
+    test('names the position that has the wrong type', () {
+      expect(
+        () => Place.fromJson(const {
+          'position': [1, 'two'],
+        }),
+        throwsA(
+          isA<InvalidTypeException>().having(
+            (error) => error.context,
+            'context',
+            'Place.position[1]',
+          ),
+        ),
+      );
+    });
+
+    test('rejects form encoding', () {
+      expect(
+        () => const Place(
+          position: (1, 2),
+        ).toForm('place', explode: true, allowEmpty: true, textEncoding: utf8),
+        throwsA(isA<EncodingException>()),
+      );
+    });
+  });
+
+  group('optional position', () {
+    test('decodes to null when it is missing', () async {
+      expect(requireSuccess(await api.getPartial()).value, (1, null));
+    });
+
+    test('is left off when it is null', () async {
+      final result = await api.echoPartial(body: (3, null));
+
+      expect(requireSuccess(result).value, (3, null));
+      expect(await sentJson(), [3]);
+    });
+  });
+
+  group('rest items', () {
+    test('round-trip after the positions', () async {
+      final result = await api.echoRow(
+        body: (Date(2026, 1, 2), 'note', rest: [1, 2.5]),
+      );
+
+      final row = requireSuccess(result).value;
+      expect(row.$1, Date(2026, 1, 2));
+      expect(row.$2, 'note');
+      expect(row.rest, [1, 2.5]);
+      expect(await sentJson(), ['2026-01-02', 'note', 1, 2.5]);
+    });
+
+    test('keep a missing position before them as null', () async {
+      final result = await api.echoRow(
+        body: (Date(2026, 1, 2), null, rest: [3]),
+      );
+
+      expect(requireSuccess(result).value.rest, [3]);
+      expect(await sentJson(), ['2026-01-02', null, 3]);
+    });
+  });
+
+  test('an extra item is an error when items is false', () async {
+    final error = requireError(await api.getStrict());
+
+    expect(error.type, TonikErrorType.decoding);
+    expect(error.error, isA<InvalidTypeException>());
+  });
+
+  group('tuple in a oneOf', () {
+    test('round-trips next to an object', () async {
+      const pair = ShapePair((4, 'four'));
+      const pet = ShapePet(Pet(id: 5));
+
+      expect(requireSuccess(await api.echoShape(body: pair)).value, pair);
+      expect(await sentJson(), [4, 'four']);
+      expect(requireSuccess(await api.echoShape(body: pet)).value, pet);
+      expect(await sentJson(), {'id': 5});
+    });
+  });
+
+  test('a recursive tuple round-trips every level', () async {
+    const json = [
+      'root',
+      [
+        [
+          'branch',
+          [
+            ['leaf'],
+          ],
+        ],
+        ['leaf'],
+      ],
+    ];
+    const Tree tree = (
+      'root',
+      [
+        ('branch', [('leaf', null)]),
+        ('leaf', null),
+      ],
+    );
+
+    final result = await api.echoTree(body: tree);
+
+    final (name, children) = requireSuccess(result).value;
+    expect(name, 'root');
+    expect(children!.last, ('leaf', null));
+    final (branch, leaves) = children.first! as Tree;
+    expect(branch, 'branch');
+    expect(leaves, [('leaf', null)]);
+    expect(await sentJson(), json);
+  });
+
+  test('a tuple query parameter is an encoding error', () async {
+    final error = requireError(await api.searchByPair(pair: (1, 'one')));
+
+    expect(error.type, TonikErrorType.encoding);
+  });
+}

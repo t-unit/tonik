@@ -395,6 +395,10 @@ class ModelImporter._(
     }
 
     // Array type.
+    if (firstType == 'array' && _isTuple(schema)) {
+      _registerTupleShell(name, schema, context);
+      return;
+    }
     if (firstType == 'array') {
       final listModel = ListModel(
         content: AnyModel(context: context.push('array')),
@@ -618,6 +622,12 @@ class ModelImporter._(
       return;
     }
 
+    if (existingModel is TupleModel) {
+      _populateTuple(name, schema, context, existingModel);
+      applyExamples(existingModel, examples);
+      return;
+    }
+
     if (firstType == 'array') {
       _populateArrayShell(name, schema, context, existingModel as ListModel);
       applyExamples(existingModel, examples);
@@ -701,6 +711,10 @@ class ModelImporter._(
         m.examples = examples;
       case final ListModel m:
         _logSkippedExamples('ListModel', m.name, m.examples, examples);
+      case final TupleModel m when m.examples.isEmpty:
+        m.examples = examples;
+      case final TupleModel m:
+        _logSkippedExamples('TupleModel', m.name, m.examples, examples);
       case final MapModel m when m.examples.isEmpty:
         m.examples = examples;
       case final MapModel m:
@@ -1061,6 +1075,8 @@ class ModelImporter._(
         oneOf: schema.oneOf,
         not: schema.not,
         items: schema.items,
+        prefixItems: schema.prefixItems,
+        minItems: schema.minItems,
         properties: schema.properties,
         description: schema.description,
         isNullable: schema.isNullable ?? hasNullType,
@@ -1719,6 +1735,7 @@ class ModelImporter._(
       ),
       'integer' => IntegerModel(context: context),
       'boolean' => BooleanModel(context: context),
+      'array' when _isTuple(schema) => _parseTuple(name, schema, context),
       'array' => _parseArray(name, schema, context),
       _ => _parseClassModel(name, schema, context),
     };
@@ -1853,6 +1870,64 @@ class ModelImporter._(
       ..isContentNullable = items.isNullable ?? items.hasNullType;
 
     return listModel;
+  }
+
+  bool _isTuple(Schema schema) => schema.prefixItems?.isNotEmpty ?? false;
+
+  TupleModel _parseTuple(String? name, Schema schema, Context context) {
+    final tuple = _registerTupleShell(name, schema, context);
+    _populateTuple(name, schema, context, tuple);
+    applyExamples(tuple, exampleImporter.fromSchema(schema));
+    return tuple;
+  }
+
+  /// Registers a tuple before its positions are resolved, so that circular
+  /// references find it. Unnamed tuples are registered too, because every
+  /// tuple is generated as a typedef.
+  TupleModel _registerTupleShell(String? name, Schema schema, Context context) {
+    final tuple = TupleModel(
+      elements: const [],
+      rest: null,
+      isRestNullable: false,
+      rejectsExtraItems: false,
+      context: context,
+      name: name,
+      isNullable: schema.isNullable ?? schema.hasNullType,
+      isReadOnly: schema.isReadOnly ?? false,
+      isWriteOnly: schema.isWriteOnly ?? false,
+      examples: const [],
+      nameOverride: null,
+    );
+    _logModelAdded(tuple);
+    _registerModel(tuple, schema);
+    return tuple;
+  }
+
+  void _populateTuple(
+    String? name,
+    Schema schema,
+    Context context,
+    TupleModel tuple,
+  ) {
+    final tupleContext = context.push(name ?? 'tuple');
+    final requiredCount = schema.minItems ?? 0;
+    tuple.elements = [
+      for (final (index, element) in schema.prefixItems!.indexed)
+        TupleElement(
+          model: _resolveSchemaRef(null, element, tupleContext.push('$index')),
+          isNullable: element.isNullable ?? element.hasNullType,
+          isRequired: index < requiredCount,
+        ),
+    ];
+
+    final items = schema.items;
+    if (items == null || items.isBooleanSchema != null) {
+      tuple.rejectsExtraItems = items?.isBooleanSchema == false;
+      return;
+    }
+    tuple
+      ..rest = _resolveSchemaRef(null, items, tupleContext.push('rest'))
+      ..isRestNullable = items.isNullable ?? items.hasNullType;
   }
 
   AllOfModel _parseAllOf(String? name, Schema schema, Context context) {
@@ -2553,6 +2628,7 @@ class ModelImporter._(
         r'$defs': value.defs,
         'properties': value.properties,
         'items': value.items,
+        'prefixItems': value.prefixItems,
         'allOf': value.allOf,
         'oneOf': value.oneOf,
         'anyOf': value.anyOf,

@@ -1,0 +1,272 @@
+openapi: 3.1.0
+info:
+  title: Tuples API
+  description: Arrays whose positions have their own schemas.
+  version: 1.0.0
+  contact:
+    name: Example
+    url: https://example.com
+    email: example@example.com
+
+servers:
+  - url: https://api.example.com/v1
+
+tags:
+  - name: tuples
+    description: Operations that send or return tuples.
+
+paths:
+  /pair:
+    get:
+      operationId: getPair
+      tags:
+        - tuples
+      summary: Returns a fixed pair.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pair'
+    post:
+      operationId: echoPair
+      tags:
+        - tuples
+      summary: Returns the pair that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pair'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pair'
+
+  /place:
+    post:
+      operationId: echoPlace
+      tags:
+        - tuples
+      summary: Returns the object that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Place'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Place'
+
+  /partial:
+    get:
+      operationId: getPartial
+      tags:
+        - tuples
+      summary: Returns only the first position.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Partial'
+    post:
+      operationId: echoPartial
+      tags:
+        - tuples
+      summary: Returns the partial pair that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Partial'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Partial'
+
+  /row:
+    post:
+      operationId: echoRow
+      tags:
+        - tuples
+      summary: Returns the row that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Row'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Row'
+
+  /strict:
+    get:
+      operationId: getStrict
+      tags:
+        - tuples
+      summary: Returns one item more than allowed.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Strict'
+
+  /shape:
+    post:
+      operationId: echoShape
+      tags:
+        - tuples
+      summary: Returns the shape that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Shape'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shape'
+
+  /tree:
+    post:
+      operationId: echoTree
+      tags:
+        - tuples
+      summary: Returns the tree that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Tree'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tree'
+
+  /search:
+    get:
+      operationId: searchByPair
+      tags:
+        - tuples
+      summary: Takes a pair as a query parameter.
+      parameters:
+        - name: pair
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/Pair'
+      responses:
+        '204':
+          description: No Content
+
+components:
+  schemas:
+    Pair:
+      type: array
+      prefixItems:
+        - type: integer
+        - type: string
+      minItems: 2
+      maxItems: 2
+
+    Partial:
+      type: array
+      prefixItems:
+        - type: integer
+        - type: string
+      minItems: 1
+
+    Row:
+      type: array
+      prefixItems:
+        - type: string
+          format: date
+        - type: string
+      minItems: 1
+      items:
+        type: number
+
+    Strict:
+      type: array
+      prefixItems:
+        - type: integer
+        - type: string
+      minItems: 2
+      items: false
+
+    Place:
+      type: object
+      required:
+        - position
+      properties:
+        position:
+          type: array
+          prefixItems:
+            - type: number
+              format: double
+            - type: number
+              format: double
+          minItems: 2
+          maxItems: 2
+        label:
+          $ref: '#/components/schemas/Pair'
+        origin:
+          type: array
+          prefixItems:
+            - type: integer
+            - type: string
+          minItems: 2
+          default: [0, start]
+
+    Pet:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: integer
+
+    Shape:
+      oneOf:
+        - $ref: '#/components/schemas/Pair'
+        - $ref: '#/components/schemas/Pet'
+
+    Tree:
+      type: array
+      prefixItems:
+        - type: string
+        - type: array
+          items:
+            $ref: '#/components/schemas/Tree'
+      minItems: 1
