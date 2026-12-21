@@ -53,7 +53,13 @@ Expression? materialiseConstDefault({
       package: package,
       useImmutableCollections: useImmutableCollections,
     ),
-    TupleModel() => throw UnimplementedError('TupleModel'),
+    final TupleModel model => _materialiseTupleDefault(
+      model: model,
+      jsonValue: jsonValue,
+      nameManager: nameManager,
+      package: package,
+      useImmutableCollections: useImmutableCollections,
+    ),
     AnyModel() => _materialiseAnyDefault(jsonValue),
     _ => null,
   };
@@ -113,6 +119,62 @@ Expression? _materialiseListDefault({
   final literal = literalConstList(items, itemType);
   if (!useImmutableCollections) return literal;
   return refer('IListConst', _ficUrl).constInstance([literal]);
+}
+
+Expression? _materialiseTupleDefault({
+  required TupleModel model,
+  required Object? jsonValue,
+  required NameManager nameManager,
+  required String package,
+  required bool useImmutableCollections,
+}) {
+  if (jsonValue is! List) return null;
+
+  final elements = model.elements;
+  final rest = model.rest;
+  if (model.rejectsExtraItems && jsonValue.length > elements.length) {
+    return null;
+  }
+
+  final positions = <Expression>[];
+  for (final (index, element) in elements.indexed) {
+    final isMissing = index >= jsonValue.length;
+    if (isMissing && element.isRequired) return null;
+
+    final item = isMissing ? null : jsonValue[index];
+    final position = item == null && element.isEffectivelyNullable
+        ? literalNull
+        : materialiseConstDefault(
+            jsonValue: item,
+            targetModel: element.model,
+            nameManager: nameManager,
+            package: package,
+            useImmutableCollections: useImmutableCollections,
+          );
+    if (position == null) return null;
+    positions.add(position);
+  }
+  if (rest == null) return literalConstRecord(positions, const {});
+
+  final restItems = _materialiseListDefault(
+    model: ListModel(
+      content: rest,
+      context: model.context,
+      examples: const [],
+      name: null,
+      nameOverride: null,
+      isNullable: false,
+      isContentNullable: model.isRestNullable,
+      isReadOnly: false,
+      isWriteOnly: false,
+    ),
+    jsonValue: jsonValue.skip(elements.length).toList(),
+    nameManager: nameManager,
+    package: package,
+    useImmutableCollections: useImmutableCollections,
+  );
+  if (restItems == null) return null;
+  return literalConstRecord(positions, {'rest': restItems});
 }
 
 Expression? _materialiseMapDefault({
