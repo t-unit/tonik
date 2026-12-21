@@ -28,10 +28,10 @@ BuiltExpression buildToJsonModelExpression(
 /// Creates a [BuiltExpression] that correctly serializes a property to its
 /// JSON representation.
 ///
-/// [nameManager] is required because recursive named typedefs ([MapModel]
-/// or [ListModel] cycles) emit local helper functions whose identifiers
-/// derive from [NameManager.modelName]. Test callers should construct a
-/// [NameManager] via the `testNameManager()` helper in
+/// [nameManager] is required because recursive typedefs ([MapModel],
+/// [ListModel] or [TupleModel] cycles) emit local helper functions whose
+/// identifiers derive from [NameManager.modelName]. Test callers should
+/// construct a [NameManager] via the `testNameManager()` helper in
 /// `packages/tonik_generate/test/src/util/name_manager_test_helper.dart`.
 ///
 /// [contextClass] and [contextProperty] are threaded into emitted
@@ -261,7 +261,17 @@ BuiltExpression _buildSerializationExpression(
         useImmutableCollections: useImmutableCollections,
       );
     case TupleModel():
-      throw UnimplementedError('TupleModel');
+      return _handleTupleExpression(
+        directReceiver,
+        model,
+        isNullable: useNullAware,
+        nameManager: nameManager,
+        package: package,
+        helperContext: helperContext,
+        contextClass: contextClass,
+        contextProperty: contextProperty,
+        useImmutableCollections: useImmutableCollections,
+      );
     case AliasModel():
       return _buildSerializationExpression(
         receiver,
@@ -572,9 +582,163 @@ BuiltExpression _handleMapExpressionBody(
   );
 }
 
+BuiltExpression _handleTupleExpression(
+  Expression receiver,
+  TupleModel model, {
+  required bool isNullable,
+  required NameManager nameManager,
+  required InlineHelperContext helperContext,
+  required String? package,
+  required String? contextClass,
+  required String? contextProperty,
+  required bool useImmutableCollections,
+}) {
+  if (_shouldUseHelper(model, helperContext)) {
+    return _buildNamedTypedefEncodeHelperCall(
+      receiver: receiver,
+      model: model,
+      nameManager: nameManager,
+      helperContext: helperContext,
+      package: package,
+      contextClass: contextClass,
+      contextProperty: contextProperty,
+      forceNonNullReceiver: false,
+      isNullable: isNullable,
+      useImmutableCollections: useImmutableCollections,
+    );
+  }
+
+  return _handleTupleExpressionBody(
+    receiver,
+    model,
+    isNullable: isNullable,
+    nameManager: nameManager,
+    helperContext: helperContext,
+    package: package,
+    contextClass: contextClass,
+    contextProperty: contextProperty,
+    useImmutableCollections: useImmutableCollections,
+  );
+}
+
+BuiltExpression _handleTupleExpressionBody(
+  Expression receiver,
+  TupleModel model, {
+  required bool isNullable,
+  required NameManager nameManager,
+  required InlineHelperContext helperContext,
+  required String? package,
+  required String? contextClass,
+  required String? contextProperty,
+  required bool useImmutableCollections,
+}) {
+  final elements = model.elements;
+  final rest = model.rest;
+  final inlineFunctions = <InlineHelper>[];
+
+  Code encodeItem(
+    String variable,
+    Model itemModel, {
+    required bool isItemNullable,
+  }) {
+    final built = _buildSerializationExpression(
+      refer(variable),
+      itemModel,
+      isItemNullable,
+      nameManager: nameManager,
+      package: package,
+      helperContext: helperContext,
+      contextClass: contextClass,
+      contextProperty: contextProperty,
+      useImmutableCollections: useImmutableCollections,
+    );
+    inlineFunctions.addAll(built.inlineFunctions);
+    return built.unsafeRawBody.code;
+  }
+
+  // An array cannot skip a position, so everything up to this one is sent.
+  final lastAlwaysSent = elements.lastIndexWhere(
+    (element) => element.isRequired || element.isNullable,
+  );
+
+  Code encodePosition(int index, TupleElement element) {
+    final variable = 'e$index';
+    if (index <= lastAlwaysSent) {
+      return encodeItem(
+        variable,
+        element.model,
+        isItemNullable: element.isNullable || !element.isRequired,
+      );
+    }
+
+    final presentItems = [
+      for (var later = index; later < elements.length; later++)
+        'e$later != null',
+      if (rest != null) 'rest.isNotEmpty',
+    ];
+    final isLastItem = presentItems.length == 1;
+    if (isLastItem &&
+        !_needsTransformation(
+          element.model,
+          useImmutableCollections: useImmutableCollections,
+        )) {
+      return Code('?$variable');
+    }
+    return Block.of([
+      Code('if (${presentItems.join(' || ')}) '),
+      encodeItem(variable, element.model, isItemNullable: !isLastItem),
+    ]);
+  }
+
+  Code encodeRest(Model restModel) {
+    if (!_needsTransformation(
+      restModel,
+      useImmutableCollections: useImmutableCollections,
+    )) {
+      return const Code('...rest');
+    }
+    return Block.of([
+      const Code('for (final e in rest) '),
+      encodeItem('e', restModel, isItemNullable: model.isRestNullable),
+    ]);
+  }
+
+  final items = literalList([
+    for (final (index, element) in elements.indexed)
+      CodeExpression(encodePosition(index, element)),
+    if (rest != null) CodeExpression(encodeRest(rest)),
+  ]);
+
+  final body = SwitchExpression(
+    (b) => b
+      ..value = receiver
+      ..cases.addAll([
+        if (isNullable)
+          CaseExpression(
+            (b) => b
+              ..pattern = Pattern.literal(null)
+              ..body = literalNull,
+          ),
+        CaseExpression(
+          (b) => b
+            ..pattern = Pattern.record(
+              positional: [
+                for (var index = 0; index < elements.length; index++)
+                  Pattern.declareFinal('e$index'),
+              ],
+              named: {if (rest != null) 'rest': Pattern.declareFinal('rest')},
+            )
+            ..body = items,
+        ),
+      ]),
+  );
+
+  return BuiltExpression(body: body, inlineFunctions: inlineFunctions);
+}
+
 bool _shouldUseHelper(Model model, InlineHelperContext helperContext) {
   if (model is! NamedModel) return false;
-  if (model.name == null) return false;
+  if (model.name == null && model is! TupleModel) return false;
   return helperContext.isHelperEmitted(model, _encodePrefix) ||
       helperContext.isOnStack(model) ||
       isRecursive(model);
@@ -633,8 +797,20 @@ BuiltExpression _buildNamedTypedefEncodeHelperCall({
             contextProperty: contextProperty,
             useImmutableCollections: useImmutableCollections,
           ),
+          TupleModel() => _handleTupleExpressionBody(
+            paramRef,
+            model,
+            isNullable: false,
+            nameManager: nameManager,
+            package: resolvedPackage,
+            helperContext: helperContext,
+            contextClass: contextClass,
+            contextProperty: contextProperty,
+            useImmutableCollections: useImmutableCollections,
+          ),
           _ => throw ArgumentError(
-            'Encode helper only valid for named MapModel/ListModel; '
+            'Encode helper only valid for named MapModel/ListModel or '
+            'TupleModel; '
             'got ${model.runtimeType} for typedef "$typedefName"',
           ),
         };
