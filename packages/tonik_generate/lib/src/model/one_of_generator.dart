@@ -766,6 +766,10 @@ class const OneOfGenerator({
       }
     }
 
+    // Thrown only after every decodable variant failed, so that those stay
+    // reachable.
+    String? undecodableVariantMessage;
+
     for (final m in stableModelSorter.sortDiscriminatedModels(model.models)) {
       final variantName = variantNames[m]!;
       final modelType = m.model;
@@ -829,28 +833,14 @@ class const OneOfGenerator({
           refer(variantName).call([decodeExpr.expression]).returned.statement,
         );
       } else if (resolvedType is ListModel) {
-        // The throw must bypass tryBody so the decoding catch does not swallow
-        // it.
-        final message = resolvedType.hasSimpleContent
-            ? 'List decoding from $encodingStyleName encoding '
-                  'is not supported in $className'
-            : 'List types with complex content cannot be decoded '
-                  'from $encodingStyleName encoding in $className';
-        bodyBlocks.add(
-          generateSimpleDecodingExceptionExpression(
-            message,
-            raw: true,
-          ).statement,
-        );
+        undecodableVariantMessage ??=
+            'List types with complex content cannot be decoded '
+            'from $encodingStyleName encoding in $className';
         continue;
       } else if (resolvedType is MapModel) {
-        bodyBlocks.add(
-          generateSimpleDecodingExceptionExpression(
+        undecodableVariantMessage ??=
             'Map types cannot be decoded from '
-            '$encodingStyleName encoding in $className',
-            raw: true,
-          ).statement,
-        );
+            '$encodingStyleName encoding in $className';
         continue;
       } else {
         final innerDecode =
@@ -891,7 +881,8 @@ class const OneOfGenerator({
 
     bodyBlocks.add(
       generateSimpleDecodingExceptionExpression(
-        'Invalid $encodingStyleName value for $className',
+        undecodableVariantMessage ??
+            'Invalid $encodingStyleName value for $className',
         raw: true,
       ).statement,
     );

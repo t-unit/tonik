@@ -210,6 +210,25 @@ paths:
                 additionalProperties:
                   $ref: '#/components/schemas/StatusEnum'
 
+  /response-header-unions:
+    get:
+      operationId: testResponseHeaderUnions
+      tags:
+        - simple-encoding
+      responses:
+        '204':
+          description: Unions with a list or map variant encoded in response headers
+          headers:
+            X-Objects-Or-Text:
+              style: simple
+              schema:
+                $ref: '#/components/schemas/HeaderObjectsOrText'
+            X-Counts-Or-Person:
+              style: simple
+              explode: true
+              schema:
+                $ref: '#/components/schemas/HeaderCountsOrPerson'
+
   /anyof/{flexibleValue}:
     get:
       operationId: testAnyOfInPath
@@ -1583,6 +1602,22 @@ components:
 
     HeaderCountsAlias:
       $ref: '#/components/schemas/HeaderCounts'
+
+    HeaderObjectsOrText:
+      oneOf:
+        - $ref: '#/components/schemas/ObjectList'
+        - type: string
+
+    HeaderCountsOrPerson:
+      oneOf:
+        - $ref: '#/components/schemas/HeaderCounts'
+        - type: object
+          required: [name, age]
+          properties:
+            name:
+              type: string
+            age:
+              type: integer
 
     HeaderCount:
       type: integer
