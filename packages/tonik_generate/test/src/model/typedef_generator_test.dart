@@ -1934,9 +1934,44 @@ void main() {
         },
       );
 
+      test('self-referential MapModel with an inline list value erases only '
+          'the item type to Object?', () {
+        final branches = MapModel(
+          name: 'Branches',
+          valueModel: AnyModel(context: context),
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          isNullable: false,
+          isValueNullable: true,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        branches.valueModel = ListModel(
+          content: branches,
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+
+        expect(
+          generator
+              .generateMapTypedef(branches)
+              .accept(emitter)
+              .toString()
+              .trim(),
+          'typedef Branches = Map<String,List<Object?>?>;',
+        );
+      });
+
       test(
-        'unnamed inline MapModel wrapping a self-referential Tree erases the '
-        'outer typedef RHS to Object?',
+        'unnamed inline MapModel wrapping a self-referential Tree erases only '
+        'its value type to Object?',
         () {
           final tree = MapModel(
             name: 'Tree',
@@ -1977,7 +2012,7 @@ void main() {
           final typedef = generator.generateMapTypedef(outer);
           expect(
             typedef.accept(emitter).toString().trim(),
-            'typedef WrappedTree = Map<String,Object?>;',
+            'typedef WrappedTree = Map<String,Map<String,Object?>>;',
           );
         },
       );
@@ -2113,8 +2148,21 @@ void main() {
         );
       });
 
-      test('erases a position that reaches back to its own tuple to '
-          'Object?', () {
+      test('erases a position that is its own tuple to Object?', () {
+        final node = tuple(name: 'Node', elements: const []);
+        node.elements = [
+          required(IntegerModel(context: context)),
+          required(node),
+        ];
+
+        expect(
+          collapseWhitespace(emitUnit(generator.generateTupleTypedef(node))),
+          collapseWhitespace('typedef Node = (int, Object?);'),
+        );
+      });
+
+      test('erases only the item type of a list position that reaches back to '
+          'its own tuple', () {
         final node = tuple(name: 'Node', elements: const []);
         final children = ListModel(
           content: node,
@@ -2128,13 +2176,13 @@ void main() {
           isWriteOnly: false,
         );
         node.elements = [
-          required(IntegerModel(context: context)),
           required(children),
+          TupleElement(model: children, isNullable: false, isRequired: false),
         ];
 
         expect(
           collapseWhitespace(emitUnit(generator.generateTupleTypedef(node))),
-          collapseWhitespace('typedef Node = (int, Object?);'),
+          collapseWhitespace('typedef Node = (List<Object?>, List<Object?>?);'),
         );
       });
 

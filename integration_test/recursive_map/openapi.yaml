@@ -158,8 +158,43 @@ paths:
         '204':
           description: No Content
 
+  /branches:
+    get:
+      operationId: getBranches
+      tags:
+        - recursive
+      summary: Returns a recursive map whose values are inline lists.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Branches'
+    post:
+      operationId: postBranches
+      tags:
+        - recursive
+      summary: Accepts a recursive map whose values are inline lists.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Branches'
+      responses:
+        '204':
+          description: No Content
+
 components:
   schemas:
+    Branches:
+      type: object
+      additionalProperties:
+        type: array
+        items:
+          $ref: '#/components/schemas/Branches'
+
     # Direct self-referential map: Tree = Map<String, Tree>.
     Tree:
       type: object
