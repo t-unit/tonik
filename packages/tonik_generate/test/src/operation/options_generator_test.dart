@@ -889,72 +889,77 @@ void main() {
       );
     });
 
-    test('generates code that throws for a tuple request header', () {
-      final pairModel = TupleModel(
-        name: null,
-        elements: [
-          TupleElement(
-            model: IntegerModel(context: context),
-            isNullable: false,
-            isRequired: true,
+    group('tuple request header', () {
+      Method generate(Model second) {
+        final pairModel = TupleModel(
+          name: null,
+          elements: [
+            TupleElement(
+              model: IntegerModel(context: context),
+              isNullable: false,
+              isRequired: true,
+            ),
+            TupleElement(model: second, isNullable: false, isRequired: true),
+          ],
+          rest: null,
+          isRestNullable: false,
+          rejectsExtraItems: false,
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        final headerParam = RequestHeaderObject(
+          name: 'X-Pair',
+          rawName: 'X-Pair',
+          description: null,
+          isRequired: true,
+          isDeprecated: false,
+          allowEmptyValue: false,
+          serialization: const RequestHeaderStyle(
+            encoding: HeaderParameterEncoding.simple,
+            explode: false,
           ),
-          TupleElement(
-            model: StringModel(context: context),
-            isNullable: false,
-            isRequired: true,
-          ),
-        ],
-        rest: null,
-        isRestNullable: false,
-        rejectsExtraItems: false,
-        context: context,
-        examples: const [],
-        nameOverride: null,
-        isNullable: false,
-        isReadOnly: false,
-        isWriteOnly: false,
-      );
-      final headerParam = RequestHeaderObject(
-        name: 'X-Pair',
-        rawName: 'X-Pair',
-        description: null,
-        isRequired: true,
-        isDeprecated: false,
-        allowEmptyValue: false,
-        serialization: const RequestHeaderStyle(
-          encoding: HeaderParameterEncoding.simple,
-          explode: false,
-        ),
-        model: pairModel,
-        context: context,
-        examples: const [],
-        defaultValue: null,
-        nameOverride: null,
-      );
-      final operation = Operation(
-        operationId: 'getPair',
-        context: context,
-        summary: null,
-        description: null,
-        tags: const {},
-        isDeprecated: false,
-        path: '/pairs',
-        method: HttpMethod.get,
-        headers: {headerParam},
-        queryParameters: const {},
-        pathParameters: const {},
-        cookieParameters: const {},
-        responses: const {},
-        securitySchemes: const {},
-        nameOverride: null,
-        requestBody: null,
-      );
+          model: pairModel,
+          context: context,
+          examples: const [],
+          defaultValue: null,
+          nameOverride: null,
+        );
+        final operation = Operation(
+          operationId: 'getPair',
+          context: context,
+          summary: null,
+          description: null,
+          tags: const {},
+          isDeprecated: false,
+          path: '/pairs',
+          method: HttpMethod.get,
+          headers: {headerParam},
+          queryParameters: const {},
+          pathParameters: const {},
+          cookieParameters: const {},
+          responses: const {},
+          securitySchemes: const {},
+          nameOverride: null,
+          requestBody: null,
+        );
 
-      const expectedMethod = r'''
+        return generator.generateOptionsMethod(operation, [
+          (normalizedName: 'xPair', parameter: headerParam),
+        ], []);
+      }
+
+      test('encodes its positions as a literal list of strings', () {
+        const expectedMethod = r'''
           Options _options({required AnonymousModel xPair}) {
             final _$headers = <String, dynamic>{};
             _$headers['Accept'] = r'*/*';
-            throw EncodingException(r'Simple encoding does not support tuples for header X-Pair');
+            _$headers[r'X-Pair'] = switch (xPair) {
+              (final e0, final e1) => [e0.toString(), e1],
+            }.toSimple(explode: false, allowEmpty: false, literal: true);
             return Options(
               method: 'GET',
               headers: _$headers,
@@ -964,14 +969,44 @@ void main() {
           }
         ''';
 
-      final method = generator.generateOptionsMethod(operation, [
-        (normalizedName: 'xPair', parameter: headerParam),
-      ], []);
+        expect(
+          collapseWhitespace(
+            format(
+              generate(StringModel(context: context))
+                  .accept(emitter)
+                  .toString(),
+            ),
+          ),
+          collapseWhitespace(format(expectedMethod)),
+        );
+      });
 
-      expect(
-        collapseWhitespace(format(method.accept(emitter).toString())),
-        collapseWhitespace(format(expectedMethod)),
-      );
+      test('throws for a position that has no text form', () {
+        const expectedMethod = r'''
+          Options _options({required AnonymousModel xPair}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            throw EncodingException(r'Simple encoding does not support tuples with complex positions for header X-Pair');
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        ''';
+
+        expect(
+          collapseWhitespace(
+            format(
+              generate(BinaryModel(context: context))
+                  .accept(emitter)
+                  .toString(),
+            ),
+          ),
+          collapseWhitespace(format(expectedMethod)),
+        );
+      });
     });
 
     test('sets contentType to null when requestBody is null', () {

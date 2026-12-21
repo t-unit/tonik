@@ -3846,95 +3846,107 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
     });
 
     group('simple response headers that cannot be decoded', () {
-      test('throw for a tuple header in multi-response', () {
-        final pairModel = TupleModel(
-          name: null,
-          elements: [
-            TupleElement(
-              model: IntegerModel(context: context),
-              isNullable: false,
-              isRequired: true,
-            ),
-            TupleElement(
-              model: StringModel(context: context),
-              isNullable: false,
-              isRequired: true,
-            ),
-          ],
-          rest: null,
-          isRestNullable: false,
-          rejectsExtraItems: false,
-          context: context,
-          examples: const [],
-          nameOverride: null,
-          isNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-        final operation = Operation(
-          operationId: 'getPair',
-          context: context,
-          summary: '',
-          description: '',
-          tags: const {},
-          isDeprecated: false,
-          path: '/pairs',
-          method: HttpMethod.get,
-          headers: const {},
-          queryParameters: const {},
-          pathParameters: const {},
-          cookieParameters: const {},
-          responses: {
-            const ExplicitResponseStatus(statusCode: 200): ResponseObject(
-              name: null,
-              context: context,
-              headers: {
-                'X-Pair': ResponseHeaderObject(
-                  name: 'X-Pair',
+      test(
+        'throw for a tuple header with a complex position in multi-response',
+        () {
+          final pairModel = TupleModel(
+            name: null,
+            elements: [
+              TupleElement(
+                model: IntegerModel(context: context),
+                isNullable: false,
+                isRequired: true,
+              ),
+              TupleElement(
+                model: ListModel(
+                  content: StringModel(context: context),
                   context: context,
-                  description: '',
-                  isRequired: true,
-                  isDeprecated: false,
-                  model: pairModel,
-                  serialization: const ResponseHeaderStyle(
-                    encoding: ResponseHeaderEncoding.simple,
-                    explode: false,
+                  examples: const [],
+                  name: null,
+                  nameOverride: null,
+                  isNullable: false,
+                  isContentNullable: false,
+                  isReadOnly: false,
+                  isWriteOnly: false,
+                ),
+                isNullable: false,
+                isRequired: true,
+              ),
+            ],
+            rest: null,
+            isRestNullable: false,
+            rejectsExtraItems: false,
+            context: context,
+            examples: const [],
+            nameOverride: null,
+            isNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          );
+          final operation = Operation(
+            operationId: 'getPair',
+            context: context,
+            summary: '',
+            description: '',
+            tags: const {},
+            isDeprecated: false,
+            path: '/pairs',
+            method: HttpMethod.get,
+            headers: const {},
+            queryParameters: const {},
+            pathParameters: const {},
+            cookieParameters: const {},
+            responses: {
+              const ExplicitResponseStatus(statusCode: 200): ResponseObject(
+                name: null,
+                context: context,
+                headers: {
+                  'X-Pair': ResponseHeaderObject(
+                    name: 'X-Pair',
+                    context: context,
+                    description: '',
+                    isRequired: true,
+                    isDeprecated: false,
+                    model: pairModel,
+                    serialization: const ResponseHeaderStyle(
+                      encoding: ResponseHeaderEncoding.simple,
+                      explode: false,
+                    ),
+                    examples: const [],
                   ),
-                  examples: const [],
-                ),
-              },
-              description: '',
-              bodies: {
-                ResponseBody(
-                  model: StringModel(context: context),
-                  rawContentType: 'application/json',
-                  contentType: ContentType.json,
-                  examples: const [],
-                  delivery: ResponseDelivery.complete,
-                ),
-              },
-            ),
-            const ExplicitResponseStatus(statusCode: 404): ResponseObject(
-              name: null,
-              context: context,
-              headers: const {},
-              description: '',
-              bodies: const {},
-            ),
-          },
-          securitySchemes: const {},
-          nameOverride: null,
-          requestBody: null,
-        );
-        final method = generator.generateParseResponseMethod(operation);
+                },
+                description: '',
+                bodies: {
+                  ResponseBody(
+                    model: StringModel(context: context),
+                    rawContentType: 'application/json',
+                    contentType: ContentType.json,
+                    examples: const [],
+                    delivery: ResponseDelivery.complete,
+                  ),
+                },
+              ),
+              const ExplicitResponseStatus(statusCode: 404): ResponseObject(
+                name: null,
+                context: context,
+                headers: const {},
+                description: '',
+                bodies: const {},
+              ),
+            },
+            securitySchemes: const {},
+            nameOverride: null,
+            requestBody: null,
+          );
+          final method = generator.generateParseResponseMethod(operation);
 
-        const expectedMethod = r'''
+          const expectedMethod = r'''
         GetPairResponse _parseResponse(Response<List<int>> response) {
           final _$mediaType = extractMediaType(response.headers.value('content-type'));
           switch ((response.statusCode, _$mediaType)) {
             case (200, r'application/json'):
               throw SimpleDecodingException(
-                r'Tuples are not supported in simple encoding at X-Pair',
+                r'Tuples with complex positions are not supported in simple encoding at X-Pair',
               );
             case (200, _):
               final _$content = response.headers.value('content-type') ?? 'not specified';
@@ -3955,11 +3967,12 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
           }
         }
       ''';
-        expect(
-          collapseWhitespace(format(method.accept(emitter).toString())),
-          collapseWhitespace(expectedMethod),
-        );
-      });
+          expect(
+            collapseWhitespace(format(method.accept(emitter).toString())),
+            collapseWhitespace(expectedMethod),
+          );
+        },
+      );
 
       test('throw for their response case in multi-response', () {
         final userModel = ClassModel(

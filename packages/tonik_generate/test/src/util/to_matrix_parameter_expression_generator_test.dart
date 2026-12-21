@@ -24,6 +24,53 @@ void main() {
   });
 
   group('buildMatrixParameterExpression', () {
+    test('encodes the positions of a TupleModel as a list of strings', () {
+      final model = TupleModel(
+        name: 'Pair',
+        elements: [
+          TupleElement(
+            model: IntegerModel(context: context),
+            isNullable: false,
+            isRequired: true,
+          ),
+          TupleElement(
+            model: StringModel(context: context),
+            isNullable: false,
+            isRequired: true,
+          ),
+        ],
+        rest: null,
+        isRestNullable: false,
+        rejectsExtraItems: false,
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final expression = buildMatrixParameterExpression(
+        refer('value'),
+        model,
+        paramName: refer('paramName'),
+        explode: refer('explode'),
+        allowEmpty: refer('allowEmpty'),
+      );
+
+      expect(
+        collapseWhitespace(
+          format('final result = ${expression.accept(emitter)};'),
+        ),
+        collapseWhitespace(
+          format('''
+            final result = switch (value) {
+              (final e0, final e1) => [e0.toString(), e1],
+            }.toMatrix(paramName, explode: explode, allowEmpty: allowEmpty);
+          '''),
+        ),
+      );
+    });
+
     test('generates toMatrix call for StringModel', () {
       final model = StringModel(context: context);
       final expression = buildMatrixParameterExpression(

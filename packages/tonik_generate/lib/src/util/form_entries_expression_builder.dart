@@ -1,6 +1,7 @@
 import 'package:code_builder/code_builder.dart';
 import 'package:meta/meta.dart';
 import 'package:tonik_core/tonik_core.dart';
+import 'package:tonik_generate/src/util/flat_value_codec_plan.dart';
 import 'package:tonik_generate/src/util/map_property_value_expression_builder.dart';
 import 'package:tonik_generate/src/util/uri_encode_expression_generator.dart';
 
@@ -101,6 +102,15 @@ Expression? buildFormEntriesValueExpression(
         toForm: toForm,
         allowReserved: allowReserved,
       );
+
+    case TupleModel():
+      final strings = buildTupleStringsExpression(
+        receiver,
+        model,
+        context: mapContext,
+      );
+      if (strings == null) return null;
+      return toForm(strings, reserved: allowReserved);
 
     case AliasModel():
       return buildFormEntriesValueExpression(

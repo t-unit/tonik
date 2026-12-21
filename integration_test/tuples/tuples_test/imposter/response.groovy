@@ -23,6 +23,15 @@ if (context.request.method == 'POST') {
     json('[1]')
 } else if (path.endsWith('/strict')) {
     json('[1,"one",true]')
+} else if (path.endsWith('/headers')) {
+    respond()
+        .withStatusCode(204)
+        .withHeader('X-Pair', '1, one')
+        .withHeader('X-Partial', '2')
+        .withHeader('X-Row', '2026-01-02,,1,2.5')
+        .withEmpty()
 } else {
-    respond().usingDefaultBehaviour()
+    respond()
+        .withStatusCode(204)
+        .withEmpty()
 }

@@ -181,9 +181,63 @@ void main() {
     expect(await sentJson(), json);
   });
 
-  test('a tuple query parameter is an encoding error', () async {
-    final error = requireError(await api.searchByPair(pair: (1, 'one')));
+  group('parameters', () {
+    test('query styles send the positions like a list', () async {
+      requireSuccess(
+        await api.search(
+          exploded: (1, 'a b'),
+          joined: (2, 'c,d'),
+          piped: (3, 'e'),
+          spaced: (4, 'f'),
+          row: (Date(2026, 1, 2), null, rest: [5]),
+        ),
+      );
 
-    expect(error.type, TonikErrorType.encoding);
+      expect(
+        (await server.takeRequest()).uri.query,
+        'exploded=1&exploded=a%20b&joined=2,c%2Cd&piped=3%7Ce&spaced=4%20f'
+        '&row=2026-01-02,,5',
+      );
+    });
+
+    test('path styles send the positions like a list', () async {
+      requireSuccess(
+        await api.getSegment(
+          simple: (1, 'a b'),
+          label: (2, 'c'),
+          matrix: (3, 'd'),
+        ),
+      );
+
+      expect(
+        (await server.takeRequest()).uri.path,
+        '/v1/segments/1,a%20b/.2.c/;matrix=3,d',
+      );
+    });
+
+    test('a tuple with a position that has no text form is an encoding '
+        'error', () async {
+      final error = requireError(
+        await api.searchByNested(nested: ('root', null)),
+      );
+
+      expect(error.type, TonikErrorType.encoding);
+    });
+  });
+
+  test('headers and cookies carry tuples in both directions', () async {
+    final result = await api.getHeaders(pair: (7, 'seven'), session: (8, 'x'));
+
+    final headers = requireSuccess(result).value;
+    expect(headers.xPair, (1, 'one'));
+    expect(headers.xPartial, (2, null));
+    expect(headers.xRow?.$1, Date(2026, 1, 2));
+    expect(headers.xRow?.$2, isNull);
+    expect(headers.xRow?.rest, [1, 2.5]);
+    expect(headers.xMissing, isNull);
+
+    final request = await server.takeRequest();
+    expect(request.headers['x-pair'], '7,seven');
+    expect(request.headers['cookie'], 'session=8,x');
   });
 }

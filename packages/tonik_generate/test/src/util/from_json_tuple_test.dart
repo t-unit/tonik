@@ -456,6 +456,23 @@ void main() {
     });
   });
 
+  test('omits the fallback for a const default that always matches', () {
+    final model = tuple('Single', [optional(IntegerModel(context: context))]);
+
+    expectDecoder(
+      decode(model, receiverOverride: literalConstList(<Object?>[1])),
+      '''
+      decode() {
+        return switch (const [1]) {
+          final List<Object?> list => (
+            list.elementAtOrNull(0).decodeJsonNullableInt(context: r'Single[0]'),
+          ),
+        };
+      }
+    ''',
+    );
+  });
+
   group('recursion', () {
     test('decodes a tuple that contains itself through a local helper', () {
       final node = tuple('Node', const []);

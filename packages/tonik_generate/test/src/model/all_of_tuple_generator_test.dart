@@ -101,12 +101,28 @@ void main() {
           bool isHeader = false,
         }) {
           return Shape(
-            other: throw SimpleDecodingException(
-              'Unsupported model type for simple decoding.',
+            other: switch (value.decodeSimpleStringList(context: r'Shape.other', isHeader: isHeader)) {
+            [final e0, final e1, ...] => (
+              e0.decodeSimpleInt(context: r'Shape.other[0]'),
+              e1.decodeSimpleString(context: r'Shape.other[1]'),
             ),
-            pair: throw SimpleDecodingException(
-              'Unsupported model type for simple decoding.',
+            _ => throw InvalidTypeException(
+              value: value.toString(),
+              targetType: Other,
+              context: r'Shape.other',
             ),
+          },
+            pair: switch (value.decodeSimpleStringList(context: r'Shape.pair', isHeader: isHeader)) {
+            [final e0, final e1, ...] => (
+              e0.decodeSimpleInt(context: r'Shape.pair[0]'),
+              e1.decodeSimpleString(context: r'Shape.pair[1]'),
+            ),
+            _ => throw InvalidTypeException(
+              value: value.toString(),
+              targetType: Pair,
+              context: r'Shape.pair',
+            ),
+          },
           );
         }
 
@@ -262,9 +278,17 @@ void main() {
         }) {
           return Shape(
             pet: Pet.fromSimple(value, explode: explode, isHeader: isHeader),
-            pair: throw SimpleDecodingException(
-              'Unsupported model type for simple decoding.',
+            pair: switch (value.decodeSimpleStringList(context: r'Shape.pair', isHeader: isHeader)) {
+            [final e0, final e1, ...] => (
+              e0.decodeSimpleInt(context: r'Shape.pair[0]'),
+              e1.decodeSimpleString(context: r'Shape.pair[1]'),
             ),
+            _ => throw InvalidTypeException(
+              value: value.toString(),
+              targetType: Pair,
+              context: r'Shape.pair',
+            ),
+          },
           );
         }
 

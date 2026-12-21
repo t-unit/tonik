@@ -1780,6 +1780,13 @@ class const OneOfGenerator({
           ).code,
           const Code(','),
         ]);
+      } else if (resolvedType is TupleModel) {
+        caseCodes.addAll([
+          Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
+          generateEncodingExceptionExpression('Tuples cannot be matrix-encoded')
+              .code,
+          const Code(','),
+        ]);
       } else {
         final usesValue = matrixParameterExpressionUsesValue(m.model);
         final isNullable = usesValue && m.model.isEffectivelyNullable;

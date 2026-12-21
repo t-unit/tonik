@@ -1213,38 +1213,8 @@ void main() {
       });
     });
 
-    group('unsupported models', () {
-      test('primitive throws the array-and-object-only exception', () {
-        final parameter = createParameter(
-          name: 'name',
-          rawName: 'name',
-          model: StringModel(context: context),
-          explode: false,
-          allowEmpty: true,
-        );
-
-        final codes = buildToDelimitedQueryParameterCode(
-          'name',
-          parameter,
-          encoding: QueryParameterEncoding.spaceDelimited,
-        );
-
-        final code = emitStatements(codes);
-        expect(
-          collapseWhitespace(code),
-          collapseWhitespace(
-            format('''
-              void test() {
-                throw EncodingException(
-                  r'Parameter name: spaceDelimited encoding supports only array and object types',
-                );
-              }
-            '''),
-          ),
-        );
-      });
-
-      test('tuple throws the unsupported-tuple exception', () {
+    group('tuples', () {
+      test('tuple encodes its positions as a list of strings', () {
         final parameter = createParameter(
           name: 'pair',
           rawName: 'pair',
@@ -1280,10 +1250,92 @@ void main() {
         expect(
           collapseWhitespace(emitStatements(codes)),
           collapseWhitespace(
+            format(r'''
+              void test() {
+                for (final value in switch (pair) {
+                  (final e0,) => [e0.toString()],
+                }.toPipeDelimited(explode: false, allowEmpty: true)) {
+                  _$entries.add((name: r'pair', value: value));
+                }
+              }
+            '''),
+          ),
+        );
+      });
+    });
+
+    group('unsupported models', () {
+      test('primitive throws the array-and-object-only exception', () {
+        final parameter = createParameter(
+          name: 'name',
+          rawName: 'name',
+          model: StringModel(context: context),
+          explode: false,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'name',
+          parameter,
+          encoding: QueryParameterEncoding.spaceDelimited,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
             format('''
               void test() {
                 throw EncodingException(
-                  r'Parameter pair: pipeDelimited encoding does not support tuples',
+                  r'Parameter name: spaceDelimited encoding supports only array and object types',
+                );
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('tuple with a complex position throws the unsupported-tuple '
+          'exception', () {
+        final parameter = createParameter(
+          name: 'pair',
+          rawName: 'pair',
+          model: TupleModel(
+            name: null,
+            elements: [
+              TupleElement(
+                model: BinaryModel(context: context),
+                isNullable: false,
+                isRequired: true,
+              ),
+            ],
+            rest: null,
+            isRestNullable: false,
+            rejectsExtraItems: false,
+            context: context,
+            examples: const [],
+            nameOverride: null,
+            isNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: false,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'pair',
+          parameter,
+          encoding: QueryParameterEncoding.pipeDelimited,
+        );
+
+        expect(
+          collapseWhitespace(emitStatements(codes)),
+          collapseWhitespace(
+            format('''
+              void test() {
+                throw EncodingException(
+                  r'Parameter pair: pipeDelimited encoding does not support tuples with complex positions',
                 );
               }
             '''),

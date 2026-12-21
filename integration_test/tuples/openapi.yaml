@@ -176,16 +176,131 @@ paths:
 
   /search:
     get:
-      operationId: searchByPair
+      operationId: search
       tags:
         - tuples
-      summary: Takes a pair as a query parameter.
+      summary: Takes tuples in every query style.
       parameters:
-        - name: pair
+        - name: exploded
           in: query
+          required: true
+          style: form
+          explode: true
+          schema:
+            $ref: '#/components/schemas/Pair'
+        - name: joined
+          in: query
+          required: true
+          style: form
+          explode: false
+          schema:
+            $ref: '#/components/schemas/Pair'
+        - name: piped
+          in: query
+          required: true
+          style: pipeDelimited
+          explode: false
+          schema:
+            $ref: '#/components/schemas/Pair'
+        - name: spaced
+          in: query
+          required: true
+          style: spaceDelimited
+          explode: false
+          schema:
+            $ref: '#/components/schemas/Pair'
+        - name: row
+          in: query
+          required: false
+          style: form
+          explode: false
+          schema:
+            $ref: '#/components/schemas/Row'
+      responses:
+        '204':
+          description: No Content
+
+  /segments/{simple}/{label}/{matrix}:
+    get:
+      operationId: getSegment
+      tags:
+        - tuples
+      summary: Takes tuples in every path style.
+      parameters:
+        - name: simple
+          in: path
+          required: true
+          style: simple
+          explode: false
+          schema:
+            $ref: '#/components/schemas/Pair'
+        - name: label
+          in: path
+          required: true
+          style: label
+          explode: true
+          schema:
+            $ref: '#/components/schemas/Pair'
+        - name: matrix
+          in: path
+          required: true
+          style: matrix
+          explode: false
+          schema:
+            $ref: '#/components/schemas/Pair'
+      responses:
+        '204':
+          description: No Content
+
+  /headers:
+    get:
+      operationId: getHeaders
+      tags:
+        - tuples
+      summary: Takes tuples as a header and a cookie, and returns them as headers.
+      parameters:
+        - name: X-Pair
+          in: header
           required: true
           schema:
             $ref: '#/components/schemas/Pair'
+        - name: session
+          in: cookie
+          required: true
+          style: form
+          explode: false
+          schema:
+            $ref: '#/components/schemas/Pair'
+      responses:
+        '204':
+          description: No Content
+          headers:
+            X-Pair:
+              required: true
+              schema:
+                $ref: '#/components/schemas/Pair'
+            X-Partial:
+              schema:
+                $ref: '#/components/schemas/Partial'
+            X-Row:
+              schema:
+                $ref: '#/components/schemas/Row'
+            X-Missing:
+              schema:
+                $ref: '#/components/schemas/Pair'
+
+  /nested:
+    get:
+      operationId: searchByNested
+      tags:
+        - tuples
+      summary: Takes a tuple that has no text form.
+      parameters:
+        - name: nested
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/Tree'
       responses:
         '204':
           description: No Content

@@ -1429,14 +1429,10 @@ void main() {
         nameOverride: null,
       );
 
-      TupleModel pair() => TupleModel(
+      TupleModel pair(Model position) => TupleModel(
         name: null,
         elements: [
-          TupleElement(
-            model: IntegerModel(context: context),
-            isNullable: false,
-            isRequired: true,
-          ),
+          TupleElement(model: position, isNullable: false, isRequired: true),
         ],
         rest: null,
         isRestNullable: false,
@@ -1449,13 +1445,36 @@ void main() {
         isWriteOnly: false,
       );
 
-      test('a tuple throws at runtime', () {
+      test('a tuple encodes its positions as a list of strings', () {
         expect(
           collapseWhitespace(
             methodBody(
               buildToLabelPathParameterExpression(
                 'pair',
-                labelParameter(pair()),
+                labelParameter(pair(IntegerModel(context: context))),
+                explode: false,
+              ),
+            ),
+          ),
+          collapseWhitespace(
+            format('''
+              test() {
+                final result = switch (pair) {
+                  (final e0,) => [e0.toString()],
+                }.toLabel(explode: false, allowEmpty: false);
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('a tuple with a complex position throws at runtime', () {
+        expect(
+          collapseWhitespace(
+            methodBody(
+              buildToLabelPathParameterExpression(
+                'pair',
+                labelParameter(pair(BinaryModel(context: context))),
                 explode: false,
               ),
             ),
@@ -1464,7 +1483,7 @@ void main() {
             format('''
               test() {
                 final result = throw EncodingException(
-                  'Tuples cannot be label-encoded',
+                  'Tuples with complex positions cannot be label-encoded',
                 );
               }
             '''),
@@ -1480,7 +1499,7 @@ void main() {
                 'pairs',
                 labelParameter(
                   ListModel(
-                    content: pair(),
+                    content: pair(IntegerModel(context: context)),
                     context: context,
                     examples: const [],
                     name: null,

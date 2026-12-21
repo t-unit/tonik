@@ -4,6 +4,7 @@ import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/content_value_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
+import 'package:tonik_generate/src/util/flat_value_codec_plan.dart';
 import 'package:tonik_generate/src/util/form_entries_expression_builder.dart';
 import 'package:tonik_generate/src/util/inline_helper_context.dart';
 import 'package:tonik_generate/src/util/map_property_value_expression_builder.dart';
@@ -361,7 +362,10 @@ class const RequestHeadersGenerator({
   }
 
   String? _simpleHeaderUnsupportedShape(Model model) {
-    if (model.resolved is TupleModel) return 'tuples';
+    if (model.resolved case final TupleModel tuple
+        when !hasTupleStrings(tuple)) {
+      return 'tuples with complex positions';
+    }
     if (model is ListModel &&
         model.content.encodingShape != EncodingShape.simple) {
       return 'list with complex elements';

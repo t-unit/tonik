@@ -7,6 +7,7 @@ import 'package:tonik_generate/src/util/inline_helper_context.dart';
 import 'package:tonik_generate/src/util/recursion_detector.dart';
 import 'package:tonik_generate/src/util/source_file_url.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
+import 'package:tonik_generate/src/util/tuple_expression_builder.dart';
 import 'package:tonik_generate/src/util/type_reference_generator.dart';
 
 /// Creates a [BuiltExpression] that correctly deserializes a JSON value
@@ -684,6 +685,8 @@ BuiltExpression _buildTupleFromJsonExpression(
     package: package,
     location: location,
     itemLocation: location,
+    // The override is always a const literal of the default.
+    isAlwaysList: receiverOverride != null,
     isNullable: isNullable,
     useImmutableCollections: useImmutableCollections,
   );
@@ -700,129 +703,64 @@ BuiltExpression _buildTupleFromJsonBody(
   required String package,
   required String location,
   required String itemLocation,
+  required bool isAlwaysList,
   required bool isNullable,
   required bool useImmutableCollections,
 }) {
-  final elements = model.elements;
-  final rest = model.rest;
-  final requiredCount = elements.where((e) => e.isRequired).length;
-  final hasOptionalElements = requiredCount < elements.length;
-
-  final positions = [
-    for (final (index, element) in elements.indexed)
-      _buildFromJson(
-        element.isRequired ? 'e$index' : 'list.elementAtOrNull($index)',
+  final typedefName = nameManager.modelName(model);
+  final inlineFunctions = <InlineHelper>[];
+  final body = buildTupleFromListExpression(
+    receiver,
+    model,
+    itemType: refer('Object?', 'dart:core'),
+    isAlwaysList: isAlwaysList,
+    isNullable: isNullable,
+    typedefReference: refer(
+      typedefName,
+      sourceFileUrl(package, 'model', typedefName),
+    ),
+    rejectedValue: receiver,
+    location: location,
+    decodePosition: (value, index, element) {
+      final built = _buildFromJson(
+        value,
         model: element.model,
         nameManager: nameManager,
         package: package,
         helperContext: helperContext,
         contextProperty: '$itemLocation[$index]',
-        isNullable: element.isNullable || !element.isRequired,
+        isNullable: element.isEffectivelyNullable,
         useImmutableCollections: useImmutableCollections,
-      ),
-  ];
-  final restItems = rest == null
-      ? null
-      : _buildListFromJsonExpression(
-          'rest',
-          ListModel(
-            content: rest,
-            context: model.context,
-            examples: const [],
-            name: null,
-            nameOverride: null,
-            isNullable: false,
-            isContentNullable: model.isRestNullable,
-            isReadOnly: false,
-            isWriteOnly: false,
-          ),
-          nameManager,
-          helperContext,
-          package: package,
-          contextProperty: itemLocation,
-          useImmutableCollections: useImmutableCollections,
-          receiverOverride: hasOptionalElements
-              ? refer('list')
-                    .property('skip')
-                    .call([literalNum(elements.length)])
-                    .property('toList')
-                    .call([])
-              : null,
-        );
-
-  final requiredItems = Pattern.list(
-    [
-      for (var index = 0; index < requiredCount; index++)
-        Pattern.declareFinal('e$index'),
-    ],
-    rest: rest != null && !hasOptionalElements
-        ? Pattern.declareFinal('rest')
-        : null,
-    restIndex: rest == null && !hasOptionalElements && model.rejectsExtraItems
-        ? null
-        : requiredCount,
-  );
-  final wholeList = Pattern.declareFinal(
-    'list',
-    type: TypeReference(
-      (b) => b
-        ..symbol = 'List'
-        ..url = 'dart:core'
-        ..types.add(refer('Object?', 'dart:core')),
-    ),
-  );
-  final typedefName = nameManager.modelName(model);
-
-  final body = SwitchExpression(
-    (b) => b
-      ..value = receiver
-      ..cases.addAll([
-        if (isNullable)
-          CaseExpression(
-            (b) => b
-              ..pattern = Pattern.literal(null)
-              ..body = literalNull,
-          ),
-        CaseExpression(
-          (b) => b
-            ..pattern = !hasOptionalElements
-                ? requiredItems
-                : requiredCount == 0
-                ? wholeList
-                : requiredItems.and(wholeList)
-            ..guard = hasOptionalElements && model.rejectsExtraItems
-                ? refer('list')
-                      .property('length')
-                      .lessOrEqualTo(literalNum(elements.length))
-                : null
-            ..body = literalRecord(
-              [for (final position in positions) position.unsafeRawBody],
-              {if (restItems != null) 'rest': restItems.unsafeRawBody},
-            ),
+      );
+      inlineFunctions.addAll(built.inlineFunctions);
+      return built.unsafeRawBody;
+    },
+    decodeRest: (items, rest, {required isList}) {
+      final built = _buildListFromJsonExpression(
+        'rest',
+        ListModel(
+          content: rest,
+          context: model.context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: model.isRestNullable,
+          isReadOnly: false,
+          isWriteOnly: false,
         ),
-        CaseExpression(
-          (b) => b
-            ..pattern = Pattern.wildcard
-            ..body =
-                refer(
-                  'InvalidTypeException',
-                  'package:tonik_util/tonik_util.dart',
-                ).call([], {
-                  'value': receiver.property('toString').call([]),
-                  'targetType': refer(
-                    typedefName,
-                    sourceFileUrl(package, 'model', typedefName),
-                  ),
-                  'context': specLiteralString(location),
-                }).thrown,
-        ),
-      ]),
+        nameManager,
+        helperContext,
+        package: package,
+        contextProperty: itemLocation,
+        useImmutableCollections: useImmutableCollections,
+        receiverOverride: isList ? null : items.property('toList').call([]),
+      );
+      inlineFunctions.addAll(built.inlineFunctions);
+      return built.unsafeRawBody;
+    },
   );
-
-  return BuiltExpression(
-    body: body,
-    inlineFunctions: collectInlineFunctions([...positions, ?restItems]),
-  );
+  return BuiltExpression(body: body, inlineFunctions: inlineFunctions);
 }
 
 /// Emits a call to a local recursive `_decode<TypeName>(value)` helper and
@@ -1003,6 +941,7 @@ BuiltExpression _buildTypedefHelperBody({
         package: package,
         location: helperContextClass,
         itemLocation: nameManager.modelName(tupleModel),
+        isAlwaysList: false,
         isNullable: false,
         useImmutableCollections: useImmutableCollections,
       );

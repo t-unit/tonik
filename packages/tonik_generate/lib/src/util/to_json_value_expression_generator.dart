@@ -6,6 +6,7 @@ import 'package:tonik_generate/src/util/exception_code_generator.dart';
 import 'package:tonik_generate/src/util/inline_helper_context.dart';
 import 'package:tonik_generate/src/util/recursion_detector.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
+import 'package:tonik_generate/src/util/tuple_expression_builder.dart';
 import 'package:tonik_generate/src/util/type_reference_generator.dart';
 
 BuiltExpression buildToJsonModelExpression(
@@ -632,107 +633,31 @@ BuiltExpression _handleTupleExpressionBody(
   required String? contextProperty,
   required bool useImmutableCollections,
 }) {
-  final elements = model.elements;
-  final rest = model.rest;
   final inlineFunctions = <InlineHelper>[];
-
-  Code encodeItem(
-    String variable,
-    Model itemModel, {
-    required bool isItemNullable,
-  }) {
-    final built = _buildSerializationExpression(
-      refer(variable),
-      itemModel,
-      isItemNullable,
-      nameManager: nameManager,
-      package: package,
-      helperContext: helperContext,
-      contextClass: contextClass,
-      contextProperty: contextProperty,
-      useImmutableCollections: useImmutableCollections,
-    );
-    inlineFunctions.addAll(built.inlineFunctions);
-    return built.unsafeRawBody.code;
-  }
-
-  // An array cannot skip a position, so everything up to this one is sent.
-  final lastAlwaysSent = elements.lastIndexWhere(
-    (element) => element.isRequired || element.isNullable,
-  );
-
-  Code encodePosition(int index, TupleElement element) {
-    final variable = 'e$index';
-    if (index <= lastAlwaysSent) {
-      return encodeItem(
-        variable,
-        element.model,
-        isItemNullable: element.isNullable || !element.isRequired,
+  final body = buildTupleItemsExpression(
+    receiver,
+    model,
+    isNullable: isNullable,
+    encodeItem: (variable, itemModel, {required isNullable}) {
+      final built = _buildSerializationExpression(
+        refer(variable),
+        itemModel,
+        isNullable,
+        nameManager: nameManager,
+        package: package,
+        helperContext: helperContext,
+        contextClass: contextClass,
+        contextProperty: contextProperty,
+        useImmutableCollections: useImmutableCollections,
       );
-    }
-
-    final presentItems = [
-      for (var later = index; later < elements.length; later++)
-        'e$later != null',
-      if (rest != null) 'rest.isNotEmpty',
-    ];
-    final isLastItem = presentItems.length == 1;
-    if (isLastItem &&
-        !_needsTransformation(
-          element.model,
-          useImmutableCollections: useImmutableCollections,
-        )) {
-      return Code('?$variable');
-    }
-    return Block.of([
-      Code('if (${presentItems.join(' || ')}) '),
-      encodeItem(variable, element.model, isItemNullable: !isLastItem),
-    ]);
-  }
-
-  Code encodeRest(Model restModel) {
-    if (!_needsTransformation(
-      restModel,
+      inlineFunctions.addAll(built.inlineFunctions);
+      return built.unsafeRawBody;
+    },
+    isSentAsIs: (itemModel, {required isNullable}) => !_needsTransformation(
+      itemModel,
       useImmutableCollections: useImmutableCollections,
-    )) {
-      return const Code('...rest');
-    }
-    return Block.of([
-      const Code('for (final e in rest) '),
-      encodeItem('e', restModel, isItemNullable: model.isRestNullable),
-    ]);
-  }
-
-  final items = literalList([
-    for (final (index, element) in elements.indexed)
-      CodeExpression(encodePosition(index, element)),
-    if (rest != null) CodeExpression(encodeRest(rest)),
-  ]);
-
-  final body = SwitchExpression(
-    (b) => b
-      ..value = receiver
-      ..cases.addAll([
-        if (isNullable)
-          CaseExpression(
-            (b) => b
-              ..pattern = Pattern.literal(null)
-              ..body = literalNull,
-          ),
-        CaseExpression(
-          (b) => b
-            ..pattern = Pattern.record(
-              positional: [
-                for (var index = 0; index < elements.length; index++)
-                  Pattern.declareFinal('e$index'),
-              ],
-              named: {if (rest != null) 'rest': Pattern.declareFinal('rest')},
-            )
-            ..body = items,
-        ),
-      ]),
+    ),
   );
-
   return BuiltExpression(body: body, inlineFunctions: inlineFunctions);
 }
 

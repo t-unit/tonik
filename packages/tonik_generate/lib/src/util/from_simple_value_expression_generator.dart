@@ -5,6 +5,7 @@ import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
 import 'package:tonik_generate/src/util/source_file_url.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
+import 'package:tonik_generate/src/util/tuple_expression_builder.dart';
 import 'package:tonik_util/tonik_util.dart';
 
 /// Returns the reason why simple decoding is not supported for the given model,
@@ -29,7 +30,10 @@ String? getSimpleDecodingUnsupportedReason(Model model) => switch (model) {
   AnyOfModel() => null,
   NeverModel() => 'NeverModel does not permit any value',
   ListModel(:final content) => _getListContentUnsupportedReason(content),
-  TupleModel() => 'Tuples are not supported in simple encoding',
+  TupleModel(:final itemModels) =>
+    itemModels.every(_isSingleSimpleValue)
+        ? null
+        : 'Tuples with complex positions are not supported in simple encoding',
   AliasModel(:final model) => getSimpleDecodingUnsupportedReason(model),
   MapModel(:final valueModel) => _getMapValueUnsupportedReason(valueModel),
   NamedModel() || CompositeModel() => 'Unsupported model type: $model',
@@ -45,6 +49,10 @@ String? _getMapValueUnsupportedReason(Model model) {
   }
   return getSimpleDecodingUnsupportedReason(model);
 }
+
+bool _isSingleSimpleValue(Model model) =>
+    model.resolved is! CompositeModel &&
+    _getMapValueUnsupportedReason(model) == null;
 
 String? _getListContentUnsupportedReason(Model content) => switch (content) {
   StringModel() ||
@@ -196,6 +204,18 @@ Expression _buildSimpleValueExpression(
       explode: explode,
       isHeader: isHeader,
     ),
+    TupleModel() => _buildTupleFromSimpleExpression(
+      value,
+      model,
+      isRequired: isRequired,
+      nameManager: nameManager,
+      explode: explode,
+      package: package,
+      contextClass: contextClass,
+      contextProperty: contextProperty,
+      useImmutableCollections: useImmutableCollections,
+      isHeader: isHeader,
+    ),
     final AliasModel aliasModel => _buildSimpleValueExpression(
       value,
       model: aliasModel.model,
@@ -228,6 +248,115 @@ Expression _buildSimpleValueExpression(
       'Unsupported model type for simple decoding.',
     ),
   };
+}
+
+Expression _buildTupleFromSimpleExpression(
+  Expression value,
+  TupleModel model, {
+  required bool isRequired,
+  required NameManager nameManager,
+  required Expression explode,
+  required String? package,
+  required String? contextClass,
+  required String? contextProperty,
+  required bool useImmutableCollections,
+  required Expression? isHeader,
+}) {
+  if (getSimpleDecodingUnsupportedReason(model) case final reason?) {
+    return generateSimpleDecodingExceptionExpression(reason);
+  }
+
+  final typedefName = nameManager.modelName(model);
+  final contextLocation = [?contextClass, ?contextProperty].join('.');
+  final location = contextLocation.isEmpty ? typedefName : contextLocation;
+  final isNullable = !isRequired || model.isNullable;
+
+  Expression decodeItem(
+    Expression item,
+    Model itemModel, {
+    required String itemLocation,
+    required bool isItemNullable,
+    bool canBeMissing = false,
+  }) {
+    final resolved = itemModel.resolved;
+    // Only the scalar decoders read an empty value as null on their own.
+    final guardsEmpty =
+        isItemNullable &&
+        (resolved is StringModel ||
+            resolved is EnumModel ||
+            resolved is BinaryModel ||
+            resolved is Base64Model);
+    final decoded = resolved is StringModel && guardsEmpty
+        ? item
+        : _buildSimpleValueExpression(
+            item,
+            model: itemModel,
+            isRequired: !isItemNullable || guardsEmpty,
+            nameManager: nameManager,
+            explode: explode,
+            package: package,
+            contextProperty: itemLocation,
+          );
+    if (!guardsEmpty) return decoded;
+    final emptyCheck = canBeMissing && resolved is! StringModel
+        ? item.ifNullThen(literalString('')).parenthesized
+        : item;
+    return emptyCheck
+        .equalTo(literalString(''))
+        .conditional(literalNull, decoded);
+  }
+
+  return buildTupleFromListExpression(
+    _buildListDecode(
+      value,
+      !isNullable,
+      contextParam: {'context': specLiteralString(location)},
+      isHeader: isHeader,
+    ),
+    model,
+    itemType: refer('String', 'dart:core'),
+    isAlwaysList: true,
+    isNullable: isNullable,
+    typedefReference: refer(
+      typedefName,
+      package == null ? null : sourceFileUrl(package, 'model', typedefName),
+    ),
+    rejectedValue: value,
+    location: location,
+    decodePosition: (item, index, element) => decodeItem(
+      refer(item),
+      element.model,
+      itemLocation: '$location[$index]',
+      isItemNullable: element.isEffectivelyNullable,
+      canBeMissing: !element.isRequired,
+    ),
+    decodeRest: (items, rest, {required isList}) {
+      final isRestNullable = model.isRestNullable || rest.isEffectivelyNullable;
+      final decoded = rest.resolved is StringModel && !isRestNullable
+          ? (isList ? items : items.property('toList').call([]))
+          : items
+                .property('map')
+                .call([
+                  Method(
+                    (b) => b
+                      ..requiredParameters.add(Parameter((b) => b..name = 'e'))
+                      ..body = decodeItem(
+                        refer('e'),
+                        rest,
+                        itemLocation: location,
+                        isItemNullable: isRestNullable,
+                      ).code,
+                  ).closure,
+                ])
+                .property('toList')
+                .call([]);
+      if (!useImmutableCollections) return decoded;
+      return refer(
+        'IList',
+        'package:fast_immutable_collections/fast_immutable_collections.dart',
+      ).call([decoded]);
+    },
+  );
 }
 
 Expression _buildMapFromSimpleExpression(

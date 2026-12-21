@@ -2,6 +2,7 @@ import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
+import 'package:tonik_generate/src/util/flat_value_codec_plan.dart';
 import 'package:tonik_generate/src/util/map_property_value_expression_builder.dart';
 
 /// Returns a non-null reason if simple-encoding [model] would produce a
@@ -11,7 +12,8 @@ import 'package:tonik_generate/src/util/map_property_value_expression_builder.da
 String? simpleEncodingThrowReason(Model model) => switch (model) {
   NeverModel() => 'never-typed values',
   BinaryModel() => 'binary values',
-  TupleModel() => 'tuples',
+  TupleModel() =>
+    hasTupleStrings(model) ? null : 'tuples with complex positions',
   ListModel(:final content) => _listContentThrowReason(content),
   MapModel() => switch (buildMapPropertyValueConversion(
     refer('_'),
@@ -224,6 +226,17 @@ Expression _buildSimpleSerializationExpression(
       };
       return base64Expr.property('toSimple').call([], args);
     }(),
+
+    TupleModel() => switch (buildTupleStringsExpression(
+      receiver,
+      model,
+      context: model.name ?? 'tuple parameter value',
+    )) {
+      final strings? => callToSimple(strings, asLiteral: literal),
+      null => generateEncodingExceptionExpression(
+        'Tuples with complex positions cannot be simple-encoded.',
+      ),
+    },
 
     // Lists need special handling
     final ListModel m => _handleListExpression(
