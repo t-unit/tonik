@@ -93,6 +93,9 @@ Expression _buildMatrixParameterExpression(
       allowEmpty: allowEmpty,
       isNullable: isNullable,
     ),
+    TupleModel() => generateEncodingExceptionExpression(
+      'Tuples cannot be matrix-encoded',
+    ),
     _ => generateEncodingExceptionExpression(
       'Unsupported model type for matrix encoding.',
     ),

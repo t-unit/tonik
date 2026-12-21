@@ -44,10 +44,6 @@ class const OneOfGenerator({
 
   @visibleForTesting
   List<Class> generateClasses(OneOfModel model, [String? className]) {
-    if (model.containedModels.any((member) => member.resolved is TupleModel)) {
-      throw UnimplementedError('TupleModel');
-    }
-
     final actualClassName = className ?? nameManager.modelName(model);
 
     final variantNames = _generateVariantNames(model, actualClassName);
@@ -436,6 +432,7 @@ class const OneOfGenerator({
             m.model.resolved is! PrimitiveModel &&
             m.model.resolved is! ListModel &&
             m.model.resolved is! MapModel &&
+            m.model.resolved is! TupleModel &&
             m.model.resolved is! AnyModel &&
             m.model.resolved is! NeverModel,
       )) {
@@ -548,6 +545,7 @@ class const OneOfGenerator({
       final Expression decodeArg;
       if (resolvedType is ListModel ||
           resolvedType is MapModel ||
+          resolvedType is TupleModel ||
           resolvedType is PrimitiveModel) {
         final decodeBuilt = buildFromJsonValueExpression(
           'json',
@@ -663,6 +661,7 @@ class const OneOfGenerator({
             m.model.resolved is! PrimitiveModel &&
             m.model.resolved is! ListModel &&
             m.model.resolved is! MapModel &&
+            m.model.resolved is! TupleModel &&
             m.model.resolved is! AnyModel &&
             m.model.resolved is! NeverModel,
       );
@@ -778,8 +777,10 @@ class const OneOfGenerator({
 
       final resolvedType = modelType.resolved;
 
-      if (resolvedType is AnyModel || resolvedType is NeverModel) {
-        // AnyModel/NeverModel cannot be meaningfully decoded from parameter
+      if (resolvedType is AnyModel ||
+          resolvedType is NeverModel ||
+          resolvedType is TupleModel) {
+        // These models cannot be meaningfully decoded from parameter
         // encoding — skip so other variants remain reachable.
         continue;
       } else if (resolvedType is PrimitiveModel) {
@@ -946,7 +947,8 @@ class const OneOfGenerator({
           encodingShape != EncodingShape.simple &&
           discriminatorValue != null &&
           resolvedType is! ListModel &&
-          resolvedType is! MapModel) {
+          resolvedType is! MapModel &&
+          resolvedType is! TupleModel) {
         final isNullable = m.model.isEffectivelyNullable;
 
         if (encodingShape == EncodingShape.mixed) {
@@ -1076,11 +1078,13 @@ class const OneOfGenerator({
           ).code,
           const Code(','),
         ]);
-      } else if (m.model.resolved is MapModel) {
+      } else if (m.model.resolved is MapModel ||
+          m.model.resolved is TupleModel) {
         caseCodes.addAll([
           Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
           generateEncodingExceptionExpression(
-            'Map types cannot be simple-encoded',
+            '${m.model.resolved is MapModel ? 'Map types' : 'Tuples'} '
+            'cannot be simple-encoded',
           ).code,
           const Code(','),
         ]);
@@ -1201,7 +1205,8 @@ class const OneOfGenerator({
           encodingShape != EncodingShape.simple &&
           discriminatorValue != null &&
           resolvedType is! ListModel &&
-          resolvedType is! MapModel) {
+          resolvedType is! MapModel &&
+          resolvedType is! TupleModel) {
         final discriminatedMap = <Code>[
           const Code('{'),
           const Code('...'),
@@ -1256,8 +1261,11 @@ class const OneOfGenerator({
         ]);
       } else if (resolvedType is BinaryModel) {
         addThrowArm('Binary data cannot be form-encoded');
-      } else if (resolvedType is MapModel) {
-        addThrowArm('Map types cannot be form-encoded');
+      } else if (resolvedType is MapModel || resolvedType is TupleModel) {
+        addThrowArm(
+          '${resolvedType is MapModel ? 'Map types' : 'Tuples'} '
+          'cannot be form-encoded',
+        );
       } else {
         addValueArm([
           refer('value')
@@ -1311,6 +1319,7 @@ class const OneOfGenerator({
       final isSimple = m.model.encodingShape == EncodingShape.simple;
       final isList = resolvedType is ListModel;
       final isMap = resolvedType is MapModel;
+      final isTuple = resolvedType is TupleModel;
 
       if (resolvedType is AnyModel || resolvedType is NeverModel) {
         caseCodes.addAll([
@@ -1332,7 +1341,7 @@ class const OneOfGenerator({
           ).property('simple').code,
           const Code(','),
         ]);
-      } else if (isList || isMap) {
+      } else if (isList || isMap || isTuple) {
         caseCodes.addAll([
           Code('$variantName() => '),
           refer(
@@ -1486,12 +1495,14 @@ class const OneOfGenerator({
                 'Lists are not supported in parameterProperties',
               ).code,
             );
-        } else if (m.model.resolved is MapModel) {
+        } else if (m.model.resolved is MapModel ||
+            m.model.resolved is TupleModel) {
           caseCodes
             ..add(Code('$variantName() => '))
             ..add(
               generateEncodingExceptionExpression(
-                'Map types cannot be parameter encoded',
+                '${m.model.resolved is MapModel ? 'Map types' : 'Tuples'} '
+                'cannot be parameter encoded',
               ).code,
             );
         } else {
@@ -1578,7 +1589,8 @@ class const OneOfGenerator({
           encodingShape != EncodingShape.simple &&
           discriminatorValue != null &&
           resolvedType is! ListModel &&
-          resolvedType is! MapModel) {
+          resolvedType is! MapModel &&
+          resolvedType is! TupleModel) {
         final isNullable = m.model.isEffectivelyNullable;
 
         if (encodingShape == EncodingShape.mixed) {
@@ -1698,11 +1710,13 @@ class const OneOfGenerator({
           ).code,
           const Code(','),
         ]);
-      } else if (m.model.resolved is MapModel) {
+      } else if (m.model.resolved is MapModel ||
+          m.model.resolved is TupleModel) {
         caseCodes.addAll([
           Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
           generateEncodingExceptionExpression(
-            'Map types cannot be label-encoded',
+            '${m.model.resolved is MapModel ? 'Map types' : 'Tuples'} '
+            'cannot be label-encoded',
           ).code,
           const Code(','),
         ]);
