@@ -48,6 +48,10 @@ class const AllOfGenerator({
 
   @visibleForTesting
   List<Spec> generateClasses(AllOfModel model, [String? className]) {
+    if (model.containedModels.any((member) => member.resolved is TupleModel)) {
+      throw UnimplementedError('TupleModel');
+    }
+
     final actualClassName = className ?? nameManager.modelName(model);
     final models = model.models;
 

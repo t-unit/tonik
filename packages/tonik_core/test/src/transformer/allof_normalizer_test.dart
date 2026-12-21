@@ -875,6 +875,78 @@ void main() {
         expect((list.content as AliasModel).name, equals('ItemsAllOfModel'));
       });
 
+      test('normalizes AllOfModel in TupleModel positions and rest', () {
+        AllOfModel wrapped(String name) => AllOfModel(
+          name: name,
+          models: [StringModel(context: context)],
+          context: context.push(name),
+          description: null,
+          isDeprecated: false,
+          examples: const [],
+          nameOverride: null,
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+          defaultValue: null,
+        );
+
+        final tuple = TupleModel(
+          name: 'Pair',
+          elements: [
+            TupleElement(
+              model: IntegerModel(context: context),
+              isNullable: false,
+              isRequired: true,
+            ),
+            TupleElement(
+              model: wrapped('Label'),
+              isNullable: true,
+              isRequired: false,
+            ),
+          ],
+          rest: wrapped('Extra'),
+          isRestNullable: false,
+          rejectsExtraItems: false,
+          context: context.push('Pair'),
+          examples: const [],
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+
+        normalizer.apply(
+          ApiDocument(
+            title: 'Test API',
+            version: '1.0.0',
+            models: {tuple},
+            responseHeaders: const {},
+            requestHeaders: const {},
+            servers: const {},
+            operations: const {},
+            responses: const {},
+            queryParameters: const {},
+            pathParameters: const {},
+            cookieParameters: const {},
+            requestBodies: const {},
+            summary: null,
+            description: null,
+            contact: null,
+            license: null,
+            termsOfService: null,
+            externalDocs: null,
+          ),
+        );
+
+        expect(tuple.elements.first.model, isA<IntegerModel>());
+        final label = tuple.elements.last;
+        expect((label.model as AliasModel).name, 'Label');
+        expect(label.isNullable, isTrue);
+        expect(label.isRequired, isFalse);
+        expect((tuple.rest! as AliasModel).name, 'Extra');
+      });
+
       test('normalizes nested AllOfModel inside AllOfModel', () {
         final baseModel = ClassModel(
           name: 'BaseModel',

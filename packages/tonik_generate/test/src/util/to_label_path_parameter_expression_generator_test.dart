@@ -1410,6 +1410,104 @@ void main() {
       },
     );
 
+    group('tuples', () {
+      PathParameterObject labelParameter(Model model) => PathParameterObject(
+        name: 'pair',
+        rawName: 'pair',
+        description: null,
+        model: model,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
+        allowEmptyValue: false,
+        isRequired: true,
+        isDeprecated: false,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+
+      TupleModel pair() => TupleModel(
+        name: null,
+        elements: [
+          TupleElement(
+            model: IntegerModel(context: context),
+            isNullable: false,
+            isRequired: true,
+          ),
+        ],
+        rest: null,
+        isRestNullable: false,
+        rejectsExtraItems: false,
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      test('a tuple throws at runtime', () {
+        expect(
+          collapseWhitespace(
+            methodBody(
+              buildToLabelPathParameterExpression(
+                'pair',
+                labelParameter(pair()),
+                explode: false,
+              ),
+            ),
+          ),
+          collapseWhitespace(
+            format('''
+              test() {
+                final result = throw EncodingException(
+                  'Tuples cannot be label-encoded',
+                );
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('a list of tuples throws at runtime', () {
+        expect(
+          collapseWhitespace(
+            methodBody(
+              buildToLabelPathParameterExpression(
+                'pairs',
+                labelParameter(
+                  ListModel(
+                    content: pair(),
+                    context: context,
+                    examples: const [],
+                    name: null,
+                    nameOverride: null,
+                    isNullable: false,
+                    isContentNullable: false,
+                    isReadOnly: false,
+                    isWriteOnly: false,
+                  ),
+                ),
+                explode: false,
+              ),
+            ),
+          ),
+          collapseWhitespace(
+            format('''
+              test() {
+                final result = throw EncodingException(
+                  'Label encoding does not support arrays of complex types',
+                );
+              }
+            '''),
+          ),
+        );
+      });
+    });
+
     test('List of Base64Model generates label encoding', () {
       final parameter = PathParameterObject(
         name: 'files',

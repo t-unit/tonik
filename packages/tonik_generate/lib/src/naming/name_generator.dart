@@ -164,6 +164,7 @@ class NameGenerator() {
     BinaryModel() => 'binary',
     Base64Model() => 'base64',
     ListModel() => 'list',
+    TupleModel() => 'tuple',
     _ => 'unknown',
   };
 

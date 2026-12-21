@@ -42,6 +42,12 @@ Expression _buildToLabelPathParameterExpression(
     ).call([valueRef], {'explode': explode, 'allowEmpty': allowEmpty});
   }
 
+  if (model.resolved is TupleModel) {
+    return generateEncodingExceptionExpression(
+      'Tuples cannot be label-encoded',
+    );
+  }
+
   if (model is ListModel) {
     final content = model.content;
     final contentModel = content.resolved;
@@ -153,7 +159,7 @@ Expression _buildToLabelPathParameterExpression(
           });
     }
 
-    if (contentModel is ClassModel) {
+    if (contentModel is ClassModel || contentModel is TupleModel) {
       return generateEncodingExceptionExpression(
         'Label encoding does not support arrays of complex types',
       );

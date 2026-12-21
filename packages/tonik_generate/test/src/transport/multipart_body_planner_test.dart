@@ -2364,6 +2364,49 @@ Object? test() {
       expect(code, contains(r'for (final item in _$tagsMultipartValue)'));
     });
 
+    test('rejects tuple parts and arrays of tuples', () {
+      final pair = _tuple(context, [IntegerModel(context: context)]);
+
+      expectPropertyCode(
+        pair,
+        "  throw EncodingException(r'Tuples are not supported for multipart "
+        "encoding (property: value).');",
+      );
+      expectPropertyCode(
+        _list(context, pair),
+        "  throw EncodingException(r'Arrays of tuples are not supported for "
+        "multipart encoding (property: value).');",
+      );
+    });
+
+    test('defers duplicate tuples that differ in one position or in the rest '
+        'model to runtime', () {
+      AllOfModel root(Model left, Model right) => _allOf(context, 'Upload', [
+        _classWithProperties(context, 'Left', [
+          _property(context, 'pair', left),
+        ]),
+        _classWithProperties(context, 'Right', [
+          _property(context, 'pair', right),
+        ]),
+      ]);
+      final integer = IntegerModel(context: context);
+      final string = StringModel(context: context);
+      final pair = _tuple(context, [integer, string]);
+
+      for (final other in [
+        _tuple(context, [string, integer]),
+        _tuple(context, [integer]),
+        _tuple(context, [integer, string], requiredCount: 1),
+        _tuple(context, [integer, string], rest: string),
+      ]) {
+        expectRuntimeEncodingError(
+          _content(root(pair, other)),
+          'Multipart property "pair" has incompatible definitions '
+          '(TupleModel and TupleModel).',
+        );
+      }
+    });
+
     test('defers incompatible nested duplicate definitions to runtime', () {
       final leftMetadata = _classWithProperties(context, 'LeftMetadata', [
         _property(context, 'id', StringModel(context: context)),
@@ -2720,6 +2763,32 @@ AllOfModel _duplicateMetadataRoot(Context context) =>
         ),
       ]),
     ]);
+
+TupleModel _tuple(
+  Context context,
+  List<Model> positions, {
+  int? requiredCount,
+  Model? rest,
+}) => TupleModel(
+  name: null,
+  elements: [
+    for (final (index, model) in positions.indexed)
+      TupleElement(
+        model: model,
+        isNullable: false,
+        isRequired: index < (requiredCount ?? positions.length),
+      ),
+  ],
+  rest: rest,
+  isRestNullable: false,
+  rejectsExtraItems: false,
+  context: context,
+  examples: const [],
+  nameOverride: null,
+  isNullable: false,
+  isReadOnly: false,
+  isWriteOnly: false,
+);
 
 ListModel _list(Context context, Model content) => ListModel(
   content: content,

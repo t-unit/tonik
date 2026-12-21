@@ -44,6 +44,10 @@ class const OneOfGenerator({
 
   @visibleForTesting
   List<Class> generateClasses(OneOfModel model, [String? className]) {
+    if (model.containedModels.any((member) => member.resolved is TupleModel)) {
+      throw UnimplementedError('TupleModel');
+    }
+
     final actualClassName = className ?? nameManager.modelName(model);
 
     final variantNames = _generateVariantNames(model, actualClassName);

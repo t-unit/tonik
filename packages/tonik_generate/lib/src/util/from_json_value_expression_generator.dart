@@ -190,6 +190,8 @@ BuiltExpression _buildFromJson(
         useImmutableCollections: useImmutableCollections,
         receiverOverride: receiverOverride,
       );
+    case TupleModel():
+      throw UnimplementedError('TupleModel');
     case ClassModel() || AllOfModel() || OneOfModel() || AnyOfModel():
       final className = nameManager.modelName(model);
       final expr = refer(
@@ -487,6 +489,9 @@ BuiltExpression _buildListFromJsonBody(
         refer('Object?', 'dart:core'),
       ]);
       result = mapList(listExpr, mapFunction);
+
+    case TupleModel():
+      throw UnimplementedError('TupleModel');
 
     default:
       final typeArg = typeReference(

@@ -308,6 +308,40 @@ void main() {
         expect(innerType.url, 'package:tonik_util/tonik_util.dart');
       });
 
+      test('refers to an unnamed TupleModel by its generated typedef '
+          'name', () {
+        final model = TupleModel(
+          name: null,
+          elements: [
+            TupleElement(
+              model: IntegerModel(context: context),
+              isNullable: false,
+              isRequired: true,
+            ),
+          ],
+          rest: null,
+          isRestNullable: false,
+          rejectsExtraItems: false,
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+
+        final result = typeReference(
+          model,
+          nameManager,
+          'api',
+          isNullableOverride: true,
+        );
+
+        expect(result.symbol, 'AnonymousModel');
+        expect(result.url, 'package:api/src/model/anonymous_model.dart');
+        expect(result.isNullable, isTrue);
+      });
+
       test('returns List<String?> for ListModel with isContentNullable', () {
         final model = ListModel(
           content: StringModel(context: context),

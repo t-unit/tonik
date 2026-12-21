@@ -307,6 +307,53 @@ void main() {
       expect(file.readAsStringSync(), contains('typedef '));
     });
 
+    test('writes TupleModel file with a record typedef declaration', () {
+      final model = TupleModel(
+        name: 'Pair',
+        elements: [
+          TupleElement(
+            model: IntegerModel(context: ctx),
+            isNullable: false,
+            isRequired: true,
+          ),
+          TupleElement(
+            model: StringModel(context: ctx),
+            isNullable: false,
+            isRequired: false,
+          ),
+        ],
+        rest: null,
+        isRestNullable: false,
+        rejectsExtraItems: false,
+        context: ctx,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      generator.writeOne(
+        model,
+        outputDirectory: tempDir.path,
+        package: _package,
+      );
+
+      final file = File(path.join(_modelDir(tempDir.path), 'pair.dart'));
+      expect(
+        collapseWhitespace(file.readAsStringSync()),
+        collapseWhitespace('''
+          // Generated code - do not modify by hand
+
+          // ignore_for_file: no_leading_underscores_for_library_prefixes
+
+          import 'dart:core' as _i1;
+
+          typedef Pair = (_i1.int, _i1.String?);
+        '''),
+      );
+    });
+
     test('writes MapModel file with a typedef declaration', () {
       final model = MapModel(
         name: 'UserMap',

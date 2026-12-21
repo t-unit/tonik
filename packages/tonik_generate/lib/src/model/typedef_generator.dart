@@ -10,7 +10,7 @@ import 'package:tonik_generate/src/util/recursion_detector.dart';
 import 'package:tonik_generate/src/util/type_reference_generator.dart';
 
 /// A generator for creating Dart typedef files from
-/// alias and list model definitions.
+/// alias, list, map and tuple model definitions.
 @immutable
 class const TypedefGenerator({
   required final NameManager nameManager,
@@ -25,6 +25,9 @@ class const TypedefGenerator({
 
   ({String code, String filename}) generateMap(MapModel model) =>
       _generateFile(generateMapTypedef(model));
+
+  ({String code, String filename}) generateTuple(TupleModel model) =>
+      _generateFile(generateTupleTypedef(model));
 
   @visibleForTesting
   TypeDef generateAliasTypedef(AliasModel model) {
@@ -58,26 +61,19 @@ class const TypedefGenerator({
   }
 
   @visibleForTesting
-  TypeDef generateListTypedef(ListModel model) {
-    final isNullable = model.isNullable;
-
-    const ficUrl =
-        'package:fast_immutable_collections/fast_immutable_collections.dart';
-    final baseType = TypeReference(
-      (b) => b
-        ..symbol = useImmutableCollections ? 'IList' : 'List'
-        ..url = useImmutableCollections ? ficUrl : 'dart:core'
-        ..types.add(_safeContentTypeReference(model, model.content))
-        ..isNullable = isNullable,
-    );
-
-    return TypeDef(
-      (b) => b
-        ..name = nameManager.modelName(model)
-        ..definition = baseType
-        ..docs.addAll(formatDocsWithExamples(null, model.examples)),
-    );
-  }
+  TypeDef generateListTypedef(ListModel model) => TypeDef(
+    (b) => b
+      ..name = nameManager.modelName(model)
+      ..definition = _listTypeReference(
+        _safeContentTypeReference(
+          model,
+          model.content,
+          isNullable: model.isContentNullable,
+        ),
+        isNullable: model.isNullable,
+      )
+      ..docs.addAll(formatDocsWithExamples(null, model.examples)),
+  );
 
   @visibleForTesting
   TypeDef generateMapTypedef(MapModel model) {
@@ -91,7 +87,11 @@ class const TypedefGenerator({
         ..url = useImmutableCollections ? ficUrl : 'dart:core'
         ..types.addAll([
           refer('String', 'dart:core'),
-          _safeContentTypeReference(model, model.valueModel),
+          _safeContentTypeReference(
+            model,
+            model.valueModel,
+            isNullable: model.isValueNullable,
+          ),
         ])
         ..isNullable = isNullable,
     );
@@ -104,13 +104,65 @@ class const TypedefGenerator({
     );
   }
 
+  @visibleForTesting
+  TypeDef generateTupleTypedef(TupleModel model) {
+    final rest = model.rest;
+    final recordType = RecordType(
+      (b) => b
+        ..positionalFieldTypes.addAll([
+          for (final element in model.elements)
+            _safeContentTypeReference(
+              model,
+              element.model,
+              isNullable: element.isEffectivelyNullable,
+            ),
+        ])
+        ..namedFieldTypes.addAll({
+          if (rest != null)
+            'rest': _listTypeReference(
+              _safeContentTypeReference(
+                model,
+                rest,
+                isNullable: model.isRestNullable,
+              ),
+              isNullable: false,
+            ),
+        })
+        ..isNullable = model.isNullable,
+    );
+
+    return TypeDef(
+      (b) => b
+        ..name = nameManager.modelName(model)
+        ..definition = recordType
+        ..docs.addAll(formatDocsWithExamples(null, model.examples)),
+    );
+  }
+
+  TypeReference _listTypeReference(
+    Reference content, {
+    required bool isNullable,
+  }) => TypeReference(
+    (b) => b
+      ..symbol = useImmutableCollections ? 'IList' : 'List'
+      ..url = useImmutableCollections
+          ? 'package:fast_immutable_collections/fast_immutable_collections.dart'
+          : 'dart:core'
+      ..types.add(content)
+      ..isNullable = isNullable,
+  );
+
   /// Returns a [TypeReference] for the content/value model of a typedef'd
   /// collection. When the content reaches back to a recursive named typedef
   /// (directly or through any chain), Dart forbids the self-reference; in
   /// that case we erase to `Object?` for the typedef RHS only — runtime
   /// recursion is broken by the inline `_decode<Type>` / `_encode<Type>`
   /// helpers emitted at every use site.
-  TypeReference _safeContentTypeReference(Model owner, Model content) {
+  TypeReference _safeContentTypeReference(
+    Model owner,
+    Model content, {
+    required bool isNullable,
+  }) {
     if (_reachesRecursiveTypedef(content, owner)) {
       return TypeReference(
         (b) => b
@@ -118,16 +170,11 @@ class const TypedefGenerator({
           ..url = 'dart:core',
       );
     }
-    final isElementNullable = switch (owner) {
-      ListModel(:final isContentNullable) => isContentNullable,
-      MapModel(:final isValueNullable) => isValueNullable,
-      _ => false,
-    };
     return typeReference(
       content,
       nameManager,
       package,
-      isNullableOverride: isElementNullable,
+      isNullableOverride: isNullable,
       useImmutableCollections: useImmutableCollections,
     );
   }
@@ -147,6 +194,7 @@ class const TypedefGenerator({
         if (m.name != null && isRecursive(m)) return true;
         return walk(m.content);
       }
+      if (m is TupleModel) return isRecursive(m) || m.itemModels.any(walk);
       return false;
     }
 

@@ -561,6 +561,107 @@ void main() {
       expect(sorter.stableKeyOf(model1), 'ListModel{TestList,StringModel}');
     });
 
+    test('generates stable key for TupleModel with positions in order and '
+        'rest model', () {
+      final model = TupleModel(
+        name: 'Pair',
+        elements: [
+          TupleElement(
+            model: IntegerModel(context: context),
+            isNullable: false,
+            isRequired: true,
+          ),
+          TupleElement(
+            model: StringModel(context: context),
+            isNullable: true,
+            isRequired: false,
+          ),
+        ],
+        rest: NumberModel(context: context),
+        isRestNullable: false,
+        rejectsExtraItems: false,
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      expect(
+        sorter.stableKeyOf(model),
+        'TupleModel{Pair,[IntegerModel,StringModel],rest:NumberModel}',
+      );
+    });
+
+    test('generates distinct stable keys for TupleModels with swapped '
+        'positions', () {
+      TupleModel tuple(Model first, Model second) => TupleModel(
+        name: null,
+        elements: [
+          TupleElement(model: first, isNullable: false, isRequired: true),
+          TupleElement(model: second, isNullable: false, isRequired: true),
+        ],
+        rest: null,
+        isRestNullable: false,
+        rejectsExtraItems: true,
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      final intString = tuple(
+        IntegerModel(context: context),
+        StringModel(context: context),
+      );
+      final stringInt = tuple(
+        StringModel(context: context),
+        IntegerModel(context: context),
+      );
+
+      expect(
+        sorter.stableKeyOf(intString),
+        'TupleModel{null,[IntegerModel,StringModel],rest:null}',
+      );
+      expect(
+        sorter.stableKeyOf(stringInt),
+        'TupleModel{null,[StringModel,IntegerModel],rest:null}',
+      );
+    });
+
+    test('generates stable key for self-referencing TupleModel without '
+        'recursing forever', () {
+      final node = TupleModel(
+        name: 'Node',
+        elements: const [],
+        rest: null,
+        isRestNullable: false,
+        rejectsExtraItems: false,
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      node.elements = [
+        TupleElement(
+          model: IntegerModel(context: context),
+          isNullable: false,
+          isRequired: true,
+        ),
+        TupleElement(model: node, isNullable: true, isRequired: false),
+      ];
+
+      expect(
+        sorter.stableKeyOf(node),
+        'TupleModel{Node,[IntegerModel,<cycle>],rest:null}',
+      );
+    });
+
     test('generates stable key for ClassModel with sorted properties', () {
       final model1 = ClassModel(
         isDeprecated: false,

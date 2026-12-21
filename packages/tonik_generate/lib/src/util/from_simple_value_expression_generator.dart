@@ -29,6 +29,7 @@ String? getSimpleDecodingUnsupportedReason(Model model) => switch (model) {
   AnyOfModel() => null,
   NeverModel() => 'NeverModel does not permit any value',
   ListModel(:final content) => _getListContentUnsupportedReason(content),
+  TupleModel() => 'Tuples are not supported in simple encoding',
   AliasModel(:final model) => getSimpleDecodingUnsupportedReason(model),
   MapModel(:final valueModel) => _getMapValueUnsupportedReason(valueModel),
   NamedModel() || CompositeModel() => 'Unsupported model type: $model',
@@ -65,6 +66,7 @@ String? _getListContentUnsupportedReason(Model content) => switch (content) {
   NeverModel() => 'NeverModel does not permit any value',
   ClassModel() => 'Lists of objects are not supported in simple encoding',
   ListModel() => 'Nested lists are not supported in simple encoding',
+  TupleModel() => 'Lists of tuples are not supported in simple encoding',
   AliasModel(:final model) => _getListContentUnsupportedReason(model),
   NamedModel() || CompositeModel() => 'Unsupported model type: $content',
 };

@@ -52,6 +52,13 @@ List<Code> _buildToDelimitedQueryParameterCode(
       isContentNullable:
           resolved.isContentNullable || resolved.content.isEffectivelyNullable,
     ),
+    TupleModel() => [
+      generateEncodingExceptionExpression(
+        'Parameter $parameterName: $encodingName encoding does not support '
+        'tuples',
+        raw: true,
+      ).statement,
+    ],
     MapModel() ||
     ClassModel() ||
     AllOfModel() ||

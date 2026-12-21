@@ -1,4 +1,5 @@
 import 'package:code_builder/code_builder.dart';
+import 'package:dart_style/dart_style.dart';
 import 'package:test/test.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/model/typedef_generator.dart';
@@ -1980,6 +1981,212 @@ void main() {
           );
         },
       );
+    });
+
+    group('generateTupleTypedef', () {
+      final format = DartFormatter(
+        languageVersion: DartFormatter.latestLanguageVersion,
+      ).format;
+
+      String emitUnit(TypeDef typedef) => format(
+        Library((b) => b.body.add(typedef)).accept(emitter).toString(),
+      );
+
+      TupleElement required(Model model) =>
+          TupleElement(model: model, isNullable: false, isRequired: true);
+
+      TupleModel tuple({
+        required String? name,
+        required List<TupleElement> elements,
+        Model? rest,
+        bool isNullable = false,
+      }) => TupleModel(
+        name: name,
+        elements: elements,
+        rest: rest,
+        isRestNullable: false,
+        rejectsExtraItems: false,
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: isNullable,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      test('emits a positional record for required positions', () {
+        final model = tuple(
+          name: 'Pair',
+          elements: [
+            required(IntegerModel(context: context)),
+            required(StringModel(context: context)),
+          ],
+        );
+
+        expect(
+          collapseWhitespace(emitUnit(generator.generateTupleTypedef(model))),
+          collapseWhitespace('typedef Pair = (int, String);'),
+        );
+      });
+
+      test('makes optional positions and nullable-schema positions nullable '
+          'and adds a named rest field', () {
+        final model = tuple(
+          name: 'Row',
+          elements: [
+            required(IntegerModel(context: context)),
+            TupleElement(
+              model: StringModel(context: context),
+              isNullable: true,
+              isRequired: true,
+            ),
+            TupleElement(
+              model: BooleanModel(context: context),
+              isNullable: false,
+              isRequired: false,
+            ),
+          ],
+          rest: NumberModel(context: context),
+        );
+
+        expect(
+          collapseWhitespace(emitUnit(generator.generateTupleTypedef(model))),
+          collapseWhitespace(
+            'typedef Row = (int, String?, bool?, {List<num> rest});',
+          ),
+        );
+      });
+
+      test('emits a trailing comma for a single-position record', () {
+        final model = tuple(
+          name: 'Single',
+          elements: [required(IntegerModel(context: context))],
+        );
+
+        expect(
+          collapseWhitespace(emitUnit(generator.generateTupleTypedef(model))),
+          collapseWhitespace('typedef Single = (int,);'),
+        );
+      });
+
+      test('makes a position nullable when its model is a nullable class', () {
+        final owner = ClassModel(
+          isDeprecated: false,
+          name: 'Owner',
+          properties: const [],
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          additionalPropertiesPolicy: null,
+          isNullable: true,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        final model = tuple(
+          name: 'Ownership',
+          elements: [
+            required(owner),
+            required(IntegerModel(context: context)),
+          ],
+        );
+
+        expect(
+          collapseWhitespace(emitUnit(generator.generateTupleTypedef(model))),
+          collapseWhitespace('typedef Ownership = (Owner?, int);'),
+        );
+      });
+
+      test('emits a nullable record for a nullable tuple', () {
+        final model = tuple(
+          name: 'MaybePair',
+          elements: [
+            required(IntegerModel(context: context)),
+            required(StringModel(context: context)),
+          ],
+          isNullable: true,
+        );
+
+        expect(
+          collapseWhitespace(emitUnit(generator.generateTupleTypedef(model))),
+          collapseWhitespace('typedef MaybePair = (int, String)?;'),
+        );
+      });
+
+      test('erases a position that reaches back to its own tuple to '
+          'Object?', () {
+        final node = tuple(name: 'Node', elements: const []);
+        final children = ListModel(
+          content: node,
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        node.elements = [
+          required(IntegerModel(context: context)),
+          required(children),
+        ];
+
+        expect(
+          collapseWhitespace(emitUnit(generator.generateTupleTypedef(node))),
+          collapseWhitespace('typedef Node = (int, Object?);'),
+        );
+      });
+
+      test('uses IList for list positions and the rest field with '
+          'useImmutableCollections', () {
+        final immutableGenerator = TypedefGenerator(
+          nameManager: nameManager,
+          package: package,
+          useImmutableCollections: true,
+        );
+        final tags = ListModel(
+          content: StringModel(context: context),
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        final model = tuple(
+          name: 'Tagged',
+          elements: [required(tags)],
+          rest: IntegerModel(context: context),
+        );
+
+        expect(
+          collapseWhitespace(
+            emitUnit(immutableGenerator.generateTupleTypedef(model)),
+          ),
+          collapseWhitespace(
+            'typedef Tagged = (IList<String>, {IList<int> rest});',
+          ),
+        );
+      });
+
+      test('names the typedef file after an unnamed tuple', () {
+        final model = tuple(
+          name: null,
+          elements: [
+            required(IntegerModel(context: context)),
+            required(StringModel(context: context)),
+          ],
+        );
+
+        expect(generator.generateTuple(model).filename, 'anonymous_model.dart');
+        expect(
+          collapseWhitespace(emitUnit(generator.generateTupleTypedef(model))),
+          collapseWhitespace('typedef AnonymousModel = (int, String);'),
+        );
+      });
     });
   });
 }

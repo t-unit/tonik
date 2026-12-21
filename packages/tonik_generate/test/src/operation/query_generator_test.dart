@@ -1963,6 +1963,89 @@ String? _queryParameters({required String? q}) {
       );
     });
 
+    test('generates code that throws for a tuple form query parameter', () {
+      final pairModel = TupleModel(
+        name: null,
+        elements: [
+          TupleElement(
+            model: IntegerModel(context: context),
+            isNullable: false,
+            isRequired: true,
+          ),
+          TupleElement(
+            model: StringModel(context: context),
+            isNullable: false,
+            isRequired: true,
+          ),
+        ],
+        rest: null,
+        isRestNullable: false,
+        rejectsExtraItems: false,
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final queryParam = QueryParameterObject(
+        name: 'pair',
+        rawName: 'pair',
+        description: null,
+        isRequired: true,
+        isDeprecated: false,
+        allowEmptyValue: false,
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.form,
+          explode: true,
+          allowReserved: false,
+        ),
+        model: pairModel,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+      final operation = Operation(
+        operationId: 'getPair',
+        context: context,
+        summary: null,
+        description: null,
+        tags: const {},
+        isDeprecated: false,
+        path: '/pairs',
+        method: HttpMethod.get,
+        headers: const {},
+        queryParameters: {queryParam},
+        pathParameters: const {},
+        cookieParameters: const {},
+        responses: const {},
+        securitySchemes: const {},
+        nameOverride: null,
+        requestBody: null,
+      );
+
+      const expectedMethod = r'''
+          String? _queryParameters({required AnonymousModel pair}) {
+            final _$entries = <ParameterEntry>[];
+            throw EncodingException('Unsupported model type for form query encoding.');
+            if (_$entries.isEmpty) {
+              return null;
+            }
+            return _$entries.map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}').join('&');
+          }
+        ''';
+
+      final method = generator.generateQueryParametersMethod(operation, [
+        (normalizedName: 'pair', parameter: queryParam),
+      ]);
+
+      expect(
+        collapseWhitespace(format(method.accept(emitter).toString())),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
     test('generates code that throws when non-list type used with '
         'delimited encoding', () {
       final stringModel = StringModel(context: context);

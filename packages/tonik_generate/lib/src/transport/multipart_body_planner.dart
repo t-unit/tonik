@@ -369,6 +369,10 @@ class const MultipartBodyPlanner({
     BinaryModel() => _file(part),
     Base64Model() => [_base64(part)],
     ListModel() => _list(part, model),
+    TupleModel() => _error(
+      'Tuples are not supported for multipart encoding '
+      '(property: ${part.name}).',
+    ),
     NeverModel() => _error(
       "Cannot encode NeverModel property '${part.name}' - this type does not "
       'permit any value.',
@@ -461,6 +465,12 @@ class const MultipartBodyPlanner({
     if (item is ListModel) {
       return _error(
         'Arrays of arrays are not supported for multipart encoding '
+        '(property: ${part.name}).',
+      );
+    }
+    if (item is TupleModel) {
+      return _error(
+        'Arrays of tuples are not supported for multipart encoding '
         '(property: ${part.name}).',
       );
     }

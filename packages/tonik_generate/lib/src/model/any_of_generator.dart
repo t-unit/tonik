@@ -45,6 +45,10 @@ class const AnyOfGenerator({
 
   @visibleForTesting
   List<Spec> generateClasses(AnyOfModel model, [String? className]) {
+    if (model.containedModels.any((member) => member.resolved is TupleModel)) {
+      throw UnimplementedError('TupleModel');
+    }
+
     final actualClassName = className ?? nameManager.modelName(model);
 
     // NeverModel has no runtime value; emitting Never? is dead weight.

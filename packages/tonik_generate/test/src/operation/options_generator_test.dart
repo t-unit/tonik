@@ -889,6 +889,91 @@ void main() {
       );
     });
 
+    test('generates code that throws for a tuple request header', () {
+      final pairModel = TupleModel(
+        name: null,
+        elements: [
+          TupleElement(
+            model: IntegerModel(context: context),
+            isNullable: false,
+            isRequired: true,
+          ),
+          TupleElement(
+            model: StringModel(context: context),
+            isNullable: false,
+            isRequired: true,
+          ),
+        ],
+        rest: null,
+        isRestNullable: false,
+        rejectsExtraItems: false,
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final headerParam = RequestHeaderObject(
+        name: 'X-Pair',
+        rawName: 'X-Pair',
+        description: null,
+        isRequired: true,
+        isDeprecated: false,
+        allowEmptyValue: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
+        model: pairModel,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+      final operation = Operation(
+        operationId: 'getPair',
+        context: context,
+        summary: null,
+        description: null,
+        tags: const {},
+        isDeprecated: false,
+        path: '/pairs',
+        method: HttpMethod.get,
+        headers: {headerParam},
+        queryParameters: const {},
+        pathParameters: const {},
+        cookieParameters: const {},
+        responses: const {},
+        securitySchemes: const {},
+        nameOverride: null,
+        requestBody: null,
+      );
+
+      const expectedMethod = r'''
+          Options _options({required AnonymousModel xPair}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            throw EncodingException(r'Simple encoding does not support tuples for header X-Pair');
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        ''';
+
+      final method = generator.generateOptionsMethod(operation, [
+        (normalizedName: 'xPair', parameter: headerParam),
+      ], []);
+
+      expect(
+        collapseWhitespace(format(method.accept(emitter).toString())),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
     test('sets contentType to null when requestBody is null', () {
       final operation = Operation(
         operationId: 'operationWithoutBody',

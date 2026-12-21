@@ -11,6 +11,7 @@ import 'package:tonik_generate/src/util/map_property_value_expression_builder.da
 String? simpleEncodingThrowReason(Model model) => switch (model) {
   NeverModel() => 'never-typed values',
   BinaryModel() => 'binary values',
+  TupleModel() => 'tuples',
   ListModel(:final content) => _listContentThrowReason(content),
   MapModel() => switch (buildMapPropertyValueConversion(
     refer('_'),
@@ -54,7 +55,11 @@ String? _listContentThrowReason(Model content) {
     // _handleListExpression's AnyModel branch would emit
     // `list.toSimple(...)` which has no extension on `List<Object?>` — the
     // predicate intercepts before codegen so the bad code never lands.
-    NeverModel() || BinaryModel() || ListModel() || AnyModel() => unsupported,
+    NeverModel() ||
+    BinaryModel() ||
+    ListModel() ||
+    TupleModel() ||
+    AnyModel() => unsupported,
     MapModel() => switch (buildMapPropertyValueConversion(
       refer('_'),
       content,

@@ -1244,6 +1244,53 @@ void main() {
         );
       });
 
+      test('tuple throws the unsupported-tuple exception', () {
+        final parameter = createParameter(
+          name: 'pair',
+          rawName: 'pair',
+          model: TupleModel(
+            name: null,
+            elements: [
+              TupleElement(
+                model: IntegerModel(context: context),
+                isNullable: false,
+                isRequired: true,
+              ),
+            ],
+            rest: null,
+            isRestNullable: false,
+            rejectsExtraItems: false,
+            context: context,
+            examples: const [],
+            nameOverride: null,
+            isNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: false,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'pair',
+          parameter,
+          encoding: QueryParameterEncoding.pipeDelimited,
+        );
+
+        expect(
+          collapseWhitespace(emitStatements(codes)),
+          collapseWhitespace(
+            format('''
+              void test() {
+                throw EncodingException(
+                  r'Parameter pair: pipeDelimited encoding does not support tuples',
+                );
+              }
+            '''),
+          ),
+        );
+      });
+
       test('enum throws the array-and-object-only exception', () {
         final parameter = createParameter(
           name: 'status',

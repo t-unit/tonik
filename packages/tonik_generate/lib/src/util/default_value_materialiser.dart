@@ -53,6 +53,7 @@ Expression? materialiseConstDefault({
       package: package,
       useImmutableCollections: useImmutableCollections,
     ),
+    TupleModel() => throw UnimplementedError('TupleModel'),
     AnyModel() => _materialiseAnyDefault(jsonValue),
     _ => null,
   };

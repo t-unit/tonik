@@ -104,7 +104,7 @@ Expression _buildMatrixParameterExpression(
 ///
 /// Used by OneOf/AnyOf generators to decide whether to destructure the variant.
 bool matrixParameterExpressionUsesValue(Model model) => switch (model) {
-  BinaryModel() => false,
+  BinaryModel() || TupleModel() => false,
   MapModel() => _mapMatrixUsesValue(model),
   ListModel(:final content) =>
     (model.isEffectivelyNullable && content.resolved is MapModel) ||
@@ -123,7 +123,7 @@ bool _mapMatrixUsesValue(MapModel model) {
 }
 
 bool _listMatrixContentUsesValue(Model content) => switch (content) {
-  ClassModel() || ListModel() => false,
+  ClassModel() || ListModel() || TupleModel() => false,
   MapModel() => _mapMatrixUsesValue(content),
   AliasModel(:final model) => _listMatrixContentUsesValue(model),
   _ => true,

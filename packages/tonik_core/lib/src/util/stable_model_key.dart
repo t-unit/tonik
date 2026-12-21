@@ -143,6 +143,7 @@ class StableModelSorter() {
         AliasModel(:final name) => 'AliasModel{$name}',
         ListModel(:final name) => 'ListModel{$name}',
         MapModel(:final name) => 'MapModel{$name}',
+        TupleModel(:final name) => 'TupleModel{$name}',
         _ => model.runtimeType.toString(),
       };
     }
@@ -226,6 +227,12 @@ class StableModelSorter() {
         depth,
         preserveCompoundOrder: preserveCompoundOrder,
       ),
+      TupleModel() => _tupleKey(
+        model,
+        visited,
+        depth,
+        preserveCompoundOrder: preserveCompoundOrder,
+      ),
       StringModel() => 'StringModel',
       IntegerModel() => 'IntegerModel',
       BooleanModel() => 'BooleanModel',
@@ -260,6 +267,27 @@ class StableModelSorter() {
       preserveCompoundOrder: preserveCompoundOrder,
     );
     return '$type{$name,$modelKey}';
+  }
+
+  String _tupleKey(
+    TupleModel model,
+    Set<Model> visited,
+    int depth, {
+    required bool preserveCompoundOrder,
+  }) {
+    String keyOf(Model item) => _computeKey(
+      item,
+      visited,
+      depth + 1,
+      preserveCompoundOrder: preserveCompoundOrder,
+    );
+
+    final elementKeys = [
+      for (final element in model.elements) keyOf(element.model),
+    ].join(',');
+    final rest = model.rest;
+    final restKey = rest == null ? null : keyOf(rest);
+    return 'TupleModel{${model.name},[$elementKeys],rest:$restKey}';
   }
 
   String _allOfKey(

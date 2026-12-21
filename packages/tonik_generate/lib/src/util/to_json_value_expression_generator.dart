@@ -260,6 +260,8 @@ BuiltExpression _buildSerializationExpression(
         forceNonNullReceiver: forceNonNullReceiver,
         useImmutableCollections: useImmutableCollections,
       );
+    case TupleModel():
+      throw UnimplementedError('TupleModel');
     case AliasModel():
       return _buildSerializationExpression(
         receiver,
