@@ -109,6 +109,156 @@ void main() {
     });
   });
 
+  group('recursive named ListModel with nullable items', () {
+    late ListModel forest;
+
+    setUp(() {
+      forest = ListModel(
+        name: 'NForest',
+        content: AnyModel(context: context),
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isContentNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+    });
+
+    AliasModel nullableAliasOf(Model model) => AliasModel(
+      name: 'NForestAlias',
+      model: model,
+      context: context,
+      examples: const [],
+      defaultValue: null,
+      nameOverride: null,
+      description: null,
+      isDeprecated: false,
+      isNullable: true,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    test('decodes null items of a direct self-reference to null', () {
+      forest
+        ..content = forest
+        ..isContentNullable = true;
+
+      final built = buildFromJsonValueExpression(
+        'json',
+        model: forest,
+        nameManager: nameManager,
+        package: 'pkg',
+      );
+
+      final expected = format(r'''
+        fromJson() {
+          late final NForest Function(Object?) _$decodeNForest;
+          _$decodeNForest = (Object? v) => v
+              .decodeJsonList<Object?>(context: r'NForest')
+              .map((e) => e == null ? null : _$decodeNForest(e))
+              .toList();
+          return _$decodeNForest(json);
+        }
+      ''');
+
+      expect(
+        collapseWhitespace(emitMethod(built)),
+        collapseWhitespace(expected),
+      );
+    });
+
+    test('decodes null items of a nullable alias to null', () {
+      forest.content = nullableAliasOf(forest);
+
+      final built = buildFromJsonValueExpression(
+        'json',
+        model: forest,
+        nameManager: nameManager,
+        package: 'pkg',
+      );
+
+      final expected = format(r'''
+        fromJson() {
+          late final NForest Function(Object?) _$decodeNForest;
+          _$decodeNForest = (Object? v) => v
+              .decodeJsonList<Object?>(context: r'NForest')
+              .map((e) => e == null ? null : _$decodeNForest(e))
+              .toList();
+          return _$decodeNForest(json);
+        }
+      ''');
+
+      expect(
+        collapseWhitespace(emitMethod(built)),
+        collapseWhitespace(expected),
+      );
+    });
+
+    test('decodes null items of a direct self-reference in an IList', () {
+      forest
+        ..content = forest
+        ..isContentNullable = true;
+
+      final built = buildFromJsonValueExpression(
+        'json',
+        model: forest,
+        nameManager: nameManager,
+        package: 'pkg',
+        useImmutableCollections: true,
+      );
+
+      final expected = format(r'''
+        fromJson() {
+          late final NForest Function(Object?) _$decodeNForest;
+          _$decodeNForest = (Object? v) => IList(
+            v
+                .decodeJsonList<Object?>(context: r'NForest')
+                .map((e) => e == null ? null : _$decodeNForest(e))
+                .toList(),
+          );
+          return _$decodeNForest(json);
+        }
+      ''');
+
+      expect(
+        collapseWhitespace(emitMethod(built)),
+        collapseWhitespace(expected),
+      );
+    });
+
+    test('decodes null items of a nullable alias in an IList', () {
+      forest.content = nullableAliasOf(forest);
+
+      final built = buildFromJsonValueExpression(
+        'json',
+        model: forest,
+        nameManager: nameManager,
+        package: 'pkg',
+        useImmutableCollections: true,
+      );
+
+      final expected = format(r'''
+        fromJson() {
+          late final NForest Function(Object?) _$decodeNForest;
+          _$decodeNForest = (Object? v) => IList(
+            v
+                .decodeJsonList<Object?>(context: r'NForest')
+                .map((e) => e == null ? null : _$decodeNForest(e))
+                .toList(),
+          );
+          return _$decodeNForest(json);
+        }
+      ''');
+
+      expect(
+        collapseWhitespace(emitMethod(built)),
+        collapseWhitespace(expected),
+      );
+    });
+  });
+
   group('dedup', () {
     test('one helper emitted when decoded twice in same method scope', () {
       final tree = MapModel(
