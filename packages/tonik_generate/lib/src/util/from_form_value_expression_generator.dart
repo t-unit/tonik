@@ -3,8 +3,10 @@ import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
+import 'package:tonik_generate/src/util/from_simple_value_expression_generator.dart';
 import 'package:tonik_generate/src/util/source_file_url.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
+import 'package:tonik_generate/src/util/tuple_expression_builder.dart';
 
 BuiltExpression buildFromFormValueExpression(
   Expression value, {
@@ -38,6 +40,11 @@ String? formDecodingPureThrowMessage(Model model) => switch (model) {
   NeverModel() => _neverFormDecodingMessage,
   MapModel() => _mapFormDecodingMessage,
   ListModel() => _listContentPureThrowMessage(model.content),
+  // Both formats decode the same position types.
+  TupleModel() =>
+    getSimpleDecodingUnsupportedReason(model) == null
+        ? null
+        : _complexTupleFormDecodingMessage,
   PrimitiveModel() ||
   EnumModel() ||
   ClassModel() ||
@@ -69,6 +76,8 @@ const _classInListFormDecodingMessage =
     'ClassModel is not supported in lists for form decoding.';
 const _nestedListFormDecodingMessage =
     'Nested lists are not supported in form decoding.';
+const _complexTupleFormDecodingMessage =
+    'Tuples with complex positions are not supported in form decoding.';
 const _unsupportedFormDecodingMessage =
     'Unsupported model type for form decoding.';
 
@@ -203,6 +212,17 @@ Expression _buildFromFormValueExpression(
       useImmutableCollections: useImmutableCollections,
     ),
 
+    TupleModel() => _buildTupleFromFormExpression(
+      value,
+      model,
+      isRequired: isRequired,
+      nameManager: nameManager,
+      package: package,
+      contextClass: contextClass,
+      contextProperty: contextProperty,
+      useImmutableCollections: useImmutableCollections,
+    ),
+
     NeverModel() => _buildNeverModelExpression(value, isRequired),
 
     MapModel() => generateFormDecodingExceptionExpression(
@@ -213,6 +233,53 @@ Expression _buildFromFormValueExpression(
       _unsupportedFormDecodingMessage,
     ),
   };
+}
+
+Expression _buildTupleFromFormExpression(
+  Expression value,
+  TupleModel model, {
+  required bool isRequired,
+  required NameManager nameManager,
+  required String? package,
+  required String? contextClass,
+  required String? contextProperty,
+  required bool useImmutableCollections,
+}) {
+  if (formDecodingPureThrowMessage(model) case final message?) {
+    return generateFormDecodingExceptionExpression(message);
+  }
+
+  final typedefName = nameManager.modelName(model);
+  final contextLocation = [?contextClass, ?contextProperty].join('.');
+  final location = contextLocation.isEmpty ? typedefName : contextLocation;
+  final isNullable = !isRequired || model.isNullable;
+
+  return buildTupleFromStringsExpression(
+    value
+        .property(
+          isNullable
+              ? 'decodeSimpleNullableStringList'
+              : 'decodeSimpleStringList',
+        )
+        .call([], {'context': specLiteralString(location)}),
+    model,
+    value: value,
+    isNullable: isNullable,
+    areStringsDecoded: false,
+    typedefName: typedefName,
+    package: package,
+    location: location,
+    useImmutableCollections: useImmutableCollections,
+    decodeItem: (item, itemModel, {required isRequired, required location}) =>
+        _buildFromFormValueExpression(
+          item,
+          model: itemModel,
+          isRequired: isRequired,
+          nameManager: nameManager,
+          package: package,
+          contextProperty: location,
+        ),
+  );
 }
 
 Expression _buildNeverModelExpression(Expression value, bool isRequired) {

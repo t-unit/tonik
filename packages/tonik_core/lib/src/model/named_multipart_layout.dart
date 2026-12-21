@@ -157,8 +157,24 @@ NamedMultipartPart _part(
   );
 }
 
+/// Fills in the default content type of [model] when [encoding] declares none.
+///
+/// A tuple keeps an undeclared content type `null`, because each position has
+/// its own default.
 PartEncoding resolveMultipartEncoding(PartEncoding? encoding, Model model) {
   if (encoding?.isStyleBased ?? false) return encoding!;
+  if (model.resolved is TupleModel && encoding?.contentType == null) {
+    return PartEncoding(
+      contentType: null,
+      rawContentType: null,
+      wireContentType: null,
+      textEncoding: encoding?.textEncoding ?? TextEncoding.utf8,
+      headers: encoding?.headers,
+      style: null,
+      explode: null,
+      allowReserved: null,
+    );
+  }
   final contentType =
       encoding?.contentType ?? _defaultContentType(model, <Model>{});
   final rawContentType =
@@ -368,6 +384,10 @@ String? _dynamicValueError(Model model) {
     resolved = valueModel.resolved;
     if (resolved is ListModel) {
       return 'Arrays of arrays are not supported for dynamic multipart values '
+          '(${model.context}).';
+    }
+    if (resolved is TupleModel) {
+      return 'Arrays of tuples are not supported for dynamic multipart values '
           '(${model.context}).';
     }
   }

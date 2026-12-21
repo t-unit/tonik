@@ -128,12 +128,28 @@ void main() {
 
         factory Shape.fromForm(String? value, {required bool explode}) {
           return Shape(
-            other: throw FormDecodingException(
-              'Unsupported model type for form decoding.',
+            other: switch (value.decodeSimpleStringList(context: r'Shape.other')) {
+            [final e0, final e1, ...] => (
+              e0.decodeFormInt(context: r'Shape.other[0]'),
+              e1.decodeFormString(context: r'Shape.other[1]'),
             ),
-            pair: throw FormDecodingException(
-              'Unsupported model type for form decoding.',
+            _ => throw InvalidTypeException(
+              value: value.toString(),
+              targetType: Other,
+              context: r'Shape.other',
             ),
+          },
+            pair: switch (value.decodeSimpleStringList(context: r'Shape.pair')) {
+            [final e0, final e1, ...] => (
+              e0.decodeFormInt(context: r'Shape.pair[0]'),
+              e1.decodeFormString(context: r'Shape.pair[1]'),
+            ),
+            _ => throw InvalidTypeException(
+              value: value.toString(),
+              targetType: Pair,
+              context: r'Shape.pair',
+            ),
+          },
           );
         }
 
@@ -295,9 +311,17 @@ void main() {
         factory Shape.fromForm(String? value, {required bool explode}) {
           return Shape(
             pet: Pet.fromForm(value, explode: explode),
-            pair: throw FormDecodingException(
-              'Unsupported model type for form decoding.',
+            pair: switch (value.decodeSimpleStringList(context: r'Shape.pair')) {
+            [final e0, final e1, ...] => (
+              e0.decodeFormInt(context: r'Shape.pair[0]'),
+              e1.decodeFormString(context: r'Shape.pair[1]'),
             ),
+            _ => throw InvalidTypeException(
+              value: value.toString(),
+              targetType: Pair,
+              context: r'Shape.pair',
+            ),
+          },
           );
         }
 

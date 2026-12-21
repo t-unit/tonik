@@ -2,6 +2,7 @@ import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
+import 'package:tonik_generate/src/util/flat_value_codec_plan.dart';
 import 'package:tonik_generate/src/util/form_entries_expression_builder.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
 import 'package:tonik_generate/src/util/text_encoding_expression.dart';
@@ -158,6 +159,7 @@ bool _canEncodeArray(Model model, [Set<Model>? visited]) {
   return switch (resolved) {
     // Composed values use runtime flat-value checks instead of list codecs.
     ListModel() => visited != null || resolved.hasSimpleContent,
+    TupleModel() => hasTupleStrings(resolved),
     CompositeModel() => resolved.containedModels.any(
       (member) => member.resolved is AnyModel || _canEncodeArray(member, seen),
     ),

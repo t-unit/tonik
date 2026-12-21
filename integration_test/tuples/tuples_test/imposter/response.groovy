@@ -15,7 +15,12 @@ def json(String content) {
 
 def path = context.request.path
 
-if (context.request.method == 'POST') {
+if (path.endsWith('/form')) {
+    respond()
+        .withStatusCode(200)
+        .withHeader('Content-Type', 'application/x-www-form-urlencoded')
+        .withContent(context.request.body)
+} else if (context.request.method == 'POST') {
     json(context.request.body)
 } else if (path.endsWith('/pair')) {
     json('[1,"one"]')

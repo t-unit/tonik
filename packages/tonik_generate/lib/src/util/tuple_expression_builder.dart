@@ -1,6 +1,24 @@
 import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
+import 'package:tonik_generate/src/util/source_file_url.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
+
+/// The conditions under which the position at [index] has to be sent, joined
+/// by `or`, or an empty list when it is always sent.
+///
+/// An array cannot skip a position, so a missing optional position is sent
+/// when anything after it is present.
+List<String> tuplePresenceChecks(TupleModel model, int index) {
+  final elements = model.elements;
+  final lastAlwaysSent = elements.lastIndexWhere(
+    (element) => element.isRequired || element.isNullable,
+  );
+  if (index <= lastAlwaysSent) return const [];
+  return [
+    for (var later = index; later < elements.length; later++) 'e$later != null',
+    if (model.rest != null) 'rest.isNotEmpty',
+  ];
+}
 
 /// Builds a list literal with the encoded items of a tuple record, such as
 /// `switch (pair) { (final e0, final e1) => [e0, e1.toJson()] }`.
@@ -23,14 +41,10 @@ Expression buildTupleItemsExpression(
   final elements = model.elements;
   final rest = model.rest;
 
-  // An array cannot skip a position, so everything up to this one is sent.
-  final lastAlwaysSent = elements.lastIndexWhere(
-    (element) => element.isRequired || element.isNullable,
-  );
-
   Expression encodePosition(int index, TupleElement element) {
     final variable = 'e$index';
-    if (index <= lastAlwaysSent) {
+    final presentItems = tuplePresenceChecks(model, index);
+    if (presentItems.isEmpty) {
       return encodeItem(
         variable,
         element.model,
@@ -38,11 +52,6 @@ Expression buildTupleItemsExpression(
       );
     }
 
-    final presentItems = [
-      for (var later = index; later < elements.length; later++)
-        'e$later != null',
-      if (rest != null) 'rest.isNotEmpty',
-    ];
     final isLastItem = presentItems.length == 1;
     if (isLastItem && isSentAsIs(element.model, isNullable: false)) {
       return CodeExpression(Code('?$variable'));
@@ -206,6 +215,112 @@ Expression buildTupleFromListExpression(
                   }).thrown,
           ),
       ]),
+  );
+}
+
+/// Decodes the split parts of a text [value] into a tuple record.
+///
+/// [strings] is the list of parts. [areStringsDecoded] tells whether they are
+/// ready to use as strings. If not, [decodeItem] runs for strings as well. An
+/// empty part of a nullable position is read as `null`.
+Expression buildTupleFromStringsExpression(
+  Expression strings,
+  TupleModel model, {
+  required Expression value,
+  required bool isNullable,
+  required bool areStringsDecoded,
+  required String typedefName,
+  required String? package,
+  required String location,
+  required bool useImmutableCollections,
+  required Expression Function(
+    Expression item,
+    Model model, {
+    required bool isRequired,
+    required String location,
+  })
+  decodeItem,
+}) {
+  Expression decode(
+    Expression item,
+    Model itemModel, {
+    required String itemLocation,
+    required bool isItemNullable,
+    bool canBeMissing = false,
+  }) {
+    final resolved = itemModel.resolved;
+    // Only the scalar decoders read an empty value as null on their own.
+    final guardsEmpty =
+        isItemNullable &&
+        (resolved is StringModel ||
+            resolved is EnumModel ||
+            resolved is BinaryModel ||
+            resolved is Base64Model);
+    final isDecodedString =
+        guardsEmpty && areStringsDecoded && resolved is StringModel;
+    final decoded = isDecodedString
+        ? item
+        : decodeItem(
+            item,
+            itemModel,
+            isRequired: !isItemNullable || guardsEmpty,
+            location: itemLocation,
+          );
+    if (!guardsEmpty) return decoded;
+    final emptyCheck = canBeMissing && !isDecodedString
+        ? item.ifNullThen(literalString('')).parenthesized
+        : item;
+    return emptyCheck
+        .equalTo(literalString(''))
+        .conditional(literalNull, decoded);
+  }
+
+  return buildTupleFromListExpression(
+    strings,
+    model,
+    itemType: refer('String', 'dart:core'),
+    isAlwaysList: true,
+    isNullable: isNullable,
+    typedefReference: refer(
+      typedefName,
+      package == null ? null : sourceFileUrl(package, 'model', typedefName),
+    ),
+    rejectedValue: value,
+    location: location,
+    decodePosition: (item, index, element) => decode(
+      refer(item),
+      element.model,
+      itemLocation: '$location[$index]',
+      isItemNullable: element.isEffectivelyNullable,
+      canBeMissing: !element.isRequired,
+    ),
+    decodeRest: (items, rest, {required isList}) {
+      final isRestNullable = model.isRestNullable || rest.isEffectivelyNullable;
+      final decoded =
+          areStringsDecoded && rest.resolved is StringModel && !isRestNullable
+          ? (isList ? items : items.property('toList').call([]))
+          : items
+                .property('map')
+                .call([
+                  Method(
+                    (b) => b
+                      ..requiredParameters.add(Parameter((b) => b..name = 'e'))
+                      ..body = decode(
+                        refer('e'),
+                        rest,
+                        itemLocation: location,
+                        isItemNullable: isRestNullable,
+                      ).code,
+                  ).closure,
+                ])
+                .property('toList')
+                .call([]);
+      if (!useImmutableCollections) return decoded;
+      return refer(
+        'IList',
+        'package:fast_immutable_collections/fast_immutable_collections.dart',
+      ).call([decoded]);
+    },
   );
 }
 

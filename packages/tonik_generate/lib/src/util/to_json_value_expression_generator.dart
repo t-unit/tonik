@@ -14,15 +14,16 @@ BuiltExpression buildToJsonModelExpression(
   Model model, {
   required NameManager nameManager,
   String? package,
+  bool isNullable = false,
   bool useImmutableCollections = false,
 }) => _buildSerializationExpression(
   receiver,
   model,
-  false,
+  isNullable,
   nameManager: nameManager,
   package: package,
   helperContext: InlineHelperContext(nameManager: nameManager),
-  receiverIsPromotedNonNull: true,
+  receiverIsPromotedNonNull: !isNullable,
   useImmutableCollections: useImmutableCollections,
 );
 

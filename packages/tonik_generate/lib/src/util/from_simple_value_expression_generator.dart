@@ -271,42 +271,7 @@ Expression _buildTupleFromSimpleExpression(
   final location = contextLocation.isEmpty ? typedefName : contextLocation;
   final isNullable = !isRequired || model.isNullable;
 
-  Expression decodeItem(
-    Expression item,
-    Model itemModel, {
-    required String itemLocation,
-    required bool isItemNullable,
-    bool canBeMissing = false,
-  }) {
-    final resolved = itemModel.resolved;
-    // Only the scalar decoders read an empty value as null on their own.
-    final guardsEmpty =
-        isItemNullable &&
-        (resolved is StringModel ||
-            resolved is EnumModel ||
-            resolved is BinaryModel ||
-            resolved is Base64Model);
-    final decoded = resolved is StringModel && guardsEmpty
-        ? item
-        : _buildSimpleValueExpression(
-            item,
-            model: itemModel,
-            isRequired: !isItemNullable || guardsEmpty,
-            nameManager: nameManager,
-            explode: explode,
-            package: package,
-            contextProperty: itemLocation,
-          );
-    if (!guardsEmpty) return decoded;
-    final emptyCheck = canBeMissing && resolved is! StringModel
-        ? item.ifNullThen(literalString('')).parenthesized
-        : item;
-    return emptyCheck
-        .equalTo(literalString(''))
-        .conditional(literalNull, decoded);
-  }
-
-  return buildTupleFromListExpression(
+  return buildTupleFromStringsExpression(
     _buildListDecode(
       value,
       !isNullable,
@@ -314,48 +279,23 @@ Expression _buildTupleFromSimpleExpression(
       isHeader: isHeader,
     ),
     model,
-    itemType: refer('String', 'dart:core'),
-    isAlwaysList: true,
+    value: value,
     isNullable: isNullable,
-    typedefReference: refer(
-      typedefName,
-      package == null ? null : sourceFileUrl(package, 'model', typedefName),
-    ),
-    rejectedValue: value,
+    areStringsDecoded: true,
+    typedefName: typedefName,
+    package: package,
     location: location,
-    decodePosition: (item, index, element) => decodeItem(
-      refer(item),
-      element.model,
-      itemLocation: '$location[$index]',
-      isItemNullable: element.isEffectivelyNullable,
-      canBeMissing: !element.isRequired,
-    ),
-    decodeRest: (items, rest, {required isList}) {
-      final isRestNullable = model.isRestNullable || rest.isEffectivelyNullable;
-      final decoded = rest.resolved is StringModel && !isRestNullable
-          ? (isList ? items : items.property('toList').call([]))
-          : items
-                .property('map')
-                .call([
-                  Method(
-                    (b) => b
-                      ..requiredParameters.add(Parameter((b) => b..name = 'e'))
-                      ..body = decodeItem(
-                        refer('e'),
-                        rest,
-                        itemLocation: location,
-                        isItemNullable: isRestNullable,
-                      ).code,
-                  ).closure,
-                ])
-                .property('toList')
-                .call([]);
-      if (!useImmutableCollections) return decoded;
-      return refer(
-        'IList',
-        'package:fast_immutable_collections/fast_immutable_collections.dart',
-      ).call([decoded]);
-    },
+    useImmutableCollections: useImmutableCollections,
+    decodeItem: (item, itemModel, {required isRequired, required location}) =>
+        _buildSimpleValueExpression(
+          item,
+          model: itemModel,
+          isRequired: isRequired,
+          nameManager: nameManager,
+          explode: explode,
+          package: package,
+          contextProperty: location,
+        ),
   );
 }
 

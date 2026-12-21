@@ -348,4 +348,59 @@ void main() {
     expect(sources.first.members.single.index, 0);
     expect(sources.last.members.single.index, 1);
   });
+
+  group('tuples', () {
+    TupleModel pair() => TupleModel(
+      name: 'Pair',
+      elements: [
+        TupleElement(
+          model: StringModel(context: context),
+          isNullable: false,
+          isRequired: true,
+        ),
+      ],
+      rest: null,
+      isRestNullable: false,
+      rejectsExtraItems: false,
+      context: context,
+      examples: const [],
+      nameOverride: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    test('leave an undeclared content type to each position', () {
+      final body = content(object('Upload', [field('pair', pair())]));
+
+      final encoding = body.layout.fields.single.encoding;
+      expect(encoding.contentType, isNull);
+      expect(encoding.wireContentType, isNull);
+      expect(encoding.isStyleBased, isFalse);
+    });
+
+    test('in arrays are rejected as dynamic values', () {
+      final model = object('Upload', [])
+        ..additionalPropertiesPolicy = AllowedAdditionalProperties(
+          valueModel: ListModel(
+            content: pair(),
+            context: context,
+            name: null,
+            examples: const [],
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          origin: AdditionalPropertiesOrigin.explicit,
+        );
+
+      expect(
+        content(model).layout.runtimeEncodingError,
+        'Arrays of tuples are not supported for dynamic multipart values '
+        '($context).',
+      );
+    });
+  });
 }

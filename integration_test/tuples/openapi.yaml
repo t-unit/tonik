@@ -305,6 +305,50 @@ paths:
         '204':
           description: No Content
 
+  /form:
+    post:
+      operationId: echoForm
+      tags:
+        - tuples
+      summary: Returns the form that was sent.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PairForm'
+            encoding:
+              joined:
+                style: form
+                explode: false
+      responses:
+        '200':
+          description: OK
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                $ref: '#/components/schemas/PairForm'
+
+  /upload:
+    post:
+      operationId: upload
+      tags:
+        - tuples
+      summary: Takes tuples as multipart fields.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PairUpload'
+            encoding:
+              joined:
+                style: form
+                explode: false
+      responses:
+        '204':
+          description: No Content
+
 components:
   schemas:
     Pair:
@@ -376,6 +420,40 @@ components:
       oneOf:
         - $ref: '#/components/schemas/Pair'
         - $ref: '#/components/schemas/Pet'
+
+    PairForm:
+      type: object
+      required:
+        - exploded
+        - joined
+      properties:
+        exploded:
+          $ref: '#/components/schemas/Pair'
+        joined:
+          $ref: '#/components/schemas/Pair'
+        partial:
+          $ref: '#/components/schemas/Partial'
+        row:
+          $ref: '#/components/schemas/Row'
+
+    PairUpload:
+      type: object
+      required:
+        - owner
+        - joined
+      properties:
+        owner:
+          type: array
+          prefixItems:
+            - type: integer
+            - $ref: '#/components/schemas/Pet'
+          minItems: 2
+        joined:
+          $ref: '#/components/schemas/Pair'
+        partial:
+          $ref: '#/components/schemas/Partial'
+        row:
+          $ref: '#/components/schemas/Row'
 
     Tree:
       type: array

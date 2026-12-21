@@ -83,15 +83,6 @@ void main() {
         ),
       );
     });
-
-    test('rejects form encoding', () {
-      expect(
-        () => const Place(
-          position: (1, 2),
-        ).toForm('place', explode: true, allowEmpty: true, textEncoding: utf8),
-        throwsA(isA<EncodingException>()),
-      );
-    });
   });
 
   group('optional position', () {
@@ -223,6 +214,75 @@ void main() {
 
       expect(error.type, TonikErrorType.encoding);
     });
+  });
+
+  group('form body', () {
+    test('sends the positions like a list and reads them back', () async {
+      final result = await api.echoForm(
+        body: const PairForm(exploded: (1, 'a b'), joined: (2, 'c,d')),
+      );
+
+      expect(
+        (await server.takeRequest()).body,
+        'exploded=1&exploded=a+b&joined=2,c%2Cd',
+      );
+      final form = requireSuccess(result).value;
+      expect(form.exploded, (1, 'a b'));
+      expect(form.joined, (2, 'c,d'));
+      expect(form.partial, isNull);
+      expect(form.row, isNull);
+    });
+
+    test('leaves off a missing last position and appends rest items', () async {
+      final result = await api.echoForm(
+        body: PairForm(
+          exploded: (1, 'a'),
+          joined: (2, 'b'),
+          partial: (3, null),
+          row: (Date(2026, 1, 2), null, rest: [4, 2.5]),
+        ),
+      );
+
+      expect(
+        (await server.takeRequest()).body,
+        'exploded=1&exploded=a&joined=2,b&partial=3'
+        '&row=2026-01-02&row=&row=4&row=2.5',
+      );
+      final form = requireSuccess(result).value;
+      expect(form.partial, (3, null));
+      expect(form.row?.$1, Date(2026, 1, 2));
+      expect(form.row?.$2, isNull);
+      expect(form.row?.rest, [4, 2.5]);
+    });
+  });
+
+  test('a multipart body sends one part per position', () async {
+    final rawServer = await RawRequestServer.start();
+    final rawApi = TuplesApi(CustomServer(baseUrl: rawServer.baseUrl));
+
+    requireSuccess(
+      await rawApi.upload(
+        body: PairUpload(
+          owner: (1, const Pet(id: 2)),
+          joined: (3, 'c'),
+          partial: (4, null),
+          row: (Date(2026, 1, 2), null, rest: [5]),
+        ),
+      ),
+    );
+
+    final wire = MultipartWire(await rawServer.takeRequest());
+    List<String> bodies(String name) => [
+      for (final part in wire.named(name)) utf8.decode(part.bodyBytes),
+    ];
+    expect(bodies('owner'), ['1', '{"id":2}']);
+    expect(
+      wire.named('owner').last.contentType,
+      startsWith('application/json'),
+    );
+    expect(bodies('joined'), ['3,c']);
+    expect(bodies('partial'), ['4']);
+    expect(bodies('row'), ['2026-01-02', '', '5']);
   });
 
   test('headers and cookies carry tuples in both directions', () async {

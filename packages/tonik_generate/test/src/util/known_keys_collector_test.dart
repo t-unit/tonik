@@ -1025,4 +1025,60 @@ void main() {
       });
     });
   });
+
+  test('collectListKeys includes tuple properties', () {
+    Property property(String name, Model model) => Property(
+      name: name,
+      model: model,
+      isRequired: true,
+      isNullable: false,
+      isDeprecated: false,
+      examples: const [],
+      defaultValue: null,
+      isReadOnly: false,
+      isWriteOnly: false,
+      nameOverride: null,
+      description: null,
+    );
+
+    final model = ClassModel(
+      isDeprecated: false,
+      name: 'Place',
+      context: context,
+      properties: [
+        property('id', IntegerModel(context: context)),
+        property(
+          'pair',
+          TupleModel(
+            name: 'Pair',
+            elements: [
+              TupleElement(
+                model: IntegerModel(context: context),
+                isNullable: false,
+                isRequired: true,
+              ),
+            ],
+            rest: null,
+            isRestNullable: false,
+            rejectsExtraItems: false,
+            context: context,
+            examples: const [],
+            nameOverride: null,
+            isNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+        ),
+      ],
+      examples: const [],
+      nameOverride: null,
+      description: null,
+      additionalPropertiesPolicy: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    expect(collectListKeys(model), {'pair'});
+  });
 }
