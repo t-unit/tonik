@@ -22,6 +22,7 @@ This document provides information about how Tonik is mapping data types in Open
 | `integer` | (default) | `int` | `dart:core` | 64-bit integer |
 | `boolean` | (any) | `bool` | `dart:core` | Boolean type |
 | `array` | (any) | `List<T>` | `dart:core` | List of specified type |
+| `array` | (with `prefixItems`) | Record, such as `(int, String)` | `dart:core` | See [Tuples](#tuples-prefixitems) |
 
 ### Boolean Schemas (OAS 3.1)
 
@@ -55,6 +56,47 @@ Parameter decoding works when a class contains only primitives and boolean schem
 If a class also contains nested objects, `fromSimple`/`fromForm` throw because the nested structure cannot be reconstructed from a flat string.
 
 > **Recommendation:** Avoid boolean schemas when possible. Without a concrete schema, Tonik cannot decode values into typed objects — responses arrive as raw `Object?`. Encoding is also limited since there's no schema to guide serialization. Prefer explicit schema types for reliable round-trip behavior.
+
+### Tuples (`prefixItems`)
+
+An array whose positions have their own schemas becomes a Dart record:
+
+```yaml
+Pair:
+  type: array
+  prefixItems:
+    - type: integer
+    - type: string
+  minItems: 2
+```
+
+```dart
+typedef Pair = (int, String);
+```
+
+Read the values by destructuring, and write a record literal to send one:
+
+```dart
+final (id, name) = pair;
+
+await api.savePair(body: (1, 'one')); // sends [1,"one"]
+```
+
+`minItems` decides which positions can be `null`, and `items` describes everything after the last position:
+
+| Schema for `[integer, string]` | Dart type | Extra items in a response |
+|--------------------------------|-----------|---------------------------|
+| `minItems: 2` | `(int, String)` | Ignored |
+| `minItems: 1` | `(int, String?)` | Ignored |
+| no `minItems` | `(int?, String?)` | Ignored |
+| `minItems: 2`, `items: { type: number }` | `(int, String, {List<num> rest})` | Available in `rest` |
+| `minItems: 2`, `items: false` | `(int, String)` | Decoding error |
+
+A response that leaves out a required position is a decoding error. Beyond that, `minItems` and `maxItems` are not validated.
+
+When you send a tuple, optional positions at the end are left off if they are `null`: `(1, null)` is sent as `[1]`.
+
+Tuples also work in parameters, headers, and form bodies if every position is a single value, such as a number, string, or enum. They are sent like a list. For multipart bodies, see [Multipart](multipart.md#tuples).
 
 ### Timezone-Aware DateTime Parsing
 

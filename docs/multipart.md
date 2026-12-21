@@ -147,6 +147,17 @@ uses that media type's escaping rules.
 > encoding objects are ignored. Arrays use content-based encoding with separate
 > parts for their items.
 
+### Tuples
+
+A [tuple](data_types.md#tuples-prefixitems) sends one part per position. Without
+an explicit `contentType`, objects are sent as JSON, files as binary, and single
+values as text:
+
+```dart
+await api.post(body: Form(owner: (1, Pet(id: 2))));
+// → two parts named "owner": the text 1 and the JSON {"id":2}
+```
+
 ---
 
 ## Per-Part Headers
@@ -193,10 +204,10 @@ contentTypes:
 | | |
 |---|---|
 | Multipart responses | Not supported |
-| Arrays of arrays | Not supported |
+| Arrays of arrays or tuples | Not supported |
 | Untyped dynamic map values | Not supported |
 | Recursive dynamic collection values | Not supported |
 | Dynamic sources inside `allOf` | Not supported |
 | Unmatched or non-writable encoding keys | Encoding error |
-| `deepObject` style on arrays | Not supported |
+| `deepObject` style on arrays or tuples | Not supported |
 | `style` / `explode` / `allowReserved` in OAS 3.0 | Ignored — arrays use content-based encoding with separate parts |
