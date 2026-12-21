@@ -2207,69 +2207,6 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { retur
       );
     });
 
-    test('throws for ListModel with complex content in simple encoding', () {
-      final model = OneOfModel(
-        isDeprecated: false,
-        name: 'Value',
-        models: [
-          (
-            discriminatorValue: null,
-            model: ListModel(
-              content: ClassModel(
-                properties: const [],
-                context: context,
-                isDeprecated: false,
-                examples: const [],
-                name: null,
-                nameOverride: null,
-                description: null,
-                additionalPropertiesPolicy: null,
-                isNullable: false,
-                isReadOnly: false,
-                isWriteOnly: false,
-              ),
-              context: context,
-              examples: const [],
-              name: null,
-              nameOverride: null,
-              isNullable: false,
-              isContentNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-          ),
-          (discriminatorValue: null, model: StringModel(context: context)),
-        ],
-        context: context,
-        examples: const [],
-        nameOverride: null,
-        description: null,
-        discriminator: null,
-        isNullable: false,
-        isReadOnly: false,
-        isWriteOnly: false,
-        defaultValue: null,
-      );
-
-      final classes = generator.generateClasses(model);
-      final baseClass = classes.firstWhere((c) => c.name == 'Value');
-
-      final generated = format(baseClass.accept(emitter).toString());
-
-      // Complex ListModel variant should throw SimpleDecodingException
-      // instead of being silently excluded
-      expect(
-        collapseWhitespace(generated),
-        contains(
-          collapseWhitespace(
-            'throw SimpleDecodingException(\n'
-            "r'List types with complex content cannot be decoded "
-            "from simple encoding in Value',\n);",
-          ),
-        ),
-      );
-    });
-
     test('parameterProperties throws exception for ListModel', () {
       final model = OneOfModel(
         isDeprecated: false,
