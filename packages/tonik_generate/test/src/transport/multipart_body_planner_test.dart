@@ -2695,6 +2695,49 @@ Object? test() {
         );
       });
 
+      test('mark only the base64 positions as base64 in FormData', () {
+        final content = multipartContentFixture(context, [
+          multipartPartFixture(
+            name: 'value',
+            model: _tuple(context, [integer, Base64Model(context: context)]),
+          ),
+        ]);
+
+        expect(
+          collapseWhitespace(emit(content, backend: TransportBackend.dio)),
+          collapseWhitespace(
+            format(r'''
+Object? test() {
+  final _$formData = FormData();
+  {
+    final (e0, e1) = body.value;
+    _$formData.fields.add(
+      MapEntry((r'value').replaceAll(r'\', r'\\'), e0.toString()),
+    );
+    _$formData.files.add(
+      MapEntry(
+        (r'value').replaceAll(r'\', r'\\'),
+        MultipartFile.fromBytes(
+          ascii.encode(e1.toBase64String()),
+          filename: (e1.fileName ?? r'value').replaceAll(r'\', r'\\'),
+          contentType: DioMediaType.parse(r'application/octet-stream'),
+          headers: <String, List<String>>{
+            r'Content-Transfer-Encoding': [r'base64'],
+          },
+        ),
+      ),
+    );
+  }
+  if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$formData;
+}
+'''),
+          ),
+        );
+      });
+
       test('reject a position that permits no value', () {
         expectPropertyCode(
           _tuple(context, [

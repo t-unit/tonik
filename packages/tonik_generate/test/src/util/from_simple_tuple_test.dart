@@ -276,4 +276,56 @@ void main() {
       isNull,
     );
   });
+
+  test('keeps string rest items after optional positions as they are', () {
+    expectDecoder(
+      tuple([
+        optional(IntegerModel(context: context)),
+      ], rest: StringModel(context: context)),
+      '''
+      decode() {
+        return switch (value.decodeSimpleStringList(context: r'X-Pair', isHeader: true)) {
+          final List<String> list => (
+            list.elementAtOrNull(0).decodeSimpleNullableInt(context: r'X-Pair[0]'),
+            rest: list.skip(1).toList(),
+          ),
+        };
+      }
+    ''',
+    );
+  });
+
+  test('throws for a position that is not a single value', () {
+    expectDecoder(
+      tuple([
+        required(tuple([required(IntegerModel(context: context))])),
+      ]),
+      '''
+      decode() {
+        return throw SimpleDecodingException(
+          'Tuples with complex positions are not supported in simple encoding',
+        );
+      }
+    ''',
+    );
+  });
+
+  test('is unsupported in a list', () {
+    final list = ListModel(
+      content: tuple([required(IntegerModel(context: context))]),
+      context: context,
+      name: null,
+      examples: const [],
+      nameOverride: null,
+      isNullable: false,
+      isContentNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    expect(
+      getSimpleDecodingUnsupportedReason(list),
+      'Lists of tuples are not supported in simple encoding',
+    );
+  });
 }

@@ -36,6 +36,57 @@ void main() {
     return format(method.accept(emitter).toString());
   }
 
+  test('buildSimpleValueExpression throws for a tuple with a list '
+      'position', () {
+    final built = buildSimpleValueExpression(
+      refer('value'),
+      TupleModel(
+        name: 'Tree',
+        elements: [
+          TupleElement(
+            model: ListModel(
+              content: IntegerModel(context: context),
+              context: context,
+              name: null,
+              examples: const [],
+              nameOverride: null,
+              isNullable: false,
+              isContentNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+            isNullable: false,
+            isRequired: true,
+          ),
+        ],
+        rest: null,
+        isRestNullable: false,
+        rejectsExtraItems: false,
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      ),
+      explode: false,
+      allowEmpty: true,
+    );
+
+    expect(
+      collapseWhitespace(methodBody(built)),
+      collapseWhitespace(
+        format('''
+          test() {
+            final result = throw EncodingException(
+              'Tuples with complex positions cannot be simple-encoded.',
+            );
+          }
+        '''),
+      ),
+    );
+  });
+
   group('buildToSimplePathParameterExpression', () {
     test('for String parameter', () {
       final parameter = PathParameterObject(

@@ -71,6 +71,57 @@ void main() {
       );
     });
 
+    test('throws for a TupleModel with a list position', () {
+      final expression = buildMatrixParameterExpression(
+        refer('value'),
+        TupleModel(
+          name: 'Tree',
+          elements: [
+            TupleElement(
+              model: ListModel(
+                content: IntegerModel(context: context),
+                context: context,
+                name: null,
+                examples: const [],
+                nameOverride: null,
+                isNullable: false,
+                isContentNullable: false,
+                isReadOnly: false,
+                isWriteOnly: false,
+              ),
+              isNullable: false,
+              isRequired: true,
+            ),
+          ],
+          rest: null,
+          isRestNullable: false,
+          rejectsExtraItems: false,
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        paramName: refer('paramName'),
+        explode: refer('explode'),
+        allowEmpty: refer('allowEmpty'),
+      );
+
+      expect(
+        collapseWhitespace(
+          format('final result = ${expression.accept(emitter)};'),
+        ),
+        collapseWhitespace(
+          format('''
+            final result = throw EncodingException(
+              'Tuples with complex positions cannot be matrix-encoded',
+            );
+          '''),
+        ),
+      );
+    });
+
     test('generates toMatrix call for StringModel', () {
       final model = StringModel(context: context);
       final expression = buildMatrixParameterExpression(
