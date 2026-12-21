@@ -16,8 +16,8 @@ import 'package:tonik_generate/src/util/type_reference_generator.dart';
 /// wrapped in `IList()` / `IMap()` constructors at every nesting level so
 /// the result is `IList` / `IMap` throughout.
 ///
-/// When [helperContext] is provided, self-referential `MapModel`/`ListModel`
-/// typedefs are broken via local recursive functions returned in
+/// When [helperContext] is provided, self-referential `MapModel`/`ListModel`/
+/// `TupleModel` typedefs are broken via local recursive functions returned in
 /// [BuiltExpression.inlineFunctions]. If [helperContext] is omitted, a
 /// fresh context is created and helpers cannot be shared with sibling
 /// builders — every builder pass independently emits its own helpers.
@@ -191,7 +191,18 @@ BuiltExpression _buildFromJson(
         receiverOverride: receiverOverride,
       );
     case TupleModel():
-      throw UnimplementedError('TupleModel');
+      return _buildTupleFromJsonExpression(
+        value,
+        model,
+        nameManager,
+        helperContext,
+        package: package,
+        contextClass: contextClass,
+        contextProperty: contextProperty,
+        isNullable: nullable,
+        useImmutableCollections: useImmutableCollections,
+        receiverOverride: receiverOverride,
+      );
     case ClassModel() || AllOfModel() || OneOfModel() || AnyOfModel():
       final className = nameManager.modelName(model);
       final expr = refer(
@@ -287,7 +298,7 @@ BuiltExpression _buildListFromJsonExpression(
 
 bool _shouldUseHelper(Model model, InlineHelperContext helperContext) {
   if (model is! NamedModel) return false;
-  if (model.name == null) return false;
+  if (model.name == null && model is! TupleModel) return false;
   return helperContext.isHelperEmitted(model, _decodePrefix) ||
       helperContext.isOnStack(model) ||
       isRecursive(model);
@@ -490,8 +501,28 @@ BuiltExpression _buildListFromJsonBody(
       ]);
       result = mapList(listExpr, mapFunction);
 
-    case TupleModel():
-      throw UnimplementedError('TupleModel');
+    case final TupleModel tupleModel:
+      final inner = _buildTupleFromJsonExpression(
+        'e',
+        tupleModel,
+        nameManager,
+        helperContext,
+        package: package,
+        contextClass: contextClass,
+        contextProperty: contextProperty,
+        isNullable: isItemNullable,
+        useImmutableCollections: useImmutableCollections,
+      );
+      inlineFunctions.addAll(inner.inlineFunctions);
+      final tupleDecoderClosure = Method(
+        (b) => b
+          ..requiredParameters.add(Parameter((b) => b..name = 'e'))
+          ..body = inner.unsafeRawBody.code,
+      ).closure;
+      final listExpr = receiver.property(listDecoder).call([], contextParam, [
+        refer('Object?', 'dart:core'),
+      ]);
+      result = mapList(listExpr, tupleDecoderClosure);
 
     default:
       final typeArg = typeReference(
@@ -614,11 +645,191 @@ BuiltExpression _buildMapFromJsonBody(
   );
 }
 
+BuiltExpression _buildTupleFromJsonExpression(
+  String value,
+  TupleModel model,
+  NameManager nameManager,
+  InlineHelperContext helperContext, {
+  required String package,
+  required bool isNullable,
+  required bool useImmutableCollections,
+  String? contextClass,
+  String? contextProperty,
+  Expression? receiverOverride,
+}) {
+  if (_shouldUseHelper(model, helperContext)) {
+    return _buildNamedTypedefHelperCall(
+      value: value,
+      model: model,
+      nameManager: nameManager,
+      helperContext: helperContext,
+      package: package,
+      contextClass: contextClass,
+      contextProperty: contextProperty,
+      isNullable: isNullable,
+      useImmutableCollections: useImmutableCollections,
+      receiverOverride: receiverOverride,
+    );
+  }
+
+  final contextLocation = [?contextClass, ?contextProperty].join('.');
+  final location = contextLocation.isEmpty
+      ? nameManager.modelName(model)
+      : contextLocation;
+  return _buildTupleFromJsonBody(
+    receiverOverride ?? refer(value),
+    model,
+    nameManager,
+    helperContext,
+    package: package,
+    location: location,
+    itemLocation: location,
+    isNullable: isNullable,
+    useImmutableCollections: useImmutableCollections,
+  );
+}
+
+/// Builds a `switch` that matches the array's shape and decodes each
+/// position. [location] names the whole tuple in error messages and
+/// [itemLocation] is the prefix for its items, as in `Pet.pair[1]`.
+BuiltExpression _buildTupleFromJsonBody(
+  Expression receiver,
+  TupleModel model,
+  NameManager nameManager,
+  InlineHelperContext helperContext, {
+  required String package,
+  required String location,
+  required String itemLocation,
+  required bool isNullable,
+  required bool useImmutableCollections,
+}) {
+  final elements = model.elements;
+  final rest = model.rest;
+  final requiredCount = elements.where((e) => e.isRequired).length;
+  final hasOptionalElements = requiredCount < elements.length;
+
+  final positions = [
+    for (final (index, element) in elements.indexed)
+      _buildFromJson(
+        element.isRequired ? 'e$index' : 'list.elementAtOrNull($index)',
+        model: element.model,
+        nameManager: nameManager,
+        package: package,
+        helperContext: helperContext,
+        contextProperty: '$itemLocation[$index]',
+        isNullable: element.isNullable || !element.isRequired,
+        useImmutableCollections: useImmutableCollections,
+      ),
+  ];
+  final restItems = rest == null
+      ? null
+      : _buildListFromJsonExpression(
+          'rest',
+          ListModel(
+            content: rest,
+            context: model.context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: model.isRestNullable,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          nameManager,
+          helperContext,
+          package: package,
+          contextProperty: itemLocation,
+          useImmutableCollections: useImmutableCollections,
+          receiverOverride: hasOptionalElements
+              ? refer('list')
+                    .property('skip')
+                    .call([literalNum(elements.length)])
+                    .property('toList')
+                    .call([])
+              : null,
+        );
+
+  final requiredItems = Pattern.list(
+    [
+      for (var index = 0; index < requiredCount; index++)
+        Pattern.declareFinal('e$index'),
+    ],
+    rest: rest != null && !hasOptionalElements
+        ? Pattern.declareFinal('rest')
+        : null,
+    restIndex: rest == null && !hasOptionalElements && model.rejectsExtraItems
+        ? null
+        : requiredCount,
+  );
+  final wholeList = Pattern.declareFinal(
+    'list',
+    type: TypeReference(
+      (b) => b
+        ..symbol = 'List'
+        ..url = 'dart:core'
+        ..types.add(refer('Object?', 'dart:core')),
+    ),
+  );
+  final typedefName = nameManager.modelName(model);
+
+  final body = SwitchExpression(
+    (b) => b
+      ..value = receiver
+      ..cases.addAll([
+        if (isNullable)
+          CaseExpression(
+            (b) => b
+              ..pattern = Pattern.literal(null)
+              ..body = literalNull,
+          ),
+        CaseExpression(
+          (b) => b
+            ..pattern = !hasOptionalElements
+                ? requiredItems
+                : requiredCount == 0
+                ? wholeList
+                : requiredItems.and(wholeList)
+            ..guard = hasOptionalElements && model.rejectsExtraItems
+                ? refer('list')
+                      .property('length')
+                      .lessOrEqualTo(literalNum(elements.length))
+                : null
+            ..body = literalRecord(
+              [for (final position in positions) position.unsafeRawBody],
+              {if (restItems != null) 'rest': restItems.unsafeRawBody},
+            ),
+        ),
+        CaseExpression(
+          (b) => b
+            ..pattern = Pattern.wildcard
+            ..body =
+                refer(
+                  'InvalidTypeException',
+                  'package:tonik_util/tonik_util.dart',
+                ).call([], {
+                  'value': receiver.property('toString').call([]),
+                  'targetType': refer(
+                    typedefName,
+                    sourceFileUrl(package, 'model', typedefName),
+                  ),
+                  'context': specLiteralString(location),
+                }).thrown,
+        ),
+      ]),
+  );
+
+  return BuiltExpression(
+    body: body,
+    inlineFunctions: collectInlineFunctions([...positions, ?restItems]),
+  );
+}
+
 /// Emits a call to a local recursive `_decode<TypeName>(value)` helper and
 /// declares the helper itself the first time the typedef is encountered.
 ///
-/// [model] must be a [MapModel] or [ListModel] with a non-null `name` —
-/// the only models emitted as typedefs.
+/// [model] must be a [MapModel] or [ListModel] with a non-null `name`, or any
+/// [TupleModel] — the only models emitted as collection typedefs.
 BuiltExpression _buildNamedTypedefHelperCall({
   required String value,
   required Model model,
@@ -783,9 +994,21 @@ BuiltExpression _buildTypedefHelperBody({
         );
       }
       return BuiltExpression(body: result, inlineFunctions: inlineFunctions);
+    case final TupleModel tupleModel:
+      return _buildTupleFromJsonBody(
+        refer('v'),
+        tupleModel,
+        nameManager,
+        helperContext,
+        package: package,
+        location: helperContextClass,
+        itemLocation: nameManager.modelName(tupleModel),
+        isNullable: false,
+        useImmutableCollections: useImmutableCollections,
+      );
     default:
       throw ArgumentError(
-        'Decode helper only valid for named MapModel/ListModel; '
+        'Decode helper only valid for named MapModel/ListModel or TupleModel; '
         'got ${model.runtimeType}',
       );
   }
