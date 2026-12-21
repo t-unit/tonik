@@ -746,14 +746,13 @@ BuiltExpression _buildTypedefHelperBody({
       );
     case final ListModel listModel:
       final inlineFunctions = <InlineHelper>[];
-      final content = listModel.content;
-      final unwrappedContent = content is AliasModel ? content.model : content;
       final inner = _buildFromJson(
         'e',
-        model: unwrappedContent,
+        model: listModel.content,
         nameManager: nameManager,
         package: package,
         helperContext: helperContext,
+        isNullable: listModel.isContentNullable,
         useImmutableCollections: useImmutableCollections,
       );
       inlineFunctions.addAll(inner.inlineFunctions);

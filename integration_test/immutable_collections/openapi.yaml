@@ -788,3 +788,30 @@ components:
           properties:
             label:
               type: string
+
+    # List whose items are nullable references to itself.
+    SparseForest:
+      type: array
+      items:
+        $ref: '#/components/schemas/SparseForest'
+        nullable: true
+
+    # Same shape, but the nullability comes from the alias.
+    AliasedSparseForest:
+      type: array
+      items:
+        $ref: '#/components/schemas/NullableSparseForest'
+    NullableSparseForest:
+      $ref: '#/components/schemas/AliasedSparseForest'
+      nullable: true
+
+    SparseForests:
+      type: object
+      required:
+        - direct
+        - viaAlias
+      properties:
+        direct:
+          $ref: '#/components/schemas/SparseForest'
+        viaAlias:
+          $ref: '#/components/schemas/AliasedSparseForest'
