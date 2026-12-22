@@ -284,6 +284,23 @@ class TupleModel({
     ?rest,
   ];
 
+  /// The items after [elements] as a list of their own, or `null` when there
+  /// is no [rest].
+  ListModel? get restList => switch (rest) {
+    null => null,
+    final rest => ListModel(
+      content: rest,
+      context: context,
+      examples: const [],
+      name: null,
+      nameOverride: null,
+      isNullable: false,
+      isContentNullable: isRestNullable,
+      isReadOnly: false,
+      isWriteOnly: false,
+    ),
+  };
+
   @override
   String toString() =>
       'TupleModel{name: $name, nameOverride: $nameOverride, '

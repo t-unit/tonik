@@ -735,20 +735,10 @@ BuiltExpression _buildTupleFromJsonBody(
       inlineFunctions.addAll(built.inlineFunctions);
       return built.unsafeRawBody;
     },
-    decodeRest: (items, rest, {required isList}) {
+    decodeRest: (items, _, {required isList}) {
       final built = _buildListFromJsonExpression(
         'rest',
-        ListModel(
-          content: rest,
-          context: model.context,
-          examples: const [],
-          name: null,
-          nameOverride: null,
-          isNullable: false,
-          isContentNullable: model.isRestNullable,
-          isReadOnly: false,
-          isWriteOnly: false,
-        ),
+        model.restList!,
         nameManager,
         helperContext,
         package: package,

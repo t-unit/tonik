@@ -131,7 +131,7 @@ Expression? _materialiseTupleDefault({
   if (jsonValue is! List) return null;
 
   final elements = model.elements;
-  final rest = model.rest;
+  final restList = model.restList;
   if (model.rejectsExtraItems && jsonValue.length > elements.length) {
     return null;
   }
@@ -154,20 +154,10 @@ Expression? _materialiseTupleDefault({
     if (position == null) return null;
     positions.add(position);
   }
-  if (rest == null) return literalConstRecord(positions, const {});
+  if (restList == null) return literalConstRecord(positions, const {});
 
   final restItems = _materialiseListDefault(
-    model: ListModel(
-      content: rest,
-      context: model.context,
-      examples: const [],
-      name: null,
-      nameOverride: null,
-      isNullable: false,
-      isContentNullable: model.isRestNullable,
-      isReadOnly: false,
-      isWriteOnly: false,
-    ),
+    model: restList,
     jsonValue: jsonValue.skip(elements.length).toList(),
     nameManager: nameManager,
     package: package,

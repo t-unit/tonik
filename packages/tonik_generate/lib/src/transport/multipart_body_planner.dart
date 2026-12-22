@@ -711,16 +711,17 @@ class const MultipartBodyPlanner({
   _Part _withBase64Header(_Part part) => _with(
     part,
     headers: literalMap(
-      {
-        literalSpread(): ?part.headers,
-        specLiteralString('Content-Transfer-Encoding'): _dio
-            ? literalList([specLiteralString('base64')])
-            : specLiteralString('base64'),
-      },
+      {literalSpread(): ?part.headers, ..._base64Header},
       refer('String', 'dart:core'),
       _headerValueType,
     ),
   );
+
+  Map<Expression, Expression> get _base64Header => {
+    specLiteralString('Content-Transfer-Encoding'): _dio
+        ? literalList([specLiteralString('base64')])
+        : specLiteralString('base64'),
+  };
 
   Reference get _headerValueType => _dio
       ? TypeReference(
@@ -1026,12 +1027,7 @@ class const MultipartBodyPlanner({
         declareFinal(variable)
             .assign(
               literalMap(
-                {
-                  if (base64)
-                    specLiteralString('Content-Transfer-Encoding'): _dio
-                        ? literalList([specLiteralString('base64')])
-                        : specLiteralString('base64'),
-                },
+                {if (base64) ..._base64Header},
                 refer('String', 'dart:core'),
                 _headerValueType,
               ),
