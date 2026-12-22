@@ -245,31 +245,35 @@ FlatEncodePlan _buildTupleEncodePlan(
   TupleModel model, {
   required String context,
 }) {
-  FlatEncodePlan planFor(String variable, Model item) =>
-      buildFlatEncodePlan(refer(variable), item, context: context);
-
-  if (model.itemModels.any((i) => planFor('_', i) is! FlatScalarEncodePlan)) {
+  var hasTextForm = true;
+  final values = buildTupleItemsExpression(
+    value,
+    model,
+    isNullable: false,
+    encodeItem: (variable, item, {required isNullable}) {
+      final receiver = refer(variable);
+      // Planning a nested tuple would never end for one that contains itself.
+      final plan = item.resolved is TupleModel
+          ? null
+          : buildFlatEncodePlan(receiver, item, context: context);
+      if (plan is! FlatScalarEncodePlan) {
+        hasTextForm = false;
+        return receiver;
+      }
+      if (!isNullable) return plan.value;
+      return item.resolved is StringModel
+          ? receiver.ifNullThen(literalString(''))
+          : receiver
+                .equalTo(literalNull)
+                .conditional(literalString(''), plan.value);
+    },
+    isSentAsIs: (item, {required isNullable}) =>
+        item.resolved is StringModel && !isNullable,
+  );
+  if (!hasTextForm) {
     return const UnsupportedFlatEncodePlan(
       reason: 'Tuples with complex positions have no flat representation',
     );
   }
-
-  return FlatArrayEncodePlan(
-    values: buildTupleItemsExpression(
-      value,
-      model,
-      isNullable: false,
-      encodeItem: (variable, item, {required isNullable}) {
-        final raw = (planFor(variable, item) as FlatScalarEncodePlan).value;
-        if (!isNullable) return raw;
-        return item.resolved is StringModel
-            ? refer(variable).ifNullThen(literalString(''))
-            : refer(variable)
-                  .equalTo(literalNull)
-                  .conditional(literalString(''), raw);
-      },
-      isSentAsIs: (item, {required isNullable}) =>
-          item.resolved is StringModel && !isNullable,
-    ),
-  );
+  return FlatArrayEncodePlan(values: values);
 }

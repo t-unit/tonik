@@ -542,6 +542,16 @@ void main() {
         );
       }
     });
+
+    test('are unsupported when a position is the tuple itself', () {
+      final chain = tuple([required(IntegerModel(context: context))]);
+      chain.elements = [...chain.elements, optional(chain)];
+
+      expect(
+        (encodePlan(chain) as UnsupportedFlatEncodePlan).reason,
+        'Tuples with complex positions have no flat representation',
+      );
+    });
   });
 
   group('buildFlatEncodePlan unsupported models', () {

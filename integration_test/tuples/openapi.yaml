@@ -433,6 +433,15 @@ components:
             - type: string
           minItems: 2
           default: [0, start]
+        chain:
+          $ref: '#/components/schemas/Chain'
+
+    Chain:
+      type: array
+      prefixItems:
+        - type: integer
+        - $ref: '#/components/schemas/Chain'
+      minItems: 1
 
     Pet:
       type: object

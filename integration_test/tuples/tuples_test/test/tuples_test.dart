@@ -41,6 +41,7 @@ void main() {
         position: (52.5, 13.4),
         label: (7, 'Berlin'),
         origin: (1, 'elsewhere'),
+        chain: (1, (2, null)),
       );
 
       final result = await api.echoPlace(body: place);
@@ -52,6 +53,10 @@ void main() {
         'position': [52.5, 13.4],
         'label': [7, 'Berlin'],
         'origin': [1, 'elsewhere'],
+        'chain': [
+          1,
+          [2],
+        ],
       });
     });
 
