@@ -96,6 +96,17 @@ void main() {
       expect(requireSuccess(result).value, (3, null));
       expect(await sentJson(), [3]);
     });
+
+    test('is left off when it is null and its schema allows null', () async {
+      requireSuccess(await api.echoLoose(body: (null, null)));
+      expect(await sentJson(), isEmpty);
+
+      requireSuccess(await api.echoLoose(body: (1, null)));
+      expect(await sentJson(), [1]);
+
+      requireSuccess(await api.echoLoose(body: (null, 'a')));
+      expect(await sentJson(), [null, 'a']);
+    });
   });
 
   group('rest items', () {
@@ -240,19 +251,21 @@ void main() {
           joined: (2, 'b'),
           partial: (3, null),
           row: (Date(2026, 1, 2), null, rest: [4, 2.5]),
+          loose: (5, null),
         ),
       );
 
       expect(
         (await server.takeRequest()).body,
         'exploded=1&exploded=a&joined=2,b&partial=3'
-        '&row=2026-01-02&row=&row=4&row=2.5',
+        '&row=2026-01-02&row=&row=4&row=2.5&loose=5',
       );
       final form = requireSuccess(result).value;
       expect(form.partial, (3, null));
       expect(form.row?.$1, Date(2026, 1, 2));
       expect(form.row?.$2, isNull);
       expect(form.row?.rest, [4, 2.5]);
+      expect(form.loose, (5, null));
     });
   });
 
@@ -267,6 +280,7 @@ void main() {
           joined: (3, 'c'),
           partial: (4, null),
           row: (Date(2026, 1, 2), null, rest: [5]),
+          loose: (null, null),
         ),
       ),
     );
@@ -283,6 +297,7 @@ void main() {
     expect(bodies('joined'), ['3,c']);
     expect(bodies('partial'), ['4']);
     expect(bodies('row'), ['2026-01-02', '', '5']);
+    expect(bodies('loose'), isEmpty);
   });
 
   test('headers and cookies carry tuples in both directions', () async {

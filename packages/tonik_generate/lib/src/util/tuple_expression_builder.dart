@@ -10,10 +10,8 @@ import 'package:tonik_generate/src/util/spec_literal_string.dart';
 /// when anything after it is present.
 List<String> tuplePresenceChecks(TupleModel model, int index) {
   final elements = model.elements;
-  final lastAlwaysSent = elements.lastIndexWhere(
-    (element) => element.isRequired || element.isNullable,
-  );
-  if (index <= lastAlwaysSent) return const [];
+  final lastRequired = elements.lastIndexWhere((e) => e.isRequired);
+  if (index <= lastRequired) return const [];
   return [
     for (var later = index; later < elements.length; later++) 'e$later != null',
     if (model.rest != null) 'rest.isNotEmpty',

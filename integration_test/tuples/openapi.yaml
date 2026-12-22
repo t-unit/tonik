@@ -100,6 +100,26 @@ paths:
               schema:
                 $ref: '#/components/schemas/Partial'
 
+  /loose:
+    post:
+      operationId: echoLoose
+      tags:
+        - tuples
+      summary: Returns the loose pair that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Loose'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Loose'
+
   /row:
     post:
       operationId: echoRow
@@ -366,6 +386,12 @@ components:
         - type: string
       minItems: 1
 
+    Loose:
+      type: array
+      prefixItems:
+        - type: integer
+        - type: [string, 'null']
+
     Row:
       type: array
       prefixItems:
@@ -435,6 +461,8 @@ components:
           $ref: '#/components/schemas/Partial'
         row:
           $ref: '#/components/schemas/Row'
+        loose:
+          $ref: '#/components/schemas/Loose'
 
     PairUpload:
       type: object
@@ -454,6 +482,8 @@ components:
           $ref: '#/components/schemas/Partial'
         row:
           $ref: '#/components/schemas/Row'
+        loose:
+          $ref: '#/components/schemas/Loose'
 
     Tree:
       type: array

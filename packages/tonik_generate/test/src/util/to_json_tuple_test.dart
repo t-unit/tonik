@@ -194,18 +194,16 @@ void main() {
       ''');
     });
 
-    test('always sends an optional position with a nullable schema and the '
-        'positions before it', () {
-      final model = tuple('Triple', [
+    test('leaves off a missing last position with a nullable schema', () {
+      final model = tuple('Pair', [
         optional(IntegerModel(context: context)),
         optional(StringModel(context: context), isNullable: true),
-        optional(BooleanModel(context: context)),
       ]);
 
       expectEncoder(encode(model), '''
         encode() {
           return switch (pair) {
-            (final e0, final e1, final e2) => [e0, e1, ?e2],
+            (final e0, final e1) => [if (e0 != null || e1 != null) e0, ?e1],
           };
         }
       ''');
