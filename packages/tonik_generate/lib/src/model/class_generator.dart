@@ -461,7 +461,8 @@ class const ClassGenerator({
         return true;
       }
 
-      return false;
+      return propertyModel is TupleModel &&
+          getSimpleDecodingUnsupportedReason(propertyModel) == null;
     });
 
     return Constructor(
@@ -548,6 +549,9 @@ class const ClassGenerator({
         contextProperty: propertyName,
         explode: refer('explode'),
         isHeader: refer('isHeader'),
+        // Lists and maps are locked below.
+        useImmutableCollections:
+            useImmutableCollections && modelType.resolved is TupleModel,
       ).expression;
 
       if (useImmutableCollections && isCollectionModel(modelType)) {
@@ -574,7 +578,7 @@ class const ClassGenerator({
 
     final expectedKeys = properties.map((p) => p.property.name).toSet();
     final listKeys = properties
-        .where((p) => p.property.model.resolved is ListModel)
+        .where((p) => isArrayModel(p.property.model))
         .map((p) => p.property.name)
         .toSet();
 
@@ -1124,6 +1128,7 @@ class const ClassGenerator({
           .every((p) {
             final resolved = p.property.model.resolved;
             return (resolved is ListModel && resolved.hasSimpleContent) ||
+                (resolved is TupleModel && hasTupleStrings(resolved)) ||
                 resolved is OneOfModel ||
                 resolved is AnyOfModel ||
                 resolved is AllOfModel;
@@ -1355,20 +1360,31 @@ class const ClassGenerator({
             model: fieldModel,
           ),
         );
-      } else if (resolvedModel is ListModel && resolvedModel.hasSimpleContent) {
+      } else if ((resolvedModel is ListModel &&
+              resolvedModel.hasSimpleContent) ||
+          resolvedModel is TupleModel) {
         final valueRef = (isRequired && !isNullable)
             ? (isFieldNullable
                   ? refer('this').property(name).nullChecked
                   : refer('this').property(name))
             : refer('this').property(name).nullChecked;
-        final rawList = buildRawStringListExpression(
-          valueRef,
-          resolvedModel.content,
-          isContentNullable:
-              resolvedModel.isContentNullable ||
-              resolvedModel.content.isEffectivelyNullable,
-          useImmutableCollections: useImmutableCollections,
-        );
+        final Expression rawList;
+        if (resolvedModel is TupleModel) {
+          rawList = buildTupleStringsExpression(
+            valueRef,
+            resolvedModel,
+            context: '$className.$propertyName',
+          )!;
+        } else {
+          final list = resolvedModel as ListModel;
+          rawList = buildRawStringListExpression(
+            valueRef,
+            list.content,
+            isContentNullable:
+                list.isContentNullable || list.content.isEffectivelyNullable,
+            useImmutableCollections: useImmutableCollections,
+          );
+        }
 
         final assignmentExpr = refer(r'_$result')
             .index(specLiteralString(propertyName))
@@ -1608,7 +1624,8 @@ class const ClassGenerator({
         return true;
       }
 
-      return false;
+      return propertyModel is TupleModel &&
+          formDecodingPureThrowMessage(propertyModel) == null;
     });
 
     return Constructor(
@@ -1712,7 +1729,7 @@ class const ClassGenerator({
 
     final expectedKeys = properties.map((p) => p.property.name).toSet();
     final listKeys = properties
-        .where((p) => p.property.model.resolved is ListModel)
+        .where((p) => isArrayModel(p.property.model))
         .map((p) => p.property.name)
         .toSet();
 

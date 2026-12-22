@@ -238,7 +238,10 @@ bool _isRealDrop(Model model, Object? rawDefault) {
   if (resolved is EnumModel && !_enumValueIsMember(resolved, rawDefault)) {
     return true;
   }
-  if ((resolved is ListModel || resolved is MapModel || resolved is AnyModel) &&
+  if ((resolved is ListModel ||
+          resolved is TupleModel ||
+          resolved is MapModel ||
+          resolved is AnyModel) &&
       _isCollectionShapeMismatch(resolved, rawDefault)) {
     return true;
   }
@@ -263,7 +266,7 @@ bool _enumValueIsMember(EnumModel<dynamic> model, Object? rawDefault) =>
 // the runtime fallback instead.
 bool _isCollectionShapeMismatch(Model resolved, Object? rawDefault) =>
     switch (resolved) {
-      ListModel() => rawDefault is! List,
+      ListModel() || TupleModel() => rawDefault is! List,
       MapModel() => rawDefault is! Map,
       AnyModel() =>
         rawDefault is! bool &&

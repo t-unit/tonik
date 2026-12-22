@@ -899,6 +899,139 @@ void main() {
     });
   });
 
+  group('materialiseConstDefault — tuples', () {
+    TupleElement required(Model model, {bool isNullable = false}) =>
+        TupleElement(model: model, isNullable: isNullable, isRequired: true);
+
+    TupleElement optional(Model model) =>
+        TupleElement(model: model, isNullable: false, isRequired: false);
+
+    TupleModel tuple(
+      List<TupleElement> elements, {
+      Model? rest,
+      bool rejectsExtraItems = false,
+    }) => TupleModel(
+      name: 'Pair',
+      elements: elements,
+      rest: rest,
+      isRestNullable: false,
+      rejectsExtraItems: rejectsExtraItems,
+      context: context,
+      examples: const [],
+      nameOverride: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    Expression? materialise(
+      TupleModel model,
+      Object? jsonValue, {
+      bool useImmutableCollections = false,
+    }) => materialiseConstDefault(
+      jsonValue: jsonValue,
+      targetModel: model,
+      nameManager: nameManager,
+      package: package,
+      useImmutableCollections: useImmutableCollections,
+    );
+
+    void expectConst(Expression? result, String expected) => expect(
+      collapseWhitespace(renderExpression(result!)),
+      collapseWhitespace(formatBody(expected)),
+    );
+
+    late TupleElement integer;
+    late TupleElement string;
+
+    setUp(() {
+      integer = required(IntegerModel(context: context));
+      string = required(StringModel(context: context));
+    });
+
+    test('yields a const record', () {
+      expectConst(
+        materialise(tuple([integer, string]), const <Object?>[1, 'a']),
+        "const (1, r'a')",
+      );
+    });
+
+    test('fills missing optional positions with null', () {
+      final model = tuple([integer, optional(StringModel(context: context))]);
+
+      expectConst(materialise(model, const <Object?>[1]), 'const (1, null)');
+    });
+
+    test('keeps null for a position with a nullable schema', () {
+      final model = tuple([
+        integer,
+        required(StringModel(context: context), isNullable: true),
+      ]);
+
+      expectConst(
+        materialise(model, const <Object?>[1, null]),
+        'const (1, null)',
+      );
+    });
+
+    test('collects items after the last position in rest', () {
+      final model = tuple([integer], rest: NumberModel(context: context));
+
+      expectConst(
+        materialise(model, const <Object?>[1, 2.5, 3]),
+        'const (1, rest: <num>[2.5, 3])',
+      );
+      expectConst(
+        materialise(model, const <Object?>[1]),
+        'const (1, rest: <num>[])',
+      );
+    });
+
+    test('wraps the rest in IListConst with useImmutableCollections', () {
+      expectConst(
+        materialise(
+          tuple([integer], rest: NumberModel(context: context)),
+          const <Object?>[1, 2.5],
+          useImmutableCollections: true,
+        ),
+        'const (1, rest: IListConst(<num>[2.5]))',
+      );
+    });
+
+    test('drops extra items unless they are rejected', () {
+      expectConst(
+        materialise(tuple([integer]), const <Object?>[1, 'x']),
+        'const (1,)',
+      );
+      expect(
+        materialise(tuple([integer], rejectsExtraItems: true), const <Object?>[
+          1,
+          'x',
+        ]),
+        isNull,
+      );
+    });
+
+    test('returns null when the default does not match the tuple', () {
+      final pair = tuple([integer, string]);
+
+      for (final invalid in <Object?>[
+        'not a list',
+        <Object?>[1],
+        <Object?>[1, 2],
+        <Object?>[1, null],
+      ]) {
+        expect(materialise(pair, invalid), isNull, reason: '$invalid');
+      }
+    });
+
+    test('returns null when a rest item does not match', () {
+      final model = tuple([integer], rest: NumberModel(context: context));
+
+      expect(materialise(model, const <Object?>[1, 'x']), isNull);
+    });
+  });
+
   group('materialiseConstDefault — AnyModel', () {
     test('AnyModel + bool literal yields literal bool', () {
       final result = materialiseConstDefault(

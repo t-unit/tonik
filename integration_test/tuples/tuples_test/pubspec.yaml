@@ -1,0 +1,22 @@
+name: tuples_test
+description: Integration tests for tuples from prefixItems
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: '>=3.13.0 <4.0.0'
+
+dependencies:
+  tonik_util: ^0.11.1
+  tuples_api:
+    path: ../tuples_api
+
+dev_dependencies:
+  test: ^1.34.0
+  test_helpers:
+    path: ../../test_helpers
+  very_good_analysis: ^11.1.0
+
+dependency_overrides:
+  tonik_util:
+    path: ../../../packages/tonik_util

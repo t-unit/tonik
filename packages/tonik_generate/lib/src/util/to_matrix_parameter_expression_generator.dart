@@ -2,6 +2,7 @@ import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
+import 'package:tonik_generate/src/util/flat_value_codec_plan.dart';
 import 'package:tonik_generate/src/util/map_property_value_expression_builder.dart';
 
 BuiltExpression buildMatrixParameterExpression(
@@ -93,6 +94,19 @@ Expression _buildMatrixParameterExpression(
       allowEmpty: allowEmpty,
       isNullable: isNullable,
     ),
+    TupleModel() => switch (buildTupleStringsExpression(
+      valueExpression,
+      model,
+      context: model.name ?? 'tuple parameter value',
+    )) {
+      final strings? =>
+        strings
+            .property('toMatrix')
+            .call([paramName], {'explode': explode, 'allowEmpty': allowEmpty}),
+      null => generateEncodingExceptionExpression(
+        'Tuples with complex positions cannot be matrix-encoded',
+      ),
+    },
     _ => generateEncodingExceptionExpression(
       'Unsupported model type for matrix encoding.',
     ),
@@ -123,7 +137,7 @@ bool _mapMatrixUsesValue(MapModel model) {
 }
 
 bool _listMatrixContentUsesValue(Model content) => switch (content) {
-  ClassModel() || ListModel() => false,
+  ClassModel() || ListModel() || TupleModel() => false,
   MapModel() => _mapMatrixUsesValue(content),
   AliasModel(:final model) => _listMatrixContentUsesValue(model),
   _ => true,

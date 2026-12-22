@@ -6,6 +6,8 @@ import 'package:tonik_generate/src/util/core_prefixed_allocator.dart';
 import 'package:tonik_generate/src/util/form_entries_expression_builder.dart';
 import 'package:tonik_generate/src/util/uri_encode_expression_generator.dart';
 
+import 'tuple_test_fixtures.dart';
+
 void main() {
   late Context context;
   late DartEmitter emitter;
@@ -77,6 +79,99 @@ void main() {
       ''');
 
       expect(collapseWhitespace(bodyOf(result)), collapseWhitespace(expected));
+    });
+
+    test('tuple converts each position with the encoder for its type', () {
+      expect(
+        collapseWhitespace(
+          bodyOf(
+            declareFinal('result')
+                .assign(build(tupleFixture(context, textModels(context)))),
+          ),
+        ),
+        collapseWhitespace(
+          format('''
+            test() {
+              final result = switch (value) {
+                (
+                    final e0, final e1, final e2, final e3, final e4,
+                    final e5, final e6, final e7, final e8, final e9,
+                    final e10, final e11, final e12, final e13,
+                  ) => [
+                    e0,
+                    e1.toString(),
+                    e2.toString(),
+                    e3.toString(),
+                    e4.toString(),
+                    e5.toString(),
+                    e6.toString(),
+                    e7.toPlainString(),
+                    e8.toTimeZonedIso8601String(),
+                    e9.toJson(),
+                    e10.toJson().toString(),
+                    e11.toBase64String(),
+                    _i1.encodeUnknownFlatScalar(e12, context: r'map parameter value'),
+                    e13.toTimeZonedIso8601String(),
+                  ],
+              }.toForm('p', explode: true, allowEmpty: true, textEncoding: _i2.utf8);
+            }
+          '''),
+        ),
+      );
+    });
+
+    test(
+      'tuple leaves off missing positions at the end and appends rest items',
+      () {
+        final model = tupleFixture(
+          context,
+          [
+            IntegerModel(context: context),
+            DecimalModel(context: context),
+            StringModel(context: context),
+          ],
+          requiredCount: 1,
+          rest: DateModel(context: context),
+        );
+
+        expect(
+          collapseWhitespace(
+            bodyOf(declareFinal('result').assign(build(model))),
+          ),
+          collapseWhitespace(
+            format('''
+            test() {
+              final result = switch (value) {
+                (final e0, final e1, final e2, rest: final rest) => [
+                    e0.toString(),
+                    if (e1 != null || e2 != null || rest.isNotEmpty)
+                      e1 == null ? '' : e1.toPlainString(),
+                    if (e2 != null || rest.isNotEmpty) e2 ?? '',
+                    for (final e in rest) e.toString(),
+                  ],
+              }.toForm('p', explode: true, allowEmpty: true, textEncoding: _i1.utf8);
+            }
+          '''),
+          ),
+        );
+      },
+    );
+
+    test('tuple is unsupported for every position without a text form', () {
+      for (final model in modelsWithoutText(context)) {
+        expect(
+          buildFormEntriesValueExpression(
+            refer('value'),
+            tupleFixture(context, [model]),
+            paramName: literalString('p'),
+            explode: literalTrue,
+            allowEmpty: literalTrue,
+            textEncoding: refer('utf8', 'dart:convert'),
+          ),
+          isNull,
+          reason: '$model',
+        );
+      }
     });
 
     test('ClassModel with explode true delegates to toForm', () {

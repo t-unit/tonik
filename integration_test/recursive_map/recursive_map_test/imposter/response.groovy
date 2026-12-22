@@ -103,5 +103,18 @@ if (method == 'POST' && path.endsWith('/bMap')) {
     return
 }
 
+if (method == 'GET' && path.endsWith('/branches')) {
+    respond()
+        .withStatusCode(200)
+        .withHeader('Content-Type', 'application/json')
+        .withContent('''{"a":[{"b":[]},{}]}''')
+    return
+}
+
+if (method == 'POST' && path.endsWith('/branches')) {
+    echo204()
+    return
+}
+
 // Fallback: default OpenAPI behaviour for any unhandled paths.
 respond().usingDefaultBehaviour()

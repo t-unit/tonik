@@ -337,6 +337,47 @@ void main() {
       },
     );
 
+    test('warns once for a tuple default that is not a list, and leaves a '
+        'list of the wrong length to the runtime fallback', () {
+      final messages = <String>[];
+      final model = TupleModel(
+        name: 'Pair',
+        elements: [
+          TupleElement(
+            model: IntegerModel(context: context),
+            isNullable: false,
+            isRequired: true,
+          ),
+        ],
+        rest: null,
+        isRestNullable: false,
+        rejectsExtraItems: false,
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      ResolvedDefault? resolve(Object rawDefault) => resolveSingleDefault(
+        normalizedName: 'pair',
+        specName: 'pair',
+        model: model,
+        rawDefault: rawDefault,
+        containerName: 'Op',
+        reservedNames: {'pair'},
+        nameManager: nameManager,
+        package: 'api',
+        onDroppedDefault: messages.add,
+      );
+
+      expect(resolve('not-a-list'), isNull);
+      expect(messages, ['Dropping default for Op.pair.']);
+      expect(resolve(const <Object?>[]), isNull);
+      expect(messages, hasLength(1));
+    });
+
     test('MapModel<IntegerModel> with non-Map JSON warns once', () {
       final messages = <String>[];
       resolveSingleDefault(

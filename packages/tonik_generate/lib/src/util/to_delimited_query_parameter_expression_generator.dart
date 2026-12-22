@@ -4,6 +4,7 @@ import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
+import 'package:tonik_generate/src/util/flat_value_codec_plan.dart';
 import 'package:tonik_generate/src/util/map_property_value_expression_builder.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
 import 'package:tonik_util/tonik_util.dart';
@@ -52,6 +53,16 @@ List<Code> _buildToDelimitedQueryParameterCode(
       isContentNullable:
           resolved.isContentNullable || resolved.content.isEffectivelyNullable,
     ),
+    TupleModel() => _buildTupleDelimitedCode(
+      parameterName,
+      parameter.rawName,
+      resolved,
+      encoding: encoding,
+      encodingName: encodingName,
+      explode: explode,
+      allowEmpty: allowEmpty,
+      allowReserved: allowReserved,
+    ),
     MapModel() ||
     ClassModel() ||
     AllOfModel() ||
@@ -98,6 +109,43 @@ List<Code> _buildToDelimitedQueryParameterCode(
       ).statement,
     ],
   };
+}
+
+List<Code> _buildTupleDelimitedCode(
+  String parameterName,
+  String rawName,
+  TupleModel model, {
+  required QueryParameterEncoding encoding,
+  required String encodingName,
+  required bool explode,
+  required bool allowEmpty,
+  required bool allowReserved,
+}) {
+  final strings = buildTupleStringsExpression(
+    refer(parameterName),
+    model,
+    context: rawName,
+  );
+  if (strings == null) {
+    return [
+      generateEncodingExceptionExpression(
+        'Parameter $parameterName: $encodingName encoding does not support '
+        'tuples with complex positions',
+        raw: true,
+      ).statement,
+    ];
+  }
+  return _buildForLoop(
+    strings,
+    rawName,
+    encoding == QueryParameterEncoding.spaceDelimited
+        ? 'toSpaceDelimited'
+        : 'toPipeDelimited',
+    explode,
+    allowEmpty,
+    needsMapping: false,
+    allowReserved: allowReserved,
+  );
 }
 
 List<Code> _buildMapDelimitedCode(
@@ -228,7 +276,7 @@ List<Code> _buildDelimitedCode(
 
   return switch (contentModel) {
     StringModel() when !isContentNullable => _buildForLoop(
-      parameterName,
+      refer(parameterName),
       rawName,
       methodName,
       explode,
@@ -246,7 +294,7 @@ List<Code> _buildDelimitedCode(
     DecimalModel() ||
     UriModel() ||
     DateModel() => _buildForLoop(
-      parameterName,
+      refer(parameterName),
       rawName,
       methodName,
       explode,
@@ -256,7 +304,7 @@ List<Code> _buildDelimitedCode(
     ),
 
     EnumModel() => _buildForLoop(
-      parameterName,
+      refer(parameterName),
       rawName,
       methodName,
       explode,
@@ -300,7 +348,7 @@ List<Code> _buildDelimitedCode(
 }
 
 List<Code> _buildForLoop(
-  String parameterName,
+  Expression values,
   String rawName,
   String methodName,
   bool explode,
@@ -311,7 +359,7 @@ List<Code> _buildForLoop(
 }) {
   final encodedName = rawName.uriEncode(allowEmpty: true, textEncoding: utf8);
   final receiver = needsMapping
-      ? refer(parameterName)
+      ? values
             .property('map')
             .call([
               Method(
@@ -322,7 +370,7 @@ List<Code> _buildForLoop(
             ])
             .property('toList')
             .call([])
-      : refer(parameterName);
+      : values;
   final baseExpression = receiver.property(methodName).call([], {
     'explode': literalBool(explode),
     'allowEmpty': literalBool(allowEmpty),

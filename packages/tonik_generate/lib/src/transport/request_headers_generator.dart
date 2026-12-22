@@ -4,6 +4,7 @@ import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/content_value_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
+import 'package:tonik_generate/src/util/flat_value_codec_plan.dart';
 import 'package:tonik_generate/src/util/form_entries_expression_builder.dart';
 import 'package:tonik_generate/src/util/inline_helper_context.dart';
 import 'package:tonik_generate/src/util/map_property_value_expression_builder.dart';
@@ -290,22 +291,19 @@ class const RequestHeadersGenerator({
       final resolvedParam = headerParam.parameter;
       final model = resolvedParam.model;
 
-      // For simple encoding, reject headers that are lists with
-      // complex elements
-      final rejectsComplexList = switch (resolvedParam.serialization) {
+      final unsupported = switch (resolvedParam.serialization) {
         RequestHeaderStyle(encoding: HeaderParameterEncoding.simple) =>
-          model is ListModel &&
-              model.content.encodingShape != EncodingShape.simple,
-        ContentSerialization() => false,
+          _simpleHeaderUnsupportedShape(model),
+        ContentSerialization() => null,
       };
-      if (rejectsComplexList) {
+      if (unsupported != null) {
         if (resolvedParam.isRequired &&
             !isNullableParameterType(resolvedParam.model)) {
           // Required: immediately throw at runtime
           bodyStatements.add(
             generateEncodingExceptionExpression(
-              'Simple encoding does not support list with complex elements for'
-              ' header ${resolvedParam.rawName}',
+              'Simple encoding does not support $unsupported for header '
+              '${resolvedParam.rawName}',
               raw: true,
             ).statement,
           );
@@ -315,8 +313,8 @@ class const RequestHeadersGenerator({
             Block.of([
               Code('if ($paramName != null) {'),
               generateEncodingExceptionExpression(
-                'Simple encoding does not support list with complex elements'
-                ' for header ${resolvedParam.rawName}',
+                'Simple encoding does not support $unsupported for header '
+                '${resolvedParam.rawName}',
                 raw: true,
               ).statement,
               const Code('}'),
@@ -361,6 +359,18 @@ class const RequestHeadersGenerator({
         bodyStatements.add(headerAssignment);
       }
     }
+  }
+
+  String? _simpleHeaderUnsupportedShape(Model model) {
+    if (model.resolved case final TupleModel tuple
+        when !hasTupleStrings(tuple)) {
+      return 'tuples with complex positions';
+    }
+    if (model is ListModel &&
+        model.content.encodingShape != EncodingShape.simple) {
+      return 'list with complex elements';
+    }
+    return null;
   }
 
   void _generateCookieHeader(

@@ -25,6 +25,8 @@ class Schema({
   required final String? contentMediaType,
   required final Schema? contentSchema,
   required final Object? rawDefault,
+  final List<Schema>? prefixItems,
+  final int? minItems,
   final Object? additionalProperties,
   final bool? isReadOnly,
   final bool? isWriteOnly,
@@ -110,6 +112,10 @@ class Schema({
       oneOf: const _SchemaListConverter().fromJson(map['oneOf'] as List?),
       not: const SchemaConverter().fromJson(map['not']),
       items: const SchemaConverter().fromJson(map['items']),
+      prefixItems: const _SchemaListConverter().fromJson(
+        map['prefixItems'] as List?,
+      ),
+      minItems: (map['minItems'] as num?)?.toInt(),
       properties: const SchemaMapConverter().fromJson(
         map['properties'] as Map<String, dynamic>?,
       ),
@@ -157,12 +163,13 @@ class Schema({
 
   // We ignore externalDocs, xml, title, multipleOf, maximum,
   // exclusiveMaximum, minimum, exclusiveMinimum, maxLength, minLength, pattern,
-  // maxItems, minItems, maxProperties, minProperties.
+  // maxItems, maxProperties, minProperties.
   @override
   String toString() =>
       'Schema{ref: $ref, type: $type, format: $format, required: $required, '
       'enumerated: $enumerated, allOf: $allOf, anyOf: $anyOf, oneOf: $oneOf, '
-      'not: $not, items: $items, properties: $properties, description: '
+      'not: $not, items: $items, prefixItems: $prefixItems, '
+      'minItems: $minItems, properties: $properties, description: '
       '$description, isNullable: $isNullable, discriminator: $discriminator, '
       'isDeprecated: $isDeprecated, uniqueItems: $uniqueItems, '
       'xDartName: $xDartName, xDartEnum: $xDartEnum, '

@@ -188,6 +188,14 @@ class const AllOfNormalizer({required final bool normalizeSingleMembers}) {
     } else if (model is MapModel) {
       model.valueModel = _transformModel(model.valueModel, cache);
       result = model;
+    } else if (model is TupleModel) {
+      for (final element in model.elements) {
+        element.model = _transformModel(element.model, cache);
+      }
+      if (model.rest case final rest?) {
+        model.rest = _transformModel(rest, cache);
+      }
+      result = model;
     } else if (model is AliasModel) {
       model.model = _transformModel(model.model, cache);
       result = model;
@@ -240,6 +248,7 @@ class const AllOfNormalizer({required final bool normalizeSingleMembers}) {
       AliasModel() => [model.model],
       MapModel() => [model.valueModel],
       ListModel() => [model.content],
+      TupleModel() => model.itemModels,
       ClassModel() => [
         ...model.properties.map((property) => property.model),
         if (model.additionalPropertiesPolicy case AllowedAdditionalProperties(

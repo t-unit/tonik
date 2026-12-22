@@ -616,14 +616,14 @@ class const AllOfGenerator({
     final inlineHelpers = <InlineHelper>[];
 
     // Arrays need to be rejected before object-style allOf merging.
-    final hasListProperties = normalizedProperties.any(
-      (prop) => prop.property.model.resolved is ListModel,
-    );
+    bool isJsonArray(({String normalizedName, Property property}) prop) {
+      final resolved = prop.property.model.resolved;
+      return resolved is ListModel || resolved is TupleModel;
+    }
+
+    final hasListProperties = normalizedProperties.any(isJsonArray);
     final allListProperties =
-        hasListProperties &&
-        normalizedProperties.every(
-          (prop) => prop.property.model.resolved is ListModel,
-        );
+        hasListProperties && normalizedProperties.every(isJsonArray);
 
     // JSON cannot merge array and object allOf branches safely.
     if (hasListProperties && !allListProperties) {
@@ -1248,7 +1248,9 @@ class const AllOfGenerator({
     // parameterProperties throws for them.
     final hasUnsupportedProperties = normalizedProperties.any((prop) {
       final resolved = prop.property.model.resolved;
-      return resolved is ListModel || resolved is MapModel;
+      return resolved is ListModel ||
+          resolved is TupleModel ||
+          resolved is MapModel;
     });
 
     if (hasUnsupportedProperties || model.hasSimpleTypes) {

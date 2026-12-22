@@ -26,6 +26,7 @@ sealed class Model({required final Context context}) {
     EnumModel(:final isNullable) => isNullable,
     ListModel(:final isNullable) => isNullable,
     MapModel(:final isNullable) => isNullable,
+    TupleModel(:final isNullable) => isNullable,
     AllOfModel(:final isNullable) => isNullable,
     OneOfModel(:final isNullable) => isNullable,
     AnyOfModel(:final isNullable) => isNullable,
@@ -38,6 +39,7 @@ sealed class Model({required final Context context}) {
     AliasModel(:final name) => 'AliasModel($name)',
     ListModel(:final name) => 'ListModel($name)',
     MapModel(:final name) => 'MapModel($name)',
+    TupleModel(:final name) => 'TupleModel($name)',
     ClassModel(:final name) => 'ClassModel($name)',
     DateTimeEnumModel(:final name) => 'DateTimeEnumModel($name)',
     EnumModel(:final name) => 'EnumModel($name)',
@@ -252,6 +254,78 @@ class ListModel({
       'ListModel{name: $name, nameOverride: $nameOverride, '
       'content: ${content._ref}, isContentNullable: $isContentNullable, '
       'examples: $examples}';
+}
+
+/// An array whose leading positions each have their own schema.
+class TupleModel({
+  required var List<TupleElement> elements,
+
+  /// The model of every item after [elements], or `null` when the schema
+  /// does not describe further items.
+  required var Model? rest,
+  required var bool isRestNullable,
+
+  /// Whether items after [elements] are forbidden rather than ignored.
+  required var bool rejectsExtraItems,
+  required super.context,
+  required var List<Example> examples,
+  @override required var String? name,
+  @override required var String? nameOverride,
+  required var bool isNullable,
+  required var bool isReadOnly,
+  required var bool isWriteOnly,
+}) extends Model with NamedModel {
+  @override
+  EncodingShape get encodingShape => EncodingShape.complex;
+
+  /// The models of all positions, followed by [rest] when present.
+  List<Model> get itemModels => [
+    for (final element in elements) element.model,
+    ?rest,
+  ];
+
+  /// The items after [elements] as a list of their own, or `null` when there
+  /// is no [rest].
+  ListModel? get restList => switch (rest) {
+    null => null,
+    final rest => ListModel(
+      content: rest,
+      context: context,
+      examples: const [],
+      name: null,
+      nameOverride: null,
+      isNullable: false,
+      isContentNullable: isRestNullable,
+      isReadOnly: false,
+      isWriteOnly: false,
+    ),
+  };
+
+  @override
+  String toString() =>
+      'TupleModel{name: $name, nameOverride: $nameOverride, '
+      'elements: $elements, rest: ${rest?._ref}, '
+      'isRestNullable: $isRestNullable, '
+      'rejectsExtraItems: $rejectsExtraItems, examples: $examples}';
+}
+
+/// A single position of a [TupleModel].
+class TupleElement({
+  required var Model model,
+  required var bool isNullable,
+
+  /// Whether the array must be long enough to contain this position.
+  required var bool isRequired,
+}) {
+  /// Whether this position can be `null` in Dart, because it is missing or
+  /// because its schema allows it.
+  bool get isEffectivelyNullable =>
+      isNullable || !isRequired || model.isEffectivelyNullable;
+
+  @override
+  String toString() =>
+      'TupleElement{model: ${model._ref}, isNullable: $isNullable, '
+      'isRequired: $isRequired}';
 }
 
 class ClassModel({

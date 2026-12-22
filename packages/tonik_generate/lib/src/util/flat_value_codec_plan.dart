@@ -5,6 +5,7 @@ import 'package:tonik_generate/src/util/from_form_value_expression_generator.dar
 import 'package:tonik_generate/src/util/from_simple_value_expression_generator.dart';
 import 'package:tonik_generate/src/util/raw_string_expression_generator.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
+import 'package:tonik_generate/src/util/tuple_expression_builder.dart';
 
 const _tonikUtilUrl = 'package:tonik_util/tonik_util.dart';
 
@@ -71,6 +72,8 @@ FlatEncodePlan buildFlatEncodePlan(
         context: context,
         useImmutableCollections: useImmutableCollections,
       );
+    case TupleModel():
+      return _buildTupleEncodePlan(value, model, context: context);
     case NeverModel():
       return const UnsupportedFlatEncodePlan(
         reason: 'NeverModel does not permit any value',
@@ -85,6 +88,21 @@ FlatEncodePlan buildFlatEncodePlan(
       );
   }
 }
+
+/// The raw strings of a tuple [value], or `null` when a position or rest item
+/// has no text form.
+Expression? buildTupleStringsExpression(
+  Expression value,
+  TupleModel model, {
+  required String context,
+}) => switch (buildFlatEncodePlan(value, model, context: context)) {
+  FlatArrayEncodePlan(:final values) => values,
+  FlatScalarEncodePlan() || UnsupportedFlatEncodePlan() => null,
+};
+
+/// Whether every position and rest item of [model] has a text form.
+bool hasTupleStrings(TupleModel model) =>
+    buildTupleStringsExpression(refer('_'), model, context: '') != null;
 
 FlatDecodePlan buildFlatDecodePlan(
   Expression value,
@@ -220,4 +238,42 @@ FlatEncodePlan _buildArrayEncodePlan(
             'representation',
       );
   }
+}
+
+FlatEncodePlan _buildTupleEncodePlan(
+  Expression value,
+  TupleModel model, {
+  required String context,
+}) {
+  var hasTextForm = true;
+  final values = buildTupleItemsExpression(
+    value,
+    model,
+    isNullable: false,
+    encodeItem: (variable, item, {required isNullable}) {
+      final receiver = refer(variable);
+      // Planning a nested tuple would never end for one that contains itself.
+      final plan = item.resolved is TupleModel
+          ? null
+          : buildFlatEncodePlan(receiver, item, context: context);
+      if (plan is! FlatScalarEncodePlan) {
+        hasTextForm = false;
+        return receiver;
+      }
+      if (!isNullable) return plan.value;
+      return item.resolved is StringModel
+          ? receiver.ifNullThen(literalString(''))
+          : receiver
+                .equalTo(literalNull)
+                .conditional(literalString(''), plan.value);
+    },
+    isSentAsIs: (item, {required isNullable}) =>
+        item.resolved is StringModel && !isNullable,
+  );
+  if (!hasTextForm) {
+    return const UnsupportedFlatEncodePlan(
+      reason: 'Tuples with complex positions have no flat representation',
+    );
+  }
+  return FlatArrayEncodePlan(values: values);
 }

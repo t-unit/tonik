@@ -1233,6 +1233,110 @@ void main() {
     );
   });
 
+  group('tuple path parameter', () {
+    Method generate(Model second) {
+      final pairModel = TupleModel(
+        name: null,
+        elements: [
+          TupleElement(
+            model: IntegerModel(context: context),
+            isNullable: false,
+            isRequired: true,
+          ),
+          TupleElement(model: second, isNullable: false, isRequired: true),
+        ],
+        rest: null,
+        isRestNullable: false,
+        rejectsExtraItems: false,
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final pathParam = PathParameterObject(
+        name: 'pair',
+        rawName: 'pair',
+        description: null,
+        isRequired: true,
+        isDeprecated: false,
+        allowEmptyValue: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.simple,
+          explode: false,
+        ),
+        model: pairModel,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+      final operation = Operation(
+        operationId: 'getPair',
+        context: context,
+        summary: null,
+        description: null,
+        tags: const {},
+        isDeprecated: false,
+        path: '/pairs/{pair}',
+        method: HttpMethod.get,
+        headers: const {},
+        queryParameters: const {},
+        pathParameters: {pathParam},
+        responses: const {},
+        securitySchemes: const {},
+        cookieParameters: const {},
+        nameOverride: null,
+        requestBody: null,
+      );
+
+      return generator.generatePathMethod(operation, [
+        (normalizedName: 'pair', parameter: pathParam),
+      ]);
+    }
+
+    test('encodes its positions as a list of strings', () {
+      const expectedMethod = '''
+        List<String> _path({required AnonymousModel pair}) {
+          return [
+            r'pairs',
+            switch (pair) {
+              (final e0, final e1) => [e0.toString(), e1],
+            }.toSimple(explode: false, allowEmpty: false),
+          ];
+        }
+      ''';
+
+      expect(
+        collapseWhitespace(
+          format(
+            generate(StringModel(context: context)).accept(emitter).toString(),
+          ),
+        ),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
+    test('throws for a position that has no text form', () {
+      const expectedMethod = '''
+        List<String> _path({required AnonymousModel pair}) {
+          throw EncodingException(r'Simple encoding does not support tuples with complex positions for path parameter pair');
+          return [r'pairs'];
+        }
+      ''';
+
+      expect(
+        collapseWhitespace(
+          format(
+            generate(BinaryModel(context: context)).accept(emitter).toString(),
+          ),
+        ),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+  });
+
   test('handles matrix encoding with list of strings', () {
     final listModel = ListModel(
       context: context,

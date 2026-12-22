@@ -224,4 +224,38 @@ void main() {
       expect(echoed, equals(original));
     });
   });
+
+  group('Branches (recursive map with inline list values)', () {
+    test('getBranches decodes every level', () async {
+      final result = await buildApi().getBranches();
+
+      final branches = requireSuccess(result).value;
+      expect(branches, {
+        'a': [
+          {'b': <Object?>[]},
+          <String, Object?>{},
+        ],
+      });
+      expect(branches['a']!.first, isA<Branches>());
+    });
+
+    test('postBranches sends every level', () async {
+      final result = await buildApi().postBranches(
+        body: {
+          'a': [
+            <String, List<Object?>>{'b': []},
+            <String, List<Object?>>{},
+          ],
+        },
+      );
+
+      final response = requireSuccess(result).response;
+      expect(decodeEchoBody(response.headers.map['x-echo-body']), {
+        'a': [
+          {'b': <Object?>[]},
+          <String, Object?>{},
+        ],
+      });
+    });
+  });
 }

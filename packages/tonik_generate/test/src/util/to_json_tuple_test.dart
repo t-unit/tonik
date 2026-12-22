@@ -1,0 +1,460 @@
+import 'package:code_builder/code_builder.dart';
+import 'package:dart_style/dart_style.dart';
+import 'package:test/test.dart';
+import 'package:tonik_core/tonik_core.dart';
+import 'package:tonik_generate/src/naming/name_generator.dart';
+import 'package:tonik_generate/src/naming/name_manager.dart';
+import 'package:tonik_generate/src/util/built_expression.dart';
+import 'package:tonik_generate/src/util/to_json_value_expression_generator.dart';
+
+import 'tuple_test_fixtures.dart';
+
+void main() {
+  late Context context;
+  late NameManager nameManager;
+  late DartEmitter emitter;
+  final format = DartFormatter(
+    languageVersion: DartFormatter.latestLanguageVersion,
+  ).format;
+
+  setUp(() {
+    context = Context.initial();
+    nameManager = NameManager(
+      generator: NameGenerator(),
+      stableModelSorter: StableModelSorter(),
+    );
+    emitter = DartEmitter(useNullSafetySyntax: true);
+  });
+
+  TupleElement required(Model model, {bool isNullable = false}) =>
+      TupleElement(model: model, isNullable: isNullable, isRequired: true);
+
+  TupleElement optional(Model model, {bool isNullable = false}) =>
+      TupleElement(model: model, isNullable: isNullable, isRequired: false);
+
+  TupleModel tuple(
+    String? name,
+    List<TupleElement> elements, {
+    Model? rest,
+    bool isRestNullable = false,
+  }) => TupleModel(
+    name: name,
+    elements: elements,
+    rest: rest,
+    isRestNullable: isRestNullable,
+    rejectsExtraItems: false,
+    context: context,
+    examples: const [],
+    nameOverride: null,
+    isNullable: false,
+    isReadOnly: false,
+    isWriteOnly: false,
+  );
+
+  ListModel list(Model content) => ListModel(
+    name: null,
+    content: content,
+    context: context,
+    examples: const [],
+    nameOverride: null,
+    isNullable: false,
+    isContentNullable: false,
+    isReadOnly: false,
+    isWriteOnly: false,
+  );
+
+  ClassModel pet() => ClassModel(
+    name: 'Pet',
+    properties: const [],
+    context: context,
+    isDeprecated: false,
+    examples: const [],
+    nameOverride: null,
+    description: null,
+    additionalPropertiesPolicy: null,
+    isNullable: false,
+    isReadOnly: false,
+    isWriteOnly: false,
+  );
+
+  Property property(Model model, {bool isNullable = false}) => Property(
+    name: 'pair',
+    model: model,
+    isRequired: true,
+    isNullable: isNullable,
+    isDeprecated: false,
+    examples: const [],
+    defaultValue: null,
+    isReadOnly: false,
+    isWriteOnly: false,
+    nameOverride: null,
+    description: null,
+  );
+
+  BuiltExpression encode(Model model, {bool useImmutableCollections = false}) =>
+      buildToJsonPropertyExpression(
+        refer('pair'),
+        property(model),
+        nameManager: nameManager,
+        package: 'api',
+        useImmutableCollections: useImmutableCollections,
+      );
+
+  void expectEncoder(BuiltExpression built, String expected) {
+    final method = Method(
+      (b) => b
+        ..name = 'encode'
+        ..body = Block.of([
+          ...spliceInlineHelpers(built.inlineFunctions),
+          built.unsafeRawBody.returned.statement,
+        ]),
+    );
+    expect(
+      collapseWhitespace(format(method.accept(emitter).toString())),
+      collapseWhitespace(format(expected)),
+    );
+  }
+
+  group('positions', () {
+    test('encodes each position with the encoder for its type', () {
+      expectEncoder(
+        encode(
+          tupleFixture(context, [
+            ...textModels(context),
+            BinaryModel(context: context),
+          ]),
+        ),
+        '''
+        encode() {
+          return switch (pair) {
+            (
+              final e0, final e1, final e2, final e3, final e4,
+              final e5, final e6, final e7, final e8, final e9,
+              final e10, final e11, final e12, final e13, final e14,
+            ) => [
+              e0,
+              e1,
+              e2,
+              e3,
+              e4,
+              e5.toString(),
+              e6.toJson(),
+              e7.toPlainString(),
+              e8.toTimeZonedIso8601String(),
+              e9.toJson(),
+              e10.toJson(),
+              e11.toBytes().encodeToBase64String(),
+              encodeAnyToJson(e12),
+              e13.toTimeZonedIso8601String(),
+              e14.toBytes().decodeToString(),
+            ],
+          };
+        }
+      ''',
+      );
+    });
+
+    test('encodes each required position with its own encoder', () {
+      final model = tuple('Pair', [
+        required(IntegerModel(context: context)),
+        required(pet()),
+      ]);
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0, final e1) => [e0, e1.toJson()],
+          };
+        }
+      ''');
+    });
+
+    test('keeps null for a required position with a nullable schema', () {
+      final model = tuple('Pair', [
+        required(IntegerModel(context: context)),
+        required(pet(), isNullable: true),
+      ]);
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0, final e1) => [e0, e1?.toJson()],
+          };
+        }
+      ''');
+    });
+
+    test('leaves off a missing last position that is sent as is', () {
+      final model = tuple('Pair', [
+        required(IntegerModel(context: context)),
+        optional(StringModel(context: context)),
+      ]);
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0, final e1) => [e0, ?e1],
+          };
+        }
+      ''');
+    });
+
+    test('leaves off a missing last position that needs encoding', () {
+      final model = tuple('Pair', [
+        required(IntegerModel(context: context)),
+        optional(pet()),
+      ]);
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0, final e1) => [e0, if (e1 != null) e1.toJson()],
+          };
+        }
+      ''');
+    });
+
+    test('sends null for a missing position when a later one is present', () {
+      final model = tuple('Triple', [
+        optional(pet()),
+        optional(IntegerModel(context: context)),
+        optional(StringModel(context: context)),
+      ]);
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0, final e1, final e2) => [
+              if (e0 != null || e1 != null || e2 != null) e0?.toJson(),
+              if (e1 != null || e2 != null) e1,
+              ?e2,
+            ],
+          };
+        }
+      ''');
+    });
+
+    test('leaves off a missing last position with a nullable schema', () {
+      final model = tuple('Pair', [
+        optional(IntegerModel(context: context)),
+        optional(StringModel(context: context), isNullable: true),
+      ]);
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0, final e1) => [if (e0 != null || e1 != null) e0, ?e1],
+          };
+        }
+      ''');
+    });
+
+    test('encodes a tuple inside a tuple in place', () {
+      final model = tuple('Outer', [
+        required(tuple('Inner', [required(IntegerModel(context: context))])),
+        required(StringModel(context: context)),
+      ]);
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0, final e1) => [
+              switch (e0) {
+                (final e0,) => [e0],
+              },
+              e1,
+            ],
+          };
+        }
+      ''');
+    });
+  });
+
+  group('rest', () {
+    test('spreads items that are sent as is', () {
+      final model = tuple('Row', [
+        required(IntegerModel(context: context)),
+      ], rest: NumberModel(context: context));
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0, rest: final rest) => [e0, ...rest],
+          };
+        }
+      ''');
+    });
+
+    test('encodes every item that needs encoding', () {
+      final model = tuple(
+        'Row',
+        [required(IntegerModel(context: context))],
+        rest: DateTimeModel(context: context),
+        isRestNullable: true,
+      );
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0, rest: final rest) => [
+              e0,
+              for (final e in rest) e?.toTimeZonedIso8601String(),
+            ],
+          };
+        }
+      ''');
+    });
+
+    test('sends null for a missing position when rest items follow', () {
+      final model = tuple('Row', [
+        required(IntegerModel(context: context)),
+        optional(StringModel(context: context)),
+      ], rest: NumberModel(context: context));
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0, final e1, rest: final rest) => [
+              e0,
+              if (e1 != null || rest.isNotEmpty) e1,
+              ...rest,
+            ],
+          };
+        }
+      ''');
+    });
+
+    test('unlocks list positions but not the rest with '
+        'useImmutableCollections', () {
+      final model = tuple('Row', [
+        required(list(StringModel(context: context))),
+      ], rest: NumberModel(context: context));
+
+      expectEncoder(encode(model, useImmutableCollections: true), '''
+        encode() {
+          return switch (pair) {
+            (final e0, rest: final rest) => [e0.unlock, ...rest],
+          };
+        }
+      ''');
+    });
+  });
+
+  group('usage', () {
+    test('returns null for a null value when the property is nullable', () {
+      final model = tuple('Single', [required(IntegerModel(context: context))]);
+
+      expectEncoder(
+        buildToJsonPropertyExpression(
+          refer('pair'),
+          property(model, isNullable: true),
+          nameManager: nameManager,
+          package: 'api',
+        ),
+        '''
+        encode() {
+          return switch (pair) {
+            null => null,
+            (final e0,) => [e0],
+          };
+        }
+      ''',
+      );
+    });
+
+    test('asserts a non-null receiver when the caller forces it', () {
+      final model = tuple('Single', [required(IntegerModel(context: context))]);
+
+      expectEncoder(
+        buildToJsonPropertyExpression(
+          refer('pair'),
+          property(model, isNullable: true),
+          nameManager: nameManager,
+          package: 'api',
+          forceNonNullReceiver: true,
+        ),
+        '''
+        encode() {
+          return switch (pair!) {
+            (final e0,) => [e0],
+          };
+        }
+      ''',
+      );
+    });
+
+    test('encodes every tuple in a list', () {
+      final model = list(
+        tuple('Single', [required(IntegerModel(context: context))]),
+      );
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return pair
+              .map(
+                (e) => switch (e) {
+                  (final e0,) => [e0],
+                },
+              )
+              .toList();
+        }
+      ''');
+    });
+  });
+
+  group('recursion', () {
+    test('encodes a tuple that contains a list of itself through a local '
+        'helper', () {
+      final node = tuple('Node', const []);
+      node.elements = [
+        required(IntegerModel(context: context)),
+        optional(list(node)),
+      ];
+
+      expectEncoder(encode(node), r'''
+        encode() {
+          late final Object? Function(Object?) _$encodeNode;
+          _$encodeNode = (Object? raw) {
+            if (raw is! Node) {
+              throw EncodingException(
+                'Cannot encode value as Node; got: ' '${raw.runtimeType}',
+              );
+            }
+            final v = raw;
+            return switch (v) {
+              (final e0, final e1) => [
+                e0,
+                if (e1 != null) e1.map((e) => _$encodeNode(e)).toList(),
+              ],
+            };
+          };
+          return _$encodeNode(pair);
+        }
+      ''');
+    });
+
+    test('uses a local helper for an unnamed tuple that contains itself', () {
+      final node = tuple(null, const []);
+      node.elements = [optional(node)];
+
+      expectEncoder(encode(node), r'''
+        encode() {
+          late final Object? Function(Object?) _$encodeAnonymousModel;
+          _$encodeAnonymousModel = (Object? raw) {
+            if (raw is! AnonymousModel) {
+              throw EncodingException(
+                'Cannot encode value as AnonymousModel; got: '
+                '${raw.runtimeType}',
+              );
+            }
+            final v = raw;
+            return switch (v) {
+              (final e0,) => [if (e0 != null) _$encodeAnonymousModel(e0)],
+            };
+          };
+          return _$encodeAnonymousModel(pair);
+        }
+      ''');
+    });
+  });
+}

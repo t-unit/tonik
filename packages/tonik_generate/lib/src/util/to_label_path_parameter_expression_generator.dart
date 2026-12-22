@@ -2,6 +2,7 @@ import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
+import 'package:tonik_generate/src/util/flat_value_codec_plan.dart';
 import 'package:tonik_generate/src/util/map_property_value_expression_builder.dart';
 
 /// For lists of non-string primitives, enums, or composite types
@@ -40,6 +41,23 @@ Expression _buildToLabelPathParameterExpression(
       'encodeAnyToLabel',
       'package:tonik_util/tonik_util.dart',
     ).call([valueRef], {'explode': explode, 'allowEmpty': allowEmpty});
+  }
+
+  if (model.resolved case final TupleModel tuple) {
+    final strings = buildTupleStringsExpression(
+      valueRef,
+      tuple,
+      context: parameter.rawName,
+    );
+    if (strings == null) {
+      return generateEncodingExceptionExpression(
+        'Tuples with complex positions cannot be label-encoded',
+      );
+    }
+    return strings.property('toLabel').call([], {
+      'explode': explode,
+      'allowEmpty': allowEmpty,
+    });
   }
 
   if (model is ListModel) {
@@ -153,7 +171,7 @@ Expression _buildToLabelPathParameterExpression(
           });
     }
 
-    if (contentModel is ClassModel) {
+    if (contentModel is ClassModel || contentModel is TupleModel) {
       return generateEncodingExceptionExpression(
         'Label encoding does not support arrays of complex types',
       );

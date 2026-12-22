@@ -208,5 +208,75 @@ void main() {
 
       expect(isRecursive(tree), isTrue);
     });
+
+    group('TupleModel', () {
+      TupleModel tuple(String? name) => TupleModel(
+        name: name,
+        elements: const [],
+        rest: null,
+        isRestNullable: false,
+        rejectsExtraItems: false,
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      TupleElement position(Model model) =>
+          TupleElement(model: model, isNullable: false, isRequired: true);
+
+      test('returns false for a named tuple of primitives', () {
+        final pair = tuple('Pair')
+          ..elements = [
+            position(IntegerModel(context: context)),
+            position(StringModel(context: context)),
+          ];
+
+        expect(isRecursive(pair), isFalse);
+      });
+
+      test('detects a tuple that references itself in a later position', () {
+        final node = tuple('Node');
+        node.elements = [
+          position(IntegerModel(context: context)),
+          position(node),
+        ];
+
+        expect(isRecursive(node), isTrue);
+      });
+
+      test('detects a tuple that reaches itself through its rest model', () {
+        final node = tuple('Node');
+        node
+          ..elements = [position(IntegerModel(context: context))]
+          ..rest = node;
+
+        expect(isRecursive(node), isTrue);
+      });
+
+      test('detects a named list whose content is a tuple that references '
+          'the list', () {
+        final entry = tuple(null);
+        final forest = ListModel(
+          name: 'Forest',
+          content: entry,
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        entry.elements = [
+          position(StringModel(context: context)),
+          position(forest),
+        ];
+
+        expect(isRecursive(forest), isTrue);
+      });
+    });
   });
 }

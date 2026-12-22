@@ -1,4 +1,5 @@
 import 'package:tonik_core/tonik_core.dart';
+import 'package:tonik_generate/src/util/additional_properties_helpers.dart';
 
 /// Collects all known JSON property keys for a model.
 ///
@@ -19,13 +20,13 @@ Set<String> collectKnownKeys(Model model) => switch (model) {
   _ => <String>{},
 };
 
-/// Collects all property keys that correspond to list models.
+/// Collects all property keys whose values are arrays.
 ///
-/// For ClassModel, these are properties whose model is a [ListModel].
+/// For ClassModel, these are properties whose model is a list or tuple.
 /// For AllOfModel, this is the union across all members.
 Set<String> collectListKeys(Model model) => switch (model) {
   ClassModel(:final properties) =>
-    properties.where((p) => p.model is ListModel).map((p) => p.name).toSet(),
+    properties.where((p) => isArrayModel(p.model)).map((p) => p.name).toSet(),
   AllOfModel(:final models) => models.expand(collectListKeys).toSet(),
   AliasModel(:final model) => collectListKeys(model),
   _ => <String>{},

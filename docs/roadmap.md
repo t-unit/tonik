@@ -12,7 +12,6 @@
   - `$self` document identity for same-document reference resolution
 - Advanced OpenAPI 3.1 features (core 3.1 support is shipped — see [Features](features.md#supported-oas-31-features)):
   - Support for `if/then/else` schemas (via custom encoding/decoding checks)
-  - `prefixItems` for tuple validation
   - `dependentRequired` / `dependentSchemas`
   - `patternProperties` for regex-matched property schemas
 - Supporting the `not` keyword

@@ -216,6 +216,7 @@ Tonik does not validate whether an implemented feature is allowed by the declare
 ### Supported OAS 3.1 Features
 
 - `$ref` with siblings — annotation siblings (`description`, `deprecated`) and structural siblings (`properties`, `allOf`/`oneOf`/`anyOf`). See [Data Types](data_types.md#ref-with-siblings-oas-31).
+- `prefixItems` tuples — arrays with a schema per position become Dart records, such as `(int, String)`. See [Data Types](data_types.md#tuples-prefixitems).
 - `$defs` local definitions — inline schema definitions aligned with JSON Schema 2020-12. See [Data Types](data_types.md#defs-local-definitions-oas-31).
 - Boolean schemas — `schema: true` → `Object?`, `schema: false` → `Never`. See [Data Types](data_types.md#boolean-schemas-oas-31).
 - Nullable type arrays — `type: [string, "null"]` as the 3.1 replacement for `nullable: true`.
@@ -281,6 +282,7 @@ See [Composite Data Types](composite_data_types.md) for usage examples.
 | Boolean schemas (`true`/`false`) | ✅ (OAS 3.1, see [Data Types](data_types.md#boolean-schemas-oas-31)) |
 | `$ref` with siblings | ✅ (OAS 3.1, see [Data Types](data_types.md#ref-with-siblings-oas-31)) |
 | `$defs` local definitions | ✅ (OAS 3.1) |
+| `prefixItems` tuples | ✅ (OAS 3.1, see [Data Types](data_types.md#tuples-prefixitems)) |
 | `additionalProperties` | ✅ (see [Additional Properties](additional_properties.md)) |
 | `readOnly` | ✅ (excluded from request serialization and parameter encoding) |
 | `writeOnly` | ✅ (excluded from response deserialization) |

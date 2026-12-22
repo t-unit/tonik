@@ -157,8 +157,24 @@ NamedMultipartPart _part(
   );
 }
 
+/// Fills in the default content type of [model] when [encoding] declares none.
+///
+/// A tuple keeps an undeclared content type `null`, because each position has
+/// its own default.
 PartEncoding resolveMultipartEncoding(PartEncoding? encoding, Model model) {
   if (encoding?.isStyleBased ?? false) return encoding!;
+  if (model.resolved is TupleModel && encoding?.contentType == null) {
+    return PartEncoding(
+      contentType: null,
+      rawContentType: null,
+      wireContentType: null,
+      textEncoding: encoding?.textEncoding ?? TextEncoding.utf8,
+      headers: encoding?.headers,
+      style: null,
+      explode: null,
+      allowReserved: null,
+    );
+  }
   final contentType =
       encoding?.contentType ?? _defaultContentType(model, <Model>{});
   final rawContentType =
@@ -192,7 +208,8 @@ ContentType _defaultContentType(Model model, Set<Model> active) {
       OneOfModel() ||
       AnyOfModel() ||
       AnyModel() ||
-      MapModel() => ContentType.json,
+      MapModel() ||
+      TupleModel() => ContentType.json,
       _ => ContentType.text,
     };
   } finally {
@@ -339,6 +356,7 @@ bool _isReadOnly(Model model, Set<Model> active) {
       ClassModel(:final isReadOnly) ||
       ListModel(:final isReadOnly) ||
       MapModel(:final isReadOnly) ||
+      TupleModel(:final isReadOnly) ||
       EnumModel(:final isReadOnly) ||
       AllOfModel(:final isReadOnly) ||
       OneOfModel(:final isReadOnly) ||
@@ -366,6 +384,10 @@ String? _dynamicValueError(Model model) {
     resolved = valueModel.resolved;
     if (resolved is ListModel) {
       return 'Arrays of arrays are not supported for dynamic multipart values '
+          '(${model.context}).';
+    }
+    if (resolved is TupleModel) {
+      return 'Arrays of tuples are not supported for dynamic multipart values '
           '(${model.context}).';
     }
   }
@@ -476,6 +498,9 @@ bool _compatibleModels(Model left, Model right, Set<(Model, Model)> active) {
       return left.isValueNullable == right.isValueNullable &&
           _compatibleModels(left.valueModel, right.valueModel, active);
     }
+    if (left is TupleModel && right is TupleModel) {
+      return _compatibleTuples(left, right, active);
+    }
     final leftObject = left is ClassModel || left is AllOfModel;
     final rightObject = right is ClassModel || right is AllOfModel;
     if (leftObject && rightObject) {
@@ -516,6 +541,28 @@ bool _compatibleModels(Model left, Model right, Set<(Model, Model)> active) {
   } finally {
     active.remove(pair);
   }
+}
+
+bool _compatibleTuples(
+  TupleModel left,
+  TupleModel right,
+  Set<(Model, Model)> active,
+) {
+  if (left.elements.length != right.elements.length) return false;
+  for (var index = 0; index < left.elements.length; index++) {
+    final leftElement = left.elements[index];
+    final rightElement = right.elements[index];
+    if (leftElement.isEffectivelyNullable !=
+            rightElement.isEffectivelyNullable ||
+        !_compatibleModels(leftElement.model, rightElement.model, active)) {
+      return false;
+    }
+  }
+  final leftRest = left.rest;
+  final rightRest = right.rest;
+  if (leftRest == null || rightRest == null) return leftRest == rightRest;
+  return left.isRestNullable == right.isRestNullable &&
+      _compatibleModels(leftRest, rightRest, active);
 }
 
 bool _compatibleAdditionalProperties(

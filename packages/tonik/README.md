@@ -165,7 +165,7 @@ for Dart clients using FastAPI, NestJS, Fastify, Spring Boot, and Rails APIs.
 | **Multipart** | `multipart/form-data` with primitive, file, JSON, and array parts; per-part `encoding` and content types |
 | **Schema** | `readOnly`/`writeOnly` enforcement, `nullable`, `required`, `deprecated`, boolean schemas, `additionalProperties` |
 | **Configuration** | HTTP backend selection, name overrides, filtering by tag/operation/schema, deprecation handling, content-type mapping, parallel generation tuning |
-| **OAS 3.1** | `$ref` with siblings, `$defs` local definitions, boolean schemas, nullable type arrays, `contentEncoding`/`contentMediaType` |
+| **OAS 3.1** | `$ref` with siblings, `$defs` local definitions, `prefixItems` tuples as Dart records, boolean schemas, nullable type arrays, `contentEncoding`/`contentMediaType` |
 
 OpenAPI 3.2 support includes typed `itemSchema` response streams, local reusable Media Type Objects under `components.mediaTypes`, and inline `dataValue` and `serializedValue` examples. See [Features](https://github.com/t-unit/tonik/blob/main/docs/features.md#supported-oas-32-features) for details.
 

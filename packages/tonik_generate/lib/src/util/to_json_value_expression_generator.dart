@@ -6,6 +6,7 @@ import 'package:tonik_generate/src/util/exception_code_generator.dart';
 import 'package:tonik_generate/src/util/inline_helper_context.dart';
 import 'package:tonik_generate/src/util/recursion_detector.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
+import 'package:tonik_generate/src/util/tuple_expression_builder.dart';
 import 'package:tonik_generate/src/util/type_reference_generator.dart';
 
 BuiltExpression buildToJsonModelExpression(
@@ -13,25 +14,26 @@ BuiltExpression buildToJsonModelExpression(
   Model model, {
   required NameManager nameManager,
   String? package,
+  bool isNullable = false,
   bool useImmutableCollections = false,
 }) => _buildSerializationExpression(
   receiver,
   model,
-  false,
+  isNullable,
   nameManager: nameManager,
   package: package,
   helperContext: InlineHelperContext(nameManager: nameManager),
-  receiverIsPromotedNonNull: true,
+  receiverIsPromotedNonNull: !isNullable,
   useImmutableCollections: useImmutableCollections,
 );
 
 /// Creates a [BuiltExpression] that correctly serializes a property to its
 /// JSON representation.
 ///
-/// [nameManager] is required because recursive named typedefs ([MapModel]
-/// or [ListModel] cycles) emit local helper functions whose identifiers
-/// derive from [NameManager.modelName]. Test callers should construct a
-/// [NameManager] via the `testNameManager()` helper in
+/// [nameManager] is required because recursive typedefs ([MapModel],
+/// [ListModel] or [TupleModel] cycles) emit local helper functions whose
+/// identifiers derive from [NameManager.modelName]. Test callers should
+/// construct a [NameManager] via the `testNameManager()` helper in
 /// `packages/tonik_generate/test/src/util/name_manager_test_helper.dart`.
 ///
 /// [contextClass] and [contextProperty] are threaded into emitted
@@ -258,6 +260,18 @@ BuiltExpression _buildSerializationExpression(
         contextClass: contextClass,
         contextProperty: contextProperty,
         forceNonNullReceiver: forceNonNullReceiver,
+        useImmutableCollections: useImmutableCollections,
+      );
+    case TupleModel():
+      return _handleTupleExpression(
+        directReceiver,
+        model,
+        isNullable: useNullAware,
+        nameManager: nameManager,
+        package: package,
+        helperContext: helperContext,
+        contextClass: contextClass,
+        contextProperty: contextProperty,
         useImmutableCollections: useImmutableCollections,
       );
     case AliasModel():
@@ -570,9 +584,87 @@ BuiltExpression _handleMapExpressionBody(
   );
 }
 
+BuiltExpression _handleTupleExpression(
+  Expression receiver,
+  TupleModel model, {
+  required bool isNullable,
+  required NameManager nameManager,
+  required InlineHelperContext helperContext,
+  required String? package,
+  required String? contextClass,
+  required String? contextProperty,
+  required bool useImmutableCollections,
+}) {
+  if (_shouldUseHelper(model, helperContext)) {
+    return _buildNamedTypedefEncodeHelperCall(
+      receiver: receiver,
+      model: model,
+      nameManager: nameManager,
+      helperContext: helperContext,
+      package: package,
+      contextClass: contextClass,
+      contextProperty: contextProperty,
+      forceNonNullReceiver: false,
+      isNullable: isNullable,
+      useImmutableCollections: useImmutableCollections,
+    );
+  }
+
+  return _handleTupleExpressionBody(
+    receiver,
+    model,
+    isNullable: isNullable,
+    nameManager: nameManager,
+    helperContext: helperContext,
+    package: package,
+    contextClass: contextClass,
+    contextProperty: contextProperty,
+    useImmutableCollections: useImmutableCollections,
+  );
+}
+
+BuiltExpression _handleTupleExpressionBody(
+  Expression receiver,
+  TupleModel model, {
+  required bool isNullable,
+  required NameManager nameManager,
+  required InlineHelperContext helperContext,
+  required String? package,
+  required String? contextClass,
+  required String? contextProperty,
+  required bool useImmutableCollections,
+}) {
+  final inlineFunctions = <InlineHelper>[];
+  final body = buildTupleItemsExpression(
+    receiver,
+    model,
+    isNullable: isNullable,
+    encodeItem: (variable, itemModel, {required isNullable}) {
+      final built = _buildSerializationExpression(
+        refer(variable),
+        itemModel,
+        isNullable,
+        nameManager: nameManager,
+        package: package,
+        helperContext: helperContext,
+        contextClass: contextClass,
+        contextProperty: contextProperty,
+        useImmutableCollections: useImmutableCollections,
+      );
+      inlineFunctions.addAll(built.inlineFunctions);
+      return built.unsafeRawBody;
+    },
+    isSentAsIs: (itemModel, {required isNullable}) => !_needsTransformation(
+      itemModel,
+      useImmutableCollections: useImmutableCollections,
+    ),
+  );
+  return BuiltExpression(body: body, inlineFunctions: inlineFunctions);
+}
+
 bool _shouldUseHelper(Model model, InlineHelperContext helperContext) {
   if (model is! NamedModel) return false;
-  if (model.name == null) return false;
+  if (model.name == null && model is! TupleModel) return false;
   return helperContext.isHelperEmitted(model, _encodePrefix) ||
       helperContext.isOnStack(model) ||
       isRecursive(model);
@@ -631,8 +723,20 @@ BuiltExpression _buildNamedTypedefEncodeHelperCall({
             contextProperty: contextProperty,
             useImmutableCollections: useImmutableCollections,
           ),
+          TupleModel() => _handleTupleExpressionBody(
+            paramRef,
+            model,
+            isNullable: false,
+            nameManager: nameManager,
+            package: resolvedPackage,
+            helperContext: helperContext,
+            contextClass: contextClass,
+            contextProperty: contextProperty,
+            useImmutableCollections: useImmutableCollections,
+          ),
           _ => throw ArgumentError(
-            'Encode helper only valid for named MapModel/ListModel; '
+            'Encode helper only valid for named MapModel/ListModel or '
+            'TupleModel; '
             'got ${model.runtimeType} for typedef "$typedefName"',
           ),
         };

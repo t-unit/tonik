@@ -1,0 +1,504 @@
+openapi: 3.1.0
+info:
+  title: Tuples API
+  description: Arrays whose positions have their own schemas.
+  version: 1.0.0
+  contact:
+    name: Example
+    url: https://example.com
+    email: example@example.com
+
+servers:
+  - url: https://api.example.com/v1
+
+tags:
+  - name: tuples
+    description: Operations that send or return tuples.
+
+paths:
+  /pair:
+    get:
+      operationId: getPair
+      tags:
+        - tuples
+      summary: Returns a fixed pair.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pair'
+    post:
+      operationId: echoPair
+      tags:
+        - tuples
+      summary: Returns the pair that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pair'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pair'
+
+  /place:
+    post:
+      operationId: echoPlace
+      tags:
+        - tuples
+      summary: Returns the object that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Place'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Place'
+
+  /partial:
+    get:
+      operationId: getPartial
+      tags:
+        - tuples
+      summary: Returns only the first position.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Partial'
+    post:
+      operationId: echoPartial
+      tags:
+        - tuples
+      summary: Returns the partial pair that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Partial'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Partial'
+
+  /loose:
+    post:
+      operationId: echoLoose
+      tags:
+        - tuples
+      summary: Returns the loose pair that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Loose'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Loose'
+
+  /row:
+    post:
+      operationId: echoRow
+      tags:
+        - tuples
+      summary: Returns the row that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Row'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Row'
+
+  /strict:
+    get:
+      operationId: getStrict
+      tags:
+        - tuples
+      summary: Returns one item more than allowed.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Strict'
+
+  /shape:
+    post:
+      operationId: echoShape
+      tags:
+        - tuples
+      summary: Returns the shape that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Shape'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shape'
+
+  /tree:
+    post:
+      operationId: echoTree
+      tags:
+        - tuples
+      summary: Returns the tree that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Tree'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tree'
+
+  /search:
+    get:
+      operationId: search
+      tags:
+        - tuples
+      summary: Takes tuples in every query style.
+      parameters:
+        - name: exploded
+          in: query
+          required: true
+          style: form
+          explode: true
+          schema:
+            $ref: '#/components/schemas/Pair'
+        - name: joined
+          in: query
+          required: true
+          style: form
+          explode: false
+          schema:
+            $ref: '#/components/schemas/Pair'
+        - name: piped
+          in: query
+          required: true
+          style: pipeDelimited
+          explode: false
+          schema:
+            $ref: '#/components/schemas/Pair'
+        - name: spaced
+          in: query
+          required: true
+          style: spaceDelimited
+          explode: false
+          schema:
+            $ref: '#/components/schemas/Pair'
+        - name: row
+          in: query
+          required: false
+          style: form
+          explode: false
+          schema:
+            $ref: '#/components/schemas/Row'
+      responses:
+        '204':
+          description: No Content
+
+  /segments/{simple}/{label}/{matrix}:
+    get:
+      operationId: getSegment
+      tags:
+        - tuples
+      summary: Takes tuples in every path style.
+      parameters:
+        - name: simple
+          in: path
+          required: true
+          style: simple
+          explode: false
+          schema:
+            $ref: '#/components/schemas/Pair'
+        - name: label
+          in: path
+          required: true
+          style: label
+          explode: true
+          schema:
+            $ref: '#/components/schemas/Pair'
+        - name: matrix
+          in: path
+          required: true
+          style: matrix
+          explode: false
+          schema:
+            $ref: '#/components/schemas/Pair'
+      responses:
+        '204':
+          description: No Content
+
+  /headers:
+    get:
+      operationId: getHeaders
+      tags:
+        - tuples
+      summary: Takes tuples as a header and a cookie, and returns them as headers.
+      parameters:
+        - name: X-Pair
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/Pair'
+        - name: session
+          in: cookie
+          required: true
+          style: form
+          explode: false
+          schema:
+            $ref: '#/components/schemas/Pair'
+      responses:
+        '204':
+          description: No Content
+          headers:
+            X-Pair:
+              required: true
+              schema:
+                $ref: '#/components/schemas/Pair'
+            X-Partial:
+              schema:
+                $ref: '#/components/schemas/Partial'
+            X-Row:
+              schema:
+                $ref: '#/components/schemas/Row'
+            X-Missing:
+              schema:
+                $ref: '#/components/schemas/Pair'
+
+  /nested:
+    get:
+      operationId: searchByNested
+      tags:
+        - tuples
+      summary: Takes a tuple that has no text form.
+      parameters:
+        - name: nested
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/Tree'
+      responses:
+        '204':
+          description: No Content
+
+  /form:
+    post:
+      operationId: echoForm
+      tags:
+        - tuples
+      summary: Returns the form that was sent.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PairForm'
+            encoding:
+              joined:
+                style: form
+                explode: false
+      responses:
+        '200':
+          description: OK
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                $ref: '#/components/schemas/PairForm'
+
+  /upload:
+    post:
+      operationId: upload
+      tags:
+        - tuples
+      summary: Takes tuples as multipart fields.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PairUpload'
+            encoding:
+              joined:
+                style: form
+                explode: false
+      responses:
+        '204':
+          description: No Content
+
+components:
+  schemas:
+    Pair:
+      type: array
+      prefixItems:
+        - type: integer
+        - type: string
+      minItems: 2
+      maxItems: 2
+
+    Partial:
+      type: array
+      prefixItems:
+        - type: integer
+        - type: string
+      minItems: 1
+
+    Loose:
+      type: array
+      prefixItems:
+        - type: integer
+        - type: [string, 'null']
+
+    Row:
+      type: array
+      prefixItems:
+        - type: string
+          format: date
+        - type: string
+      minItems: 1
+      items:
+        type: number
+
+    Strict:
+      type: array
+      prefixItems:
+        - type: integer
+        - type: string
+      minItems: 2
+      items: false
+
+    Place:
+      type: object
+      required:
+        - position
+      properties:
+        position:
+          type: array
+          prefixItems:
+            - type: number
+              format: double
+            - type: number
+              format: double
+          minItems: 2
+          maxItems: 2
+        label:
+          $ref: '#/components/schemas/Pair'
+        origin:
+          type: array
+          prefixItems:
+            - type: integer
+            - type: string
+          minItems: 2
+          default: [0, start]
+        chain:
+          $ref: '#/components/schemas/Chain'
+
+    Chain:
+      type: array
+      prefixItems:
+        - type: integer
+        - $ref: '#/components/schemas/Chain'
+      minItems: 1
+
+    Pet:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: integer
+
+    Shape:
+      oneOf:
+        - $ref: '#/components/schemas/Pair'
+        - $ref: '#/components/schemas/Pet'
+
+    PairForm:
+      type: object
+      required:
+        - exploded
+        - joined
+      properties:
+        exploded:
+          $ref: '#/components/schemas/Pair'
+        joined:
+          $ref: '#/components/schemas/Pair'
+        partial:
+          $ref: '#/components/schemas/Partial'
+        row:
+          $ref: '#/components/schemas/Row'
+        loose:
+          $ref: '#/components/schemas/Loose'
+
+    PairUpload:
+      type: object
+      required:
+        - owner
+        - joined
+      properties:
+        owner:
+          type: array
+          prefixItems:
+            - type: integer
+            - $ref: '#/components/schemas/Pet'
+          minItems: 2
+        joined:
+          $ref: '#/components/schemas/Pair'
+        partial:
+          $ref: '#/components/schemas/Partial'
+        row:
+          $ref: '#/components/schemas/Row'
+        loose:
+          $ref: '#/components/schemas/Loose'
+
+    Tree:
+      type: array
+      prefixItems:
+        - type: string
+        - type: array
+          items:
+            $ref: '#/components/schemas/Tree'
+      minItems: 1

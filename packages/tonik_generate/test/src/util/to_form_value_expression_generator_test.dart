@@ -594,6 +594,92 @@ void main() {
       expect(collapseWhitespace(bodyOf(result)), collapseWhitespace(expected));
     });
 
+    test('ClassModel body explodes a tuple property like an array', () {
+      Property tupleProperty(String name) => Property(
+        name: name,
+        model: TupleModel(
+          name: 'Pair',
+          elements: [
+            TupleElement(
+              model: IntegerModel(context: context),
+              isNullable: false,
+              isRequired: true,
+            ),
+            TupleElement(
+              model: StringModel(context: context),
+              isNullable: false,
+              isRequired: true,
+            ),
+          ],
+          rest: null,
+          isRestNullable: false,
+          rejectsExtraItems: false,
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        isRequired: true,
+        isNullable: false,
+        isDeprecated: false,
+        examples: const [],
+        defaultValue: null,
+        isReadOnly: false,
+        isWriteOnly: false,
+        nameOverride: null,
+        description: null,
+      );
+      final exploded = tupleProperty('exploded');
+      final joined = tupleProperty('joined');
+
+      final result = buildToFormValueExpression(
+        refer('body'),
+        ClassModel(
+          name: 'Form',
+          isDeprecated: false,
+          properties: [exploded, joined],
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        useQueryComponent: true,
+        encoding: {
+          joined: const FieldEncoding(
+            allowReserved: false,
+            style: null,
+            explode: false,
+          ),
+        },
+        textEncoding: TextEncoding.utf8,
+      );
+
+      final expected = format(r'''
+        test() {
+          body
+              .toForm(
+                '',
+                explode: true,
+                allowEmpty: true,
+                useQueryComponent: true,
+                textEncoding: _i1.utf8,fieldEncodings: <_i2.String, _i3.FormFieldEncoding>{
+                  r'exploded': const  _i3.FormFieldEncoding(explode: true),
+                },
+              )
+              .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+              .join('&');
+        }
+      ''');
+
+      expect(collapseWhitespace(bodyOf(result)), collapseWhitespace(expected));
+    });
+
     test('ClassModel body omits explode for an array property with explicit '
         'explode false', () {
       final tags = Property(

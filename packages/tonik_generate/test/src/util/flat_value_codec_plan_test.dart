@@ -414,6 +414,146 @@ void main() {
     });
   });
 
+  group('buildFlatEncodePlan tuples', () {
+    TupleElement required(Model model, {bool isNullable = false}) =>
+        TupleElement(model: model, isNullable: isNullable, isRequired: true);
+
+    TupleElement optional(Model model) =>
+        TupleElement(model: model, isNullable: false, isRequired: false);
+
+    TupleModel tuple(
+      List<TupleElement> elements, {
+      Model? rest,
+      bool isRestNullable = false,
+    }) => TupleModel(
+      name: 'Pair',
+      elements: elements,
+      rest: rest,
+      isRestNullable: isRestNullable,
+      rejectsExtraItems: false,
+      context: context,
+      examples: const [],
+      nameOverride: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    void expectValues(TupleModel model, String expected) => expect(
+      collapseWhitespace(
+        methodBody((encodePlan(model) as FlatArrayEncodePlan).values),
+      ),
+      collapseWhitespace(format('test() { final result = $expected; }')),
+    );
+
+    test('convert each required position with its own raw encoder', () {
+      expectValues(
+        tuple([
+          required(IntegerModel(context: context)),
+          required(StringModel(context: context)),
+          required(DateTimeModel(context: context)),
+          required(AnyModel(context: context)),
+        ]),
+        '''
+        switch (v) {
+          (final e0, final e1, final e2, final e3) => [
+            e0.toString(),
+            e1,
+            e2.toTimeZonedIso8601String(),
+            encodeUnknownFlatScalar(e3, context: r'ctx'),
+          ],
+        }''',
+      );
+    });
+
+    test('send an empty value for null in a required position', () {
+      expectValues(
+        tuple([
+          required(StringModel(context: context), isNullable: true),
+          required(IntegerModel(context: context), isNullable: true),
+        ]),
+        '''
+        switch (v) {
+          (final e0, final e1) => [e0 ?? '', e1 == null ? '' : e1.toString()],
+        }''',
+      );
+    });
+
+    test('leave off missing positions at the end and send an empty value for '
+        'one before a present position', () {
+      expectValues(
+        tuple([
+          required(IntegerModel(context: context)),
+          optional(IntegerModel(context: context)),
+          optional(StringModel(context: context)),
+        ]),
+        '''
+        switch (v) {
+          (final e0, final e1, final e2) => [
+            e0.toString(),
+            if (e1 != null || e2 != null) e1 == null ? '' : e1.toString(),
+            ?e2,
+          ],
+        }''',
+      );
+      expectValues(tuple([optional(IntegerModel(context: context))]), '''
+        switch (v) {
+          (final e0,) => [if (e0 != null) e0.toString()],
+        }''');
+    });
+
+    test('append the rest items', () {
+      final integer = required(IntegerModel(context: context));
+
+      expectValues(tuple([integer], rest: StringModel(context: context)), '''
+        switch (v) {
+          (final e0, rest: final rest) => [e0.toString(), ...rest],
+        }''');
+      expectValues(
+        tuple(
+          [integer],
+          rest: BooleanModel(context: context),
+          isRestNullable: true,
+        ),
+        '''
+        switch (v) {
+          (final e0, rest: final rest) => [
+            e0.toString(),
+            for (final e in rest) e == null ? '' : e.toString(),
+          ],
+        }''',
+      );
+    });
+
+    test('are unsupported when a position or the rest has no text form', () {
+      final integer = required(IntegerModel(context: context));
+      final binary = BinaryModel(context: context);
+
+      for (final model in [
+        tuple([integer, required(binary)]),
+        tuple([integer], rest: binary),
+        tuple([
+          required(tuple([integer])),
+        ]),
+      ]) {
+        expect(
+          (encodePlan(model) as UnsupportedFlatEncodePlan).reason,
+          'Tuples with complex positions have no flat representation',
+        );
+      }
+    });
+
+    test('are unsupported when a position is the tuple itself', () {
+      final chain = tuple([required(IntegerModel(context: context))]);
+      chain.elements = [...chain.elements, optional(chain)];
+
+      expect(
+        (encodePlan(chain) as UnsupportedFlatEncodePlan).reason,
+        'Tuples with complex positions have no flat representation',
+      );
+    });
+  });
+
   group('buildFlatEncodePlan unsupported models', () {
     test('maps, classes, and compositions share the canonical reason', () {
       final models = <Model>[

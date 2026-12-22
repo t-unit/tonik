@@ -5,6 +5,8 @@ import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/util/core_prefixed_allocator.dart';
 import 'package:tonik_generate/src/util/to_matrix_parameter_expression_generator.dart';
 
+import 'tuple_test_fixtures.dart';
+
 void main() {
   late Context context;
   late DartEmitter emitter;
@@ -24,6 +26,89 @@ void main() {
   });
 
   group('buildMatrixParameterExpression', () {
+    void expectTuple(TupleModel model, String expected) {
+      final expression = buildMatrixParameterExpression(
+        refer('value'),
+        model,
+        paramName: refer('paramName'),
+        explode: refer('explode'),
+        allowEmpty: refer('allowEmpty'),
+      );
+      expect(
+        collapseWhitespace(
+          format('final result = ${expression.accept(emitter)};'),
+        ),
+        collapseWhitespace(format(expected)),
+        reason: '${model.elements.first.model}',
+      );
+    }
+
+    test('tuple converts each position with the encoder for its type', () {
+      expectTuple(tupleFixture(context, textModels(context)), '''
+            final result = switch (value) {
+              (
+                    final e0, final e1, final e2, final e3, final e4,
+                    final e5, final e6, final e7, final e8, final e9,
+                    final e10, final e11, final e12, final e13,
+                  ) => [
+                    e0,
+                    e1.toString(),
+                    e2.toString(),
+                    e3.toString(),
+                    e4.toString(),
+                    e5.toString(),
+                    e6.toString(),
+                    e7.toPlainString(),
+                    e8.toTimeZonedIso8601String(),
+                    e9.toJson(),
+                    e10.toJson().toString(),
+                    e11.toBase64String(),
+                    encodeUnknownFlatScalar(e12, context: r'Pair'),
+                    e13.toTimeZonedIso8601String(),
+                  ],
+            }.toMatrix(paramName, explode: explode, allowEmpty: allowEmpty);
+          ''');
+    });
+
+    test(
+      'tuple leaves off missing positions at the end and appends rest items',
+      () {
+        expectTuple(
+          tupleFixture(
+            context,
+            [
+              IntegerModel(context: context),
+              DecimalModel(context: context),
+              StringModel(context: context),
+            ],
+            requiredCount: 1,
+            rest: DateModel(context: context),
+          ),
+          '''
+            final result = switch (value) {
+              (final e0, final e1, final e2, rest: final rest) => [
+                    e0.toString(),
+                    if (e1 != null || e2 != null || rest.isNotEmpty)
+                      e1 == null ? '' : e1.toPlainString(),
+                    if (e2 != null || rest.isNotEmpty) e2 ?? '',
+                    for (final e in rest) e.toString(),
+                  ],
+            }.toMatrix(paramName, explode: explode, allowEmpty: allowEmpty);
+          ''',
+        );
+      },
+    );
+
+    test('tuple throws for every position without a text form', () {
+      for (final model in modelsWithoutText(context)) {
+        expectTuple(tupleFixture(context, [model]), '''
+            final result = throw EncodingException(
+              'Tuples with complex positions cannot be matrix-encoded',
+            );
+          ''');
+      }
+    });
+
     test('generates toMatrix call for StringModel', () {
       final model = StringModel(context: context);
       final expression = buildMatrixParameterExpression(

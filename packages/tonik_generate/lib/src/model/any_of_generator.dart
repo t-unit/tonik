@@ -400,10 +400,11 @@ class const AnyOfGenerator({
               .thrown
               .statement,
         );
-      } else if (resolvedModel is MapModel) {
+      } else if (resolvedModel is MapModel || resolvedModel is TupleModel) {
         codes.add(
           generateEncodingExceptionExpression(
-            'Map types cannot be simple-encoded',
+            '${resolvedModel is MapModel ? 'Map types' : 'Tuples'} '
+            'cannot be simple-encoded',
           ).statement,
         );
       } else {
@@ -564,10 +565,11 @@ class const AnyOfGenerator({
               .thrown
               .statement,
         );
-      } else if (resolvedModel is MapModel) {
+      } else if (resolvedModel is MapModel || resolvedModel is TupleModel) {
         codes.add(
           generateEncodingExceptionExpression(
-            'Map types cannot be label-encoded',
+            '${resolvedModel is MapModel ? 'Map types' : 'Tuples'} '
+            'cannot be label-encoded',
           ).statement,
         );
       } else {
@@ -1388,10 +1390,11 @@ class const AnyOfGenerator({
               .thrown
               .statement,
         );
-      } else if (resolvedModel is MapModel) {
+      } else if (resolvedModel is MapModel || resolvedModel is TupleModel) {
         codes.add(
           generateEncodingExceptionExpression(
-            'Map types cannot be form-encoded',
+            '${resolvedModel is MapModel ? 'Map types' : 'Tuples'} '
+            'cannot be form-encoded',
           ).statement,
         );
       } else {
@@ -1503,7 +1506,8 @@ class const AnyOfGenerator({
         nonDecodableProperties.add(n);
       } else if ((resolvedModel is ListModel &&
               !resolvedModel.hasSimpleContent) ||
-          resolvedModel is MapModel) {
+          resolvedModel is MapModel ||
+          resolvedModel is TupleModel) {
         nonDecodableProperties.add(n);
       } else {
         decodableProperties.add(n);
@@ -1642,6 +1646,7 @@ class const AnyOfGenerator({
       final isSimple = fieldModel.encodingShape == EncodingShape.simple;
       final isList = fieldModel is ListModel;
       final isMap = fieldModel is MapModel;
+      final isTuple = fieldModel is TupleModel;
 
       body.add(Code('if (this.$name != null) {'));
       if (isAnyModel) {
@@ -1657,7 +1662,7 @@ class const AnyOfGenerator({
           encodingShapeType.property('simple').code,
           const Code(');'),
         ]);
-      } else if (isList || isMap) {
+      } else if (isList || isMap || isTuple) {
         body.addAll([
           const Code(r'  _$shapes.add('),
           encodingShapeType.property('complex').code,
@@ -1876,10 +1881,11 @@ class const AnyOfGenerator({
               .thrown
               .statement,
         );
-      } else if (resolvedModel is MapModel) {
+      } else if (resolvedModel is MapModel || resolvedModel is TupleModel) {
         codes.add(
           generateEncodingExceptionExpression(
-            'Map types cannot be parameter encoded',
+            '${resolvedModel is MapModel ? 'Map types' : 'Tuples'} '
+            'cannot be parameter encoded',
           ).statement,
         );
       } else {
@@ -2393,10 +2399,11 @@ class const AnyOfGenerator({
               .thrown
               .statement,
         );
-      } else if (resolvedModel is MapModel) {
+      } else if (resolvedModel is MapModel || resolvedModel is TupleModel) {
         codes.add(
           generateEncodingExceptionExpression(
-            'Map types cannot be matrix-encoded',
+            '${resolvedModel is MapModel ? 'Map types' : 'Tuples'} '
+            'cannot be matrix-encoded',
           ).statement,
         );
       } else {

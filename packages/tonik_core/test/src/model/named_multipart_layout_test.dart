@@ -348,4 +348,181 @@ void main() {
     expect(sources.first.members.single.index, 0);
     expect(sources.last.members.single.index, 1);
   });
+
+  group('tuples', () {
+    TupleModel pair() => TupleModel(
+      name: 'Pair',
+      elements: [
+        TupleElement(
+          model: StringModel(context: context),
+          isNullable: false,
+          isRequired: true,
+        ),
+      ],
+      rest: null,
+      isRestNullable: false,
+      rejectsExtraItems: false,
+      context: context,
+      examples: const [],
+      nameOverride: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    test('leave an undeclared content type to each position', () {
+      final body = MultipartRequestContent(
+        model: object('Upload', [field('pair', pair())]),
+        encoding: const {
+          'pair': PartEncoding(
+            contentType: null,
+            rawContentType: null,
+            wireContentType: null,
+            textEncoding: TextEncoding.latin1,
+            headers: {},
+            style: null,
+            explode: null,
+            allowReserved: null,
+          ),
+        },
+        rawContentType: 'multipart/form-data',
+        examples: const [],
+        wireContentType: null,
+        textEncoding: TextEncoding.utf8,
+      );
+
+      expect(
+        body.layout.fields.single.encoding,
+        const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.latin1,
+          headers: {},
+          style: null,
+          explode: null,
+          allowReserved: null,
+        ),
+      );
+    });
+
+    test('in two allOf members merge only when they have the same shape', () {
+      TupleModel tuple(
+        List<({Model model, bool isNullable})> positions, {
+        Model? rest,
+        bool isRestNullable = false,
+      }) => TupleModel(
+        name: null,
+        elements: [
+          for (final position in positions)
+            TupleElement(
+              model: position.model,
+              isNullable: position.isNullable,
+              isRequired: true,
+            ),
+        ],
+        rest: rest,
+        isRestNullable: isRestNullable,
+        rejectsExtraItems: false,
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      String? mergeError(TupleModel left, TupleModel right) => content(
+        AllOfModel(
+          name: 'Combined',
+          models: [
+            object('Left', [field('pair', left)]),
+            object('Right', [field('pair', right)]),
+          ],
+          context: context,
+          description: null,
+          isDeprecated: false,
+          examples: const [],
+          nameOverride: null,
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+          defaultValue: null,
+        ),
+      ).layout.runtimeEncodingError;
+      final integer = (
+        model: IntegerModel(context: context),
+        isNullable: false,
+      );
+      final string = (model: StringModel(context: context), isNullable: false);
+      const incompatible =
+          'Multipart property "pair" has incompatible definitions '
+          '(TupleModel and TupleModel).';
+
+      expect(
+        mergeError(
+          tuple([integer, string], rest: StringModel(context: context)),
+          tuple([integer, string], rest: StringModel(context: context)),
+        ),
+        isNull,
+      );
+      expect(
+        mergeError(tuple([integer, string]), tuple([integer])),
+        incompatible,
+      );
+      expect(
+        mergeError(
+          tuple([integer, string]),
+          tuple([integer, (model: string.model, isNullable: true)]),
+        ),
+        incompatible,
+      );
+      expect(
+        mergeError(tuple([integer, string]), tuple([integer, integer])),
+        incompatible,
+      );
+      expect(
+        mergeError(
+          tuple([integer], rest: StringModel(context: context)),
+          tuple([integer]),
+        ),
+        incompatible,
+      );
+      expect(
+        mergeError(
+          tuple([integer], rest: StringModel(context: context)),
+          tuple(
+            [integer],
+            rest: StringModel(context: context),
+            isRestNullable: true,
+          ),
+        ),
+        incompatible,
+      );
+    });
+
+    test('in arrays are rejected as dynamic values', () {
+      final model = object('Upload', [])
+        ..additionalPropertiesPolicy = AllowedAdditionalProperties(
+          valueModel: ListModel(
+            content: pair(),
+            context: context,
+            name: null,
+            examples: const [],
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          origin: AdditionalPropertiesOrigin.explicit,
+        );
+
+      expect(
+        content(model).layout.runtimeEncodingError,
+        'Arrays of tuples are not supported for dynamic multipart values '
+        '($context).',
+      );
+    });
+  });
 }

@@ -5,6 +5,7 @@ import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
 import 'package:tonik_generate/src/util/source_file_url.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
+import 'package:tonik_generate/src/util/tuple_expression_builder.dart';
 import 'package:tonik_util/tonik_util.dart';
 
 /// Returns the reason why simple decoding is not supported for the given model,
@@ -29,6 +30,10 @@ String? getSimpleDecodingUnsupportedReason(Model model) => switch (model) {
   AnyOfModel() => null,
   NeverModel() => 'NeverModel does not permit any value',
   ListModel(:final content) => _getListContentUnsupportedReason(content),
+  TupleModel(:final itemModels) =>
+    itemModels.every(_isSingleSimpleValue)
+        ? null
+        : 'Tuples with complex positions are not supported in simple encoding',
   AliasModel(:final model) => getSimpleDecodingUnsupportedReason(model),
   MapModel(:final valueModel) => _getMapValueUnsupportedReason(valueModel),
   NamedModel() || CompositeModel() => 'Unsupported model type: $model',
@@ -44,6 +49,10 @@ String? _getMapValueUnsupportedReason(Model model) {
   }
   return getSimpleDecodingUnsupportedReason(model);
 }
+
+bool _isSingleSimpleValue(Model model) =>
+    model.resolved is! CompositeModel &&
+    _getMapValueUnsupportedReason(model) == null;
 
 String? _getListContentUnsupportedReason(Model content) => switch (content) {
   StringModel() ||
@@ -65,6 +74,7 @@ String? _getListContentUnsupportedReason(Model content) => switch (content) {
   NeverModel() => 'NeverModel does not permit any value',
   ClassModel() => 'Lists of objects are not supported in simple encoding',
   ListModel() => 'Nested lists are not supported in simple encoding',
+  TupleModel() => 'Lists of tuples are not supported in simple encoding',
   AliasModel(:final model) => _getListContentUnsupportedReason(model),
   NamedModel() || CompositeModel() => 'Unsupported model type: $content',
 };
@@ -194,6 +204,18 @@ Expression _buildSimpleValueExpression(
       explode: explode,
       isHeader: isHeader,
     ),
+    TupleModel() => _buildTupleFromSimpleExpression(
+      value,
+      model,
+      isRequired: isRequired,
+      nameManager: nameManager,
+      explode: explode,
+      package: package,
+      contextClass: contextClass,
+      contextProperty: contextProperty,
+      useImmutableCollections: useImmutableCollections,
+      isHeader: isHeader,
+    ),
     final AliasModel aliasModel => _buildSimpleValueExpression(
       value,
       model: aliasModel.model,
@@ -226,6 +248,55 @@ Expression _buildSimpleValueExpression(
       'Unsupported model type for simple decoding.',
     ),
   };
+}
+
+Expression _buildTupleFromSimpleExpression(
+  Expression value,
+  TupleModel model, {
+  required bool isRequired,
+  required NameManager nameManager,
+  required Expression explode,
+  required String? package,
+  required String? contextClass,
+  required String? contextProperty,
+  required bool useImmutableCollections,
+  required Expression? isHeader,
+}) {
+  if (getSimpleDecodingUnsupportedReason(model) case final reason?) {
+    return generateSimpleDecodingExceptionExpression(reason);
+  }
+
+  final typedefName = nameManager.modelName(model);
+  final contextLocation = [?contextClass, ?contextProperty].join('.');
+  final location = contextLocation.isEmpty ? typedefName : contextLocation;
+  final isNullable = !isRequired || model.isNullable;
+
+  return buildTupleFromStringsExpression(
+    _buildListDecode(
+      value,
+      !isNullable,
+      contextParam: {'context': specLiteralString(location)},
+      isHeader: isHeader,
+    ),
+    model,
+    value: value,
+    isNullable: isNullable,
+    areStringsDecoded: true,
+    typedefName: typedefName,
+    package: package,
+    location: location,
+    useImmutableCollections: useImmutableCollections,
+    decodeItem: (item, itemModel, {required isRequired, required location}) =>
+        _buildSimpleValueExpression(
+          item,
+          model: itemModel,
+          isRequired: isRequired,
+          nameManager: nameManager,
+          explode: explode,
+          package: package,
+          contextProperty: location,
+        ),
+  );
 }
 
 Expression _buildMapFromSimpleExpression(

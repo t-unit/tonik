@@ -1963,6 +1963,128 @@ String? _queryParameters({required String? q}) {
       );
     });
 
+    group('tuple form query parameter', () {
+      Method generate(Model second) {
+        final pairModel = TupleModel(
+          name: null,
+          elements: [
+            TupleElement(
+              model: IntegerModel(context: context),
+              isNullable: false,
+              isRequired: true,
+            ),
+            TupleElement(model: second, isNullable: false, isRequired: true),
+          ],
+          rest: null,
+          isRestNullable: false,
+          rejectsExtraItems: false,
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        final queryParam = QueryParameterObject(
+          name: 'pair',
+          rawName: 'pair',
+          description: null,
+          isRequired: true,
+          isDeprecated: false,
+          allowEmptyValue: false,
+          serialization: const QueryParameterStyle(
+            encoding: QueryParameterEncoding.form,
+            explode: true,
+            allowReserved: false,
+          ),
+          model: pairModel,
+          context: context,
+          examples: const [],
+          defaultValue: null,
+          nameOverride: null,
+        );
+        final operation = Operation(
+          operationId: 'getPair',
+          context: context,
+          summary: null,
+          description: null,
+          tags: const {},
+          isDeprecated: false,
+          path: '/pairs',
+          method: HttpMethod.get,
+          headers: const {},
+          queryParameters: {queryParam},
+          pathParameters: const {},
+          cookieParameters: const {},
+          responses: const {},
+          securitySchemes: const {},
+          nameOverride: null,
+          requestBody: null,
+        );
+
+        return generator.generateQueryParametersMethod(operation, [
+          (normalizedName: 'pair', parameter: queryParam),
+        ]);
+      }
+
+      test('encodes its positions as a list of strings', () {
+        const expectedMethod = r'''
+          String? _queryParameters({required AnonymousModel pair}) {
+            final _$entries = <ParameterEntry>[];
+            _$entries.addAll(
+              switch (pair) {
+                (final e0, final e1) => [e0.toString(), e1],
+              }.toForm(
+                r'pair',
+                explode: true,
+                allowEmpty: false,
+                textEncoding: utf8,
+              ),
+            );
+            if (_$entries.isEmpty) {
+              return null;
+            }
+            return _$entries.map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}').join('&');
+          }
+        ''';
+
+        expect(
+          collapseWhitespace(
+            format(
+              generate(StringModel(context: context))
+                  .accept(emitter)
+                  .toString(),
+            ),
+          ),
+          collapseWhitespace(format(expectedMethod)),
+        );
+      });
+
+      test('throws for a position that has no text form', () {
+        const expectedMethod = r'''
+          String? _queryParameters({required AnonymousModel pair}) {
+            final _$entries = <ParameterEntry>[];
+            throw EncodingException('Unsupported model type for form query encoding.');
+            if (_$entries.isEmpty) {
+              return null;
+            }
+            return _$entries.map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}').join('&');
+          }
+        ''';
+
+        expect(
+          collapseWhitespace(
+            format(
+              generate(BinaryModel(context: context))
+                  .accept(emitter)
+                  .toString(),
+            ),
+          ),
+          collapseWhitespace(format(expectedMethod)),
+        );
+      });
+    });
+
     test('generates code that throws when non-list type used with '
         'delimited encoding', () {
       final stringModel = StringModel(context: context);
