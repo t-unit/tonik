@@ -7,6 +7,8 @@ import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/to_json_value_expression_generator.dart';
 
+import 'tuple_test_fixtures.dart';
+
 void main() {
   late Context context;
   late NameManager nameManager;
@@ -114,6 +116,44 @@ void main() {
   }
 
   group('positions', () {
+    test('encodes each position with the encoder for its type', () {
+      expectEncoder(
+        encode(
+          tupleFixture(context, [
+            ...textModels(context),
+            BinaryModel(context: context),
+          ]),
+        ),
+        '''
+        encode() {
+          return switch (pair) {
+            (
+              final e0, final e1, final e2, final e3, final e4,
+              final e5, final e6, final e7, final e8, final e9,
+              final e10, final e11, final e12, final e13, final e14,
+            ) => [
+              e0,
+              e1,
+              e2,
+              e3,
+              e4,
+              e5.toString(),
+              e6.toJson(),
+              e7.toPlainString(),
+              e8.toTimeZonedIso8601String(),
+              e9.toJson(),
+              e10.toJson(),
+              e11.toBytes().encodeToBase64String(),
+              encodeAnyToJson(e12),
+              e13.toTimeZonedIso8601String(),
+              e14.toBytes().decodeToString(),
+            ],
+          };
+        }
+      ''',
+      );
+    });
+
     test('encodes each required position with its own encoder', () {
       final model = tuple('Pair', [
         required(IntegerModel(context: context)),

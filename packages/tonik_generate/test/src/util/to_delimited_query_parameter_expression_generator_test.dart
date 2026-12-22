@@ -5,6 +5,8 @@ import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/to_delimited_query_parameter_expression_generator.dart';
 
+import 'tuple_test_fixtures.dart';
+
 void main() {
   group('buildToDelimitedQueryParameterCode', () {
     late Context context;
@@ -1214,53 +1216,100 @@ void main() {
     });
 
     group('tuples', () {
-      test('tuple encodes its positions as a list of strings', () {
-        final parameter = createParameter(
-          name: 'pair',
-          rawName: 'pair',
-          model: TupleModel(
-            name: null,
-            elements: [
-              TupleElement(
-                model: IntegerModel(context: context),
-                isNullable: false,
-                isRequired: true,
+      void expectTuple(TupleModel model, String expected) => expect(
+        collapseWhitespace(
+          emitStatements(
+            buildToDelimitedQueryParameterCode(
+              'pair',
+              createParameter(
+                name: 'pair',
+                rawName: 'pair',
+                model: model,
+                explode: false,
+                allowEmpty: true,
               ),
-            ],
-            rest: null,
-            isRestNullable: false,
-            rejectsExtraItems: false,
-            context: context,
-            examples: const [],
-            nameOverride: null,
-            isNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
+              encoding: QueryParameterEncoding.pipeDelimited,
+            ),
           ),
-          explode: false,
-          allowEmpty: true,
-        );
+        ),
+        collapseWhitespace(format(expected)),
+        reason: '${model.elements.first.model}',
+      );
 
-        final codes = buildToDelimitedQueryParameterCode(
-          'pair',
-          parameter,
-          encoding: QueryParameterEncoding.pipeDelimited,
-        );
-
-        expect(
-          collapseWhitespace(emitStatements(codes)),
-          collapseWhitespace(
-            format(r'''
+      test('tuple converts each position with the encoder for its type', () {
+        expectTuple(tupleFixture(context, textModels(context)), r'''
               void test() {
                 for (final value in switch (pair) {
-                  (final e0,) => [e0.toString()],
+                  (
+                    final e0, final e1, final e2, final e3, final e4,
+                    final e5, final e6, final e7, final e8, final e9,
+                    final e10, final e11, final e12, final e13,
+                  ) => [
+                    e0,
+                    e1.toString(),
+                    e2.toString(),
+                    e3.toString(),
+                    e4.toString(),
+                    e5.toString(),
+                    e6.toString(),
+                    e7.toPlainString(),
+                    e8.toTimeZonedIso8601String(),
+                    e9.toJson(),
+                    e10.toJson().toString(),
+                    e11.toBase64String(),
+                    encodeUnknownFlatScalar(e12, context: r'pair'),
+                    e13.toTimeZonedIso8601String(),
+                  ],
                 }.toPipeDelimited(explode: false, allowEmpty: true)) {
                   _$entries.add((name: r'pair', value: value));
                 }
               }
-            '''),
-          ),
-        );
+            ''');
+      });
+
+      test(
+        'tuple leaves off missing positions at the end and appends rest items',
+        () {
+          expectTuple(
+            tupleFixture(
+              context,
+              [
+                IntegerModel(context: context),
+                DecimalModel(context: context),
+                StringModel(context: context),
+              ],
+              requiredCount: 1,
+              rest: DateModel(context: context),
+            ),
+            r'''
+              void test() {
+                for (final value in switch (pair) {
+                  (final e0, final e1, final e2, rest: final rest) => [
+                    e0.toString(),
+                    if (e1 != null || e2 != null || rest.isNotEmpty)
+                      e1 == null ? '' : e1.toPlainString(),
+                    if (e2 != null || rest.isNotEmpty) e2 ?? '',
+                    for (final e in rest) e.toString(),
+                  ],
+                }.toPipeDelimited(explode: false, allowEmpty: true)) {
+                  _$entries.add((name: r'pair', value: value));
+                }
+              }
+            ''',
+          );
+        },
+      );
+
+      test('tuple throws for every position without a text form', () {
+        for (final model in modelsWithoutText(context)) {
+          expectTuple(tupleFixture(context, [model]), '''
+              void test() {
+                throw EncodingException(
+                  r'Parameter pair: pipeDelimited encoding does not support tuples with complex positions',
+                );
+              }
+            ''');
+        }
       });
     });
 
@@ -1288,54 +1337,6 @@ void main() {
               void test() {
                 throw EncodingException(
                   r'Parameter name: spaceDelimited encoding supports only array and object types',
-                );
-              }
-            '''),
-          ),
-        );
-      });
-
-      test('tuple with a complex position throws the unsupported-tuple '
-          'exception', () {
-        final parameter = createParameter(
-          name: 'pair',
-          rawName: 'pair',
-          model: TupleModel(
-            name: null,
-            elements: [
-              TupleElement(
-                model: BinaryModel(context: context),
-                isNullable: false,
-                isRequired: true,
-              ),
-            ],
-            rest: null,
-            isRestNullable: false,
-            rejectsExtraItems: false,
-            context: context,
-            examples: const [],
-            nameOverride: null,
-            isNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-          ),
-          explode: false,
-          allowEmpty: true,
-        );
-
-        final codes = buildToDelimitedQueryParameterCode(
-          'pair',
-          parameter,
-          encoding: QueryParameterEncoding.pipeDelimited,
-        );
-
-        expect(
-          collapseWhitespace(emitStatements(codes)),
-          collapseWhitespace(
-            format('''
-              void test() {
-                throw EncodingException(
-                  r'Parameter pair: pipeDelimited encoding does not support tuples with complex positions',
                 );
               }
             '''),

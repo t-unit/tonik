@@ -7,6 +7,8 @@ import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/from_json_value_expression_generator.dart';
 
+import 'tuple_test_fixtures.dart';
+
 void main() {
   late Context context;
   late NameManager nameManager;
@@ -114,6 +116,86 @@ void main() {
       collapseWhitespace(format(expected)),
     );
   }
+
+  group('position types', () {
+    test('decode with the decoder for the type', () {
+      expectDecoder(
+        decode(
+          tupleFixture(context, [
+            ...textModels(context),
+            BinaryModel(context: context),
+          ]),
+        ),
+        '''
+          decode() {
+            return switch (json) {
+              [final e0, final e1, final e2, final e3, final e4, final e5, final e6, final e7, final e8, final e9, final e10, final e11, final e12, final e13, final e14, ...] => (
+                e0.decodeJsonString(context: r'Pair[0]'),
+                e1.decodeJsonInt(context: r'Pair[1]'),
+                e2.decodeJsonDouble(context: r'Pair[2]'),
+                e3.decodeJsonNum(context: r'Pair[3]'),
+                e4.decodeJsonBool(context: r'Pair[4]'),
+                e5.decodeJsonUri(context: r'Pair[5]'),
+                e6.decodeJsonDate(context: r'Pair[6]'),
+                e7.decodeJsonBigDecimal(context: r'Pair[7]'),
+                e8.decodeJsonDateTime(context: r'Pair[8]'),
+                Color.fromJson(e9),
+                Level.fromJson(e10),
+                TonikFileBytes(e11.decodeJsonBase64(context: r'Pair[11]')),
+                e12,
+                e13.decodeJsonDateTime(context: r'Pair[13]'),
+                TonikFileBytes(e14.decodeJsonBinary(context: r'Pair[14]')),
+              ),
+              _ => throw InvalidTypeException(
+                value: json.toString(),
+                targetType: Pair,
+                context: r'Pair',
+              ),
+            };
+          }
+        ''',
+      );
+    });
+
+    test('decode with the nullable decoder for the type when optional', () {
+      expectDecoder(
+        decode(
+          tupleFixture(context, [
+            ...textModels(context),
+            BinaryModel(context: context),
+          ], requiredCount: 0),
+        ),
+        '''
+          decode() {
+            return switch (json) {
+              final List<Object?> list => (
+                list.elementAtOrNull(0).decodeJsonNullableString(context: r'Pair[0]'),
+                list.elementAtOrNull(1).decodeJsonNullableInt(context: r'Pair[1]'),
+                list.elementAtOrNull(2).decodeJsonNullableDouble(context: r'Pair[2]'),
+                list.elementAtOrNull(3).decodeJsonNullableNum(context: r'Pair[3]'),
+                list.elementAtOrNull(4).decodeJsonNullableBool(context: r'Pair[4]'),
+                list.elementAtOrNull(5).decodeJsonNullableUri(context: r'Pair[5]'),
+                list.elementAtOrNull(6).decodeJsonNullableDate(context: r'Pair[6]'),
+                list.elementAtOrNull(7).decodeJsonNullableBigDecimal(context: r'Pair[7]'),
+                list.elementAtOrNull(8).decodeJsonNullableDateTime(context: r'Pair[8]'),
+                list.elementAtOrNull(9) == null ? null : Color.fromJson(list.elementAtOrNull(9)),
+                list.elementAtOrNull(10) == null ? null : Level.fromJson(list.elementAtOrNull(10)),
+                list.elementAtOrNull(11) == null ? null : TonikFileBytes(list.elementAtOrNull(11).decodeJsonBase64(context: r'Pair[11]')),
+                list.elementAtOrNull(12),
+                list.elementAtOrNull(13).decodeJsonNullableDateTime(context: r'Pair[13]'),
+                list.elementAtOrNull(14) == null ? null : TonikFileBytes(list.elementAtOrNull(14).decodeJsonBinary(context: r'Pair[14]')),
+              ),
+              _ => throw InvalidTypeException(
+                value: json.toString(),
+                targetType: Pair,
+                context: r'Pair',
+              ),
+            };
+          }
+        ''',
+      );
+    });
+  });
 
   group('item count', () {
     test('ignores items after the last position', () {

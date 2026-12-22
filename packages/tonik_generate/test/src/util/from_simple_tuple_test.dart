@@ -6,6 +6,8 @@ import 'package:tonik_generate/src/naming/name_generator.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/util/from_simple_value_expression_generator.dart';
 
+import 'tuple_test_fixtures.dart';
+
 void main() {
   late Context context;
   late NameManager nameManager;
@@ -74,6 +76,76 @@ void main() {
       collapseWhitespace(format(expected)),
     );
   }
+
+  test('decodes each position with the decoder for its type', () {
+    expectDecoder(
+      tupleFixture(context, [
+        ...textModels(context),
+        BinaryModel(context: context),
+      ]),
+      '''
+      decode() {
+        return switch (value.decodeSimpleStringList(context: r'X-Pair', isHeader: true)) {
+          [final e0, final e1, final e2, final e3, final e4, final e5, final e6, final e7, final e8, final e9, final e10, final e11, final e12, final e13, final e14, ...] => (
+            e0.decodeSimpleString(context: r'X-Pair[0]'),
+            e1.decodeSimpleInt(context: r'X-Pair[1]'),
+            e2.decodeSimpleDouble(context: r'X-Pair[2]'),
+            e3.decodeSimpleDouble(context: r'X-Pair[3]'),
+            e4.decodeSimpleBool(context: r'X-Pair[4]'),
+            e5.decodeSimpleUri(context: r'X-Pair[5]'),
+            e6.decodeSimpleDate(context: r'X-Pair[6]'),
+            e7.decodeSimpleBigDecimal(context: r'X-Pair[7]'),
+            e8.decodeSimpleDateTime(context: r'X-Pair[8]'),
+            Color.fromSimple(e9, explode: false),
+            Level.fromSimple(e10, explode: false),
+            TonikFileBytes(e11.decodeSimpleBase64(context: r'X-Pair[11]')),
+            e12,
+            e13.decodeSimpleDateTime(context: r'X-Pair[13]'),
+            TonikFileBytes(e14.decodeSimpleBinary(context: r'X-Pair[14]')),
+          ),
+          _ => throw InvalidTypeException(
+            value: value.toString(),
+            targetType: Pair,
+            context: r'X-Pair',
+          ),
+        };
+      }
+    ''',
+    );
+  });
+
+  test('decodes each optional position with the nullable decoder for its '
+      'type', () {
+    expectDecoder(
+      tupleFixture(context, [
+        ...textModels(context),
+        BinaryModel(context: context),
+      ], requiredCount: 0),
+      '''
+      decode() {
+        return switch (value.decodeSimpleStringList(context: r'X-Pair', isHeader: true)) {
+          final List<String> list => (
+            list.elementAtOrNull(0) == '' ? null : list.elementAtOrNull(0),
+            list.elementAtOrNull(1).decodeSimpleNullableInt(context: r'X-Pair[1]'),
+            list.elementAtOrNull(2).decodeSimpleNullableDouble(context: r'X-Pair[2]'),
+            list.elementAtOrNull(3).decodeSimpleNullableDouble(context: r'X-Pair[3]'),
+            list.elementAtOrNull(4).decodeSimpleNullableBool(context: r'X-Pair[4]'),
+            list.elementAtOrNull(5).decodeSimpleNullableUri(context: r'X-Pair[5]'),
+            list.elementAtOrNull(6).decodeSimpleNullableDate(context: r'X-Pair[6]'),
+            list.elementAtOrNull(7).decodeSimpleNullableBigDecimal(context: r'X-Pair[7]'),
+            list.elementAtOrNull(8).decodeSimpleNullableDateTime(context: r'X-Pair[8]'),
+            (list.elementAtOrNull(9) ?? '') == '' ? null : Color.fromSimple(list.elementAtOrNull(9), explode: false),
+            (list.elementAtOrNull(10) ?? '') == '' ? null : Level.fromSimple(list.elementAtOrNull(10), explode: false),
+            (list.elementAtOrNull(11) ?? '') == '' ? null : TonikFileBytes(list.elementAtOrNull(11).decodeSimpleBase64(context: r'X-Pair[11]')),
+            list.elementAtOrNull(12),
+            list.elementAtOrNull(13).decodeSimpleNullableDateTime(context: r'X-Pair[13]'),
+            (list.elementAtOrNull(14) ?? '') == '' ? null : TonikFileBytes(list.elementAtOrNull(14).decodeSimpleBinary(context: r'X-Pair[14]')),
+          ),
+        };
+      }
+    ''',
+    );
+  });
 
   test('decodes each position of a required value', () {
     expectDecoder(
@@ -295,19 +367,19 @@ void main() {
     );
   });
 
-  test('throws for a position that is not a single value', () {
-    expectDecoder(
-      tuple([
-        required(tuple([required(IntegerModel(context: context))])),
-      ]),
-      '''
-      decode() {
-        return throw SimpleDecodingException(
-          'Tuples with complex positions are not supported in simple encoding',
-        );
-      }
-    ''',
-    );
+  test('throws for every position that is not a single value', () {
+    for (final model in modelsWithoutText(context)) {
+      // Unlike the encoders, the decoders can read a binary position.
+      if (model is BinaryModel) continue;
+
+      expectDecoder(tupleFixture(context, [model]), '''
+        decode() {
+          return throw SimpleDecodingException(
+            'Tuples with complex positions are not supported in simple encoding',
+          );
+        }
+      ''');
+    }
   });
 
   test('is unsupported in a list', () {
