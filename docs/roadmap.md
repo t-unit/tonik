@@ -17,6 +17,19 @@
 - `server` overrides in operations and paths
 
 - Support for comma-separated media type alternatives in multipart `encoding.contentType`, selecting a supported media type for each part
+- Telling unset from `null` for optional nullable properties
+- `deepObject` with arrays and nested objects
+- `format: binary` in JSON without losing non-UTF-8 bytes
+- `$ref` into `#/paths/...` for parameters, request bodies, responses, and headers
+- `$ref` between security schemes
+- Generating despite unsupported or slightly invalid parts:
+  - External and `$anchor` references
+  - `style: cookie`
+  - Unquoted `version` and `openapi` numbers
+  - `required: true` on a property
+  - `examples` as a map in a schema
+  - Parameters and headers without a schema
+- Parsing errors that name the actual cause
 
 ## Non-goals
 
@@ -45,6 +58,7 @@
 - Example Object `externalValue` URL fetching - external example resolution requires network access at build time; inline `value` and `dataValue` examples are supported
 
 **Other:**
+- `discriminator` on a parent schema without `oneOf` - use `oneOf` to list the subtypes
 - Direct security/authentication code generation - authentication is configured on the selected HTTP client (see [Authentication Guide](authentication.md))
 - Code generation for [webhooks](https://spec.openapis.org/oas/v3.1.0.html#oasWebhooks) - server→client callbacks, not relevant for client libs
 - Callback Objects - server→client callbacks, same as webhooks

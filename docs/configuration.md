@@ -64,7 +64,7 @@ contentTypes:
 
 contentMediaTypes:
   # Map schema contentMediaType to Dart types for content-encoded strings
-  "image/png": binary    # List<int>
+  "image/png": binary    # TonikFile
   "text/plain": text     # String
 
 filter:
@@ -303,17 +303,17 @@ OpenAPI 3.1 allows schemas with `contentEncoding` (e.g., `base64`) and `contentM
 
 ```yaml
 contentMediaTypes:
-  "image/png": binary    # → List<int>
-  "image/jpeg": binary   # → List<int>
+  "image/png": binary    # → TonikFile
+  "image/jpeg": binary   # → TonikFile
   "text/plain": text     # → String
   "application/pdf": binary
 ```
 
 Supported targets:
-- `binary` - Generates `List<int>` (raw bytes)
+- `binary` - Generates `TonikFile` (raw bytes)
 - `text` - Generates `String` (keeps encoded string as-is)
 
-**Fallback behavior:** When a schema has `contentEncoding` but its `contentMediaType` is not in the config map, Tonik defaults to `List<int>` (binary).
+**Fallback behavior:** When a schema has `contentEncoding` but its `contentMediaType` is not in the config map, Tonik defaults to `TonikFile` (binary).
 
 **Example OpenAPI schema:**
 ```yaml
@@ -323,7 +323,7 @@ ProfileImage:
   contentMediaType: image/png
 ```
 
-With `"image/png": binary` in config, this generates a property typed as `List<int>`. Without config, it also defaults to `List<int>`.
+With `"image/png": binary` in config, this generates a property typed as `TonikFile`. Without config, it also defaults to `TonikFile`.
 
 ## Filtering
 

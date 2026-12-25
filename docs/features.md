@@ -248,7 +248,7 @@ Tonik maps OpenAPI types to idiomatic Dart types. See [Data Types](data_types.md
 - `date` → `Date` (RFC3339)
 - `decimal`/`currency`/`money` → `BigDecimal`
 - `uri`/`url` → `Uri`
-- `binary` → `List<int>`
+- `binary` → `TonikFile`
 - Enums → Generated Dart enums (string and integer)
 
 ---

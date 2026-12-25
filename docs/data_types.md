@@ -11,9 +11,9 @@ This document provides information about how Tonik is mapping data types in Open
 | `string` | `date` | `Date` | `tonik_util` | RFC3339 date format (YYYY-MM-DD) |
 | `string` | `decimal`, `currency`, `money`, `number` | `BigDecimal` | `big_decimal` | High-precision decimal numbers |
 | `string` | `uri`, `url` | `Uri` | `dart:core` | URI/URL parsing and validation |
-| `string` | `binary` | `List<int>` | `dart:core` | See [Binary Data](#binary-data) |
-| `string` | `byte` | `String` | `dart:core` | Base64 encoded data (kept as string) |
-| `string` | (with `contentEncoding`) | `List<int>` or `String` | `dart:core` | See [Content-Encoded Strings](#content-encoded-strings) |
+| `string` | `binary` | `TonikFile` | `tonik_util` | See [Binary and Text Bodies](#binary-and-text-bodies) |
+| `string` | `byte` | `TonikFile` | `tonik_util` | Bytes, sent as base64 text |
+| `string` | (with `contentEncoding`) | `TonikFile` or `String` | `tonik_util` / `dart:core` | See [Content-Encoded Strings](#content-encoded-strings) |
 | `string` | `enum` | `enum` | Generated | Custom enum type |
 | `string` | (default) | `String` | `dart:core` | Standard string type |
 | `number` | `float`, `double` | `double` | `dart:core` | 64-bit floating point |
@@ -122,10 +122,10 @@ Tonik supports binary and plain text content types for request/response bodies:
 
 | Content Type | Dart Type | Description |
 |--------------|-----------|-------------|
-| `application/octet-stream`, `image/*` | `List<int>` | Raw binary data (files, images) |
-| `text/plain`, `text/html` | `String` | Plain text content |
+| `application/octet-stream`, `image/*` | `TonikFile` | Raw binary data (files, images) |
+| `text/plain` | `String` | Plain text content |
 
-Standard content types are handled automatically. Custom content types (e.g., `application/pdf`, `text/csv`) must be mapped in [configuration](configuration.md#content-type-mapping).
+Standard content types are handled automatically. Custom content types (e.g., `text/html`, `text/csv`) must be mapped in [configuration](configuration.md#content-type-mapping).
 
 **Binary file download/upload**
 ```yaml
@@ -142,7 +142,8 @@ Standard content types are handled automatically. Custom content types (e.g., `a
 
 ```dart
 final result = await filesApi.getFile(id: 'my-file');
-final bytes = (result as TonikSuccess).value.body; // List<int>
+final file = (result as TonikSuccess).value; // TonikFile
+final bytes = file.toBytes(); // List<int>
 ```
 
 **Plain text bodies**
@@ -155,18 +156,18 @@ final bytes = (result as TonikSuccess).value.body; // List<int>
           text/plain:
             schema:
               type: string
-              format: byte
 ```
 
 ```dart
 final result = await api.getMessage();
-final text = (result as TonikSuccess).value.body; // String
+final text = (result as TonikSuccess).value; // String
 ```
 
 **Binary fields in JSON objects**
 
-For `format: binary` fields nested in JSON, Tonik auto UTF-8 encodes/decodes.
-For `format: byte`, Tonik keeps the base64-encoded string as-is.
+Use `format: byte` for binary data such as images. You work with the raw bytes, and Tonik encodes and decodes the base64 text.
+
+`format: binary` fields are sent as UTF-8 text in JSON. Bytes that are not valid UTF-8 are lost.
 
 ```yaml
 FileMetadata:
@@ -176,30 +177,15 @@ FileMetadata:
       type: string
     thumbnail:
       type: string
-      format: binary  # → List<int> (UTF-8 encoded for JSON transport)
-    
-Base64Data:
-  type: object
-  properties:
-    name:
-      type: string
-    encodedData:
-      type: string
-      format: byte  # → String (kept as base64)
+      format: byte  # → TonikFile (base64 in JSON)
 ```
 
 ```dart
 final metadata = FileMetadata(
   fileName: 'image.png',
-  thumbnail: [0xFF, 0xD8, 0xFF],  // raw bytes
+  thumbnail: TonikFileBytes([0xFF, 0xD8, 0xFF]),  // raw bytes
 );
-// JSON wire format: {"fileName":"image.png","thumbnail":"<utf8-encoded>"}
-
-final base64 = Base64Data(
-  name: 'doc',
-  encodedData: 'SGVsbG8=',  // already base64
-);
-// JSON wire format: {"name":"doc","encodedData":"SGVsbG8="}
+// JSON wire format: {"fileName":"image.png","thumbnail":"/9j/"}
 ```
 
 ### Content-Encoded Strings
@@ -217,13 +203,13 @@ Tonik maps these schemas based on configuration:
 
 | Config `contentMediaTypes` | Dart Type | Description |
 |----------------------------|-----------|-------------|
-| `"image/png": binary` | `List<int>` | Decoded binary data |
+| `"image/png": binary` | `TonikFile` | Decoded binary data |
 | `"text/plain": text` | `String` | Keeps encoded string as-is |
-| (no match) | `List<int>` | Default fallback |
+| (no match) | `TonikFile` | Default fallback |
 
 Configure via [contentMediaTypes](configuration.md#schema-content-media-type-mapping) in `tonik.yaml`.
 
-> **Note:** Tonik does not perform base64 encoding/decoding automatically. When mapped to `List<int>`, you receive the raw bytes after decoding happens at the transport layer. When mapped to `String`, you receive the base64-encoded string directly.
+> **Note:** For `contentEncoding: base64`, a `TonikFile` holds the decoded bytes, and Tonik encodes them again when sending. Tonik does not decode other encodings, such as `base64url`: the `TonikFile` holds the encoded text as UTF-8 bytes. When mapped to `String`, you always get the encoded text.
 
 ### Form URL-Encoded Bodies
 
