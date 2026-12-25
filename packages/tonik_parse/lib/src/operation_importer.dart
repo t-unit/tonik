@@ -182,6 +182,17 @@ class OperationImporter({
     final (headers, queryParams, pathParams, cookieParams) = parameterImporter
         .importOperationParameters(allParameters, context.push('parameters'));
 
+    final querystringCount = queryParams
+        .where((p) => p.resolve().serialization is core.QuerystringContent)
+        .length;
+    if (querystringCount > 0 && querystringCount < queryParams.length) {
+      log.warning(
+        '${httpMethod.name.toUpperCase()} $path declares both query and '
+        'querystring parameters, which OpenAPI does not allow. '
+        'Joining them with "&".',
+      );
+    }
+
     final responses = _importResponses(operation.responses, methodContext);
 
     core.RequestBody? requestBody;
@@ -247,6 +258,7 @@ class OperationImporter({
   /// Later entries win, so an operation-level parameter (appended after
   /// path-item-level ones) overrides an identically keyed path-item one.
   /// Parameters whose key cannot be resolved are never dropped.
+  /// An operation has one query string, so its name is not part of the key.
   List<ReferenceWrapper<Parameter>> _dedupeParameters(
     List<ReferenceWrapper<Parameter>> parameters,
   ) {
@@ -261,7 +273,12 @@ class OperationImporter({
         continue;
       }
 
-      final key = (parameter.location, parameter.name);
+      final key = (
+        parameter.location,
+        parameter.location == ParameterLocation.querystring
+            ? ''
+            : parameter.name,
+      );
       final existingIndex = keyToIndex[key];
       if (existingIndex == null) {
         keyToIndex[key] = result.length;

@@ -70,7 +70,10 @@ class const QueryGenerator({
               !resolvedParam.isRequired ||
               isNullableParameterType(resolvedParam.model);
           encodingCode = _generateEncodingCode(paramName, resolvedParam, style);
-        case final ContentSerialization content:
+        case final ContentSerialization content ||
+            QuerystringContent(:final content):
+          final isEntireQuery =
+              resolvedParam.serialization is QuerystringContent;
           guardNull = contentParameterGuardsNull(
             isRequired: resolvedParam.isRequired,
             model: resolvedParam.model,
@@ -87,9 +90,14 @@ class const QueryGenerator({
             contextClass: operation.operationId,
             contextProperty: resolvedParam.rawName,
             receiverIsPromotedNonNull: guardNull,
+            isEntireQuery: isEntireQuery,
             useImmutableCollections: useImmutableCollections,
           );
           inlineHelpers.addAll(value.inlineFunctions);
+          if (isEntireQuery) {
+            encodingCode = _generateQuerystringCode(value);
+            break;
+          }
           final encodedName = resolvedParam.rawName.uriEncode(
             allowEmpty: true,
             textEncoding: utf8,
@@ -122,6 +130,19 @@ class const QueryGenerator({
         ..body = Block.of([...spliceInlineHelpers(inlineHelpers), ...body]),
     );
   }
+
+  // An entry with an empty name is written as its bare value.
+  List<Code> _generateQuerystringCode(BuiltExpression value) => [
+    declareFinal(r'_$querystring').assign(value.unsafeRawBody).statement,
+    const Code(r'if (_$querystring.isNotEmpty) {'),
+    refer(r'_$entries').property('add').call([
+      literalRecord([], {
+        'name': literalString(''),
+        'value': refer(r'_$querystring'),
+      }),
+    ]).statement,
+    const Code('}'),
+  ];
 
   List<Code> _generateEncodingCode(
     String paramName,

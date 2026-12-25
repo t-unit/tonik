@@ -233,6 +233,7 @@ Tonik does not validate whether an implemented feature is allowed by the declare
 - Security scheme metadata rendered in generated documentation: the OAuth2 `deviceAuthorization` flow with its `deviceAuthorizationUrl`, `oauth2MetadataUrl`, and `deprecated` schemes.
 - Security requirements that name a scheme by URI, such as `#/components/securitySchemes/api_key`.
 - Server Object `name`, used to name the generated server class (see [Servers](#servers)).
+- `in: querystring` parameters, where one typed value is the entire query string (see [Content-Based Parameters and Headers](#content-based-parameters-and-headers)).
 - `query` operations on Path Item Objects, sent as HTTP `QUERY` requests.
 - Tag Object `summary`, rendered above the tag `description` in the generated API class docs.
 
@@ -330,7 +331,7 @@ Examples render on every class, enum, typedef, composite, and property, and on a
 | `pipeDelimited` | `?color=blue%7Cblack` |
 | `deepObject` | `?filter%5Bcolor%5D=red` |
 
-**Note:** `allowReserved: true` is supported for query parameters and form-body properties, subject to delimiter escaping. The `querystring` parameter location is unsupported. See [URI Encoding](uri_encoding.md).
+**Note:** `allowReserved: true` is supported for query parameters and form-body properties, subject to delimiter escaping. See [URI Encoding](uri_encoding.md).
 
 ### Content-Based Parameters and Headers
 
@@ -339,6 +340,7 @@ A parameter or header may declare `content` instead of `schema`. Tonik serialize
 | Location | Wire form | Example |
 |----------|-----------|---------|
 | `in: query` | Percent-encoded as one value | `Coordinates(lat: 10, long: 60)` → `?coordinates=%7B%22lat%22%3A10%2C%22long%22%3A60%7D` |
+| `in: querystring` | The entire query string, without the parameter name | `FormFilter(a: 'x y', b: 'p&q=é')` → `?a=x+y&b=p%26q%3D%C3%A9` |
 | `in: path` | Percent-encoded as one path segment | `Coordinates(lat: 10, long: 60)` → `/v1/path/json-object/%7B%22lat%22%3A10%2C%22long%22%3A60%7D` |
 | `in: header` | Literal; JSON escapes non-ASCII as `\uXXXX` | `Person(name: 'Zoë')` → `X-Person: {"name":"Zo\u00eb"}` |
 | `in: cookie` | Percent-encoded, like query | `Filter(a: 'b,c; d')` → `Cookie: prefs=%7B%22a%22%3A%22b%2Cc%3B%20d%22%7D` |

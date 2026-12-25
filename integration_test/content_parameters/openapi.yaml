@@ -615,8 +615,92 @@ paths:
                   schema:
                     type: object
 
+  /querystring/form:
+    get:
+      operationId: formQuerystring
+      tags: [content]
+      parameters:
+        - name: filter
+          in: querystring
+          required: true
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                $ref: '#/components/schemas/FormFilter'
+      responses:
+        '204':
+          description: No content
+
+  /querystring/json:
+    get:
+      operationId: jsonQuerystring
+      tags: [content]
+      parameters:
+        - name: filter
+          in: querystring
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Filter'
+      responses:
+        '204':
+          description: No content
+
+  /querystring/text:
+    get:
+      operationId: textQuerystring
+      tags: [content]
+      parameters:
+        - name: selector
+          in: querystring
+          required: true
+          content:
+            text/plain:
+              schema:
+                type: string
+      responses:
+        '204':
+          description: No content
+
+  /querystring/optional:
+    get:
+      operationId: optionalQuerystring
+      tags: [content]
+      parameters:
+        - $ref: '#/components/parameters/CriteriaQuerystring'
+      responses:
+        '204':
+          description: No content
+
+  /querystring/mixed:
+    get:
+      operationId: mixedQuerystring
+      tags: [content]
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: criteria
+          in: querystring
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                $ref: '#/components/schemas/SearchCriteria'
+      responses:
+        '204':
+          description: No content
+
 components:
   parameters:
+    CriteriaQuerystring:
+      name: criteria
+      in: querystring
+      content:
+        application/x-www-form-urlencoded:
+          schema:
+            $ref: '#/components/schemas/SearchCriteria'
     FilterQuery:
       name: filter
       in: query
@@ -662,6 +746,15 @@ components:
       properties:
         name:
           type: string
+    SearchCriteria:
+      type: object
+      properties:
+        term:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
     Tree:
       type: object
       additionalProperties:

@@ -150,7 +150,8 @@ class const ContentTypeNormalizer() {
         _normalizeQueryParameterModel(parameter.parameter);
       case QueryParameterObject():
         parameter.model = switch (parameter.serialization) {
-          final ContentSerialization content => _normalizeContentModel(
+          final ContentSerialization content ||
+          QuerystringContent(:final content) => _normalizeContentModel(
             parameter.model,
             content,
             parameter.context,

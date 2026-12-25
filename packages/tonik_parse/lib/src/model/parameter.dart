@@ -58,12 +58,14 @@ class Parameter({
 
 enum ParameterLocation() {
   query,
+  querystring,
   header,
   path,
   cookie;
 
   static ParameterLocation fromJson(Object? value) => switch (value) {
     'query' => ParameterLocation.query,
+    'querystring' => ParameterLocation.querystring,
     'header' => ParameterLocation.header,
     'path' => ParameterLocation.path,
     'cookie' => ParameterLocation.cookie,
