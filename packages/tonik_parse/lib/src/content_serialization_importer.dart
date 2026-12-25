@@ -33,9 +33,6 @@ class ContentSerializationImporter({
     }
 
     final mediaType = mediaTypeResolver.resolve(wrapper);
-    if (wrapper is Reference<MediaType>) {
-      modelImporter.registerReferencedMediaType(mediaType);
-    }
     final schema = mediaType.schema;
 
     final core.ContentType contentType;

@@ -35,12 +35,12 @@ class Importer({
     _detectAndLogVersion(openApiObject.openapi);
 
     final exampleImporter = ExampleImporter(openApiObject: openApiObject);
-    final mediaTypeResolver = MediaTypeResolver(openApiObject);
     final modelImporter = ModelImporter(
       openApiObject,
       contentMediaTypes: contentMediaTypes,
       exampleImporter: exampleImporter,
     );
+    final mediaTypeResolver = MediaTypeResolver(openApiObject, modelImporter);
     final securitySchemeImporter = SecuritySchemeImporter(openApiObject);
     final contentSerializationImporter = ContentSerializationImporter(
       modelImporter: modelImporter,

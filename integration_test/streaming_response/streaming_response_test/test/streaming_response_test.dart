@@ -532,6 +532,19 @@ void main() {
     expect(await items, [const StreamItem(value: 13)]);
   });
 
+  test('media referenced from another response streams its items', () async {
+    final server = CustomServer(baseUrl: baseUrl);
+    addTearDown(server.close);
+    final result = await StreamingApi(server).getResponseReferencedStream();
+    final items = requireSuccess(result).value
+        .map((item) => requireSuccess(item).value)
+        .toList();
+    expect(await items, [
+      const StreamItem(value: 16),
+      const StreamItem(value: 17),
+    ]);
+  });
+
   test('referenced mixed content selects its complete JSON', () async {
     final server = CustomServer(
       baseUrl: baseUrl,

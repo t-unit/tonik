@@ -263,6 +263,16 @@ paths:
               description: 42
               itemSchema:
                 type: string
+  /response-referenced-stream:
+    get:
+      operationId: getResponseReferencedStream
+      tags: [streaming]
+      responses:
+        '200':
+          description: Item stream reused from another response
+          content:
+            application/x-ndjson:
+              $ref: '#/components/responses/StreamWithHeaders/content/application~1x-ndjson'
   /referenced-mixed:
     get:
       operationId: getReferencedMixed

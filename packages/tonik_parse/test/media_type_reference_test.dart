@@ -328,37 +328,41 @@ void main() {
     );
   });
 
-  test('unsupported local media target does not use external fallback', () {
-    expect(
-      () => Importer().import({
-        'openapi': '3.2.0',
-        'info': {'title': 'Media', 'version': '1'},
-        'paths': <String, dynamic>{},
-        'components': {
-          'responses': {
-            'Source': {
-              'description': 'Source',
-              'content': {
-                'application/jsonl': {
-                  'itemSchema': {'type': 'integer'},
-                },
+  test('response reuses the media type of another response', () {
+    final document = Importer().import({
+      'openapi': '3.2.0',
+      'info': {'title': 'Media', 'version': '1'},
+      'paths': <String, dynamic>{},
+      'components': {
+        'responses': {
+          'Source': {
+            'description': 'Source',
+            'content': {
+              'application/jsonl': {
+                'itemSchema': {'type': 'integer'},
               },
             },
-            'Items': {
-              'description': 'Items',
-              'content': {
-                'application/jsonl': {
-                  r'$ref':
-                      '#/components/responses/Source/content/'
-                      'application~1jsonl',
-                },
+          },
+          'Items': {
+            'description': 'Items',
+            'content': {
+              'application/jsonl': {
+                r'$ref':
+                    '#/components/responses/Source/content/'
+                    'application~1jsonl',
               },
             },
           },
         },
-      }),
-      throwsA(isA<UnimplementedError>()),
-    );
+      },
+    });
+    final body = document.responses
+        .firstWhere((response) => response.name == 'Items')
+        .resolved
+        .bodies
+        .single;
+    expect(body.delivery, ResponseDelivery.jsonLines);
+    expect(body.model, isA<IntegerModel>());
   });
 
   test('consumed cyclic media references throw an argument error', () {

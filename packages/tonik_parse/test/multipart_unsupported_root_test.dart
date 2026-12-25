@@ -33,7 +33,7 @@ void main() {
     );
     final examples = ExampleImporter(openApiObject: document);
     final models = ModelImporter(document, exampleImporter: examples)..import();
-    final mediaTypes = MediaTypeResolver(document);
+    final mediaTypes = MediaTypeResolver(document, models);
     final headers = ResponseHeaderImporter(
       openApiObject: document,
       modelImporter: models,

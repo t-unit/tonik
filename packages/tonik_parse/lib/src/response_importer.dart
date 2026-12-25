@@ -4,7 +4,6 @@ import 'package:tonik_parse/src/content_type_resolver.dart';
 import 'package:tonik_parse/src/example_importer.dart';
 import 'package:tonik_parse/src/local_json_pointer.dart';
 import 'package:tonik_parse/src/media_type_resolver.dart';
-import 'package:tonik_parse/src/model/media_type.dart';
 import 'package:tonik_parse/src/model/open_api_object.dart';
 import 'package:tonik_parse/src/model/reference.dart';
 import 'package:tonik_parse/src/model/response.dart';
@@ -113,9 +112,6 @@ class ResponseImporter({
           for (final entry in mediaTypes.entries) {
             final rawContentType = entry.key;
             final mediaType = mediaTypeResolver.resolve(entry.value);
-            if (entry.value is Reference<MediaType>) {
-              modelImporter.registerReferencedMediaType(mediaType);
-            }
             final mapping = resolveContentTypeMapping(
               rawContentType,
               contentTypes: contentTypes,

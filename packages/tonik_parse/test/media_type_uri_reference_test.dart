@@ -110,7 +110,7 @@ void main() {
     expect(body.model, isA<IntegerModel>());
   });
 
-  test('percent-encoded nested media targets remain unsupported', () {
+  test('percent-encoded slash does not match a component name', () {
     expect(
       () => Importer().import({
         'openapi': '3.2.0',
@@ -134,7 +134,7 @@ void main() {
           },
         },
       }),
-      throwsA(isA<UnimplementedError>()),
+      throwsA(isA<ArgumentError>()),
     );
   });
 

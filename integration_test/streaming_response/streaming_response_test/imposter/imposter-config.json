@@ -86,6 +86,13 @@
       "method": "GET"
     },
     {
+      "path": "/response-referenced-stream",
+      "response": {
+        "scriptFile": "response.groovy"
+      },
+      "method": "GET"
+    },
+    {
       "path": "/referenced-mixed",
       "response": {
         "scriptFile": "response.groovy"

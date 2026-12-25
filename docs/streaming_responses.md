@@ -49,7 +49,7 @@ Streaming uses `itemSchema` instead of `schema` and decodes items independently.
 Without a usable `itemSchema`, streaming formats fall back to complete bytes.
 Explicit `contentTypes` mappings can instead select complete-body handling.
 
-Media `$ref`s resolve within `#/components/mediaTypes` and ignore siblings.
+Media `$ref`s can point anywhere in the same document and ignore siblings.
 Missing internal targets and consumed external references throw;
 external examples are omitted.
 
