@@ -228,7 +228,7 @@ Tonik does not validate whether an implemented feature is allowed by the declare
 
 - Response Object `summary` and optional `description`, rendered by HTTP status in generated client method docs.
 - Typed NDJSON, JSONL, JSON-seq, and SSE response streams with an explicit, usable `itemSchema`; see [Streaming Responses](streaming_responses.md) for framing and backend limitations.
-- Reusable Media Type Objects referenced within `#/components/mediaTypes`. External targets and other same-document media targets are unsupported.
+- Media Type Objects referenced from `#/components/mediaTypes` or anywhere else in the same document. External targets are unsupported.
 - Inline Example Object `dataValue` and `serializedValue` rendered in generated documentation.
 - Security scheme metadata rendered in generated documentation: the OAuth2 `deviceAuthorization` flow with its `deviceAuthorizationUrl`, `oauth2MetadataUrl`, and `deprecated` schemes.
 - Security requirements that name a scheme by URI, such as `#/components/securitySchemes/api_key`.

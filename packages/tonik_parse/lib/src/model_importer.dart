@@ -2530,21 +2530,21 @@ class ModelImporter._(
     LocalJsonPointer pointer,
   ) => _indexSchemas(wrapper, pointer.tokens, referenced: true);
 
-  void registerReferencedMediaType(parse.MediaType mediaType) =>
-      _indexSchemas(mediaType, null, referenced: true);
+  void registerReferencedMediaType(
+    parse.MediaType mediaType,
+    LocalJsonPointer pointer,
+  ) => _indexSchemas(mediaType, pointer.tokens, referenced: true);
 
   void _indexSchemas(
     Object? value,
-    List<String>? path, {
+    List<String> path, {
     bool referenced = false,
   }) {
     if (value is Schema) {
-      final canonical = path == null
-          ? _canonicalSchema(value)
-          : _schemaReferences.putIfAbsent(
-              LocalJsonPointer.fromTokens(path).reference,
-              () => value,
-            );
+      final canonical = _schemaReferences.putIfAbsent(
+        LocalJsonPointer.fromTokens(path).reference,
+        () => value,
+      );
       if (!identical(canonical, value)) _schemaAliases[value] = canonical;
       if (referenced) {
         _nestedReferenceSchemas.add(canonical);
@@ -2556,20 +2556,18 @@ class ModelImporter._(
       return;
     } else if (value is Map<String, dynamic>) {
       for (final entry in value.entries) {
-        _indexSchemas(
-          entry.value,
-          path == null ? null : [...path, entry.key],
-          referenced: referenced,
-        );
+        _indexSchemas(entry.value, [
+          ...path,
+          entry.key,
+        ], referenced: referenced);
       }
       return;
     } else if (value is List<Object?>) {
       for (var index = 0; index < value.length; index++) {
-        _indexSchemas(
-          value[index],
-          path == null ? null : [...path, '$index'],
-          referenced: referenced,
-        );
+        _indexSchemas(value[index], [
+          ...path,
+          '$index',
+        ], referenced: referenced);
       }
       return;
     }
@@ -2640,11 +2638,10 @@ class ModelImporter._(
     };
     for (final entry in children.entries) {
       if (entry.value != null) {
-        _indexSchemas(
-          entry.value,
-          path == null ? null : [...path, entry.key],
-          referenced: referenced,
-        );
+        _indexSchemas(entry.value, [
+          ...path,
+          entry.key,
+        ], referenced: referenced);
       }
     }
   }

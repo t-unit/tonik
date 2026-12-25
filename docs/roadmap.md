@@ -5,7 +5,6 @@
   - `additionalOperations` map for non-standard HTTP methods (e.g., `COPY`, `MOVE`)
   - `style: "cookie"` serialization with semicolon separators and no automatic percent-encoding
   - `allowReserved` for applicable parameter styles beyond query parameters, preserving path restrictions
-  - Same-document Media Type Object reference targets outside `components.mediaTypes`
   - Nested Encoding Objects using named `encoding`
   - `defaultMapping` on Discriminator for missing or unknown discriminator values
   - `$self` document identity for same-document reference resolution

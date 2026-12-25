@@ -101,9 +101,6 @@ class RequestBodyImporter({
         for (final entry in requestBody.content.entries) {
           final rawContentType = entry.key;
           final mediaType = mediaTypeResolver.resolve(entry.value);
-          if (entry.value is Reference<MediaType>) {
-            modelImporter.registerReferencedMediaType(mediaType);
-          }
           final contentType = resolveContentType(
             rawContentType,
             contentTypes: contentTypes,

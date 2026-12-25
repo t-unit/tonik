@@ -518,7 +518,7 @@ void main() {
       exampleImporter: exampleImporter,
     )..import();
 
-    final mediaTypeResolver = MediaTypeResolver(openApiObject);
+    final mediaTypeResolver = MediaTypeResolver(openApiObject, modelImporter);
     final responseHeaderImporter = ResponseHeaderImporter(
       openApiObject: openApiObject,
       modelImporter: modelImporter,

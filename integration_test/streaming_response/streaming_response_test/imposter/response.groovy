@@ -123,6 +123,9 @@ switch (context.request.path) {
     case '/referenced-stream':
         body = '{"value":11}\n{"value":12}\n'
         break
+    case '/response-referenced-stream':
+        body = '{"value":16}\n{"value":17}\n'
+        break
     case '/referenced-mixed':
         if (responseCase == 'json') {
             contentType = 'application/json'
