@@ -48,18 +48,6 @@ class const OperationRequestPlan._({
          response: response,
          body: body,
        );
-
-  String get methodName => switch (method) {
-    HttpMethod.get => 'GET',
-    HttpMethod.post => 'POST',
-    HttpMethod.put => 'PUT',
-    HttpMethod.delete => 'DELETE',
-    HttpMethod.patch => 'PATCH',
-    HttpMethod.head => 'HEAD',
-    HttpMethod.options => 'OPTIONS',
-    HttpMethod.trace => 'TRACE',
-    HttpMethod.query => 'QUERY',
-  };
 }
 
 /// One ordered query, header, or cookie input.

@@ -99,14 +99,26 @@ class const RangeResponseStatus({
   String toString() => 'RangeResponseStatus(min: $min, max: $max)';
 }
 
-enum HttpMethod() {
-  get,
-  post,
-  put,
-  delete,
-  patch,
-  head,
-  options,
-  trace,
-  query,
+/// An HTTP method, named as it is sent in the request, e.g. `GET` or `COPY`.
+@immutable
+class const HttpMethod(final String name) {
+  static const get = HttpMethod('GET');
+  static const post = HttpMethod('POST');
+  static const put = HttpMethod('PUT');
+  static const delete = HttpMethod('DELETE');
+  static const patch = HttpMethod('PATCH');
+  static const head = HttpMethod('HEAD');
+  static const options = HttpMethod('OPTIONS');
+  static const trace = HttpMethod('TRACE');
+  static const query = HttpMethod('QUERY');
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) || other is HttpMethod && name == other.name;
+
+  @override
+  int get hashCode => name.hashCode;
+
+  @override
+  String toString() => name;
 }

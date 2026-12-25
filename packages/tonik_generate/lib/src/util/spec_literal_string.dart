@@ -1,4 +1,5 @@
 import 'package:code_builder/code_builder.dart';
+import 'package:tonik_core/tonik_core.dart';
 
 /// Generates a string literal [Expression] for a value from an OpenAPI spec.
 ///
@@ -15,6 +16,14 @@ import 'package:code_builder/code_builder.dart';
 ///   escaped)
 Expression specLiteralString(String value) =>
     CodeExpression(Code(specLiteralStringCode(value)));
+
+/// Generates a string literal for [method], such as `'GET'`.
+///
+/// Names with special characters are escaped like any other spec value.
+Expression httpMethodLiteral(HttpMethod method) =>
+    RegExp(r'^[\w-]+$').hasMatch(method.name)
+    ? literalString(method.name)
+    : specLiteralString(method.name);
 
 /// Returns a string literal source code snippet for [value].
 ///

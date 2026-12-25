@@ -2,6 +2,7 @@ import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/transport/request_headers_generator.dart';
+import 'package:tonik_generate/src/util/spec_literal_string.dart';
 
 /// Generator for creating Dio options methods for operations.
 class const DioOptionsGenerator({
@@ -23,7 +24,7 @@ class const DioOptionsGenerator({
     ).generate(operation, headers, cookieParameters);
 
     final options = refer('Options', 'package:dio/dio.dart').call([], {
-      'method': literalString(_methodName(operation.method)),
+      'method': httpMethodLiteral(operation.method),
       'headers': refer(r'_$headers'),
       'contentType': ?generated.contentType,
       'responseType': refer(
@@ -45,18 +46,6 @@ class const DioOptionsGenerator({
         ]),
     );
   }
-
-  String _methodName(HttpMethod method) => switch (method) {
-    HttpMethod.get => 'GET',
-    HttpMethod.post => 'POST',
-    HttpMethod.put => 'PUT',
-    HttpMethod.delete => 'DELETE',
-    HttpMethod.patch => 'PATCH',
-    HttpMethod.head => 'HEAD',
-    HttpMethod.options => 'OPTIONS',
-    HttpMethod.trace => 'TRACE',
-    HttpMethod.query => 'QUERY',
-  };
 
   Expression _validateStatus() => Method(
     (b) => b

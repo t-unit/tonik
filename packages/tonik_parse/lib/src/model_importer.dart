@@ -2596,6 +2596,7 @@ class ModelImporter._(
         'options': value.options,
         'trace': value.trace,
         'query': value.query,
+        'additionalOperations': value.additionalOperations,
         'parameters': value.parameters,
       },
       parse.Operation() => <String, Object?>{

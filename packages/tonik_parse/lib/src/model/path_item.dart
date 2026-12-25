@@ -17,6 +17,7 @@ class PathItem({
   required final List<Server>? servers,
   required final Operation? trace,
   required final Operation? query,
+  required final Map<String, Operation>? additionalOperations,
 }) {
   factory fromJson(Map<String, dynamic> json) => PathItem(
     summary: json['summary'] as String?,
@@ -54,6 +55,13 @@ class PathItem({
     query: json['query'] == null
         ? null
         : Operation.fromJson(json['query'] as Map<String, dynamic>),
+    additionalOperations:
+        (json['additionalOperations'] as Map<String, dynamic>?)?.map(
+          (method, operation) => MapEntry(
+            method,
+            Operation.fromJson(operation as Map<String, dynamic>),
+          ),
+        ),
   );
 
   @override
@@ -61,6 +69,6 @@ class PathItem({
       'PathItem{summary: $summary, description: $description, get: $get, '
       'put: $put, post: $post, delete: $delete, patch: $patch, '
       'head: $head, options: $options, trace: $trace, query: $query, '
-      'servers: $servers, '
+      'additionalOperations: $additionalOperations, servers: $servers, '
       'parameters: $parameters}';
 }
