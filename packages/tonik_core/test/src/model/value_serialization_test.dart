@@ -58,4 +58,30 @@ void main() {
       expect(withEncoding == withoutEncoding, isFalse);
     });
   });
+
+  group('QuerystringContent', () {
+    QuerystringContent querystring(ContentType contentType) =>
+        QuerystringContent(
+          content: ContentSerialization(
+            contentType: contentType,
+            textEncoding: TextEncoding.utf8,
+            formEncoding: null,
+          ),
+        );
+
+    test('equals another with separate but equal content', () {
+      final a = querystring(ContentType.form);
+      final b = querystring(ContentType.form);
+
+      expect(a == b, isTrue);
+      expect(a.hashCode, b.hashCode);
+    });
+
+    test('differs from another with different content', () {
+      final form = querystring(ContentType.form);
+      final json = querystring(ContentType.json);
+
+      expect(form == json, isFalse);
+    });
+  });
 }
