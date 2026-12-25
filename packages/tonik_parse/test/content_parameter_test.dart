@@ -339,6 +339,89 @@ void main() {
     expect(warnings, isEmpty);
   });
 
+  test('imports querystring parameter with its content', () {
+    final api = _import(
+      parameters: {
+        'Filter': {
+          'name': 'filter',
+          'in': 'querystring',
+          'required': true,
+          'content': {
+            'application/x-www-form-urlencoded': {
+              'schema': {r'$ref': '#/components/schemas/Point'},
+            },
+          },
+        },
+      },
+    );
+
+    final parameter = _single<QueryParameterObject>(api.queryParameters);
+    expect(parameter.rawName, 'filter');
+    expect(parameter.isRequired, isTrue);
+    expect(
+      parameter.serialization,
+      const QuerystringContent(
+        content: ContentSerialization(
+          contentType: ContentType.form,
+          textEncoding: TextEncoding.utf8,
+          formEncoding: null,
+        ),
+      ),
+    );
+    expect((parameter.model as ClassModel).name, 'Point');
+    expect(warnings, isEmpty);
+  });
+
+  test('skips querystring parameter without content with a warning', () {
+    final api = _import(
+      parameters: {
+        'Filter': {
+          'name': 'filter',
+          'in': 'querystring',
+          'schema': {r'$ref': '#/components/schemas/Point'},
+        },
+        'Limit': {
+          'name': 'limit',
+          'in': 'query',
+          'schema': {'type': 'integer'},
+        },
+      },
+    );
+
+    final parameter = _single<QueryParameterObject>(api.queryParameters);
+    expect(parameter.rawName, 'limit');
+    expect(
+      warnings.single.message,
+      'Querystring parameter at components/parameters/Filter has no content. '
+      'Ignoring the parameter.',
+    );
+  });
+
+  test('prefers content over schema for querystring with a warning', () {
+    final api = _import(
+      parameters: {
+        'Filter': {
+          'name': 'filter',
+          'in': 'querystring',
+          'schema': {'type': 'string'},
+          'content': _pointContent,
+        },
+      },
+    );
+
+    final parameter = _single<QueryParameterObject>(api.queryParameters);
+    expect(
+      parameter.serialization,
+      const QuerystringContent(content: _jsonContent),
+    );
+    expect((parameter.model as ClassModel).name, 'Point');
+    expect(
+      warnings.single.message,
+      'Querystring parameter at components/parameters/Filter declares both '
+      'schema and content; using content and ignoring schema.',
+    );
+  });
+
   test('imports form content response header with its schema model', () {
     final api = _import(
       headers: {

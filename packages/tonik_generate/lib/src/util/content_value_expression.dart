@@ -29,6 +29,7 @@ BuiltExpression buildContentUriValueExpression(
   required String? contextClass,
   required String contextProperty,
   required bool receiverIsPromotedNonNull,
+  bool isEntireQuery = false,
   bool useImmutableCollections = false,
 }) {
   switch (content.contentType) {
@@ -55,14 +56,17 @@ BuiltExpression buildContentUriValueExpression(
         inlineFunctions: json.inlineFunctions,
       );
     case ContentType.form:
+      final form = _buildContentFormExpression(
+        value,
+        model,
+        content,
+        receiverIsPromotedNonNull: receiverIsPromotedNonNull,
+      );
+      // A form string is already a valid query string.
+      if (isEntireQuery) return BuiltExpression.simple(form);
       // The form string is already in its charset, so its bytes are utf8.
       return BuiltExpression.simple(
-        _buildContentFormExpression(
-          value,
-          model,
-          content,
-          receiverIsPromotedNonNull: receiverIsPromotedNonNull,
-        ).property('uriEncode').call([], {
+        form.property('uriEncode').call([], {
           'allowEmpty': literalBool(allowEmpty),
           'textEncoding': refer('utf8', 'dart:convert'),
         }),

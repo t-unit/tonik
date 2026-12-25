@@ -2,7 +2,6 @@
 
 - Proper OpenAPI 3.2 support
   - Sequential media beyond [typed NDJSON, JSONL, JSON-seq, and SSE responses](streaming_responses.md): non-streaming array decoding without `itemSchema` using normal `schema` handling, and streamed requests and multipart streams
-  - `in: "querystring"` parameter location (entire query string as single parameter)
   - `additionalOperations` map for non-standard HTTP methods (e.g., `COPY`, `MOVE`)
   - `style: "cookie"` serialization with semicolon separators and no automatic percent-encoding
   - `allowReserved` for applicable parameter styles beyond query parameters, preserving path restrictions

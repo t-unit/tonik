@@ -102,6 +102,88 @@ void main() {
     });
   });
 
+  group('querystring', () {
+    test('form object is encoded once without the parameter name', () async {
+      final response = await buildApi().formQuerystring(
+        filter: const FormFilter(a: 'x y', b: 'p&q=é'),
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.query, 'a=x+y&b=p%26q%3D%C3%A9');
+    });
+
+    test('json object is the entire query string', () async {
+      final response = await buildApi().jsonQuerystring(
+        filter: const Filter(a: 'r s'),
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.query, '%7B%22a%22%3A%22r%20s%22%7D');
+    });
+
+    test('text is the entire query string', () async {
+      final response = await buildApi().textQuerystring(
+        selector: r'$.a.b[1:1]',
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.query, '%24.a.b%5B1%3A1%5D');
+    });
+
+    test('referenced form object repeats exploded array keys', () async {
+      final response = await buildApi().optionalQuerystring(
+        criteria: const SearchCriteria(term: 'a', tags: ['x', 'y']),
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.query, 'term=a&tags=x&tags=y');
+    });
+
+    test('null sends no query', () async {
+      final response = await buildApi().optionalQuerystring();
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.hasQuery, isFalse);
+    });
+
+    test('empty form object sends no query', () async {
+      final response = await buildApi().optionalQuerystring(
+        criteria: const SearchCriteria(),
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.hasQuery, isFalse);
+    });
+
+    test('query parameter and querystring are joined', () async {
+      final response = await buildApi().mixedQuerystring(
+        page: 2,
+        criteria: const SearchCriteria(term: 'x y'),
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.query, 'page=2&term=x+y');
+    });
+
+    test('query parameter is sent alone when querystring is empty', () async {
+      final response = await buildApi().mixedQuerystring(
+        page: 2,
+        criteria: const SearchCriteria(),
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.query, 'page=2');
+    });
+  });
+
   group('required nullable json', () {
     test('null is sent as the json literal', () async {
       final response = await buildApi().nullableJsonQuery(

@@ -2335,27 +2335,28 @@ void main() {
             nameOverride: null,
           );
 
-      QueryParameterObject queryParameter(ContentSerialization? content) =>
-          QueryParameterObject(
-            name: 'Filter',
-            rawName: 'filter',
-            description: null,
-            isRequired: true,
-            isDeprecated: false,
-            allowEmptyValue: false,
-            serialization:
-                content ??
-                const QueryParameterStyle(
-                  encoding: QueryParameterEncoding.form,
-                  explode: true,
-                  allowReserved: false,
-                ),
-            model: IntegerModel(context: context),
-            context: context.pushAll(['components', 'parameters', 'Filter']),
-            examples: const [],
-            defaultValue: null,
-            nameOverride: null,
-          );
+      QueryParameterObject queryParameter(
+        QueryParameterSerialization? content,
+      ) => QueryParameterObject(
+        name: 'Filter',
+        rawName: 'filter',
+        description: null,
+        isRequired: true,
+        isDeprecated: false,
+        allowEmptyValue: false,
+        serialization:
+            content ??
+            const QueryParameterStyle(
+              encoding: QueryParameterEncoding.form,
+              explode: true,
+              allowReserved: false,
+            ),
+        model: IntegerModel(context: context),
+        context: context.pushAll(['components', 'parameters', 'Filter']),
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
 
       PathParameterObject pathParameter(ContentSerialization? content) =>
           PathParameterObject(
@@ -2467,6 +2468,28 @@ void main() {
                 description: null,
               ),
             },
+          ),
+        );
+
+        expect(parameter.model, isA<StringModel>());
+        expect(logRecords.single.level, Level.WARNING);
+        expect(
+          logRecords.single.message,
+          'Replacing IntegerModel with StringModel for ContentType.text '
+          'at components/parameters/Filter',
+        );
+      });
+
+      test('replaces text-content querystring model with StringModel', () {
+        final parameter = queryParameter(
+          const QuerystringContent(content: textContent),
+        );
+
+        normalizer.apply(
+          documentWithOperation(
+            context: context,
+            queryParameters: {parameter},
+            operationQueryParameters: {parameter},
           ),
         );
 

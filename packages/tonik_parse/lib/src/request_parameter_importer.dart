@@ -204,8 +204,24 @@ class RequestParameterImporter({
           return null;
         }
 
-        final schema = parameter.schema;
         final rawContent = parameter.content;
+        var schema = parameter.schema;
+        if (parameter.location == ParameterLocation.querystring) {
+          if (rawContent == null || rawContent.isEmpty) {
+            log.warning(
+              'Querystring parameter at $context has no content. '
+              'Ignoring the parameter.',
+            );
+            return null;
+          }
+          if (schema != null) {
+            log.warning(
+              'Querystring parameter at $context declares both schema and '
+              'content; using content and ignoring schema.',
+            );
+            schema = null;
+          }
+        }
         if (schema == null && rawContent == null) {
           throw ArgumentError(
             'Parameter ${name ?? context.path} must have either schema '
@@ -272,18 +288,21 @@ class RequestParameterImporter({
             }
             return header;
 
-          case ParameterLocation.query:
+          case ParameterLocation.query || ParameterLocation.querystring:
             final queryParam = core.QueryParameterObject(
               name: name,
               rawName: parameter.name,
               description: parameter.description,
-              serialization:
-                  content ??
-                  core.QueryParameterStyle(
-                    encoding: _queryEncoding(style),
-                    explode: explode ?? _defaultExplodeForQueryParameter(style),
-                    allowReserved: parameter.allowReserved ?? false,
-                  ),
+              serialization: switch (content) {
+                null => core.QueryParameterStyle(
+                  encoding: _queryEncoding(style),
+                  explode: explode ?? _defaultExplodeForQueryParameter(style),
+                  allowReserved: parameter.allowReserved ?? false,
+                ),
+                _ when parameter.location == ParameterLocation.querystring =>
+                  core.QuerystringContent(content: content),
+                _ => content,
+              },
               model: model,
               isRequired: parameter.isRequired ?? false,
               isDeprecated: parameter.isDeprecated ?? false,

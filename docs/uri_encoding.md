@@ -102,6 +102,13 @@ A form value is percent-encoded twice: once inside the form string, then again a
 ?filter=a%3Dx%2By%26b%3Dp%2526q%253D%25C3%25A9
 ```
 
+An `in: querystring` parameter is the entire query string, so its name is not sent. JSON and text are
+percent-encoded as above. A form value is encoded only once, so the same `FormFilter` is sent as:
+
+```
+?a=x+y&b=p%26q%3D%C3%A9
+```
+
 See [Content-Based Parameters and Headers](features.md#content-based-parameters-and-headers).
 
 ## Form-body array properties

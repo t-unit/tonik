@@ -34,6 +34,22 @@ final class const QueryParameterStyle({
       'allowReserved: $allowReserved)';
 }
 
+/// Content that forms the entire query string, so the name is never sent.
+@immutable
+final class const QuerystringContent({
+  required final ContentSerialization content,
+}) extends QueryParameterSerialization {
+  @override
+  bool operator ==(Object other) =>
+      other is QuerystringContent && content == other.content;
+
+  @override
+  int get hashCode => Object.hash(QuerystringContent, content);
+
+  @override
+  String toString() => 'QuerystringContent(content: $content)';
+}
+
 @immutable
 final class const PathParameterStyle({
   required final PathParameterEncoding encoding,

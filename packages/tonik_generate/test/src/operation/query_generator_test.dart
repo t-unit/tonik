@@ -3898,7 +3898,7 @@ String? _queryParameters({required String? q}) {
       QueryParameterObject contentParam({
         required String rawName,
         required Model model,
-        required ContentSerialization content,
+        required QueryParameterSerialization content,
         bool isRequired = true,
         bool allowEmptyValue = false,
       }) => QueryParameterObject(
@@ -3990,6 +3990,205 @@ String? _queryParameters({required String? q}) {
                 name: r'term',
                 value: term.uriEncode(allowEmpty: true, textEncoding: latin1),
               ));
+              if (_$entries.isEmpty) {
+                return null;
+              }
+              return _$entries
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .join('&');
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(method)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      const formQuerystring = QuerystringContent(
+        content: ContentSerialization(
+          contentType: ContentType.form,
+          textEncoding: TextEncoding.utf8,
+          formEncoding: null,
+        ),
+      );
+
+      test('encodes form querystring once and without its name', () {
+        final param = contentParam(
+          rawName: 'filter',
+          model: filterModel(),
+          content: formQuerystring,
+        );
+
+        final method = generator.generateQueryParametersMethod(
+          buildOperation(param),
+          [(normalizedName: 'filter', parameter: param)],
+        );
+
+        const expected = r'''
+          class Temp {
+            String? _queryParameters({required Filter filter}) {
+              final _$entries = <ParameterEntry>[];
+              final _$querystring = filter
+                  .toForm(
+                    '',
+                    explode: true,
+                    allowEmpty: true,
+                    useQueryComponent: true,
+                    textEncoding: utf8,
+                  )
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .join('&');
+              if (_$querystring.isNotEmpty) {
+                _$entries.add((name: '', value: _$querystring));
+              }
+              if (_$entries.isEmpty) {
+                return null;
+              }
+              return _$entries
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .join('&');
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(method)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('omits an optional json querystring passed null', () {
+        final param = contentParam(
+          rawName: 'filter',
+          model: filterModel(),
+          content: const QuerystringContent(content: jsonContent),
+          isRequired: false,
+        );
+
+        final method = generator.generateQueryParametersMethod(
+          buildOperation(param),
+          [(normalizedName: 'filter', parameter: param)],
+        );
+
+        const expected = r'''
+          class Temp {
+            String? _queryParameters({Filter? filter}) {
+              final _$entries = <ParameterEntry>[];
+              if (filter != null) {
+                final _$querystring = jsonEncode(
+                  filter.toJson(),
+                ).uriEncode(allowEmpty: false, textEncoding: utf8);
+                if (_$querystring.isNotEmpty) {
+                  _$entries.add((name: '', value: _$querystring));
+                }
+              }
+              if (_$entries.isEmpty) {
+                return null;
+              }
+              return _$entries
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .join('&');
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(method)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('encodes text querystring with its declared charset', () {
+        final param = contentParam(
+          rawName: 'selector',
+          model: StringModel(context: context),
+          content: const QuerystringContent(
+            content: ContentSerialization(
+              contentType: ContentType.text,
+              textEncoding: TextEncoding.latin1,
+              formEncoding: null,
+            ),
+          ),
+        );
+
+        final method = generator.generateQueryParametersMethod(
+          buildOperation(param),
+          [(normalizedName: 'selector', parameter: param)],
+        );
+
+        const expected = r'''
+          class Temp {
+            String? _queryParameters({required String selector}) {
+              final _$entries = <ParameterEntry>[];
+              final _$querystring = selector.uriEncode(
+                allowEmpty: false,
+                textEncoding: latin1,
+              );
+              if (_$querystring.isNotEmpty) {
+                _$entries.add((name: '', value: _$querystring));
+              }
+              if (_$entries.isEmpty) {
+                return null;
+              }
+              return _$entries
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .join('&');
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(method)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('joins a query parameter and a querystring', () {
+        final term = contentParam(
+          rawName: 'term',
+          model: StringModel(context: context),
+          content: const ContentSerialization(
+            contentType: ContentType.text,
+            textEncoding: TextEncoding.utf8,
+            formEncoding: null,
+          ),
+        );
+        final filter = contentParam(
+          rawName: 'filter',
+          model: filterModel(),
+          content: formQuerystring,
+        );
+
+        final method = generator.generateQueryParametersMethod(
+          buildOperation(term),
+          [
+            (normalizedName: 'term', parameter: term),
+            (normalizedName: 'filter', parameter: filter),
+          ],
+        );
+
+        const expected = r'''
+          class Temp {
+            String? _queryParameters({
+              required String term,
+              required Filter filter,
+            }) {
+              final _$entries = <ParameterEntry>[];
+              _$entries.add((
+                name: r'term',
+                value: term.uriEncode(allowEmpty: false, textEncoding: utf8),
+              ));
+              final _$querystring = filter
+                  .toForm(
+                    '',
+                    explode: true,
+                    allowEmpty: true,
+                    useQueryComponent: true,
+                    textEncoding: utf8,
+                  )
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .join('&');
+              if (_$querystring.isNotEmpty) {
+                _$entries.add((name: '', value: _$querystring));
+              }
               if (_$entries.isEmpty) {
                 return null;
               }
