@@ -577,7 +577,7 @@ class const ClassGenerator({
     ObjectDeclaration classModel,
     Map<String, DefaultBinding> defaultsByName,
   ) {
-    if (properties.isEmpty) {
+    if (properties.isEmpty && classModel.patternProperties.isEmpty) {
       if (hasAnyProperties) {
         final constructorArgs = <String, Expression>{
           for (final prop in allProperties) prop.normalizedName: literalNull,
@@ -656,7 +656,9 @@ class const ClassGenerator({
         .map((p) => p.property.name)
         .toSet();
 
-    final apPolicy = activeApPolicy(classModel.additionalPropertiesPolicy);
+    final hasMapFields =
+        classModel.patternProperties.isNotEmpty ||
+        activeApPolicy(classModel.additionalPropertiesPolicy) != null;
     final decodeObjectArgs = <String, Expression>{
       'explode': refer('explode'),
       'explodeSeparator': literalString(','),
@@ -666,7 +668,7 @@ class const ClassGenerator({
       'isHeader': refer('isHeader'),
       'percentDecodeKeys': literalFalse,
     };
-    if (apPolicy != null) {
+    if (hasMapFields) {
       decodeObjectArgs['captureAdditionalKeys'] = literalTrue;
     }
 
@@ -678,41 +680,67 @@ class const ClassGenerator({
           .statement,
     ];
 
-    if (apPolicy != null) {
-      final apFieldName = nameManager.additionalPropertiesFieldName(
+    if (hasMapFields) {
+      final captured = _captureFlatMapFields(
+        className,
+        classModel,
         allProperties,
-        patternProperties: classModel.patternProperties,
-      );
-      final capture = buildApFlatCaptureLoop(
-        AdditionalPropertiesPlan(
-          valueModel: apPolicy.valueModel,
-          knownWireKeys: expectedKeys,
-        ),
         format: FlatWireFormat.simple,
-        sourceMapVar: r'_$values',
-        nameManager: nameManager,
-        package: package,
-        contextClass: className,
-        useImmutableCollections: useImmutableCollections,
       );
-      codes.addAll(capture.codes);
-      switch (capture) {
-        case CapturingApFlatCapture():
-          constructorArgs[apFieldName] = useImmutableCollections
-              ? refer(
-                  'IMap',
-                  'package:fast_immutable_collections/'
-                      'fast_immutable_collections.dart',
-                ).call([refer(r'_$additional')])
-              : refer(r'_$additional');
-        case RejectingApFlatCapture():
-          break;
-      }
+      codes.addAll(captured.codes);
+      constructorArgs.addAll(captured.constructorArgs);
     }
 
     codes.add(refer(className).call([], constructorArgs).returned.statement);
 
     return Block.of(codes);
+  }
+
+  /// Sorts the entries of `_$values` into the pattern and additional maps.
+  ({List<Code> codes, Map<String, Expression> constructorArgs})
+  _captureFlatMapFields(
+    String className,
+    ObjectDeclaration model,
+    List<({String normalizedName, Property property})> allProperties, {
+    required FlatWireFormat format,
+  }) {
+    final capture = buildApFlatCaptureLoop(
+      AdditionalPropertiesPlan(
+        valueModel: activeApPolicy(model.additionalPropertiesPolicy)
+            ?.valueModel,
+        knownWireKeys: model.properties.map((p) => p.name).toSet(),
+        patterns: _patternFields(model),
+      ),
+      format: format,
+      sourceMapVar: r'_$values',
+      nameManager: nameManager,
+      package: package,
+      contextClass: className,
+      useImmutableCollections: useImmutableCollections,
+    );
+
+    Expression asFieldValue(String variable) => useImmutableCollections
+        ? refer(
+            'IMap',
+            'package:fast_immutable_collections/'
+                'fast_immutable_collections.dart',
+          ).call([refer(variable)])
+        : refer(variable);
+
+    return (
+      codes: capture.codes,
+      constructorArgs: {
+        for (final pattern in capture.capturedPatterns)
+          pattern.fieldName: asFieldValue(pattern.valuesVar),
+        if (capture is CapturingApFlatCapture)
+          nameManager.additionalPropertiesFieldName(
+            allProperties,
+            patternProperties: model.patternProperties,
+          ): asFieldValue(
+            r'_$additional',
+          ),
+      },
+    );
   }
 
   Constructor _buildFromJsonConstructor(
@@ -1237,9 +1265,8 @@ class const ClassGenerator({
     return _buildMixedParameterPropertiesMethod(className, properties, model);
   }
 
-  List<Code> _buildAdditionalPropertiesParameterLoop(ObjectDeclaration model) {
+  List<Code> _buildMapFieldsParameterLoops(ObjectDeclaration model) {
     final apPolicy = activeApPolicy(model.additionalPropertiesPolicy);
-    if (apPolicy == null) return [];
 
     final allNormalized = normalizeProperties(model.properties.toList());
     final apFieldName = nameManager.additionalPropertiesFieldName(
@@ -1250,11 +1277,12 @@ class const ClassGenerator({
 
     return buildApPropertyValueEntries(
       AdditionalPropertiesPlan(
-        valueModel: apPolicy.valueModel,
+        valueModel: apPolicy?.valueModel,
         knownWireKeys: model.properties.map((p) => p.name).toSet(),
+        patterns: _patternFields(model),
       ),
       targetVar: r'_$result',
-      apAccess: refer('this').property(apFieldName),
+      apAccess: apPolicy == null ? null : refer('this').property(apFieldName),
       contextClass: className,
       useImmutableCollections: useImmutableCollections,
     ).codes;
@@ -1325,6 +1353,7 @@ class const ClassGenerator({
     ObjectDeclaration model,
   ) {
     if (properties.isEmpty &&
+        model.patternProperties.isEmpty &&
         activeApPolicy(model.additionalPropertiesPolicy) == null) {
       return Method(
         (b) => b
@@ -1376,7 +1405,7 @@ class const ClassGenerator({
       const Code(r'final _$result = '),
       buildEmptyMapStringPropertyValue().statement,
       ...propertyAssignments,
-      ..._buildAdditionalPropertiesParameterLoop(model),
+      ..._buildMapFieldsParameterLoops(model),
       const Code(r'return _$result;'),
     ];
 
@@ -1517,7 +1546,7 @@ class const ClassGenerator({
       const Code(r'final _$result = '),
       buildEmptyMapStringPropertyValue().statement,
       ...propertyAssignments,
-      ..._buildAdditionalPropertiesParameterLoop(model),
+      ..._buildMapFieldsParameterLoops(model),
       const Code(r'return _$result;'),
     ];
 
@@ -1646,7 +1675,7 @@ class const ClassGenerator({
       const Code(r'final _$result = '),
       buildEmptyMapStringPropertyValue().statement,
       ...propertyAssignments,
-      ..._buildAdditionalPropertiesParameterLoop(model),
+      ..._buildMapFieldsParameterLoops(model),
       const Code(r'return _$result;'),
     ];
 
@@ -1752,7 +1781,7 @@ class const ClassGenerator({
     ObjectDeclaration classModel,
     Map<String, DefaultBinding> defaultsByName,
   ) {
-    if (properties.isEmpty) {
+    if (properties.isEmpty && classModel.patternProperties.isEmpty) {
       if (hasAnyProperties) {
         final constructorArgs = <String, Expression>{
           for (final prop in allProperties) prop.normalizedName: literalNull,
@@ -1822,7 +1851,9 @@ class const ClassGenerator({
         .map((p) => p.property.name)
         .toSet();
 
-    final apPolicy = activeApPolicy(classModel.additionalPropertiesPolicy);
+    final hasMapFields =
+        classModel.patternProperties.isNotEmpty ||
+        activeApPolicy(classModel.additionalPropertiesPolicy) != null;
     final decodeObjectArgs = <String, Expression>{
       'explode': refer('explode'),
       'explodeSeparator': literalString('&'),
@@ -1830,7 +1861,7 @@ class const ClassGenerator({
       'listKeys': literalSet(listKeys.map(specLiteralString)),
       'context': specLiteralString(className),
     };
-    if (apPolicy != null) {
+    if (hasMapFields) {
       decodeObjectArgs['captureAdditionalKeys'] = literalTrue;
     }
 
@@ -1842,36 +1873,15 @@ class const ClassGenerator({
           .statement,
     ];
 
-    if (apPolicy != null) {
-      final apFieldName = nameManager.additionalPropertiesFieldName(
+    if (hasMapFields) {
+      final captured = _captureFlatMapFields(
+        className,
+        classModel,
         allProperties,
-        patternProperties: classModel.patternProperties,
-      );
-      final capture = buildApFlatCaptureLoop(
-        AdditionalPropertiesPlan(
-          valueModel: apPolicy.valueModel,
-          knownWireKeys: expectedKeys,
-        ),
         format: FlatWireFormat.form,
-        sourceMapVar: r'_$values',
-        nameManager: nameManager,
-        package: package,
-        contextClass: className,
-        useImmutableCollections: useImmutableCollections,
       );
-      codes.addAll(capture.codes);
-      switch (capture) {
-        case CapturingApFlatCapture():
-          constructorArgs[apFieldName] = useImmutableCollections
-              ? refer(
-                  'IMap',
-                  'package:fast_immutable_collections/'
-                      'fast_immutable_collections.dart',
-                ).call([refer(r'_$additional')])
-              : refer(r'_$additional');
-        case RejectingApFlatCapture():
-          break;
-      }
+      codes.addAll(captured.codes);
+      constructorArgs.addAll(captured.constructorArgs);
     }
 
     codes.add(refer(className).call([], constructorArgs).returned.statement);

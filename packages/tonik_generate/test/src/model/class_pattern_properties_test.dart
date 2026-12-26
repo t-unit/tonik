@@ -676,6 +676,874 @@ void main() {
     });
   });
 
+  group('fromSimple', () {
+    test('sorts keys into properties, patterns and additional '
+        'properties', () {
+      expectConstructor(
+        generator().generateClass(resource()),
+        'fromSimple',
+        r'''
+        factory Resource.fromSimple(
+          String? value, {
+          required bool explode,
+          bool isHeader = false,
+        }) {
+          final _$values = value.decodeObject(
+            explode: explode,
+            explodeSeparator: ',',
+            expectedKeys: {r'id'},
+            listKeys: {},
+            context: r'Resource',
+            isHeader: isHeader,
+            percentDecodeKeys: false,
+            captureAdditionalKeys: true,
+          );
+          const _$knownKeys = {r'id'};
+          final _$xPropertiesValues = <String, String>{};
+          final _$countPropertiesValues = <String, int>{};
+          final _$additional = <String, bool>{};
+          for (final _$entry in _$values.entries) {
+            if (!_$knownKeys.contains(_$entry.key)) {
+              if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
+                _$xPropertiesValues[_$entry.key] = _$entry.value
+                    .decodeSimpleString(context: r'Resource.xProperties');
+              } else if (_$countPropertiesPattern.hasMatch(_$entry.key)) {
+                _$countPropertiesValues[_$entry.key] = _$entry.value
+                    .decodeSimpleInt(context: r'Resource.countProperties');
+              } else {
+                _$additional[_$entry.key] = _$entry.value.decodeSimpleBool(
+                  context: r'Resource.additionalProperties',
+                );
+              }
+            }
+          }
+          return Resource(
+            id: _$values[r'id'].decodeSimpleString(context: r'Resource.id'),
+            xProperties: _$xPropertiesValues,
+            countProperties: _$countPropertiesValues,
+            additionalProperties: _$additional,
+          );
+        }
+      ''',
+      );
+    });
+
+    test('decodes a class that has only a pattern', () {
+      final model = object(
+        'Resource',
+        patternProperties: [pattern('^x-', StringModel(context: context))],
+      );
+
+      expectConstructor(generator().generateClass(model), 'fromSimple', r'''
+        factory Resource.fromSimple(
+          String? value, {
+          required bool explode,
+          bool isHeader = false,
+        }) {
+          final _$values = value.decodeObject(
+            explode: explode,
+            explodeSeparator: ',',
+            expectedKeys: {},
+            listKeys: {},
+            context: r'Resource',
+            isHeader: isHeader,
+            percentDecodeKeys: false,
+            captureAdditionalKeys: true,
+          );
+          final _$xPropertiesValues = <String, String>{};
+          for (final _$entry in _$values.entries) {
+            if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
+              _$xPropertiesValues[_$entry.key] = _$entry.value
+                  .decodeSimpleString(context: r'Resource.xProperties');
+            }
+          }
+          return Resource(xProperties: _$xPropertiesValues);
+        }
+      ''');
+    });
+
+    test('accepts empty values when the pattern allows null', () {
+      final model = object(
+        'Resource',
+        patternProperties: [
+          pattern('^x-', IntegerModel(context: context), isValueNullable: true),
+        ],
+      );
+
+      expectConstructor(generator().generateClass(model), 'fromSimple', r'''
+        factory Resource.fromSimple(
+          String? value, {
+          required bool explode,
+          bool isHeader = false,
+        }) {
+          final _$values = value.decodeObject(
+            explode: explode,
+            explodeSeparator: ',',
+            expectedKeys: {},
+            listKeys: {},
+            context: r'Resource',
+            isHeader: isHeader,
+            percentDecodeKeys: false,
+            captureAdditionalKeys: true,
+          );
+          final _$xPropertiesValues = <String, int?>{};
+          for (final _$entry in _$values.entries) {
+            if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
+              _$xPropertiesValues[_$entry.key] = _$entry.value
+                  .decodeSimpleNullableInt(context: r'Resource.xProperties');
+            }
+          }
+          return Resource(xProperties: _$xPropertiesValues);
+        }
+      ''');
+    });
+
+    test('rejects only the keys of a pattern with object values', () {
+      final model = object(
+        'Resource',
+        properties: [field('id', StringModel(context: context))],
+        patternProperties: [
+          pattern('^tag_', object('Tag', patternProperties: const [])),
+          pattern('^x-', StringModel(context: context)),
+        ],
+      );
+
+      expectConstructor(generator().generateClass(model), 'fromSimple', r'''
+        factory Resource.fromSimple(
+          String? value, {
+          required bool explode,
+          bool isHeader = false,
+        }) {
+          final _$values = value.decodeObject(
+            explode: explode,
+            explodeSeparator: ',',
+            expectedKeys: {r'id'},
+            listKeys: {},
+            context: r'Resource',
+            isHeader: isHeader,
+            percentDecodeKeys: false,
+            captureAdditionalKeys: true,
+          );
+          const _$knownKeys = {r'id'};
+          final _$xPropertiesValues = <String, String>{};
+          for (final _$entry in _$values.entries) {
+            if (!_$knownKeys.contains(_$entry.key)) {
+              if (_$tagPropertiesPattern.hasMatch(_$entry.key)) {
+                throw SimpleDecodingException(
+                  r'ClassModel values cannot be decoded from a flat value at Resource.tagProperties',
+                );
+              } else if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
+                _$xPropertiesValues[_$entry.key] = _$entry.value
+                    .decodeSimpleString(context: r'Resource.xProperties');
+              }
+            }
+          }
+          return Resource(
+            id: _$values[r'id'].decodeSimpleString(context: r'Resource.id'),
+            xProperties: _$xPropertiesValues,
+          );
+        }
+      ''');
+    });
+
+    test('rejects other keys when additional properties are objects', () {
+      final model = object(
+        'Resource',
+        patternProperties: [pattern('^x-', StringModel(context: context))],
+        additionalPropertiesPolicy: AllowedAdditionalProperties(
+          valueModel: object('Tag', patternProperties: const []),
+          origin: AdditionalPropertiesOrigin.explicit,
+        ),
+      );
+
+      expectConstructor(generator().generateClass(model), 'fromSimple', r'''
+        factory Resource.fromSimple(
+          String? value, {
+          required bool explode,
+          bool isHeader = false,
+        }) {
+          final _$values = value.decodeObject(
+            explode: explode,
+            explodeSeparator: ',',
+            expectedKeys: {},
+            listKeys: {},
+            context: r'Resource',
+            isHeader: isHeader,
+            percentDecodeKeys: false,
+            captureAdditionalKeys: true,
+          );
+          final _$xPropertiesValues = <String, String>{};
+          for (final _$entry in _$values.entries) {
+            if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
+              _$xPropertiesValues[_$entry.key] = _$entry.value
+                  .decodeSimpleString(context: r'Resource.xProperties');
+            } else {
+              throw SimpleDecodingException(
+                r'ClassModel values cannot be decoded from a flat value at Resource.additionalProperties',
+              );
+            }
+          }
+          return Resource(xProperties: _$xPropertiesValues);
+        }
+      ''');
+    });
+
+    test('keeps write-only properties out of the pattern map', () {
+      final model = object(
+        'Resource',
+        properties: [
+          field('id', StringModel(context: context)),
+          field(
+            'x-secret',
+            StringModel(context: context),
+            isRequired: false,
+            isWriteOnly: true,
+          ),
+        ],
+        patternProperties: [pattern('^x-', StringModel(context: context))],
+      );
+
+      expectConstructor(generator().generateClass(model), 'fromSimple', r'''
+        factory Resource.fromSimple(
+          String? value, {
+          required bool explode,
+          bool isHeader = false,
+        }) {
+          final _$values = value.decodeObject(
+            explode: explode,
+            explodeSeparator: ',',
+            expectedKeys: {r'id'},
+            listKeys: {},
+            context: r'Resource',
+            isHeader: isHeader,
+            percentDecodeKeys: false,
+            captureAdditionalKeys: true,
+          );
+          const _$knownKeys = {r'id', r'x-secret'};
+          final _$xPropertiesValues = <String, String>{};
+          for (final _$entry in _$values.entries) {
+            if (!_$knownKeys.contains(_$entry.key)) {
+              if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
+                _$xPropertiesValues[_$entry.key] = _$entry.value
+                    .decodeSimpleString(context: r'Resource.xProperties');
+              }
+            }
+          }
+          return Resource(
+            id: _$values[r'id'].decodeSimpleString(context: r'Resource.id'),
+            xProperties: _$xPropertiesValues,
+          );
+        }
+      ''');
+    });
+
+    test('wraps the maps with immutable collections', () {
+      final model = object(
+        'Resource',
+        patternProperties: [pattern('^x-', StringModel(context: context))],
+      );
+
+      expectConstructor(
+        generator(useImmutableCollections: true).generateClass(model),
+        'fromSimple',
+        r'''
+        factory Resource.fromSimple(
+          String? value, {
+          required bool explode,
+          bool isHeader = false,
+        }) {
+          final _$values = value.decodeObject(
+            explode: explode,
+            explodeSeparator: ',',
+            expectedKeys: {},
+            listKeys: {},
+            context: r'Resource',
+            isHeader: isHeader,
+            percentDecodeKeys: false,
+            captureAdditionalKeys: true,
+          );
+          final _$xPropertiesValues = <String, String>{};
+          for (final _$entry in _$values.entries) {
+            if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
+              _$xPropertiesValues[_$entry.key] = _$entry.value
+                  .decodeSimpleString(context: r'Resource.xProperties');
+            }
+          }
+          return Resource(xProperties: IMap(_$xPropertiesValues));
+        }
+      ''',
+      );
+    });
+  });
+
+  group('fromForm', () {
+    test('sorts keys into properties, patterns and additional '
+        'properties', () {
+      expectConstructor(generator().generateClass(resource()), 'fromForm', r'''
+        factory Resource.fromForm(String? value, {required bool explode}) {
+          final _$values = value.decodeObject(
+            explode: explode,
+            explodeSeparator: '&',
+            expectedKeys: {r'id'},
+            listKeys: {},
+            context: r'Resource',
+            captureAdditionalKeys: true,
+          );
+          const _$knownKeys = {r'id'};
+          final _$xPropertiesValues = <String, String>{};
+          final _$countPropertiesValues = <String, int>{};
+          final _$additional = <String, bool>{};
+          for (final _$entry in _$values.entries) {
+            if (!_$knownKeys.contains(_$entry.key)) {
+              if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
+                _$xPropertiesValues[_$entry.key] = _$entry.value
+                    .decodeFormString(context: r'Resource.xProperties');
+              } else if (_$countPropertiesPattern.hasMatch(_$entry.key)) {
+                _$countPropertiesValues[_$entry.key] = _$entry.value
+                    .decodeFormInt(context: r'Resource.countProperties');
+              } else {
+                _$additional[_$entry.key] = _$entry.value.decodeFormBool(
+                  context: r'Resource.additionalProperties',
+                );
+              }
+            }
+          }
+          return Resource(
+            id: _$values[r'id'].decodeFormString(context: r'Resource.id'),
+            xProperties: _$xPropertiesValues,
+            countProperties: _$countPropertiesValues,
+            additionalProperties: _$additional,
+          );
+        }
+      ''');
+    });
+
+    test('decodes a class that has only a pattern', () {
+      final model = object(
+        'Resource',
+        patternProperties: [pattern('^x-', StringModel(context: context))],
+      );
+
+      expectConstructor(generator().generateClass(model), 'fromForm', r'''
+        factory Resource.fromForm(String? value, {required bool explode}) {
+          final _$values = value.decodeObject(
+            explode: explode,
+            explodeSeparator: '&',
+            expectedKeys: {},
+            listKeys: {},
+            context: r'Resource',
+            captureAdditionalKeys: true,
+          );
+          final _$xPropertiesValues = <String, String>{};
+          for (final _$entry in _$values.entries) {
+            if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
+              _$xPropertiesValues[_$entry.key] = _$entry.value
+                  .decodeFormString(context: r'Resource.xProperties');
+            }
+          }
+          return Resource(xProperties: _$xPropertiesValues);
+        }
+      ''');
+    });
+
+    test('accepts empty values when the pattern allows null', () {
+      final model = object(
+        'Resource',
+        patternProperties: [
+          pattern('^x-', IntegerModel(context: context), isValueNullable: true),
+        ],
+      );
+
+      expectConstructor(generator().generateClass(model), 'fromForm', r'''
+        factory Resource.fromForm(String? value, {required bool explode}) {
+          final _$values = value.decodeObject(
+            explode: explode,
+            explodeSeparator: '&',
+            expectedKeys: {},
+            listKeys: {},
+            context: r'Resource',
+            captureAdditionalKeys: true,
+          );
+          final _$xPropertiesValues = <String, int?>{};
+          for (final _$entry in _$values.entries) {
+            if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
+              _$xPropertiesValues[_$entry.key] = _$entry.value
+                  .decodeFormNullableInt(context: r'Resource.xProperties');
+            }
+          }
+          return Resource(xProperties: _$xPropertiesValues);
+        }
+      ''');
+    });
+
+    test('rejects only the keys of a pattern with object values', () {
+      final model = object(
+        'Resource',
+        properties: [field('id', StringModel(context: context))],
+        patternProperties: [
+          pattern('^tag_', object('Tag', patternProperties: const [])),
+          pattern('^x-', StringModel(context: context)),
+        ],
+      );
+
+      expectConstructor(generator().generateClass(model), 'fromForm', r'''
+        factory Resource.fromForm(String? value, {required bool explode}) {
+          final _$values = value.decodeObject(
+            explode: explode,
+            explodeSeparator: '&',
+            expectedKeys: {r'id'},
+            listKeys: {},
+            context: r'Resource',
+            captureAdditionalKeys: true,
+          );
+          const _$knownKeys = {r'id'};
+          final _$xPropertiesValues = <String, String>{};
+          for (final _$entry in _$values.entries) {
+            if (!_$knownKeys.contains(_$entry.key)) {
+              if (_$tagPropertiesPattern.hasMatch(_$entry.key)) {
+                throw FormDecodingException(
+                  r'ClassModel values cannot be decoded from a flat value at Resource.tagProperties',
+                );
+              } else if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
+                _$xPropertiesValues[_$entry.key] = _$entry.value
+                    .decodeFormString(context: r'Resource.xProperties');
+              }
+            }
+          }
+          return Resource(
+            id: _$values[r'id'].decodeFormString(context: r'Resource.id'),
+            xProperties: _$xPropertiesValues,
+          );
+        }
+      ''');
+    });
+
+    test('rejects other keys when additional properties are objects', () {
+      final model = object(
+        'Resource',
+        patternProperties: [pattern('^x-', StringModel(context: context))],
+        additionalPropertiesPolicy: AllowedAdditionalProperties(
+          valueModel: object('Tag', patternProperties: const []),
+          origin: AdditionalPropertiesOrigin.explicit,
+        ),
+      );
+
+      expectConstructor(generator().generateClass(model), 'fromForm', r'''
+        factory Resource.fromForm(String? value, {required bool explode}) {
+          final _$values = value.decodeObject(
+            explode: explode,
+            explodeSeparator: '&',
+            expectedKeys: {},
+            listKeys: {},
+            context: r'Resource',
+            captureAdditionalKeys: true,
+          );
+          final _$xPropertiesValues = <String, String>{};
+          for (final _$entry in _$values.entries) {
+            if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
+              _$xPropertiesValues[_$entry.key] = _$entry.value
+                  .decodeFormString(context: r'Resource.xProperties');
+            } else {
+              throw FormDecodingException(
+                r'ClassModel values cannot be decoded from a flat value at Resource.additionalProperties',
+              );
+            }
+          }
+          return Resource(xProperties: _$xPropertiesValues);
+        }
+      ''');
+    });
+
+    test('keeps write-only properties out of the pattern map', () {
+      final model = object(
+        'Resource',
+        properties: [
+          field('id', StringModel(context: context)),
+          field(
+            'x-secret',
+            StringModel(context: context),
+            isRequired: false,
+            isWriteOnly: true,
+          ),
+        ],
+        patternProperties: [pattern('^x-', StringModel(context: context))],
+      );
+
+      expectConstructor(generator().generateClass(model), 'fromForm', r'''
+        factory Resource.fromForm(String? value, {required bool explode}) {
+          final _$values = value.decodeObject(
+            explode: explode,
+            explodeSeparator: '&',
+            expectedKeys: {r'id'},
+            listKeys: {},
+            context: r'Resource',
+            captureAdditionalKeys: true,
+          );
+          const _$knownKeys = {r'id', r'x-secret'};
+          final _$xPropertiesValues = <String, String>{};
+          for (final _$entry in _$values.entries) {
+            if (!_$knownKeys.contains(_$entry.key)) {
+              if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
+                _$xPropertiesValues[_$entry.key] = _$entry.value
+                    .decodeFormString(context: r'Resource.xProperties');
+              }
+            }
+          }
+          return Resource(
+            id: _$values[r'id'].decodeFormString(context: r'Resource.id'),
+            xProperties: _$xPropertiesValues,
+          );
+        }
+      ''');
+    });
+
+    test('wraps the maps with immutable collections', () {
+      final model = object(
+        'Resource',
+        patternProperties: [pattern('^x-', StringModel(context: context))],
+      );
+
+      expectConstructor(
+        generator(useImmutableCollections: true).generateClass(model),
+        'fromForm',
+        r'''
+        factory Resource.fromForm(String? value, {required bool explode}) {
+          final _$values = value.decodeObject(
+            explode: explode,
+            explodeSeparator: '&',
+            expectedKeys: {},
+            listKeys: {},
+            context: r'Resource',
+            captureAdditionalKeys: true,
+          );
+          final _$xPropertiesValues = <String, String>{};
+          for (final _$entry in _$values.entries) {
+            if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
+              _$xPropertiesValues[_$entry.key] = _$entry.value
+                  .decodeFormString(context: r'Resource.xProperties');
+            }
+          }
+          return Resource(xProperties: IMap(_$xPropertiesValues));
+        }
+      ''',
+      );
+    });
+  });
+
+  group('parameterProperties', () {
+    test('contains properties, patterns and additional properties in '
+        'order', () {
+      expectMethod(
+        generator().generateClass(resource()),
+        'parameterProperties',
+        r'''
+        @override
+        Map<String, PropertyValue> parameterProperties({
+          bool allowEmpty = true,
+        }) {
+          final _$result = <String, PropertyValue>{};
+          _$result[r'id'] = PropertyValue.scalar(this.id);
+          const _$knownKeys = {r'id'};
+          for (final _$e in this.xProperties.entries) {
+            if (_$knownKeys.contains(_$e.key) ||
+                !_$xPropertiesPattern.hasMatch(_$e.key)) {
+              throw EncodingException(
+                r'Keys of Resource.xProperties must match ^x- and must not belong to another field',
+              );
+            }
+            _$result[_$e.key] = PropertyValue.scalar(_$e.value);
+          }
+          for (final _$e in this.countProperties.entries) {
+            if (_$knownKeys.contains(_$e.key) ||
+                _$xPropertiesPattern.hasMatch(_$e.key) ||
+                !_$countPropertiesPattern.hasMatch(_$e.key)) {
+              throw EncodingException(
+                r'Keys of Resource.countProperties must match ^count_ and must not belong to another field',
+              );
+            }
+            _$result[_$e.key] = PropertyValue.scalar(_$e.value.toString());
+          }
+          for (final _$e in this.additionalProperties.entries) {
+            if (_$knownKeys.contains(_$e.key) ||
+                _$xPropertiesPattern.hasMatch(_$e.key) ||
+                _$countPropertiesPattern.hasMatch(_$e.key)) {
+              throw EncodingException(
+                r'Keys of Resource.additionalProperties must not belong to another field',
+              );
+            }
+            _$result[_$e.key] = PropertyValue.scalar(_$e.value.toString());
+          }
+          return _$result;
+        }
+      ''',
+      );
+    });
+
+    test('encodes a class that has only a pattern', () {
+      final model = object(
+        'Resource',
+        patternProperties: [pattern('^x-', StringModel(context: context))],
+      );
+
+      expectMethod(generator().generateClass(model), 'parameterProperties', r'''
+        @override
+        Map<String, PropertyValue> parameterProperties({
+          bool allowEmpty = true,
+        }) {
+          final _$result = <String, PropertyValue>{};
+          for (final _$e in this.xProperties.entries) {
+            if (!_$xPropertiesPattern.hasMatch(_$e.key)) {
+              throw EncodingException(
+                r'Keys of Resource.xProperties must match ^x- and must not belong to another field',
+              );
+            }
+            _$result[_$e.key] = PropertyValue.scalar(_$e.value);
+          }
+          return _$result;
+        }
+      ''');
+    });
+
+    test('leaves out null values', () {
+      final model = object(
+        'Resource',
+        patternProperties: [
+          pattern('^x-', StringModel(context: context), isValueNullable: true),
+        ],
+      );
+
+      expectMethod(generator().generateClass(model), 'parameterProperties', r'''
+        @override
+        Map<String, PropertyValue> parameterProperties({
+          bool allowEmpty = true,
+        }) {
+          final _$result = <String, PropertyValue>{};
+          for (final _$e in this.xProperties.entries) {
+            if (!_$xPropertiesPattern.hasMatch(_$e.key)) {
+              throw EncodingException(
+                r'Keys of Resource.xProperties must match ^x- and must not belong to another field',
+              );
+            }
+            final _$v = _$e.value;
+            if (_$v == null) continue;
+            _$result[_$e.key] = PropertyValue.scalar(_$v);
+          }
+          return _$result;
+        }
+      ''');
+    });
+
+    test('names the pattern map when an untyped value fails', () {
+      final model = object(
+        'Resource',
+        patternProperties: [pattern('^x-', AnyModel(context: context))],
+      );
+
+      expectMethod(generator().generateClass(model), 'parameterProperties', r'''
+        @override
+        Map<String, PropertyValue> parameterProperties({
+          bool allowEmpty = true,
+        }) {
+          final _$result = <String, PropertyValue>{};
+          for (final _$e in this.xProperties.entries) {
+            if (!_$xPropertiesPattern.hasMatch(_$e.key)) {
+              throw EncodingException(
+                r'Keys of Resource.xProperties must match ^x- and must not belong to another field',
+              );
+            }
+            final _$v = _$e.value;
+            if (_$v == null) continue;
+            _$result[_$e.key] = PropertyValue.scalar(
+              encodeUnknownFlatScalar(_$v, context: r'Resource.xProperties'),
+            );
+          }
+          return _$result;
+        }
+      ''');
+    });
+
+    test('encodes list values', () {
+      final model = object(
+        'Resource',
+        patternProperties: [
+          pattern(
+            '^x-',
+            ListModel(
+              content: StringModel(context: context),
+              context: context,
+              examples: const [],
+              name: null,
+              nameOverride: null,
+              isNullable: false,
+              isContentNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+          ),
+        ],
+      );
+
+      expectMethod(generator().generateClass(model), 'parameterProperties', r'''
+        @override
+        Map<String, PropertyValue> parameterProperties({
+          bool allowEmpty = true,
+        }) {
+          final _$result = <String, PropertyValue>{};
+          for (final _$e in this.xProperties.entries) {
+            if (!_$xPropertiesPattern.hasMatch(_$e.key)) {
+              throw EncodingException(
+                r'Keys of Resource.xProperties must match ^x- and must not belong to another field',
+              );
+            }
+            _$result[_$e.key] = PropertyValue.array(_$e.value);
+          }
+          return _$result;
+        }
+      ''');
+    });
+
+    test('rejects only the entries of a pattern with object values', () {
+      final model = object(
+        'Resource',
+        properties: [field('id', StringModel(context: context))],
+        patternProperties: [
+          pattern('^tag_', object('Tag', patternProperties: const [])),
+          pattern('^x-', StringModel(context: context)),
+        ],
+      );
+
+      expectMethod(generator().generateClass(model), 'parameterProperties', r'''
+        @override
+        Map<String, PropertyValue> parameterProperties({
+          bool allowEmpty = true,
+        }) {
+          final _$result = <String, PropertyValue>{};
+          _$result[r'id'] = PropertyValue.scalar(this.id);
+          if (this.tagProperties.isNotEmpty) {
+            throw EncodingException(
+              r'ClassModel values have no flat representation at Resource.tagProperties',
+            );
+          }
+          const _$knownKeys = {r'id'};
+          for (final _$e in this.xProperties.entries) {
+            if (_$knownKeys.contains(_$e.key) ||
+                _$tagPropertiesPattern.hasMatch(_$e.key) ||
+                !_$xPropertiesPattern.hasMatch(_$e.key)) {
+              throw EncodingException(
+                r'Keys of Resource.xProperties must match ^x- and must not belong to another field',
+              );
+            }
+            _$result[_$e.key] = PropertyValue.scalar(_$e.value);
+          }
+          return _$result;
+        }
+      ''');
+    });
+
+    test('contains patterns beside a list property', () {
+      final model = object(
+        'Resource',
+        properties: [
+          field(
+            'value',
+            ListModel(
+              content: StringModel(context: context),
+              context: context,
+              examples: const [],
+              name: null,
+              nameOverride: null,
+              isNullable: false,
+              isContentNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+          ),
+        ],
+        patternProperties: [pattern('^x-', StringModel(context: context))],
+      );
+
+      expectMethod(generator().generateClass(model), 'parameterProperties', r'''
+        @override
+        Map<String, PropertyValue> parameterProperties({
+          bool allowEmpty = true,
+        }) {
+          final _$result = <String, PropertyValue>{};
+          _$result[r'value'] = PropertyValue.array(this.value);
+          const _$knownKeys = {r'value'};
+          for (final _$e in this.xProperties.entries) {
+            if (_$knownKeys.contains(_$e.key) ||
+                !_$xPropertiesPattern.hasMatch(_$e.key)) {
+              throw EncodingException(
+                r'Keys of Resource.xProperties must match ^x- and must not belong to another field',
+              );
+            }
+            _$result[_$e.key] = PropertyValue.scalar(_$e.value);
+          }
+          return _$result;
+        }
+      ''');
+    });
+
+    test('contains patterns beside a oneOf property', () {
+      final model = object(
+        'Resource',
+        properties: [
+          field(
+            'value',
+            OneOfModel(
+              name: 'Choice',
+              nameOverride: null,
+              description: null,
+              discriminator: null,
+              defaultValue: null,
+              models: [
+                (
+                  discriminatorValue: null,
+                  model: StringModel(context: context),
+                ),
+                (
+                  discriminatorValue: null,
+                  model: object('Tag', patternProperties: const []),
+                ),
+              ],
+              context: context,
+              isDeprecated: false,
+              examples: const [],
+              isNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+          ),
+        ],
+        patternProperties: [pattern('^x-', StringModel(context: context))],
+      );
+
+      expectMethod(generator().generateClass(model), 'parameterProperties', r'''
+        @override
+        Map<String, PropertyValue> parameterProperties({
+          bool allowEmpty = true,
+        }) {
+          final _$result = <String, PropertyValue>{};
+          _$result[r'value'] = encodeAnyValueToPropertyValue(
+            this.value.toJson(),
+            allowEmpty: allowEmpty,
+          );
+          const _$knownKeys = {r'value'};
+          for (final _$e in this.xProperties.entries) {
+            if (_$knownKeys.contains(_$e.key) ||
+                !_$xPropertiesPattern.hasMatch(_$e.key)) {
+              throw EncodingException(
+                r'Keys of Resource.xProperties must match ^x- and must not belong to another field',
+              );
+            }
+            _$result[_$e.key] = PropertyValue.scalar(_$e.value);
+          }
+          return _$result;
+        }
+      ''');
+    });
+  });
+
   group('value members', () {
     test('copyWith replaces a pattern map', () {
       expectMethod(generator().generateClass(resource()), 'copyWith', '''
