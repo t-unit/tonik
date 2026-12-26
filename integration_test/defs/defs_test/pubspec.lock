@@ -111,7 +111,7 @@ packages:
       path: "../defs_api"
       relative: true
     source: path
-    version: "1.0.0"
+    version: "0.0.1-1.5"
   dio:
     dependency: transitive
     description:
