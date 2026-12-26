@@ -237,6 +237,7 @@ ApiDocument _completeDocument(Context context) {
         examples: const [],
         nameOverride: null,
         description: null,
+        patternProperties: const [],
         additionalPropertiesPolicy: null,
         isNullable: false,
         isReadOnly: false,

@@ -796,6 +796,7 @@ Object? encode() {
       isDeprecated: false,
       examples: const [],
       properties: [named, readOnly],
+      patternProperties: const [],
       additionalPropertiesPolicy: AllowedAdditionalProperties(
         valueModel: StringModel(context: context),
         origin: AdditionalPropertiesOrigin.explicit,
@@ -1094,6 +1095,7 @@ Object? encode() {
       examples: const [],
       nameOverride: null,
       description: null,
+      patternProperties: const [],
       additionalPropertiesPolicy: null,
       isNullable: false,
       isReadOnly: false,
@@ -1134,6 +1136,7 @@ Object? encode() {
       isDeprecated: false,
       examples: const [],
       properties: [],
+      patternProperties: const [],
       additionalPropertiesPolicy: const ForbiddenAdditionalProperties(),
       nameOverride: null,
       description: null,

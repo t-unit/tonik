@@ -270,6 +270,7 @@ void main() {
                     name: null,
                     nameOverride: null,
                     description: null,
+                    patternProperties: const [],
                     additionalPropertiesPolicy: null,
                     isNullable: false,
                     isReadOnly: false,
@@ -339,6 +340,7 @@ void main() {
                 name: 'User',
                 nameOverride: null,
                 description: null,
+                patternProperties: const [],
                 additionalPropertiesPolicy: null,
                 isNullable: false,
                 isReadOnly: false,
@@ -612,6 +614,7 @@ void main() {
           properties: [property],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: AllowedAdditionalProperties(
             valueModel: StringModel(context: context),
             origin: AdditionalPropertiesOrigin.explicit,
