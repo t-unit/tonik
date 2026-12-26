@@ -459,6 +459,7 @@ class ModelImporter._(
     if (schema.enumValues != null) return _schemaTypes(schema).isEmpty;
     return schema.items != null &&
         (schema.properties == null || schema.properties!.isEmpty) &&
+        !_hasPatterns(schema) &&
         schema.additionalProperties == null;
   }
 
@@ -775,8 +776,9 @@ class ModelImporter._(
       schema.allOf == null &&
       schema.nonNullTypes.singleOrNull == 'object' &&
       (schema.oneOf != null
-          ? (schema.properties?.isNotEmpty ?? false)
-          : schema.anyOf != null && schema.properties != null);
+          ? (schema.properties?.isNotEmpty ?? false) || _hasPatterns(schema)
+          : schema.anyOf != null &&
+                (schema.properties != null || _hasPatterns(schema)));
 
   void _populateObjectUnionSiblings(Schema schema, AllOfModel shell) {
     final modelContext = shell.context;
@@ -786,7 +788,7 @@ class ModelImporter._(
       schema,
       // A child context sorts after the union when merging encoded fields.
       hasOneOf ? modelContext.push('properties') : modelContext,
-      cacheSchema: false,
+      isCompositionMember: true,
     );
     final union = hasOneOf
         ? _parseOneOf(
@@ -807,6 +809,9 @@ class ModelImporter._(
       ..models = hasOneOf ? [union, siblings] : [siblings, union]
       ..isNullable =
           siblings.isEffectivelyNullable && union.isEffectivelyNullable;
+    if (_unsupportedPatternsPolicy(schema, modelContext) case final policy?) {
+      shell.additionalPropertiesPolicy = policy;
+    }
   }
 
   /// Populates an allOf shell's models.
@@ -831,7 +836,7 @@ class ModelImporter._(
       }
     }
 
-    if ((schema.properties?.isNotEmpty ?? false) &&
+    if (((schema.properties?.isNotEmpty ?? false) || _hasPatterns(schema)) &&
         (schema.nonNullTypes.singleOrNull == 'object' ||
             (schema.type.isEmpty && _requiresObject(schema, <Schema>{})))) {
       final siblings = ClassModel(
@@ -845,7 +850,7 @@ class ModelImporter._(
         isWriteOnly: false,
         examples: const [],
         nameOverride: null,
-        patternProperties: const [],
+        patternProperties: _importPatternProperties(null, schema, modelContext),
         additionalPropertiesPolicy: null,
       );
       _addModelToSet(siblings);
@@ -1080,6 +1085,7 @@ class ModelImporter._(
         prefixItems: schema.prefixItems,
         minItems: schema.minItems,
         properties: schema.properties,
+        patternProperties: schema.patternProperties,
         description: schema.description,
         isNullable: schema.isNullable ?? hasNullType,
         discriminator: schema.discriminator,
@@ -1118,15 +1124,23 @@ class ModelImporter._(
     Context context,
     MapModel shell,
   ) {
-    final ap = schema.additionalProperties;
+    final value = _mapValueSchema(schema);
     final mapContext = context.push(name);
-    if (ap is Schema && !_isEmptySchema(ap)) {
+    if (value != null) {
       shell
-        ..valueModel = _resolveSchemaRef(null, ap, mapContext)
-        ..isValueNullable = ap.isNullable ?? ap.hasNullType;
+        ..valueModel = _resolveSchemaRef(null, value, mapContext)
+        ..isValueNullable = value.isNullable ?? value.hasNullType;
     } else {
       shell.valueModel = AnyModel(context: mapContext);
     }
+  }
+
+  /// The schema of the values of an open map, or null if they are untyped.
+  Schema? _mapValueSchema(Schema schema) {
+    final value = _hasPatterns(schema)
+        ? schema.patternProperties!.values.single
+        : schema.additionalProperties;
+    return value is Schema && !_isEmptySchema(value) ? value : null;
   }
 
   // Bare objects need maps to preserve unknown members.
@@ -1136,6 +1150,12 @@ class ModelImporter._(
       return false;
     }
     final ap = schema.additionalProperties;
+    if (_hasPatterns(schema)) {
+      return ap == false &&
+          schema.patternProperties!.length == 1 &&
+          !_hasUnsupportedPattern(schema) &&
+          (types.isEmpty || types.contains('object'));
+    }
     if (ap == false) return false;
     return ap != null || types.contains('object');
   }
@@ -1166,14 +1186,84 @@ class ModelImporter._(
     Context context,
     ClassModel shell, {
     bool warnAboutNot = true,
+    bool isCompositionMember = false,
   }) {
-    shell.additionalPropertiesPolicy = importAdditionalProperties(
-      schema,
-      context,
-    );
+    shell.additionalPropertiesPolicy = switch (schema) {
+      // The composition holds these keys. A member would also catch the keys
+      // of all other members.
+      _ when isCompositionMember && _hasUnsupportedPattern(schema) =>
+        const ForbiddenAdditionalProperties(),
+      // Without properties, unknown keys are kept like in a bare object.
+      Schema(additionalProperties: null)
+          when !isCompositionMember &&
+              _hasPatterns(schema) &&
+              (schema.properties?.isEmpty ?? true) =>
+        _untypedAdditionalProperties(context),
+      _ => importAdditionalProperties(schema, context),
+    };
 
     if (warnAboutNot) _warnAboutUnsupportedNot(name, schema);
-    shell.properties = _importProperties(name, schema, context);
+    shell
+      ..properties = _importProperties(name, schema, context)
+      ..patternProperties = _importPatternProperties(name, schema, context);
+  }
+
+  bool _hasPatterns(Schema schema) =>
+      schema.patternProperties?.isNotEmpty ?? false;
+
+  bool _hasUnsupportedPattern(Schema schema) =>
+      schema.patternProperties?.keys.any(
+        (pattern) => _compilesInUnicodeMode(pattern) == null,
+      ) ??
+      false;
+
+  /// Whether [pattern] compiles in unicode mode, or null if it never compiles.
+  bool? _compilesInUnicodeMode(String pattern) {
+    for (final isUnicode in [true, false]) {
+      try {
+        RegExp(pattern, unicode: isUnicode);
+        return isUnicode;
+      } on FormatException {
+        continue;
+      }
+    }
+    return null;
+  }
+
+  List<PatternProperty> _importPatternProperties(
+    String? name,
+    Schema schema,
+    Context context,
+  ) {
+    final patternProperties = <PatternProperty>[];
+    for (final MapEntry(key: pattern, value: valueSchema)
+        in (schema.patternProperties ?? const {}).entries) {
+      final isUnicode = _compilesInUnicodeMode(pattern);
+      if (isUnicode == null) {
+        final location = name == null ? context : context.push(name);
+        log.warning(
+          'The patternProperties regex "$pattern" in $location is not '
+          'supported. Its keys are kept in additionalProperties.',
+        );
+        continue;
+      }
+      patternProperties.add(
+        PatternProperty(
+          pattern: pattern,
+          isUnicode: isUnicode,
+          model: importPropertySchema(
+            valueSchema,
+            context.pushAll([
+              ?name,
+              if (pattern.isEmpty) 'pattern' else pattern,
+            ]),
+          ),
+          isValueNullable: valueSchema.isNullable ?? valueSchema.hasNullType,
+          nameOverride: valueSchema.xDartName,
+        ),
+      );
+    }
+    return patternProperties;
   }
 
   void _warnAboutUnsupportedNot(String? name, Schema schema) {
@@ -1519,6 +1609,7 @@ class ModelImporter._(
 
   bool _hasStructuralSiblings(Schema schema) =>
       schema.properties != null ||
+      _hasPatterns(schema) ||
       schema.allOf != null ||
       schema.oneOf != null ||
       schema.anyOf != null;
@@ -1584,7 +1675,10 @@ class ModelImporter._(
       isWriteOnly: schema.isWriteOnly ?? false,
       examples: exampleImporter.fromSchema(schema),
       nameOverride: null,
-      additionalPropertiesPolicy: null,
+      additionalPropertiesPolicy: _unsupportedPatternsPolicy(
+        schema,
+        modelContext,
+      ),
     );
     _addModelToSet(model, schema);
 
@@ -1600,9 +1694,9 @@ class ModelImporter._(
         if (resolved != null) members.add(resolved);
       }
     }
-    if (schema.properties != null) {
+    if (schema.properties != null || _hasPatterns(schema)) {
       members.add(
-        _parseClassModel(null, schema, modelContext, cacheSchema: false),
+        _parseClassModel(null, schema, modelContext, isCompositionMember: true),
       );
     }
     if (schema.oneOf != null) {
@@ -1672,7 +1766,7 @@ class ModelImporter._(
     }
 
     if (isOpenMapSchema(schema, types)) {
-      final ap = schema.additionalProperties;
+      final value = _mapValueSchema(schema);
       final mapContext = context.push(name ?? 'map');
       final model = MapModel(
         valueModel: AnyModel(context: mapContext),
@@ -1690,10 +1784,10 @@ class ModelImporter._(
         _logModelAdded(model);
         _registerModel(model, schema);
       }
-      if (ap is Schema && !_isEmptySchema(ap)) {
+      if (value != null) {
         model
-          ..valueModel = _resolveSchemaRef(null, ap, mapContext)
-          ..isValueNullable = ap.isNullable ?? ap.hasNullType;
+          ..valueModel = _resolveSchemaRef(null, value, mapContext)
+          ..isValueNullable = value.isNullable ?? value.hasNullType;
       }
       return model;
     }
@@ -2301,6 +2395,8 @@ class ModelImporter._(
     Schema schema,
     Context context,
   ) {
+    final unsupported = _unsupportedPatternsPolicy(schema, context);
+    if (unsupported != null) return unsupported;
     final ap = schema.additionalProperties;
     if (ap == false) return const ForbiddenAdditionalProperties();
     if (ap is Schema && !_isEmptySchema(ap)) {
@@ -2334,6 +2430,21 @@ class ModelImporter._(
     );
   }
 
+  AdditionalPropertiesPolicy _untypedAdditionalProperties(Context context) =>
+      AllowedAdditionalProperties(
+        valueModel: AnyModel(context: context),
+        origin: AdditionalPropertiesOrigin.explicit,
+      );
+
+  /// Keeps the keys of regexes that Dart cannot compile, even if the schema
+  /// forbids additional properties or gives them a type.
+  AdditionalPropertiesPolicy? _unsupportedPatternsPolicy(
+    Schema schema,
+    Context context,
+  ) => _hasUnsupportedPattern(schema)
+      ? _untypedAdditionalProperties(context)
+      : null;
+
   /// Returns `true` when the schema carries no meaningful constraints,
   /// i.e. it is equivalent to the JSON Schema "empty schema" `{}` which
   /// accepts any value.
@@ -2348,6 +2459,7 @@ class ModelImporter._(
       schema.not == null &&
       schema.items == null &&
       (schema.properties == null || schema.properties!.isEmpty) &&
+      !_hasPatterns(schema) &&
       schema.additionalProperties == null &&
       schema.isBooleanSchema == null;
 
@@ -2355,7 +2467,7 @@ class ModelImporter._(
     String? name,
     Schema schema,
     Context context, {
-    bool cacheSchema = true,
+    bool isCompositionMember = false,
   }) {
     final model = ClassModel(
       isDeprecated: schema.isDeprecated ?? false,
@@ -2379,10 +2491,17 @@ class ModelImporter._(
       // Recursive properties need the model registered before property
       // parsing.
       _logModelAdded(model);
-      _registerModel(model, cacheSchema ? schema : null);
+      _registerModel(model, isCompositionMember ? null : schema);
     }
 
-    _populateClassShell(name, schema, context, model, warnAboutNot: false);
+    _populateClassShell(
+      name,
+      schema,
+      context,
+      model,
+      warnAboutNot: false,
+      isCompositionMember: isCompositionMember,
+    );
     return model;
   }
 
@@ -2629,6 +2748,7 @@ class ModelImporter._(
       Schema() => <String, Object?>{
         r'$defs': value.defs,
         'properties': value.properties,
+        'patternProperties': value.patternProperties,
         'items': value.items,
         'prefixItems': value.prefixItems,
         'allOf': value.allOf,

@@ -1,0 +1,467 @@
+import 'package:logging/logging.dart';
+import 'package:test/test.dart';
+import 'package:tonik_core/tonik_core.dart';
+import 'package:tonik_parse/tonik_parse.dart';
+
+ApiDocument import(Map<String, Object?> schemas, {String version = '3.1.0'}) =>
+    Importer().import({
+      'openapi': version,
+      'info': {'title': 'Test', 'version': '1.0.0'},
+      'paths': <String, dynamic>{},
+      'components': {'schemas': schemas},
+    });
+
+Model importNamed(Map<String, Object?> schema) =>
+    import({'Item': schema}).models
+        .singleWhere((model) => model is NamedModel && model.name == 'Item');
+
+Model importInline(Map<String, Object?> schema) {
+  final api = import({
+    'Holder': {
+      'type': 'object',
+      'properties': {'item': schema},
+    },
+  });
+  final holder = api.models.whereType<ClassModel>().singleWhere(
+    (model) => model.name == 'Holder',
+  );
+  return holder.properties.single.model;
+}
+
+void main() {
+  for (final (kind, importSchema) in [
+    ('a named', importNamed),
+    ('an inline', importInline),
+  ]) {
+    group('$kind schema', () {
+      test('keeps its patterns next to its properties, in document order', () {
+        final model = importSchema({
+          'type': 'object',
+          'properties': {
+            'id': {'type': 'string'},
+          },
+          'patternProperties': {
+            '^x-': {'type': 'string'},
+            '^count_': {
+              'type': ['integer', 'null'],
+            },
+          },
+          'additionalProperties': {'type': 'boolean'},
+        }) as ClassModel;
+
+        expect(model.properties.map((p) => p.name), ['id']);
+        expect(model.patternProperties.map((p) => p.pattern), [
+          '^x-',
+          '^count_',
+        ]);
+        expect(model.patternProperties.first.model, isA<StringModel>());
+        expect(model.patternProperties.first.isValueNullable, isFalse);
+        expect(model.patternProperties.last.model, isA<IntegerModel>());
+        expect(model.patternProperties.last.isValueNullable, isTrue);
+        final policy =
+            model.additionalPropertiesPolicy as AllowedAdditionalProperties;
+        expect(policy.valueModel, isA<BooleanModel>());
+      });
+
+      test('keeps unknown keys when it has only patterns', () {
+        final model = importSchema({
+          'type': 'object',
+          'patternProperties': {
+            '^x-': {'type': 'string'},
+          },
+        }) as ClassModel;
+
+        expect(model.patternProperties.single.pattern, '^x-');
+        final policy =
+            model.additionalPropertiesPolicy as AllowedAdditionalProperties;
+        expect(policy.valueModel, isA<AnyModel>());
+        expect(policy.origin, AdditionalPropertiesOrigin.explicit);
+      });
+
+      test('drops unknown keys when it has properties and patterns', () {
+        final model = importSchema({
+          'type': 'object',
+          'properties': {
+            'id': {'type': 'string'},
+          },
+          'patternProperties': {
+            '^x-': {'type': 'string'},
+          },
+        }) as ClassModel;
+
+        final policy =
+            model.additionalPropertiesPolicy as AllowedAdditionalProperties;
+        expect(policy.origin, AdditionalPropertiesOrigin.implicitDefault);
+      });
+
+      test('is a typed map when one pattern allows all of its keys', () {
+        final model = importSchema({
+          'type': 'object',
+          'patternProperties': {
+            '^x-': {
+              'type': ['integer', 'null'],
+            },
+          },
+          'additionalProperties': false,
+        }) as MapModel;
+
+        expect(model.valueModel, isA<IntegerModel>());
+        expect(model.isValueNullable, isTrue);
+      });
+
+      test('is a typed map when its properties are empty', () {
+        final model = importSchema({
+          'type': 'object',
+          'properties': <String, Object?>{},
+          'patternProperties': {
+            '^x-': {'type': 'string'},
+          },
+          'additionalProperties': false,
+        }) as MapModel;
+
+        expect(model.valueModel, isA<StringModel>());
+      });
+
+      test('is a class when two patterns allow all of its keys', () {
+        final model = importSchema({
+          'type': 'object',
+          'patternProperties': {
+            '^x-': {'type': 'string'},
+            '^count_': {'type': 'integer'},
+          },
+          'additionalProperties': false,
+        }) as ClassModel;
+
+        expect(model.patternProperties, hasLength(2));
+        expect(
+          model.additionalPropertiesPolicy,
+          const ForbiddenAdditionalProperties(),
+        );
+      });
+
+      test(
+        'is a class when a pattern stands next to additional properties',
+        () {
+          final model = importSchema({
+            'type': 'object',
+            'patternProperties': {
+              '^x-': {'type': 'string'},
+            },
+            'additionalProperties': {'type': 'integer'},
+          }) as ClassModel;
+
+          expect(model.patternProperties.single.model, isA<StringModel>());
+          final policy =
+              model.additionalPropertiesPolicy as AllowedAdditionalProperties;
+          expect(policy.valueModel, isA<IntegerModel>());
+        },
+      );
+
+      test('is an object without a type keyword', () {
+        final model = importSchema({
+          'items': {'type': 'string'},
+          'patternProperties': {
+            '^x-': {'type': 'string'},
+          },
+        }) as ClassModel;
+
+        expect(model.patternProperties.single.pattern, '^x-');
+      });
+
+      test('keeps its patterns when it is one of several types', () {
+        final model = importSchema({
+          'type': ['string', 'object'],
+          'patternProperties': {
+            '^x-': {'type': 'string'},
+          },
+        }) as OneOfModel;
+
+        final object = model.models.last.model as ClassModel;
+        expect(object.patternProperties.single.pattern, '^x-');
+      });
+    });
+  }
+
+  group('a pattern', () {
+    PatternProperty importPattern(String pattern, Object? schema) =>
+        (importNamed({
+          'type': 'object',
+          'properties': {
+            'id': {'type': 'string'},
+          },
+          'patternProperties': {pattern: schema},
+        }) as ClassModel).patternProperties.single;
+
+    test('takes a custom name from x-dart-name', () {
+      final property = importPattern('^x-', {
+        'type': 'string',
+        'x-dart-name': 'extensions',
+      });
+
+      expect(property.nameOverride, 'extensions');
+    });
+
+    test('accepts any value when its schema is true', () {
+      expect(importPattern('^x-', true).model, isA<AnyModel>());
+    });
+
+    test('accepts no value when its schema is false', () {
+      expect(importPattern('^x-', false).model, isA<NeverModel>());
+    });
+
+    test('compiles in unicode mode', () {
+      expect(importPattern(r'^\p{L}+$', true).isUnicode, isTrue);
+    });
+
+    test('compiles without unicode mode when it has to', () {
+      expect(importPattern(r'^x\-', true).isUnicode, isFalse);
+    });
+
+    test('accepts nullable values in OpenAPI 3.0', () {
+      final api = import({
+        'Item': {
+          'type': 'object',
+          'properties': {
+            'id': {'type': 'string'},
+          },
+          'patternProperties': {
+            '^x-': {'type': 'string', 'nullable': true},
+          },
+        },
+      }, version: '3.0.4');
+
+      final model = api.models.whereType<ClassModel>().single;
+      expect(model.patternProperties.single.isValueNullable, isTrue);
+    });
+
+    test('registers an inline object as a model', () {
+      final api = import({
+        'Item': {
+          'type': 'object',
+          'patternProperties': {
+            '^x-': {
+              'type': 'object',
+              'properties': {
+                'id': {'type': 'string'},
+              },
+            },
+          },
+        },
+      });
+
+      final item = api.models.whereType<ClassModel>().singleWhere(
+        (model) => model.name == 'Item',
+      );
+      expect(api.models, contains(item.patternProperties.single.model));
+    });
+
+    test('can refer to the schema that contains it', () {
+      final model = importNamed({
+        'type': 'object',
+        'properties': {
+          'id': {'type': 'string'},
+        },
+        'patternProperties': {
+          '^child_': {r'$ref': '#/components/schemas/Item'},
+        },
+      }) as ClassModel;
+
+      expect(model.patternProperties.single.model, same(model));
+    });
+
+    test(r'can be the target of a $ref', () {
+      final api = import({
+        'Item': {
+          'type': 'object',
+          'patternProperties': {
+            '^x-': {
+              'type': 'object',
+              'properties': {
+                'id': {'type': 'string'},
+              },
+            },
+          },
+        },
+        'Holder': {
+          'type': 'object',
+          'properties': {
+            'value': {
+              r'$ref': '#/components/schemas/Item/patternProperties/%5Ex-',
+            },
+          },
+        },
+      });
+
+      ClassModel named(String name) => api.models
+          .whereType<ClassModel>()
+          .singleWhere((model) => model.name == name);
+      expect(
+        named('Holder').properties.single.model,
+        same(named('Item').patternProperties.single.model),
+      );
+    });
+  });
+
+  group('an invalid regex', () {
+    test('leaves its keys in untyped additional properties', () {
+      final model = importNamed({
+        'type': 'object',
+        'properties': {
+          'id': {'type': 'string'},
+        },
+        'patternProperties': {
+          '[': {'type': 'string'},
+          '^x-': {'type': 'string'},
+        },
+        'additionalProperties': false,
+      }) as ClassModel;
+
+      expect(model.patternProperties.map((p) => p.pattern), ['^x-']);
+      final policy =
+          model.additionalPropertiesPolicy as AllowedAdditionalProperties;
+      expect(policy.valueModel, isA<AnyModel>());
+      expect(policy.origin, AdditionalPropertiesOrigin.explicit);
+    });
+
+    test('logs one warning with the regex and its schema', () {
+      final records = <LogRecord>[];
+      final subscription = Logger.root.onRecord
+          .where((record) => record.level == Level.WARNING)
+          .listen(records.add);
+      addTearDown(subscription.cancel);
+
+      importNamed({
+        'type': 'object',
+        'patternProperties': {
+          '[': {'type': 'string'},
+        },
+      });
+
+      expect(
+        records.single.message,
+        'The patternProperties regex "[" in components/schemas/Item is not '
+        'supported. Its keys are kept in additionalProperties.',
+      );
+    });
+  });
+
+  group('patterns next to a composition', () {
+    const base = {
+      'type': 'object',
+      'properties': {
+        'id': {'type': 'string'},
+      },
+    };
+    const patterns = {
+      '^x-': {'type': 'string'},
+    };
+
+    Model importItem(Map<String, Object?> schema) =>
+        import({'Base': base, 'Item': schema}).models.singleWhere(
+          (model) => model is NamedModel && model.name == 'Item',
+        );
+
+    void expectPatternMember(Model model) {
+      final member = model as ClassModel;
+      expect(member.properties, isEmpty);
+      expect(member.patternProperties.single.pattern, '^x-');
+      expect(
+        member.additionalPropertiesPolicy,
+        isNot(
+          isA<AllowedAdditionalProperties>().having(
+            (policy) => policy.origin,
+            'origin',
+            AdditionalPropertiesOrigin.explicit,
+          ),
+        ),
+      );
+    }
+
+    test(r'become a member next to $ref', () {
+      final model = importItem({
+        r'$ref': '#/components/schemas/Base',
+        'patternProperties': patterns,
+      }) as AllOfModel;
+
+      expect(model.models, hasLength(2));
+      expectPatternMember(model.models.last);
+    });
+
+    test('become a member next to allOf', () {
+      final model = importItem({
+        'type': 'object',
+        'allOf': [
+          {r'$ref': '#/components/schemas/Base'},
+        ],
+        'patternProperties': patterns,
+        'additionalProperties': {'type': 'integer'},
+      }) as AllOfModel;
+
+      expect(model.models, hasLength(2));
+      expectPatternMember(model.models.last);
+      final policy =
+          model.additionalPropertiesPolicy as AllowedAdditionalProperties;
+      expect(policy.valueModel, isA<IntegerModel>());
+    });
+
+    test('become a member next to an allOf without a type', () {
+      final model = importItem({
+        'allOf': [
+          {r'$ref': '#/components/schemas/Base'},
+        ],
+        'patternProperties': patterns,
+      }) as AllOfModel;
+
+      expect(model.models, hasLength(2));
+      expectPatternMember(model.models.last);
+    });
+
+    for (final (keyword, sibling) in [
+      (r'$ref', {r'$ref': '#/components/schemas/Base'}),
+      for (final keyword in ['allOf', 'oneOf', 'anyOf'])
+        (
+          keyword,
+          {
+            keyword: [
+              {r'$ref': '#/components/schemas/Base'},
+            ],
+          },
+        ),
+    ]) {
+      test('leave the keys of an invalid regex to the composition next to '
+          '$keyword', () {
+        final model = importItem({
+          'type': 'object',
+          ...sibling,
+          'patternProperties': {...patterns, '[': true},
+        }) as AllOfModel;
+
+        expect(model.models, hasLength(2));
+        expectPatternMember(
+          model.models.whereType<ClassModel>().singleWhere(
+            (member) => member.name == null,
+          ),
+        );
+        final policy =
+            model.additionalPropertiesPolicy as AllowedAdditionalProperties;
+        expect(policy.valueModel, isA<AnyModel>());
+        expect(policy.origin, AdditionalPropertiesOrigin.explicit);
+      });
+    }
+
+    for (final keyword in ['oneOf', 'anyOf']) {
+      test('become a member next to $keyword', () {
+        final model = importItem({
+          'type': 'object',
+          keyword: [
+            {r'$ref': '#/components/schemas/Base'},
+          ],
+          'patternProperties': patterns,
+        }) as AllOfModel;
+
+        expect(model.models, hasLength(2));
+        expectPatternMember(model.models.whereType<ClassModel>().single);
+      });
+    }
+  });
+}
