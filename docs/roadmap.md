@@ -23,9 +23,6 @@
 - Generating despite unsupported or slightly invalid parts:
   - External and `$anchor` references
   - `style: cookie`
-  - Unquoted `version` and `openapi` numbers
-  - `required: true` on a property
-  - `examples` as a map in a schema
   - Parameters and headers without a schema
 - Parsing errors that name the actual cause
 

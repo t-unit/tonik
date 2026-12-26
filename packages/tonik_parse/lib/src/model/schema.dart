@@ -103,9 +103,12 @@ class Schema({
       ref: map[r'$ref'] == null ? null : parseReference(map[r'$ref']),
       type: const _SchemaTypeConverter().fromJson(map['type']),
       format: map['format'] as String?,
-      required: (map['required'] as List<dynamic>?)
-          ?.map((e) => e as String)
-          .toList(),
+      // Some documents put a boolean `required` on the property itself.
+      required: map['required'] is bool
+          ? null
+          : (map['required'] as List<dynamic>?)
+                ?.map((e) => e as String)
+                .toList(),
       enumerated: map['enum'] as List<dynamic>?,
       allOf: const _SchemaListConverter().fromJson(map['allOf'] as List?),
       anyOf: const _SchemaListConverter().fromJson(map['anyOf'] as List?),
@@ -147,7 +150,10 @@ class Schema({
       rawConst: map['const'],
       hasConst: map.containsKey('const'),
       example: map['example'],
-      examples: map['examples'] as List<dynamic>?,
+      // Some documents use the media type `examples` map in a schema.
+      examples: map['examples'] is Map
+          ? null
+          : map['examples'] as List<dynamic>?,
     ),
     _ => throw const FormatException('Failed to load Schema.'),
   };
