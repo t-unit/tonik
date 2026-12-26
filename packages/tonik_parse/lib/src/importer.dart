@@ -75,6 +75,7 @@ class Importer({
       exampleImporter: exampleImporter,
       mediaTypeResolver: mediaTypeResolver,
     );
+    final serverImporter = ServerImporter(openApiObject: openApiObject);
     final operationImporter = OperationImporter(
       openApiObject: openApiObject,
       modelImporter: modelImporter,
@@ -82,6 +83,7 @@ class Importer({
       responseImporter: responseImporter,
       requestBodyImporter: requestBodyImporter,
       securitySchemeImporter: securitySchemeImporter,
+      serverImporter: serverImporter,
     );
 
     modelImporter.import();
@@ -105,7 +107,7 @@ class Importer({
           .import(),
       models: modelImporter.models,
       responseHeaders: responseHeaderImporter.headers,
-      servers: ServerImporter(openApiObject: openApiObject).import(),
+      servers: serverImporter.import(),
       operations: operationImporter.operations,
       responses: responseImporter.responses,
       requestHeaders: parameterImporter.headers,

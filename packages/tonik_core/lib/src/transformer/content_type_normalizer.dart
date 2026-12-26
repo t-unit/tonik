@@ -67,6 +67,7 @@ class const ContentTypeNormalizer() {
           cookieParameters: operation.cookieParameters,
           responses: normalizedOperationResponses,
           securitySchemes: operation.securitySchemes,
+          servers: operation.servers,
           nameOverride: operation.nameOverride,
           summary: operation.summary,
           description: operation.description,

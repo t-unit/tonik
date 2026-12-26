@@ -189,6 +189,7 @@ ApiDocument _completeDocument(Context context) {
     pathParameters: const {},
     cookieParameters: const {},
     securitySchemes: const {},
+    servers: const [],
     responses: {
       const ExplicitResponseStatus(statusCode: 200): multiBodyResponse,
       const ExplicitResponseStatus(statusCode: 400): errorResponse,

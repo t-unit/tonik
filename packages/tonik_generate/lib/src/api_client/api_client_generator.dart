@@ -14,6 +14,7 @@ import 'package:tonik_generate/src/util/operation_parameter_defaults.dart';
 import 'package:tonik_generate/src/util/operation_parameter_generator.dart';
 import 'package:tonik_generate/src/util/response_type_generator.dart';
 import 'package:tonik_generate/src/util/source_file_url.dart';
+import 'package:tonik_generate/src/util/spec_literal_string.dart';
 
 /// Generator for creating API client classes from Operation definitions.
 class ApiClientGenerator({
@@ -81,7 +82,7 @@ class ApiClientGenerator({
       return refer(fieldName)
           .assign(
             refer(operationName, operationUrl).call([
-              refer('server').property('baseUrl'),
+              _baseUrl(operation),
               Method(
                 (b) => b
                   ..lambda = true
@@ -117,6 +118,24 @@ class ApiClientGenerator({
         )
         ..methods.addAll(operations.map(_generateMethod)),
     );
+  }
+
+  Expression _baseUrl(Operation operation) {
+    final baseUrl = refer('server').property('baseUrl');
+    // With several servers, every call passes its own server URL.
+    if (operation.servers.length != 1) return baseUrl;
+
+    final server = operation.servers.single;
+    final url = specLiteralString(server.defaultUrl);
+    if (!server.isRelative) return url;
+
+    return refer('Uri', 'dart:core')
+        .property('parse')
+        .call([baseUrl])
+        .property('resolve')
+        .call([url])
+        .property('toString')
+        .call([]);
   }
 
   /// Generates a method for an operation.
@@ -181,9 +200,27 @@ class ApiClientGenerator({
         '_${nameManager.operationName(operation).toCamelCase()}';
 
     final cancellationParameter = backendGenerator.cancellationParameter;
-    final requiredParams = parameters.where((p) => p.required).toList();
+    final hasServers = operation.servers.isNotEmpty;
+    final requiresServerUrl = operation.servers.length > 1;
+    final serverUrlParameter = Parameter(
+      (b) => b
+        ..name = 'serverUrl'
+        ..type = TypeReference(
+          (b) => b
+            ..symbol = 'String'
+            ..url = 'dart:core'
+            ..isNullable = !requiresServerUrl,
+        )
+        ..named = true
+        ..required = requiresServerUrl,
+    );
+    final requiredParams = [
+      ...parameters.where((p) => p.required),
+      if (requiresServerUrl) serverUrlParameter,
+    ];
     final optionalParams = [
       ...parameters.where((p) => !p.required),
+      if (hasServers && !requiresServerUrl) serverUrlParameter,
       cancellationParameter,
     ];
 
@@ -202,6 +239,11 @@ class ApiClientGenerator({
         final schemeInfo = _formatSecuritySchemeForMethod(scheme);
         docs.addAll(schemeInfo);
       }
+    }
+
+    if (hasServers) {
+      if (docs.isNotEmpty) docs.add('///');
+      docs.addAll(_generateServerDocs(operation.servers));
     }
 
     final paramDocs = _generateParameterDocs(operation, nameManager);
@@ -275,6 +317,27 @@ class ApiClientGenerator({
       }
     }
 
+    final operationField = refer('this').property(operationFieldName);
+    final operationWithServerUrl = refer(operationClassName, operationUrl).call(
+      [
+        refer('serverUrl'),
+        operationField.property(
+          backendGenerator
+              .operationBaseGenerator
+              .clientConstructorParameterName,
+        ),
+      ],
+    );
+    final callable = switch (operation.servers.length) {
+      0 => operationField,
+      1 =>
+        refer('serverUrl')
+            .equalTo(literalNull)
+            .conditional(operationField, operationWithServerUrl)
+            .parenthesized,
+      _ => operationWithServerUrl,
+    };
+
     return Method((b) {
       b
         ..name = nameManager.operationMethodName(operation)
@@ -302,12 +365,33 @@ class ApiClientGenerator({
         ])
         ..modifier = MethodModifier.async
         ..lambda = true
-        ..body = refer('this')
-            .property(operationFieldName)
-            .call([], paramMap)
-            .code;
+        ..body = callable.call([], paramMap).code;
     });
   }
+
+  List<String> _generateServerDocs(List<Server> servers) => [
+    '/// Servers, selected with [serverUrl]:',
+    for (final server in servers) ...[
+      ..._formatDocListItem('- ${server.url}', server.description),
+      for (final variable in server.variables)
+        ..._formatDocListItem(
+          '  - ${variable.name} (${_formatVariableValues(variable)})',
+          variable.description,
+        ),
+    ],
+  ];
+
+  String _formatVariableValues(ServerVariable variable) => [
+    'default: ${variable.defaultValue}',
+    if (variable.enumValues case final values?) 'allowed: ${values.join(', ')}',
+  ].join(', ');
+
+  List<String> _formatDocListItem(String item, String? description) =>
+      formatDocComment(
+        description == null || description.isEmpty
+            ? item
+            : '$item: $description',
+      );
 
   /// Formats security scheme information for method documentation
   List<String> _formatSecuritySchemeForMethod(SecurityScheme scheme) {

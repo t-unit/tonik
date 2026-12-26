@@ -13,6 +13,7 @@ import 'package:tonik_parse/src/request_body_importer.dart';
 import 'package:tonik_parse/src/request_parameter_importer.dart';
 import 'package:tonik_parse/src/response_importer.dart';
 import 'package:tonik_parse/src/security_scheme_importer.dart';
+import 'package:tonik_parse/src/server_importer.dart';
 
 class OperationImporter({
   required final OpenApiObject openApiObject,
@@ -21,6 +22,7 @@ class OperationImporter({
   required final ResponseImporter responseImporter,
   required final RequestBodyImporter requestBodyImporter,
   required final SecuritySchemeImporter securitySchemeImporter,
+  required final ServerImporter serverImporter,
 }) {
   static core.Context get rootContext =>
       core.Context.initial().pushAll(['paths']);
@@ -232,6 +234,10 @@ class OperationImporter({
       requestBody: requestBody,
       securitySchemes: _importSecuritySchemes(
         operation.security ?? openApiObject.security,
+      ),
+      servers: serverImporter.importOverrides(
+        pathServers: pathItem.servers,
+        operationServers: operation.servers,
       ),
       nameOverride: null,
     );

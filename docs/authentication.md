@@ -4,6 +4,10 @@ Tonik documents OpenAPI security requirements in generated library and method
 comments. It does not generate authentication code. Configure authentication
 on the selected HTTP client and pass that client through `ServerConfig`.
 
+Some operations have [their own server](features.md#path-and-operation-servers).
+They use the same client, so your credentials are sent to those hosts too. If a
+host must not get them, check the request host in your interceptor or wrapper.
+
 ## Dio
 
 Use a client factory for Dio options, interceptors, and adapters:

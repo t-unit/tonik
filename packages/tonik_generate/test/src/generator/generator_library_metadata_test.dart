@@ -200,6 +200,7 @@ export 'src/server/server.dart';
                 openIdConnectUrl: 'https://example.com/discovery\ndiscovery',
               ),
             },
+            servers: const [],
             nameOverride: null,
             summary: null,
             description: null,

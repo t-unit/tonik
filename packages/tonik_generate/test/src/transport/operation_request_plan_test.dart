@@ -788,6 +788,7 @@ Operation _operation(
   requestBody: requestBody,
   responses: responses,
   securitySchemes: const {},
+  servers: const [],
   nameOverride: null,
   summary: null,
   description: null,

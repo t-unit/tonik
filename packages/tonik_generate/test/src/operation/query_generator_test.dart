@@ -45,6 +45,7 @@ void main() {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -107,6 +108,7 @@ void main() {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -175,6 +177,7 @@ void main() {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -258,6 +261,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -349,6 +353,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -430,6 +435,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -510,6 +516,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -591,6 +598,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -677,6 +685,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -818,6 +827,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -952,6 +962,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -1051,6 +1062,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -1139,6 +1151,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -1284,6 +1297,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -1438,6 +1452,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -1665,6 +1680,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -1809,6 +1825,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -1927,6 +1944,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -2018,6 +2036,7 @@ String? _queryParameters({required String? q}) {
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -2123,6 +2142,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -2240,6 +2260,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -2361,6 +2382,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -2468,6 +2490,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -2549,6 +2572,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -2650,6 +2674,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -2729,6 +2754,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -2821,6 +2847,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -2901,6 +2928,7 @@ String? _queryParameters({required String? q}) {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -2954,6 +2982,7 @@ String? _queryParameters({required String? q}) {
       cookieParameters: const {},
       responses: const {},
       securitySchemes: const {},
+      servers: const [],
       nameOverride: null,
       requestBody: null,
     );

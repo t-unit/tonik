@@ -13,6 +13,11 @@ class Operation({
   required var Set<CookieParameter> cookieParameters,
   required var Map<ResponseStatus, Response> responses,
   required var Set<SecurityScheme> securitySchemes,
+
+  /// Servers that replace the document's servers for this operation.
+  ///
+  /// Empty when the operation uses the document's servers.
+  required final List<Server> servers,
   required final String? operationId,
   required var String? nameOverride,
   required var String? summary,

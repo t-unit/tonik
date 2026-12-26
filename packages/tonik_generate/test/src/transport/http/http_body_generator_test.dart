@@ -1416,6 +1416,7 @@ Operation _operation(Context context, {RequestBody? requestBody}) => Operation(
   headers: const {},
   cookieParameters: const {},
   securitySchemes: const {},
+  servers: const [],
   context: context,
   tags: const {},
   isDeprecated: false,

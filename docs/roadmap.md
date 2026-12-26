@@ -12,8 +12,6 @@
   - `dependentRequired` / `dependentSchemas`
   - `patternProperties` for regex-matched property schemas
 - Supporting the `not` keyword
-- `server` overrides in operations and paths
-
 - Support for comma-separated media type alternatives in multipart `encoding.contentType`, selecting a supported media type for each part
 - Telling unset from `null` for optional nullable properties
 - `deepObject` with arrays and nested objects

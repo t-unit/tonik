@@ -14,6 +14,7 @@ const _defaultParameterPrefix = 'parameter';
 Set<String> operationReservedParameterNames({required bool hasRequestBody}) => {
   if (hasRequestBody) 'body',
   'cancellation',
+  'serverUrl',
 };
 
 /// Result of normalizing request parameters.
