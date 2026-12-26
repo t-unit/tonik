@@ -156,6 +156,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/Resource'
 
+  /upload:
+    post:
+      operationId: uploadEntries
+      tags:
+        - patterns
+      summary: Takes pattern properties as multipart fields.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Upload'
+      responses:
+        '204':
+          description: No Content
+
+  /upload-labels:
+    post:
+      operationId: uploadLabels
+      tags:
+        - patterns
+      summary: Takes an object with only a pattern as multipart fields.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Labels'
+      responses:
+        '204':
+          description: No Content
+
   /search:
     get:
       operationId: search
@@ -262,6 +294,28 @@ components:
           type: integer
       additionalProperties:
         type: boolean
+
+    Upload:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+      patternProperties:
+        '^note_':
+          type: [string, 'null']
+        '^tags_':
+          type: array
+          items:
+            type: string
+        '^meta_':
+          $ref: '#/components/schemas/Host'
+        '^file_':
+          type: string
+          format: binary
+      additionalProperties:
+        type: integer
 
     Overlap:
       type: object

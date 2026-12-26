@@ -286,13 +286,13 @@ void main() {
       );
     final body = content(model);
 
-    expect(body.layout.additionalFields?.declaredWireNames, {'tag'});
+    expect(body.layout.dynamicFields.single.declaredWireNames, {'tag'});
 
     model.properties = const [];
     body.refreshLayoutAfterPropertyExclusion();
 
     expect(body.layout.fields, isEmpty);
-    expect(body.layout.additionalFields?.declaredWireNames, isEmpty);
+    expect(body.layout.dynamicFields.single.declaredWireNames, isEmpty);
   });
 
   test('copies declared encodings before resolving parts', () {

@@ -304,18 +304,15 @@ void main() {
       textEncoding: TextEncoding.utf8,
     ).layout;
 
-    test('rejects a body with patterns', () {
+    test('accepts a body with patterns', () {
       final body = object(
         'Upload',
         properties: [field('id', StringModel(context: context))],
         patternProperties: [pattern('^x-', StringModel(context: context))],
       );
 
-      expect(
-        layout(body).runtimeEncodingError,
-        'Pattern properties are not supported in multipart bodies '
-        '(ClassModel at Upload).',
-      );
+      expect(layout(body).runtimeEncodingError, isNull);
+      expect(layout(body).fields.single.wireName, 'id');
     });
 
     test('rejects an allOf member with patterns', () {
@@ -332,7 +329,7 @@ void main() {
 
       expect(
         layout(body).runtimeEncodingError,
-        'Pattern properties are not supported in multipart bodies '
+        'Dynamic multipart sources inside allOf are not supported '
         '(ClassModel at Labels).',
       );
     });

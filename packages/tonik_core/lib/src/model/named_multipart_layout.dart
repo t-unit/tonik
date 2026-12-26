@@ -27,18 +27,24 @@ final class NamedMultipartPart({
   required final MultipartMergePolicy mergePolicy,
 });
 
-final class MultipartAdditionalFields({
+/// A map whose entries each become a multipart field.
+final class MultipartDynamicFields({
+  /// The pattern that all keys match, or null for keys that match no pattern.
+  required final PatternProperty? pattern,
   required final Model valueModel,
   required final bool isValueNullable,
   required final bool receiverNullable,
   required final Set<String> declaredWireNames,
   required final PartEncoding encoding,
+
+  /// Why entries of this map cannot be sent, or null if they can.
+  required final String? runtimeEncodingError,
 });
 
 final class NamedMultipartLayout._({
   required final Model model,
   required final List<NamedMultipartPart> fields,
-  required final MultipartAdditionalFields? additionalFields,
+  required final List<MultipartDynamicFields> dynamicFields,
   required final String? runtimeEncodingError,
   required final Map<String, PartEncoding> _declaredEncodings,
 });
@@ -61,7 +67,7 @@ NamedMultipartLayout _resolveNamedMultipartLayout(
     return NamedMultipartLayout._(
       model: model,
       fields: const [],
-      additionalFields: null,
+      dynamicFields: const [],
       runtimeEncodingError: error,
       declaredEncodings: declaredEncodings,
     );
@@ -79,7 +85,7 @@ NamedMultipartLayout _resolveNamedMultipartLayout(
     return NamedMultipartLayout._(
       model: model,
       fields: const [],
-      additionalFields: null,
+      dynamicFields: const [],
       runtimeEncodingError: _unmatchedEncodingError(unmatched),
       declaredEncodings: declaredEncodings,
     );
@@ -101,7 +107,7 @@ NamedMultipartLayout _resolveNamedMultipartLayout(
       for (final name in orderedNames)
         _part(name, grouped[name]!, encoding[name]),
     ]),
-    additionalFields: collection.additionalFields,
+    dynamicFields: collection.dynamicFields,
     runtimeEncodingError: incompatibleError,
     declaredEncodings: declaredEncodings,
   );
@@ -219,7 +225,7 @@ ContentType _defaultContentType(Model model, Set<Model> active) {
 
 typedef _Collection = ({
   String? error,
-  MultipartAdditionalFields? additionalFields,
+  List<MultipartDynamicFields> dynamicFields,
 });
 
 _Collection _collect(
@@ -235,16 +241,16 @@ _Collection _collect(
             error:
                 'Multipart body root ${model.runtimeType} at ${model.context} '
                 'is read-only and cannot be used as a request body.',
-            additionalFields: null,
+            dynamicFields: const [],
           )
-        : (error: null, additionalFields: null);
+        : (error: null, dynamicFields: const []);
   }
   if (!active.add(model)) {
     return (
       error:
           'Multipart body model contains a cycle while resolving '
           '${model.context}.',
-      additionalFields: null,
+      dynamicFields: const [],
     );
   }
   try {
@@ -259,59 +265,52 @@ _Collection _collect(
         );
       case MapModel():
         if (members.isNotEmpty) {
-          return (error: _dynamicAllOfError(model), additionalFields: null);
+          return (error: _dynamicAllOfError(model), dynamicFields: const []);
         }
-        final error = _dynamicValueError(model.valueModel);
-        if (error != null) return (error: error, additionalFields: null);
+        final fields = _dynamicFields(
+          model.valueModel,
+          pattern: null,
+          isValueNullable: model.isValueNullable,
+          receiverNullable: receiverNullable,
+          declaredWireNames: const {},
+        );
         return (
-          error: null,
-          additionalFields: MultipartAdditionalFields(
-            valueModel: model.valueModel,
-            isValueNullable:
-                model.isValueNullable || _isNullable(model.valueModel),
-            receiverNullable: receiverNullable,
-            declaredWireNames: const {},
-            encoding: resolveMultipartEncoding(
-              null,
-              model.valueModel.resolved is ListModel
-                  ? (model.valueModel.resolved as ListModel).content.resolved
-                  : model.valueModel,
-            ),
-          ),
+          error: fields.runtimeEncodingError,
+          dynamicFields: [if (fields.runtimeEncodingError == null) fields],
         );
       case ClassModel():
-        if (model.patternProperties.isNotEmpty) {
-          return (
-            error:
-                'Pattern properties are not supported in multipart bodies '
-                '(${model.runtimeType} at ${model.context}).',
-            additionalFields: null,
-          );
+        final declaredWireNames = Set<String>.unmodifiable(
+          model.properties.map((property) => property.name),
+        );
+        final dynamicFields = [
+          for (final pattern in model.patternProperties)
+            _dynamicFields(
+              pattern.model,
+              pattern: pattern,
+              isValueNullable: pattern.isValueNullable,
+              receiverNullable: receiverNullable,
+              declaredWireNames: declaredWireNames,
+            ),
+          if (model.additionalPropertiesPolicy case AllowedAdditionalProperties(
+            origin: AdditionalPropertiesOrigin.explicit,
+            :final valueModel,
+          ))
+            _dynamicFields(
+              valueModel,
+              pattern: null,
+              isValueNullable: false,
+              receiverNullable: receiverNullable,
+              declaredWireNames: declaredWireNames,
+            ),
+        ];
+        if (dynamicFields.isNotEmpty && members.isNotEmpty) {
+          return (error: _dynamicAllOfError(model), dynamicFields: const []);
         }
-        MultipartAdditionalFields? additionalFields;
-        if (model.additionalPropertiesPolicy case AllowedAdditionalProperties(
-          origin: AdditionalPropertiesOrigin.explicit,
-          :final valueModel,
-        )) {
-          if (members.isNotEmpty) {
-            return (error: _dynamicAllOfError(model), additionalFields: null);
-          }
-          final error = _dynamicValueError(valueModel);
-          if (error != null) return (error: error, additionalFields: null);
-          additionalFields = MultipartAdditionalFields(
-            valueModel: valueModel,
-            isValueNullable: _isNullable(valueModel),
-            receiverNullable: receiverNullable,
-            declaredWireNames: Set.unmodifiable(
-              model.properties.map((property) => property.name),
-            ),
-            encoding: resolveMultipartEncoding(
-              null,
-              valueModel.resolved is ListModel
-                  ? (valueModel.resolved as ListModel).content.resolved
-                  : valueModel,
-            ),
-          );
+        // An object with only patterns also has an untyped map for all other
+        // keys. It must not block the body while it is empty.
+        if (model.patternProperties.isEmpty) {
+          final error = dynamicFields.firstOrNull?.runtimeEncodingError;
+          if (error != null) return (error: error, dynamicFields: const []);
         }
         for (final property in model.properties) {
           result.add(
@@ -322,12 +321,12 @@ _Collection _collect(
             ),
           );
         }
-        return (error: null, additionalFields: additionalFields);
+        return (error: null, dynamicFields: dynamicFields);
       case AllOfModel():
         if (model.additionalPropertiesPolicy case AllowedAdditionalProperties(
           origin: AdditionalPropertiesOrigin.explicit,
         )) {
-          return (error: _dynamicAllOfError(model), additionalFields: null);
+          return (error: _dynamicAllOfError(model), dynamicFields: const []);
         }
         for (var index = 0; index < model.models.length; index++) {
           final member = model.models[index];
@@ -340,20 +339,41 @@ _Collection _collect(
           );
           if (collected.error != null) return collected;
         }
-        return (error: null, additionalFields: null);
+        return (error: null, dynamicFields: const []);
       default:
         return (
           error:
               'Unsupported multipart body root/member ${model.runtimeType} at '
               '${model.context}. Multipart bodies require a class, an alias to '
               'a supported model, or an allOf containing supported members.',
-          additionalFields: null,
+          dynamicFields: const [],
         );
     }
   } finally {
     active.remove(model);
   }
 }
+
+MultipartDynamicFields _dynamicFields(
+  Model valueModel, {
+  required PatternProperty? pattern,
+  required bool isValueNullable,
+  required bool receiverNullable,
+  required Set<String> declaredWireNames,
+}) => MultipartDynamicFields(
+  pattern: pattern,
+  valueModel: valueModel,
+  isValueNullable: isValueNullable || _isNullable(valueModel),
+  receiverNullable: receiverNullable,
+  declaredWireNames: declaredWireNames,
+  encoding: resolveMultipartEncoding(
+    null,
+    valueModel.resolved is ListModel
+        ? (valueModel.resolved as ListModel).content.resolved
+        : valueModel,
+  ),
+  runtimeEncodingError: _dynamicValueError(valueModel),
+);
 
 bool _isReadOnly(Model model, Set<Model> active) {
   if (!active.add(model)) return false;

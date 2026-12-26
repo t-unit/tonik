@@ -42,12 +42,15 @@ final class const PatternField({
       ..static = true
       ..modifier = FieldModifier.final$
       ..type = refer('RegExp', 'dart:core')
-      ..assignment = refer('RegExp', 'dart:core')
-          .call(
-            [specLiteralString(property.pattern)],
-            {if (property.isUnicode) 'unicode': literalTrue},
-          )
-          .code,
+      ..assignment = _regex.code,
+  );
+
+  /// The local variable that compiles the regex, for code outside the model.
+  Code get regexDeclaration => declareFinal(regexVar).assign(_regex).statement;
+
+  Expression get _regex => refer('RegExp', 'dart:core').call(
+    [specLiteralString(property.pattern)],
+    {if (property.isUnicode) 'unicode': literalTrue},
   );
 }
 
@@ -571,8 +574,7 @@ _KeyCheck _additionalKeyCheck(
   ],
   message: plan.patterns.isEmpty && plan.memberPatterns.isEmpty
       ? _collisionMessage(contextClass)
-      : 'Keys of $contextClass.additionalProperties must not belong to '
-            'another field',
+      : wrongAdditionalKeyMessage(contextClass),
 );
 
 _KeyCheck _patternKeyCheck(
@@ -588,9 +590,7 @@ _KeyCheck _patternKeyCheck(
       for (final earlier in plan.patterns.take(index)) earlier.matches(key),
       pattern.matches(key).negate(),
     ],
-    message:
-        'Keys of $contextClass.${pattern.fieldName} must match '
-        '${pattern.property.pattern} and must not belong to another field',
+    message: wrongPatternKeyMessage(contextClass, pattern),
   );
 }
 
@@ -625,6 +625,14 @@ List<Code> _throwOnWrongKey(_KeyCheck keyCheck) {
     const Code('}'),
   ];
 }
+
+String wrongPatternKeyMessage(String contextClass, PatternField pattern) =>
+    'Keys of $contextClass.${pattern.fieldName} must match '
+    '${pattern.property.pattern} and must not belong to another field';
+
+String wrongAdditionalKeyMessage(String contextClass) =>
+    'Keys of $contextClass.additionalProperties must not belong to '
+    'another field';
 
 String _collisionMessage(String contextClass) =>
     'Additional property keys must not collide with declared wire keys '

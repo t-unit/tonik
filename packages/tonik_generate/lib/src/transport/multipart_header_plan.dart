@@ -143,14 +143,14 @@ class const MultipartPropertyPlan({
 typedef MultipartAccessSegment = ({String name, bool receiverNullable});
 
 final class const MultipartDynamicSource({
-  required final MultipartAdditionalFields additionalFields,
+  required final MultipartDynamicFields fields,
   required final List<MultipartAccessSegment> accessPath,
 });
 
 final class const MultipartPropertyNormalizationResult({
   required final List<MultipartPropertyPlan> properties,
   final String? runtimeEncodingError,
-  final MultipartDynamicSource? dynamicSource,
+  final List<MultipartDynamicSource> dynamicSources = const [],
 });
 
 MultipartPropertyNormalizationResult normalizeMultipartProperties(
@@ -169,32 +169,9 @@ MultipartPropertyNormalizationResult normalizeMultipartProperties(
         originalValue: part,
       ),
   ], defaultPrefix: defaultFieldPrefix);
-  final additional = layout.additionalFields;
-  MultipartDynamicSource? dynamicSource;
-  if (additional != null) {
-    final resolved = content.model.resolved;
-    final normalizedProperties = resolved is ClassModel
-        ? normalizeProperties(resolved.properties)
-        : const <({String normalizedName, Property property})>[];
-    final accessPath = resolved is ClassModel
-        ? [
-            (
-              name: nameManager.additionalPropertiesFieldName(
-                normalizedProperties,
-                patternProperties: resolved.patternProperties,
-              ),
-              receiverNullable: additional.receiverNullable,
-            ),
-          ]
-        : <MultipartAccessSegment>[];
-    dynamicSource = MultipartDynamicSource(
-      additionalFields: additional,
-      accessPath: accessPath,
-    );
-  }
   return MultipartPropertyNormalizationResult(
     runtimeEncodingError: layout.runtimeEncodingError,
-    dynamicSource: dynamicSource,
+    dynamicSources: _dynamicSources(content, nameManager),
     properties: [
       for (final item in uniqueNames)
         MultipartPropertyPlan(
@@ -207,6 +184,41 @@ MultipartPropertyNormalizationResult normalizeMultipartProperties(
         ),
     ],
   );
+}
+
+List<MultipartDynamicSource> _dynamicSources(
+  MultipartRequestContent content,
+  NameManager nameManager,
+) {
+  final dynamicFields = content.layout.dynamicFields;
+  final model = content.model.resolved;
+  if (model is! ClassModel) {
+    return [
+      for (final fields in dynamicFields)
+        MultipartDynamicSource(fields: fields, accessPath: const []),
+    ];
+  }
+
+  final properties = normalizeProperties(model.properties);
+  final names = [
+    ...nameManager.patternPropertiesFieldNames(
+      properties,
+      model.patternProperties,
+    ),
+    nameManager.additionalPropertiesFieldName(
+      properties,
+      patternProperties: model.patternProperties,
+    ),
+  ];
+  return [
+    for (final (index, fields) in dynamicFields.indexed)
+      MultipartDynamicSource(
+        fields: fields,
+        accessPath: [
+          (name: names[index], receiverNullable: fields.receiverNullable),
+        ],
+      ),
+  ];
 }
 
 List<MultipartAccessSegment> _accessPath(

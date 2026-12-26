@@ -1982,13 +1982,13 @@ Object? test() {
       );
       expect(result.runtimeEncodingError, isNull);
       expect(result.properties, isEmpty);
-      expect(result.dynamicSource!.accessPath, isEmpty);
+      expect(result.dynamicSources.single.accessPath, isEmpty);
       expect(
-        result.dynamicSource!.additionalFields.valueModel,
+        result.dynamicSources.single.fields.valueModel,
         same(model.valueModel),
       );
-      expect(result.dynamicSource!.additionalFields.isValueNullable, isFalse);
-      expect(result.dynamicSource!.additionalFields.receiverNullable, isFalse);
+      expect(result.dynamicSources.single.fields.isValueNullable, isFalse);
+      expect(result.dynamicSources.single.fields.receiverNullable, isFalse);
     });
 
     test('normalizes typed additional properties beside named metadata', () {
@@ -2009,10 +2009,10 @@ Object? test() {
       expect(result.runtimeEncodingError, isNull);
       expect(result.properties.single.part.wireName, 'metadata');
       expect(
-        result.dynamicSource!.accessPath.single.name,
+        result.dynamicSources.single.accessPath.single.name,
         'additionalProperties',
       );
-      expect(result.dynamicSource!.additionalFields.declaredWireNames, {
+      expect(result.dynamicSources.single.fields.declaredWireNames, {
         'metadata',
       });
     });

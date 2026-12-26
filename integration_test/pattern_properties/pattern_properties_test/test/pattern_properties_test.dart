@@ -229,6 +229,92 @@ void main() {
     expect(requireSuccess(result).value, resource);
   });
 
+  group('a multipart body', () {
+    late RawRequestServer rawServer;
+    late PatternsApi rawApi;
+
+    setUp(() async {
+      rawServer = await RawRequestServer.start();
+      rawApi = PatternsApi(CustomServer(baseUrl: rawServer.baseUrl));
+    });
+
+    test('sends every entry as its own part', () async {
+      requireSuccess(
+        await rawApi.uploadEntries(
+          body: const Upload(
+            id: '1',
+            noteProperties: {'note_a': 'hello', 'note_b': null},
+            tagsProperties: {
+              'tags_a': ['one', 'two'],
+            },
+            metaProperties: {'meta_a': Host(id: '2')},
+            fileProperties: {
+              'file_a': TonikFileBytes([1, 2], fileName: 'a.bin'),
+            },
+            additionalProperties: {'size': 3},
+          ),
+        ),
+      );
+
+      final wire = MultipartWire(await rawServer.takeRequest());
+      expect(wire.parts.map((part) => part.name), [
+        'id',
+        'note_a',
+        'tags_a',
+        'tags_a',
+        'meta_a',
+        'file_a',
+        'size',
+      ]);
+      expect(wire.single('note_a').bodyText, 'hello');
+      expect(wire.named('tags_a').map((part) => part.bodyText), ['one', 'two']);
+      expect(jsonDecode(wire.single('meta_a').bodyText), {'id': '2'});
+      expect(wire.single('meta_a').contentType, startsWith('application/json'));
+      expect(wire.single('file_a').bodyBytes, [1, 2]);
+      expect(wire.single('file_a').filename, 'a.bin');
+      expect(
+        wire.single('file_a').contentType,
+        startsWith('application/octet-stream'),
+      );
+      expect(wire.single('size').bodyText, '3');
+    });
+
+    test('does not send a key from the wrong map', () async {
+      final error = requireError(
+        await rawApi.uploadEntries(
+          body: const Upload(id: '1', noteProperties: {'tags_a': 'hello'}),
+        ),
+      );
+
+      expect(error.type, TonikErrorType.encoding);
+    });
+
+    test('can have only a pattern', () async {
+      requireSuccess(
+        await rawApi.uploadLabels(
+          body: const Labels(xProperties: {'x-team': 'backend'}),
+        ),
+      );
+
+      final wire = MultipartWire(await rawServer.takeRequest());
+      expect(wire.parts.single.name, 'x-team');
+      expect(wire.parts.single.bodyText, 'backend');
+    });
+
+    test('does not send unknown keys without a type', () async {
+      final error = requireError(
+        await rawApi.uploadLabels(
+          body: const Labels(
+            xProperties: {'x-team': 'backend'},
+            additionalProperties: {'other': 1},
+          ),
+        ),
+      );
+
+      expect(error.type, TonikErrorType.encoding);
+    });
+  });
+
   group('parameters', () {
     test('query styles send every key', () async {
       requireSuccess(await api.search(exploded: resource, deep: resource));
