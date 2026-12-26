@@ -270,7 +270,7 @@ class const ClassGenerator({
       }
 
       b.fields
-        ..addAll(patterns.map(_generatePatternRegexField))
+        ..addAll(patterns.map((pattern) => pattern.regexField))
         ..addAll(
           normalizedProperties.map(
             (prop) => _generateField(
@@ -324,20 +324,6 @@ class const ClassGenerator({
             ).constInstance([literalConstMap({})]).code
           : const Code('const {}')
       ..toThis = true,
-  );
-
-  Field _generatePatternRegexField(PatternField pattern) => Field(
-    (b) => b
-      ..name = pattern.regexVar
-      ..static = true
-      ..modifier = FieldModifier.final$
-      ..type = refer('RegExp', 'dart:core')
-      ..assignment = refer('RegExp', 'dart:core')
-          .call(
-            [specLiteralString(pattern.property.pattern)],
-            {if (pattern.property.isUnicode) 'unicode': literalTrue},
-          )
-          .code,
   );
 
   Field _generatePatternMapField(PatternField pattern) => Field(

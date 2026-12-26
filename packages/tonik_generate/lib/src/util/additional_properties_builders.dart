@@ -16,6 +16,9 @@ final class const AdditionalPropertiesPlan({
   required final Model? valueModel,
   required final Set<String> knownWireKeys,
   final List<PatternField> patterns = const [],
+
+  /// Patterns of allOf members, which hold the matching entries themselves.
+  final List<PatternField> memberPatterns = const [],
 });
 
 /// The generated map field for one [PatternProperty].
@@ -31,6 +34,21 @@ final class const PatternField({
 
   Expression matches(Expression key) =>
       refer(regexVar).property('hasMatch').call([key]);
+
+  /// The static field that compiles the regex.
+  Field get regexField => Field(
+    (b) => b
+      ..name = regexVar
+      ..static = true
+      ..modifier = FieldModifier.final$
+      ..type = refer('RegExp', 'dart:core')
+      ..assignment = refer('RegExp', 'dart:core')
+          .call(
+            [specLiteralString(property.pattern)],
+            {if (property.isUnicode) 'unicode': literalTrue},
+          )
+          .code,
+  );
 }
 
 final class const ApBuilderResult({
@@ -368,6 +386,7 @@ ApFlatCaptureResult buildApFlatCaptureLoop(
   final usesEntry =
       plan.knownWireKeys.isNotEmpty ||
       plan.patterns.isNotEmpty ||
+      plan.memberPatterns.isNotEmpty ||
       additionalPlan is FlatScalarDecodePlan;
 
   final codes = <Code>[
@@ -521,14 +540,22 @@ List<Code> _knownKeysConst(AdditionalPropertiesPlan plan) {
 }
 
 List<Code> _exclusionOpen(AdditionalPropertiesPlan plan) {
-  if (plan.knownWireKeys.isEmpty) return const [];
-  return [const Code(r'if (!_$knownKeys.contains(_$entry.key)) {')];
+  final exclusions = _foreignKeyCheck(plan, refer(r'_$entry').property('key'));
+  if (exclusions.isEmpty) return const [];
+  return [
+    const Code('if ('),
+    exclusions
+        .map((exclusion) => exclusion.negate())
+        .reduce((a, b) => a.and(b))
+        .code,
+    const Code(') {'),
+  ];
 }
 
-List<Code> _exclusionClose(AdditionalPropertiesPlan plan) {
-  if (plan.knownWireKeys.isEmpty) return const [];
-  return [const Code('}')];
-}
+List<Code> _exclusionClose(AdditionalPropertiesPlan plan) => [
+  if (plan.knownWireKeys.isNotEmpty || plan.memberPatterns.isNotEmpty)
+    const Code('}'),
+];
 
 /// The conditions under which a key must not be sent, and the error message.
 typedef _KeyCheck = ({List<Expression> rejectWhen, String message});
@@ -539,10 +566,10 @@ _KeyCheck _additionalKeyCheck(
   required String contextClass,
 }) => (
   rejectWhen: [
-    ..._knownKeyCheck(plan, key),
+    ..._foreignKeyCheck(plan, key),
     for (final pattern in plan.patterns) pattern.matches(key),
   ],
-  message: plan.patterns.isEmpty
+  message: plan.patterns.isEmpty && plan.memberPatterns.isEmpty
       ? _collisionMessage(contextClass)
       : 'Keys of $contextClass.additionalProperties must not belong to '
             'another field',
@@ -557,7 +584,7 @@ _KeyCheck _patternKeyCheck(
   final pattern = plan.patterns[index];
   return (
     rejectWhen: [
-      ..._knownKeyCheck(plan, key),
+      ..._foreignKeyCheck(plan, key),
       for (final earlier in plan.patterns.take(index)) earlier.matches(key),
       pattern.matches(key).negate(),
     ],
@@ -567,12 +594,14 @@ _KeyCheck _patternKeyCheck(
   );
 }
 
-List<Expression> _knownKeyCheck(
+/// Whether [key] belongs to a named property or to a pattern of a member.
+List<Expression> _foreignKeyCheck(
   AdditionalPropertiesPlan plan,
   Expression key,
 ) => [
   if (plan.knownWireKeys.isNotEmpty)
     refer(r'_$knownKeys').property('contains').call([key]),
+  for (final pattern in plan.memberPatterns) pattern.matches(key),
 ];
 
 List<Code> _keyGuard(Expression field, _KeyCheck keyCheck) {
