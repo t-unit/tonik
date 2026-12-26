@@ -101,6 +101,17 @@ class OperationImporter({
         pathItem,
         path,
       );
+      for (final MapEntry(key: method, value: operation)
+          in pathItem.additionalOperations?.entries ??
+              const <MapEntry<String, Operation>>[]) {
+        _addOperation(
+          operation,
+          context,
+          core.HttpMethod(method),
+          pathItem,
+          path,
+        );
+      }
     }
   }
 
@@ -156,7 +167,7 @@ class OperationImporter({
   ) {
     if (operation == null) return;
 
-    final methodContext = context.push(httpMethod.name);
+    final methodContext = context.push(httpMethod.name.toLowerCase());
 
     final tags = operation.tags
         ?.map(
@@ -187,7 +198,7 @@ class OperationImporter({
         .length;
     if (querystringCount > 0 && querystringCount < queryParams.length) {
       log.warning(
-        '${httpMethod.name.toUpperCase()} $path declares both query and '
+        '${httpMethod.name} $path declares both query and '
         'querystring parameters, which OpenAPI does not allow. '
         'Joining them with "&".',
       );

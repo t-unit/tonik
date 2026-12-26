@@ -12,7 +12,7 @@ import 'multipart_test_support.dart';
 void main() {
   group('OperationRequestPlan', () {
     test('retains every HTTP method without backend-specific values', () {
-      for (final method in HttpMethod.values) {
+      for (final method in _methodNames.keys) {
         final plan = OperationRequestPlan(
           method: method,
           uri: refer(r'_$uri'),
@@ -30,7 +30,7 @@ void main() {
           body: const AbsentBodyPlan(),
         );
 
-        expect(plan.methodName, _methodNames[method]);
+        expect(plan.method.name, _methodNames[method]);
         expect(plan.body, isA<AbsentBodyPlan>());
       }
     });
@@ -224,14 +224,14 @@ void main() {
     test('produces a complete plan for every HTTP method', () {
       final context = Context.initial();
 
-      for (final method in HttpMethod.values) {
+      for (final method in _methodNames.keys) {
         final plan = planner.plan(
           _operation(context, method: method),
           parameters,
         );
 
         expect(plan.method, method);
-        expect(plan.methodName, _methodNames[method]);
+        expect(plan.method.name, _methodNames[method]);
         expect(plan.body, isA<AbsentBodyPlan>());
         expect(plan.response.expectsBytes, isTrue);
         expect(
@@ -749,7 +749,7 @@ void main() {
   });
 }
 
-const Map<HttpMethod, String> _methodNames = {
+final Map<HttpMethod, String> _methodNames = {
   HttpMethod.get: 'GET',
   HttpMethod.post: 'POST',
   HttpMethod.put: 'PUT',

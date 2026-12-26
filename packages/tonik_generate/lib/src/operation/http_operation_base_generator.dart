@@ -1,6 +1,7 @@
 import 'package:code_builder/code_builder.dart';
 import 'package:tonik_generate/src/operation/operation_base_generator.dart';
 import 'package:tonik_generate/src/transport/operation_request_plan.dart';
+import 'package:tonik_generate/src/util/spec_literal_string.dart';
 
 final class const HttpOperationBaseGenerator({final bool streaming = false})
     implements OperationBaseGenerator {
@@ -55,7 +56,7 @@ final class const HttpOperationBaseGenerator({final bool streaming = false})
           'HttpOperationRequest',
           'package:$package/src/operation/$filename',
         ).newInstance([], {
-          'method': literalString(plan.methodName),
+          'method': httpMethodLiteral(plan.method),
           'path': path,
           'query': queryParameters,
           'data': isDataAsync ? data.awaited : data,

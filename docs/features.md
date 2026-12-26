@@ -235,6 +235,7 @@ Tonik does not validate whether an implemented feature is allowed by the declare
 - Server Object `name`, used to name the generated server class (see [Servers](#servers)).
 - `in: querystring` parameters, where one typed value is the entire query string (see [Content-Based Parameters and Headers](#content-based-parameters-and-headers)).
 - `query` operations on Path Item Objects, sent as HTTP `QUERY` requests.
+- `additionalOperations` on Path Item Objects, for methods such as `COPY` and `MOVE`. Method names are sent in uppercase, even if the document writes `copy`.
 - Tag Object `summary`, rendered above the tag `description` in the generated API class docs.
 
 ---
