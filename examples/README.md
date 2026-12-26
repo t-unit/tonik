@@ -13,7 +13,7 @@ HTTP. Every server uses fixed fake data and runs without a database or credentia
 
 ## Run
 
-Install Bash, Docker with Docker Compose, curl, and Dart 3.13+. The runner resolves Dart
+Install Bash, Docker with Docker Compose, curl, and Dart 3.14+. The runner resolves Dart
 dependencies; server dependencies are pinned and installed inside containers.
 
 ```sh

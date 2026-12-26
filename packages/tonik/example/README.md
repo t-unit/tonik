@@ -1,7 +1,7 @@
 # Real server examples
 
 Run Tonik-generated Dart clients against real servers using both Dio and HTTP.
-Requires Bash, Docker Compose, curl, and Dart 3.13+.
+Requires Bash, Docker Compose, curl, and Dart 3.14+.
 
 ```sh
 git clone https://github.com/t-unit/tonik.git
