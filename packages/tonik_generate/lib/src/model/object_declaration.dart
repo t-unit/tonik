@@ -4,6 +4,7 @@ import 'package:tonik_core/tonik_core.dart';
 class ObjectDeclaration._({
   required final String name,
   required final List<Property> properties,
+  required final List<PatternProperty> patternProperties,
   required final AdditionalPropertiesPolicy additionalPropertiesPolicy,
   required final List<Example> examples,
   required final String? description,
@@ -16,6 +17,7 @@ class ObjectDeclaration._({
     : this._(
         name: name,
         properties: model.properties,
+        patternProperties: model.patternProperties,
         additionalPropertiesPolicy: model.additionalPropertiesPolicy,
         examples: model.examples,
         description: model.description,

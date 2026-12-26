@@ -718,6 +718,87 @@ class NameGenerator() {
     reservedNames: reservedNames,
   );
 
+  /// Picks one field name per pattern, in the order of [patternProperties].
+  ///
+  /// A custom name wins. Otherwise the name comes from the fixed text of the
+  /// regex, so `^x-` becomes `xProperties`. A regex without such text becomes
+  /// `patternProperties`. On collision a numeric suffix is appended starting
+  /// at 2.
+  List<String> generatePatternPropertiesFieldNames({
+    required List<PatternProperty> patternProperties,
+    required Set<String> reservedNames,
+  }) {
+    final usedNames = {...reservedNames};
+    final names = <String>[];
+    for (final property in patternProperties) {
+      final baseName = normalizeSingle(
+        property.nameOverride ??
+            '${_fixedTextOfRegex(property.pattern)} properties',
+        preserveNumbers: true,
+      );
+      final name = _pickWithSuffix(
+        baseName: baseName.isEmpty || baseName == 'properties'
+            ? 'patternProperties'
+            : baseName,
+        reservedNames: usedNames,
+      );
+      usedNames.add(name);
+      names.add(name);
+    }
+    return names;
+  }
+
+  /// One regex element with its quantifier: an escape, a character class or a
+  /// single character.
+  static final _regexElement = RegExp(
+    r'(\\u\w{4}|\\x\w{2}|\\.|\[(?:\\.|[^\]\\])*\]|.)([*+?]|\{[\d,]*\})?\??',
+    dotAll: true,
+  );
+  static final _fixedElement = RegExp(r'^(?:[\w\-/:]|\\[^a-zA-Z0-9])$');
+  static final _letter = RegExp('[a-zA-Z]');
+
+  /// The words every match of [pattern] starts with, or else ends with.
+  ///
+  /// Empty when there are none.
+  String _fixedTextOfRegex(String pattern) {
+    final elements = _regexElement.allMatches(pattern).toList();
+
+    var depth = 0;
+    for (final element in elements) {
+      switch (element.group(1)) {
+        case '(':
+          depth++;
+        case ')':
+          depth--;
+        case '|' when depth == 0:
+          return '';
+      }
+    }
+
+    if (elements.firstOrNull?.group(0) == '^') elements.removeAt(0);
+    if (elements.lastOrNull?.group(0) == r'$') elements.removeLast();
+
+    List<String> fixedText(Iterable<RegExpMatch> elements) {
+      final text = <String>[];
+      for (final element in elements) {
+        final value = element.group(1)!;
+        final quantifier = element.group(2);
+        if (!_fixedElement.hasMatch(value)) break;
+        if (quantifier != null && quantifier != '+') break;
+        text.add(value);
+        if (quantifier != null) break;
+      }
+      return text;
+    }
+
+    final start = fixedText(elements).join();
+    final text = _letter.hasMatch(start)
+        ? start
+        : fixedText(elements.reversed).reversed.join();
+    if (!_letter.hasMatch(text)) return '';
+    return text.replaceAll(RegExp('[^a-zA-Z0-9]+'), ' ').trim();
+  }
+
   String _pickWithSuffix({
     required String baseName,
     required Set<String> reservedNames,

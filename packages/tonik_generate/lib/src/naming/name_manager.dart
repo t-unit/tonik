@@ -434,13 +434,25 @@ class NameManager({
   ///
   /// See [NameGenerator.generateAdditionalPropertiesFieldName].
   String additionalPropertiesFieldName(
+    List<({String normalizedName, Property property})> normalizedProperties, {
+    List<PatternProperty> patternProperties = const [],
+  }) => generator.generateAdditionalPropertiesFieldName(
+    reservedNames: {
+      for (final p in normalizedProperties) p.normalizedName,
+      ...patternPropertiesFieldNames(normalizedProperties, patternProperties),
+    },
+  );
+
+  /// Picks one field name per pattern of a class.
+  ///
+  /// See [NameGenerator.generatePatternPropertiesFieldNames].
+  List<String> patternPropertiesFieldNames(
     List<({String normalizedName, Property property})> normalizedProperties,
-  ) {
-    final reserved = normalizedProperties.map((p) => p.normalizedName).toSet();
-    return generator.generateAdditionalPropertiesFieldName(
-      reservedNames: reserved,
-    );
-  }
+    List<PatternProperty> patternProperties,
+  ) => generator.generatePatternPropertiesFieldNames(
+    patternProperties: patternProperties,
+    reservedNames: {for (final p in normalizedProperties) p.normalizedName},
+  );
 
   void _logModelName(String name, Model model) {
     final modelName = model is NamedModel && model.name != null

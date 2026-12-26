@@ -181,6 +181,7 @@ MultipartPropertyNormalizationResult normalizeMultipartProperties(
             (
               name: nameManager.additionalPropertiesFieldName(
                 normalizedProperties,
+                patternProperties: resolved.patternProperties,
               ),
               receiverNullable: additional.receiverNullable,
             ),
