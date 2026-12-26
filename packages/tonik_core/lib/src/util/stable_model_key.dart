@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:tonik_core/src/model/additional_properties_policy.dart';
 import 'package:tonik_core/src/model/model.dart';
+import 'package:tonik_core/src/model/pattern_property.dart';
 
 /// Computes and caches stable sort keys for models.
 ///
@@ -38,10 +39,12 @@ class StableModelSorter() {
   String stableObjectKey({
     required String? name,
     required Iterable<(String, Model)> properties,
+    required List<PatternProperty> patternProperties,
     required AdditionalPropertiesPolicy additionalPropertiesPolicy,
   }) => _objectKey(
     name,
     properties,
+    patternProperties,
     additionalPropertiesPolicy,
     {},
     0,
@@ -51,6 +54,7 @@ class StableModelSorter() {
   String _objectKey(
     String? name,
     Iterable<(String, Model)> properties,
+    List<PatternProperty> patternProperties,
     AdditionalPropertiesPolicy policy,
     Set<Model> visited,
     int depth, {
@@ -73,7 +77,24 @@ class StableModelSorter() {
       depth,
       preserveCompoundOrder: preserveCompoundOrder,
     );
-    return 'ClassModel{$name,$propertyKeys,ap:$policyKey}';
+    if (patternProperties.isEmpty) {
+      return 'ClassModel{$name,$propertyKeys,ap:$policyKey}';
+    }
+    final patternKeys = patternProperties
+        .map((property) {
+          final modelKey = _computeKey(
+            property.model,
+            visited,
+            depth + 1,
+            preserveCompoundOrder: preserveCompoundOrder,
+          );
+          return '${jsonEncode(property.pattern)}'
+              '(unicode:${property.isUnicode},'
+              'nullable:${property.isValueNullable}):$modelKey';
+        })
+        .join(',');
+    return 'ClassModel{$name,$propertyKeys,patterns:[$patternKeys],'
+        'ap:$policyKey}';
   }
 
   /// Returns a deterministically sorted list of [models].
@@ -197,11 +218,13 @@ class StableModelSorter() {
       ClassModel(
         :final name,
         :final properties,
+        :final patternProperties,
         :final additionalPropertiesPolicy,
       ) =>
         _objectKey(
           name,
           properties.map((p) => (p.name, p.model)),
+          patternProperties,
           additionalPropertiesPolicy,
           visited,
           depth,

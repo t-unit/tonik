@@ -428,6 +428,7 @@ class ModelImporter._(
       isWriteOnly: schema.isWriteOnly ?? false,
       examples: const [],
       nameOverride: null,
+      patternProperties: const [],
       additionalPropertiesPolicy: null,
     );
     _logModelAdded(model);
@@ -844,6 +845,7 @@ class ModelImporter._(
         isWriteOnly: false,
         examples: const [],
         nameOverride: null,
+        patternProperties: const [],
         additionalPropertiesPolicy: null,
       );
       _addModelToSet(siblings);
@@ -2361,6 +2363,7 @@ class ModelImporter._(
       properties: <Property>[],
       context: context,
       description: schema.description,
+      patternProperties: const [],
       additionalPropertiesPolicy: null,
       isNullable:
           schema.isNullable ??

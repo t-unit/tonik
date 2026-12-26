@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import 'package:tonik_core/src/model/additional_properties_policy.dart';
 import 'package:tonik_core/src/model/effective_default.dart';
 import 'package:tonik_core/src/model/example.dart';
+import 'package:tonik_core/src/model/pattern_property.dart';
 import 'package:tonik_core/src/util/context.dart';
 import 'package:tonik_util/tonik_util.dart';
 
@@ -330,6 +331,9 @@ class TupleElement({
 
 class ClassModel({
   required var List<Property> properties,
+
+  /// In document order: a key belongs to the first pattern it matches.
+  required var List<PatternProperty> patternProperties,
   required super.context,
   required var bool isDeprecated,
   required var List<Example> examples,
@@ -358,6 +362,7 @@ class ClassModel({
   String toString() =>
       'ClassModel{name: $name, nameOverride: $nameOverride, '
       'properties: [${properties.map((p) => p.name).join(', ')}], '
+      'patternProperties: $patternProperties, '
       'additionalPropertiesPolicy: $additionalPropertiesPolicy, '
       'description: $description, isDeprecated: $isDeprecated, '
       'examples: $examples}';

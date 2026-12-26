@@ -29,7 +29,8 @@ class NameOverrideApplier() {
   /// Applies property name overrides to class models.
   ///
   /// [models] - The set of models to apply overrides to.
-  /// [overrides] - Map of "SchemaName.propertyName" to new name.
+  /// [overrides] - Map of "SchemaName.propertyName" to new name. A regex from
+  /// `patternProperties` can take the place of the property name.
   ///
   /// Mutates properties in place by setting their nameOverride field.
   void applyPropertyOverrides(
@@ -48,6 +49,12 @@ class NameOverrideApplier() {
           final override = overrides[key];
           if (override != null) {
             prop.nameOverride = override;
+          }
+        }
+        for (final pattern in classModel.patternProperties) {
+          final override = overrides['$schemaName.${pattern.pattern}'];
+          if (override != null) {
+            pattern.nameOverride = override;
           }
         }
       }

@@ -280,6 +280,14 @@ _Collection _collect(
           ),
         );
       case ClassModel():
+        if (model.patternProperties.isNotEmpty) {
+          return (
+            error:
+                'Pattern properties are not supported in multipart bodies '
+                '(${model.runtimeType} at ${model.context}).',
+            additionalFields: null,
+          );
+        }
         MultipartAdditionalFields? additionalFields;
         if (model.additionalPropertiesPolicy case AllowedAdditionalProperties(
           origin: AdditionalPropertiesOrigin.explicit,
@@ -504,7 +512,8 @@ bool _compatibleModels(Model left, Model right, Set<(Model, Model)> active) {
     final leftObject = left is ClassModel || left is AllOfModel;
     final rightObject = right is ClassModel || right is AllOfModel;
     if (leftObject && rightObject) {
-      if (!_compatibleAdditionalProperties(left, right, active)) {
+      if (!_compatibleAdditionalProperties(left, right, active) ||
+          !_compatiblePatternProperties(left, right, active)) {
         return false;
       }
       final leftProperties = _objectProperties(left, <Model>{});
@@ -587,6 +596,44 @@ bool _compatibleAdditionalProperties(
         rightAllowed.valueModel,
         active,
       );
+}
+
+bool _compatiblePatternProperties(
+  Model left,
+  Model right,
+  Set<(Model, Model)> active,
+) {
+  final rightPatterns = _objectPatterns(right, <Model>{});
+  for (final leftPattern in _objectPatterns(left, <Model>{})) {
+    for (final rightPattern in rightPatterns) {
+      if (leftPattern.pattern != rightPattern.pattern) continue;
+      final leftNullable =
+          leftPattern.isValueNullable || _isNullable(leftPattern.model);
+      final rightNullable =
+          rightPattern.isValueNullable || _isNullable(rightPattern.model);
+      if (leftNullable != rightNullable ||
+          !_compatibleModels(leftPattern.model, rightPattern.model, active)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+List<PatternProperty> _objectPatterns(Model model, Set<Model> active) {
+  if (!active.add(model)) return const [];
+  try {
+    return switch (model) {
+      AliasModel(:final model) => _objectPatterns(model, active),
+      ClassModel(:final patternProperties) => patternProperties,
+      AllOfModel(:final models) => [
+        for (final member in models) ..._objectPatterns(member, active),
+      ],
+      _ => const [],
+    };
+  } finally {
+    active.remove(model);
+  }
 }
 
 AdditionalPropertiesPolicy? _effectiveExplicitAdditionalProperties(
