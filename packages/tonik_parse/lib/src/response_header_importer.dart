@@ -106,7 +106,7 @@ class ResponseHeaderImporter({
           name: name,
           header: existing,
           context: context,
-          description: openApiObject.openapi.startsWith('3.0.')
+          description: openApiObject.openapi.startsWith('3.0')
               ? null
               : wrapper.description,
         );

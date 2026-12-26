@@ -20,7 +20,7 @@ class OpenApiObject({
 }) {
   factory fromJson(Map<String, dynamic> json) => OpenApiObject(
     source: json,
-    openapi: json['openapi'] as String,
+    openapi: (json['openapi'] as Object).toString(),
     info: Info.fromJson(json['info'] as Map<String, dynamic>),
     servers: (json['servers'] as List<dynamic>?)
         ?.map((e) => Server.fromJson(e as Map<String, dynamic>))

@@ -12,7 +12,7 @@ class Info({
 }) {
   factory fromJson(Map<String, dynamic> json) => Info(
     title: json['title'] as String,
-    version: json['version'] as String,
+    version: (json['version'] as Object).toString(),
     summary: json['summary'] as String?,
     description: json['description'] as String?,
     contact: json['contact'] == null

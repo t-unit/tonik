@@ -370,7 +370,7 @@ class RequestParameterImporter({
   }
 
   String? _referenceDescription(Reference<Parameter> reference) =>
-      openApiObject.openapi.startsWith('3.0.') ? null : reference.description;
+      openApiObject.openapi.startsWith('3.0') ? null : reference.description;
 
   Object? _importedComponent(String name) {
     for (final header in headers) {
