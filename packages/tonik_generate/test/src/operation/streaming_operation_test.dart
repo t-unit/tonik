@@ -35,6 +35,7 @@ void main() {
       pathParameters: const {},
       cookieParameters: const {},
       securitySchemes: const {},
+      servers: const [],
       responses: {
         const ExplicitResponseStatus(statusCode: 200): ResponseObject(
           name: 'Items',
@@ -211,6 +212,7 @@ void main() {
       pathParameters: const {},
       cookieParameters: const {},
       securitySchemes: const {},
+      servers: const [],
       responses: {
         const ExplicitResponseStatus(statusCode: 200): ResponseObject(
           name: 'Item',

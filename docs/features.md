@@ -48,6 +48,7 @@ Tonik is a Dart code generator for OpenAPI 3 specifications. This document provi
   - [Operations](#operations)
   - [Servers](#servers)
     - [Server Variables](#server-variables)
+    - [Path and Operation Servers](#path-and-operation-servers)
   - [Tonik-Specific Features](#tonik-specific-features)
     - [Vendor Extensions](#vendor-extensions)
     - [Configuration](#configuration)
@@ -421,6 +422,7 @@ Tonik generates typed server classes from OpenAPI `servers` definitions, with fu
 | Variable defaults | ✅ |
 | Variable enum constraints | ✅ (generates Dart enums) |
 | Unconstrained variables | ✅ (String parameters) |
+| Path and operation servers | ✅ (used automatically, `serverUrl` per call) |
 
 ### Relative Server URLs
 
@@ -453,6 +455,36 @@ final api = PetApi(
   server: CustomServer(baseUrl: 'http://localhost:3000'),
 );
 ```
+
+### Path and Operation Servers
+
+When a path or operation has its own `servers`, its requests go there instead of
+to the server you pass to the API class. This also applies to `CustomServer`.
+Operation servers win over path servers.
+
+```yaml
+/files:
+  post:
+    operationId: uploadFile
+    servers:
+      - url: https://upload.example.com
+```
+
+Pass `serverUrl` to send a single call somewhere else, for example in a test:
+
+```dart
+await api.uploadFile(); // https://upload.example.com/files
+await api.uploadFile(serverUrl: 'http://localhost:3000');
+```
+
+- Several servers: `serverUrl` is required, because you have to pick one. The
+  method docs list the choices.
+- Server variables: the default values are used. Pass `serverUrl` for other
+  values.
+- Relative URLs: resolved against the URL of the server you pass to the API
+  class.
+
+These requests use the same HTTP client as the rest of the API class.
 
 ---
 

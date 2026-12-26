@@ -100,6 +100,7 @@ void main() {
             openIdConnectUrl: 'https://example.com\rdiscovery\r\ncontinued',
           ),
         },
+        servers: const [],
         nameOverride: null,
         summary: null,
         description: null,
@@ -195,6 +196,7 @@ void main() {
             bearerFormat: null,
           ),
         },
+        servers: const [],
         nameOverride: null,
         summary: null,
         description: null,
@@ -257,6 +259,7 @@ void main() {
             bearerFormat: 'JWT',
           ),
         },
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -331,6 +334,7 @@ void main() {
             ),
           ),
         },
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -386,6 +390,7 @@ void main() {
                 'https://example.com/.well-known/openid_configuration',
           ),
         },
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -447,6 +452,7 @@ void main() {
             description: 'Client certificate authentication',
           ),
         },
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -496,6 +502,7 @@ void main() {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -561,6 +568,7 @@ void main() {
             bearerFormat: null,
           ),
         },
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -623,6 +631,7 @@ void main() {
             bearerFormat: null,
           ),
         },
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );

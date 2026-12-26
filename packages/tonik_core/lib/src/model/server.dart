@@ -9,6 +9,17 @@ class const Server({
   required final String? description,
   required final List<ServerVariable> variables,
 }) {
+  /// The URL with every variable replaced by its default value.
+  String get defaultUrl => variables.fold(
+    url,
+    (url, variable) =>
+        url.replaceAll('{${variable.name}}', variable.defaultValue),
+  );
+
+  /// Whether [defaultUrl] has no scheme and must be resolved.
+  bool get isRelative =>
+      !RegExp('^[a-zA-Z][a-zA-Z0-9+.-]*:').hasMatch(defaultUrl);
+
   @override
   String toString() =>
       'Server{url: $url, name: $name, description: $description, '

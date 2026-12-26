@@ -103,6 +103,8 @@ servers:
 tags:
   - name: health
     description: Health check operations
+  - name: files
+    description: Operations that replace the API servers
 
 paths:
   /health:
@@ -118,6 +120,69 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthStatus'
+
+  /files:
+    servers:
+      - url: /path-level/v1
+        description: Server for every operation on this path
+    get:
+      tags:
+        - files
+      operationId: listFiles
+      responses:
+        '204':
+          description: Listed
+    post:
+      tags:
+        - files
+      operationId: uploadFile
+      servers:
+        - url: /{stage}/uploads
+          description: Upload server
+          variables:
+            stage:
+              default: operation-level
+              enum: [operation-level, preview]
+              description: Upload stage
+      responses:
+        '204':
+          description: Uploaded
+
+  /downloads/{fileId}:
+    get:
+      tags:
+        - files
+      operationId: downloadFile
+      servers:
+        - url: https://downloads.example.com/v1
+      parameters:
+        - name: fileId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: serverUrl
+          in: query
+          description: Query parameter with the name of the override argument
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Downloaded
+
+  /reports:
+    get:
+      tags:
+        - files
+      operationId: getReport
+      servers:
+        - url: https://live.example.com
+          description: Live reports
+        - url: https://test.example.com
+          description: Test reports
+      responses:
+        '204':
+          description: Reported
 
 components:
   schemas:

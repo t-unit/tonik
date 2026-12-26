@@ -58,6 +58,7 @@ void main() {
         pathParameters: const {},
         cookieParameters: const {},
         securitySchemes: const {},
+        servers: const [],
         responses: {
           const ExplicitResponseStatus(statusCode: 200): ResponseObject(
             name: 'Success',
@@ -121,6 +122,7 @@ void main() {
         pathParameters: const {},
         cookieParameters: const {},
         securitySchemes: const {},
+        servers: const [],
         responses: {
           const ExplicitResponseStatus(statusCode: 204): ResponseObject(
             name: 'NoContent',
@@ -161,6 +163,7 @@ void main() {
         pathParameters: const {},
         cookieParameters: const {},
         securitySchemes: const {},
+        servers: const [],
         responses: {
           const ExplicitResponseStatus(statusCode: 200): ResponseObject(
             name: 'HeaderResponse',
@@ -223,6 +226,7 @@ void main() {
         pathParameters: const {},
         cookieParameters: const {},
         securitySchemes: const {},
+        servers: const [],
         responses: {
           const ExplicitResponseStatus(statusCode: 200): ResponseObject(
             name: null,
@@ -291,6 +295,7 @@ Future<TonikResult<Never, Response<Object?>>> call({TonikCancellation? cancellat
         pathParameters: const {},
         cookieParameters: const {},
         securitySchemes: const {},
+        servers: const [],
         responses: {
           const ExplicitResponseStatus(statusCode: 200): ResponseObject(
             name: null,
@@ -362,6 +367,7 @@ Future<TonikResult<Never?, Response<Object?>>> call({TonikCancellation? cancella
         pathParameters: const {},
         cookieParameters: const {},
         securitySchemes: const {},
+        servers: const [],
         responses: {
           const ExplicitResponseStatus(statusCode: 200): ResponseObject(
             name: 'BodyResponse',

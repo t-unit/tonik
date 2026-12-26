@@ -263,7 +263,7 @@ class const ServerGenerator({
     Server server,
     Reference serverConfigType,
   ) {
-    final requiresOrigin = _requiresOrigin(server);
+    final requiresOrigin = server.isRelative;
     final url = specLiteralString(server.url);
 
     return Class(
@@ -310,7 +310,7 @@ class const ServerGenerator({
     Server server,
     Reference serverConfigType,
   ) {
-    final requiresOrigin = _requiresOrigin(server);
+    final requiresOrigin = server.isRelative;
     final variableParams = <Parameter>[if (requiresOrigin) _originParameter()];
     final variableFields = <Field>[];
 
@@ -442,14 +442,6 @@ class const ServerGenerator({
           ),
         ),
     );
-  }
-
-  bool _requiresOrigin(Server server) {
-    var url = server.url;
-    for (final variable in server.variables) {
-      url = url.replaceAll('{${variable.name}}', variable.defaultValue);
-    }
-    return !RegExp('^[a-zA-Z][a-zA-Z0-9+.-]*:').hasMatch(url);
   }
 
   Parameter _originParameter() => Parameter(

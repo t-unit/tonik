@@ -67,6 +67,7 @@ void main() {
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -157,6 +158,7 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -246,6 +248,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           },
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           cookieParameters: const {},
           nameOverride: null,
           requestBody: null,
@@ -339,6 +342,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -441,6 +445,7 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -523,6 +528,7 @@ Future<TonikResult<void, Response<Object?>>> call({
             cookieParameters: const {},
             responses: const {},
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             requestBody: null,
           );
@@ -582,6 +588,7 @@ Future<TonikResult<void, Response<Object?>>> call({
             responses: const {},
             requestBody: requestBody,
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
           );
 
@@ -640,6 +647,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           responses: const {},
           requestBody: requestBody,
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
         );
 
@@ -726,6 +734,7 @@ Future<TonikResult<void, Response<Object?>>> call({
             responses: const {},
             requestBody: requestBody,
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
           );
 
@@ -793,6 +802,7 @@ Future<TonikResult<void, Response<Object?>>> call({
             responses: const {},
             requestBody: requestBody,
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
           );
 
@@ -878,6 +888,7 @@ Future<TonikResult<void, Response<Object?>>> call({
             responses: const {},
             requestBody: requestBody,
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
           );
 
@@ -1010,6 +1021,7 @@ Future<TonikResult<void, Response<Object?>>> call({
             responses: const {},
             requestBody: requestBody,
             securitySchemes: const {},
+            servers: const [],
             cookieParameters: const {},
             nameOverride: null,
           );
@@ -1065,6 +1077,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           pathParameters: const {},
           cookieParameters: const {},
           securitySchemes: const {},
+          servers: const [],
           responses: {
             const ExplicitResponseStatus(statusCode: 200): ResponseObject(
               name: 'ParseResponse',
@@ -1135,6 +1148,7 @@ Future<TonikResult<String, Response<Object?>>> call({TonikCancellation? cancella
           pathParameters: const {},
           cookieParameters: const {},
           securitySchemes: const {},
+          servers: const [],
           responses: {
             const ExplicitResponseStatus(statusCode: 204): ResponseObject(
               name: 'NoContent',
@@ -1195,6 +1209,7 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
             pathParameters: const {},
             cookieParameters: const {},
             securitySchemes: const {},
+            servers: const [],
             responses: {
               const ExplicitResponseStatus(statusCode: 200): ResponseObject(
                 name: 'Success',
@@ -1290,6 +1305,7 @@ Future<TonikResult<List<ActivePet>, Response<Object?>>> call({TonikCancellation?
           cookieParameters: const {},
           responses: const {}, // Empty responses map
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -1346,6 +1362,7 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
             cookieParameters: const {},
             responses: const {},
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             requestBody: null,
           );
@@ -1409,6 +1426,7 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
             cookieParameters: const {},
             responses: const {},
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             requestBody: null,
           );
@@ -1447,6 +1465,7 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -1518,6 +1537,7 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -1610,6 +1630,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           responses: const {},
           requestBody: requestBody,
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -1681,6 +1702,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -1752,6 +1774,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -1822,6 +1845,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           cookieParameters: {cookie},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -1894,6 +1918,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -1966,6 +1991,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -1999,6 +2025,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -2079,6 +2106,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           responses: const {},
           requestBody: requestBody,
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
         );
 
@@ -2185,6 +2213,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           pathParameters: {pathParam},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           cookieParameters: const {},
           nameOverride: null,
           requestBody: null,
@@ -2228,6 +2257,7 @@ Future<TonikResult<void, Response<Object?>>> call({
             cookieParameters: const {},
             responses: const {},
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             requestBody: null,
           );
@@ -2258,6 +2288,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           cookieParameters: const {},
           responses: const {}, // Empty responses map
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -2304,6 +2335,7 @@ Future<TonikResult<void, Response<Object?>>> call({
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -2355,6 +2387,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -2450,6 +2483,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           cookieParameters: {cookie},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -2546,6 +2580,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -2617,6 +2652,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -2710,6 +2746,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           responses: const {},
           requestBody: requestBody,
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -2755,6 +2792,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -2828,6 +2866,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -2894,6 +2933,7 @@ Future<TonikResult<void, Response<Object?>>> call({
           cookieParameters: const {},
           responses: const {},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -2985,6 +3025,7 @@ Future<TonikResult<void, Response<Object?>>> call({
             cookieParameters: const {},
             responses: const {},
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             summary: null,
             description: null,

@@ -75,6 +75,7 @@ void main() {
           pathParameters: const {},
           cookieParameters: const {},
           securitySchemes: const {},
+          servers: const [],
           responses: {
             const ExplicitResponseStatus(statusCode: 204): ResponseObject(
               name: 'MapHeadersResponse',
@@ -210,6 +211,7 @@ void main() {
           ),
         },
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -286,6 +288,7 @@ String _parseResponse(Response<List<int>> response) {
           ),
         },
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -371,6 +374,7 @@ String _parseResponse(Response<List<int>> response) {
           ),
         },
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -439,6 +443,7 @@ String _parseResponse(Response<List<int>> response) {
           ),
         },
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -534,6 +539,7 @@ String _parseResponse(Response<List<int>> response) {
           ),
         },
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -642,6 +648,7 @@ String _parseResponse(Response<List<int>> response) {
           ),
         },
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -700,6 +707,7 @@ String _parseResponse(Response<List<int>> response) {
           ),
         },
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -758,6 +766,7 @@ String _parseResponse(Response<List<int>> response) {
           ),
         },
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -850,6 +859,7 @@ String _parseResponse(Response<List<int>> response) {
           ),
         },
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -972,6 +982,7 @@ String _parseResponse(Response<List<int>> response) {
           ),
         },
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -1119,6 +1130,7 @@ String _parseResponse(Response<List<int>> response) {
           ),
         },
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -1269,6 +1281,7 @@ String _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -1420,6 +1433,7 @@ String _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -1566,6 +1580,7 @@ String _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -1695,6 +1710,7 @@ String _parseResponse(Response<List<int>> response) {
         pathParameters: const {},
         cookieParameters: const {},
         securitySchemes: const {},
+        servers: const [],
         responses: {
           const ExplicitResponseStatus(statusCode: 200): aliasedResponse,
         },
@@ -1808,6 +1824,7 @@ String _parseResponse(Response<List<int>> response) {
         pathParameters: const {},
         cookieParameters: const {},
         securitySchemes: const {},
+        servers: const [],
         responses: {const ExplicitResponseStatus(statusCode: 200): response},
         nameOverride: null,
         requestBody: null,
@@ -1910,6 +1927,7 @@ String _parseResponse(Response<List<int>> response) {
         pathParameters: const {},
         cookieParameters: const {},
         securitySchemes: const {},
+        servers: const [],
         responses: {const ExplicitResponseStatus(statusCode: 200): response},
         nameOverride: null,
         requestBody: null,
@@ -2010,6 +2028,7 @@ String _parseResponse(Response<List<int>> response) {
           pathParameters: const {},
           cookieParameters: const {},
           securitySchemes: const {},
+          servers: const [],
           responses: {
             const ExplicitResponseStatus(statusCode: 200): response,
             const ExplicitResponseStatus(statusCode: 400): errorResponse,
@@ -2078,6 +2097,7 @@ String _parseResponse(Response<List<int>> response) {
           cookieParameters: const {},
           responses: {const ExplicitResponseStatus(statusCode: 200): response},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -2168,6 +2188,7 @@ String _parseResponse(Response<List<int>> response) {
           cookieParameters: const {},
           responses: {const ExplicitResponseStatus(statusCode: 200): response},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -2248,6 +2269,7 @@ String _parseResponse(Response<List<int>> response) {
           const ExplicitResponseStatus(statusCode: 400): errorResponse,
         },
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         summary: null,
         description: null,
@@ -2317,6 +2339,7 @@ String _parseResponse(Response<List<int>> response) {
           ),
         },
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -2359,6 +2382,7 @@ String _parseResponse(Response<List<int>> response) {
           pathParameters: const {},
           cookieParameters: const {},
           securitySchemes: const {},
+          servers: const [],
           responses: {
             const ExplicitResponseStatus(statusCode: 200): ResponseObject(
               context: context,
@@ -2427,6 +2451,7 @@ String _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -2489,6 +2514,7 @@ String _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -2546,6 +2572,7 @@ TonikFile _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -2605,6 +2632,7 @@ TonikFile _parseResponse(Response<List<int>> response) {
               ),
             },
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             requestBody: null,
           );
@@ -2677,6 +2705,7 @@ TonikFile _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -2742,6 +2771,7 @@ AnonymousResponse _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -2815,6 +2845,7 @@ TonikFile _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -2884,6 +2915,7 @@ AnonymousResponse _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -2983,6 +3015,7 @@ String _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -3041,6 +3074,7 @@ FormData _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -3099,6 +3133,7 @@ int _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -3167,6 +3202,7 @@ DateTime _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -3247,6 +3283,7 @@ Map<String, String> _parseResponse(Response<List<int>> response) {
               ),
             },
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             requestBody: null,
           );
@@ -3342,6 +3379,7 @@ SessionMeta _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -3418,6 +3456,7 @@ List<FormItem> _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -3531,6 +3570,7 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -3669,6 +3709,7 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -3797,6 +3838,7 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
               ),
             },
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             requestBody: null,
           );
@@ -3935,6 +3977,7 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
               ),
             },
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             requestBody: null,
           );
@@ -4050,6 +4093,7 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -4134,6 +4178,7 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
               ),
             },
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             requestBody: null,
           );
@@ -4200,6 +4245,7 @@ List<Never> _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -4272,6 +4318,7 @@ Never _parseResponse(Response<List<int>> response) {
               ),
             },
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             requestBody: null,
           );
@@ -4331,6 +4378,7 @@ NeverAlias _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -4407,6 +4455,7 @@ Never? _parseResponse(Response<List<int>> response) {
               ),
             },
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             requestBody: null,
           );
@@ -4488,6 +4537,7 @@ NullType _parseResponse(Response<List<int>> response) {
               ),
             },
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             requestBody: null,
           );
@@ -4575,6 +4625,7 @@ MultiNeverBodyOpResponse _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -4671,6 +4722,7 @@ AnonymousResponse _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -4760,6 +4812,7 @@ MultiNeverBodyHeaderOpResponse _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -4822,6 +4875,7 @@ NeverFormAlias _parseResponse(Response<List<int>> response) {
               ),
             },
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             requestBody: null,
           );
@@ -4894,6 +4948,7 @@ Never _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -4972,6 +5027,7 @@ List<Never> _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -5042,6 +5098,7 @@ List<Never>? _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -5097,6 +5154,7 @@ List<Never>? _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -5171,6 +5229,7 @@ String _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -5226,6 +5285,7 @@ String _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -5288,6 +5348,7 @@ String _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -5348,6 +5409,7 @@ String _parseResponse(Response<List<int>> response) {
               ),
             },
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             requestBody: null,
           );
@@ -5429,6 +5491,7 @@ bool? _isStreamingResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -5487,6 +5550,7 @@ String _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -5553,6 +5617,7 @@ String _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -5622,6 +5687,7 @@ String _parseResponse(Response<List<int>> response) {
               ),
             },
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             requestBody: null,
           );
@@ -5724,6 +5790,7 @@ AnonymousResponse _parseResponse(Response<List<int>> response) {
               ),
             },
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             requestBody: null,
           );
@@ -5834,6 +5901,7 @@ AnonymousResponse _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -5927,6 +5995,7 @@ AnonymousResponse _parseResponse(Response<List<int>> response) {
           ),
         },
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -5997,6 +6066,7 @@ AnonymousResponse _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -6067,6 +6137,7 @@ IList<String> _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -6144,6 +6215,7 @@ IMap<String, int> _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -6216,6 +6288,7 @@ Tree _parseResponse(Response<List<int>> response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -6279,6 +6352,7 @@ String _parseResponse(Response response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -6349,6 +6423,7 @@ String _parseResponse(Response response) {
             ),
           },
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           requestBody: null,
         );
@@ -6462,6 +6537,7 @@ AnonymousResponse _parseResponse(Response response) {
             cookieParameters: const {},
             responses: responses,
             securitySchemes: const {},
+            servers: const [],
             nameOverride: null,
             requestBody: null,
           ),
@@ -6737,6 +6813,7 @@ AnonymousResponse _parseResponse(Response response) {
                 ),
               },
               securitySchemes: const {},
+              servers: const [],
               nameOverride: null,
               requestBody: null,
             ),

@@ -98,6 +98,7 @@ void main() {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -159,6 +160,7 @@ void main() {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -185,6 +187,7 @@ void main() {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -242,6 +245,7 @@ void main() {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -308,6 +312,7 @@ void main() {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );
@@ -327,6 +332,7 @@ void main() {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         requestBody: null,
       );

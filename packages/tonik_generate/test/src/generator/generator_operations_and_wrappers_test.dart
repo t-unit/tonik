@@ -73,6 +73,7 @@ void main() {
         pathParameters: const {},
         cookieParameters: const {},
         securitySchemes: const {},
+        servers: const [],
         responses: {
           const ExplicitResponseStatus(statusCode: 200): successResponse,
           const ExplicitResponseStatus(statusCode: 400): errorResponse,
@@ -95,6 +96,7 @@ void main() {
         pathParameters: const {},
         cookieParameters: const {},
         securitySchemes: const {},
+        servers: const [],
         responses: const {},
         nameOverride: null,
         requestBody: null,

@@ -42,6 +42,7 @@ void main() {
       cookieParameters: const {},
       responses: const {},
       securitySchemes: const {},
+      servers: const [],
       requestBody: RequestBodyObject(
         name: 'uploadBody',
         context: context,

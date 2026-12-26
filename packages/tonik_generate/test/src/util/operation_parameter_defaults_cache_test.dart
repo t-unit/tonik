@@ -36,6 +36,7 @@ void main() {
         cookieParameters: const {},
         responses: const {},
         securitySchemes: const {},
+        servers: const [],
         nameOverride: null,
         summary: null,
         description: null,

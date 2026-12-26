@@ -337,6 +337,7 @@ void main() {
           cookieParameters: const {},
           responses: {const ExplicitResponseStatus(statusCode: 204): response},
           securitySchemes: const {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,

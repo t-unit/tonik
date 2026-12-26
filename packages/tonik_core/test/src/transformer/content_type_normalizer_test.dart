@@ -58,6 +58,7 @@ ApiDocument documentWithOperation({
       cookieParameters: operationCookieParameters,
       responses: operationResponses,
       securitySchemes: const {},
+      servers: const [],
       nameOverride: null,
       summary: null,
       description: null,
@@ -138,6 +139,14 @@ void main() {
           cookieParameters: {},
           responses: {const ExplicitResponseStatus(statusCode: 201): response},
           securitySchemes: {},
+          servers: const [
+            Server(
+              url: 'https://upload.example.com',
+              name: null,
+              description: null,
+              variables: [],
+            ),
+          ],
           nameOverride: 'send',
           summary: 'Send a message',
           description: 'Sends a JSON payload',
@@ -187,6 +196,7 @@ void main() {
         expect(result.pathParameters, same(operation.pathParameters));
         expect(result.cookieParameters, same(operation.cookieParameters));
         expect(result.securitySchemes, same(operation.securitySchemes));
+        expect(result.servers, same(operation.servers));
         expect(result.nameOverride, 'send');
         expect(result.summary, 'Send a message');
         expect(result.description, 'Sends a JSON payload');
@@ -225,6 +235,7 @@ void main() {
           cookieParameters: {},
           responses: {},
           securitySchemes: {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -297,6 +308,7 @@ void main() {
           cookieParameters: {},
           responses: {const DefaultResponseStatus(): response},
           securitySchemes: {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -397,6 +409,7 @@ void main() {
             const ExplicitResponseStatus(statusCode: 200): responseAlias,
           },
           securitySchemes: {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -417,6 +430,7 @@ void main() {
             const ExplicitResponseStatus(statusCode: 200): responseAlias,
           },
           securitySchemes: {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,
@@ -516,6 +530,7 @@ void main() {
           cookieParameters: {},
           responses: {const ExplicitResponseStatus(statusCode: 200): response},
           securitySchemes: {},
+          servers: const [],
           nameOverride: null,
           summary: null,
           description: null,

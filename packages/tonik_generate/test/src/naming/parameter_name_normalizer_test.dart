@@ -517,9 +517,10 @@ void main() {
   });
 
   group('operationReservedParameterNames', () {
-    test('reserves cancellation without a request body', () {
+    test('reserves cancellation and serverUrl without a request body', () {
       expect(operationReservedParameterNames(hasRequestBody: false), {
         'cancellation',
+        'serverUrl',
       });
     });
 
@@ -527,6 +528,7 @@ void main() {
       expect(operationReservedParameterNames(hasRequestBody: true), {
         'body',
         'cancellation',
+        'serverUrl',
       });
     });
   });

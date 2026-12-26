@@ -846,6 +846,7 @@ Operation _operation(
   headers: headers,
   cookieParameters: cookies,
   securitySchemes: const {},
+  servers: const [],
   context: context,
   tags: const {},
   isDeprecated: false,
