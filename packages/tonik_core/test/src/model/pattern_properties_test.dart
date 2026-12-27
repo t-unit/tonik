@@ -311,27 +311,8 @@ void main() {
         patternProperties: [pattern('^x-', StringModel(context: context))],
       );
 
-      expect(layout(body).runtimeEncodingError, isNull);
+      expect(layout(body).definitionError, isNull);
       expect(layout(body).fields.single.wireName, 'id');
-    });
-
-    test('rejects an allOf member with patterns', () {
-      final body = allOf('Combined', [
-        object(
-          'Base',
-          properties: [field('id', StringModel(context: context))],
-        ),
-        object(
-          'Labels',
-          patternProperties: [pattern('^x-', StringModel(context: context))],
-        ),
-      ]);
-
-      expect(
-        layout(body).runtimeEncodingError,
-        'Dynamic multipart sources inside allOf are not supported '
-        '(ClassModel at Labels).',
-      );
     });
 
     String? mergeError(PatternProperty left, PatternProperty right) => layout(
@@ -349,7 +330,7 @@ void main() {
           ],
         ),
       ]),
-    ).runtimeEncodingError;
+    ).definitionError;
 
     const incompatible =
         'Multipart property "meta" has incompatible '

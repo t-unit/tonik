@@ -36,16 +36,17 @@ final class MultipartDynamicFields({
   required final bool receiverNullable,
   required final Set<String> declaredWireNames,
   required final PartEncoding encoding,
-
-  /// Why entries of this map cannot be sent, or null if they can.
-  required final String? runtimeEncodingError,
 });
 
 final class NamedMultipartLayout._({
   required final Model model,
   required final List<NamedMultipartPart> fields,
+
+  /// The maps of the body itself, without those of its allOf members.
   required final List<MultipartDynamicFields> dynamicFields,
-  required final String? runtimeEncodingError,
+
+  /// What is wrong with the body's definition in the document, or null.
+  required final String? definitionError,
   required final Map<String, PartEncoding> _declaredEncodings,
 });
 
@@ -68,14 +69,14 @@ NamedMultipartLayout _resolveNamedMultipartLayout(
       model: model,
       fields: const [],
       dynamicFields: const [],
-      runtimeEncodingError: error,
+      definitionError: error,
       declaredEncodings: declaredEncodings,
     );
   }
   final grouped = <String, List<MultipartPartSource>>{};
   for (final source in occurrences) {
     if (source.property.isReadOnly ||
-        _isReadOnly(source.property.model, <Model>{})) {
+        source.property.model.isEffectivelyReadOnly) {
       continue;
     }
     (grouped[source.property.name] ??= []).add(source);
@@ -85,8 +86,8 @@ NamedMultipartLayout _resolveNamedMultipartLayout(
     return NamedMultipartLayout._(
       model: model,
       fields: const [],
-      dynamicFields: const [],
-      runtimeEncodingError: _unmatchedEncodingError(unmatched),
+      dynamicFields: collection.dynamicFields,
+      definitionError: _unmatchedEncodingError(unmatched),
       declaredEncodings: declaredEncodings,
     );
   }
@@ -108,7 +109,7 @@ NamedMultipartLayout _resolveNamedMultipartLayout(
         _part(name, grouped[name]!, encoding[name]),
     ]),
     dynamicFields: collection.dynamicFields,
-    runtimeEncodingError: incompatibleError,
+    definitionError: incompatibleError,
     declaredEncodings: declaredEncodings,
   );
 }
@@ -235,7 +236,7 @@ _Collection _collect(
   Set<Model> active,
   List<MultipartPartSource> result,
 ) {
-  if (_isReadOnly(model, <Model>{})) {
+  if (model.isEffectivelyReadOnly) {
     return members.isEmpty
         ? (
             error:
@@ -264,19 +265,17 @@ _Collection _collect(
           result,
         );
       case MapModel():
-        if (members.isNotEmpty) {
-          return (error: _dynamicAllOfError(model), dynamicFields: const []);
-        }
-        final fields = _dynamicFields(
-          model.valueModel,
-          pattern: null,
-          isValueNullable: model.isValueNullable,
-          receiverNullable: receiverNullable,
-          declaredWireNames: const {},
-        );
         return (
-          error: fields.runtimeEncodingError,
-          dynamicFields: [if (fields.runtimeEncodingError == null) fields],
+          error: null,
+          dynamicFields: [
+            _dynamicFields(
+              model.valueModel,
+              pattern: null,
+              isValueNullable: model.isValueNullable,
+              receiverNullable: receiverNullable,
+              declaredWireNames: const {},
+            ),
+          ],
         );
       case ClassModel():
         final declaredWireNames = Set<String>.unmodifiable(
@@ -303,15 +302,6 @@ _Collection _collect(
               declaredWireNames: declaredWireNames,
             ),
         ];
-        if (dynamicFields.isNotEmpty && members.isNotEmpty) {
-          return (error: _dynamicAllOfError(model), dynamicFields: const []);
-        }
-        // An object with only patterns also has an untyped map for all other
-        // keys. It must not block the body while it is empty.
-        if (model.patternProperties.isEmpty) {
-          final error = dynamicFields.firstOrNull?.runtimeEncodingError;
-          if (error != null) return (error: error, dynamicFields: const []);
-        }
         for (final property in model.properties) {
           result.add(
             MultipartPartSource(
@@ -323,11 +313,6 @@ _Collection _collect(
         }
         return (error: null, dynamicFields: dynamicFields);
       case AllOfModel():
-        if (model.additionalPropertiesPolicy case AllowedAdditionalProperties(
-          origin: AdditionalPropertiesOrigin.explicit,
-        )) {
-          return (error: _dynamicAllOfError(model), dynamicFields: const []);
-        }
         for (var index = 0; index < model.models.length; index++) {
           final member = model.models[index];
           final collected = _collect(
@@ -341,13 +326,7 @@ _Collection _collect(
         }
         return (error: null, dynamicFields: const []);
       default:
-        return (
-          error:
-              'Unsupported multipart body root/member ${model.runtimeType} at '
-              '${model.context}. Multipart bodies require a class, an alias to '
-              'a supported model, or an allOf containing supported members.',
-          dynamicFields: const [],
-        );
+        return (error: null, dynamicFields: const []);
     }
   } finally {
     active.remove(model);
@@ -372,111 +351,7 @@ MultipartDynamicFields _dynamicFields(
         ? (valueModel.resolved as ListModel).content.resolved
         : valueModel,
   ),
-  runtimeEncodingError: _dynamicValueError(valueModel),
 );
-
-bool _isReadOnly(Model model, Set<Model> active) {
-  if (!active.add(model)) return false;
-  try {
-    return switch (model) {
-      AliasModel(:final isReadOnly, :final model) =>
-        isReadOnly || _isReadOnly(model, active),
-      ClassModel(:final isReadOnly) ||
-      ListModel(:final isReadOnly) ||
-      MapModel(:final isReadOnly) ||
-      TupleModel(:final isReadOnly) ||
-      EnumModel(:final isReadOnly) ||
-      AllOfModel(:final isReadOnly) ||
-      OneOfModel(:final isReadOnly) ||
-      AnyOfModel(:final isReadOnly) => isReadOnly,
-      _ => false,
-    };
-  } finally {
-    active.remove(model);
-  }
-}
-
-String _dynamicAllOfError(Model model) =>
-    'Dynamic multipart sources inside allOf are not supported '
-    '(${model.runtimeType} at ${model.context}).';
-
-String? _dynamicValueError(Model model) {
-  if (_containsRecursiveCollection(model)) {
-    return 'Recursive collection types are not supported for dynamic '
-        'multipart values.';
-  }
-  var valueModel = model;
-  var resolved = model.resolved;
-  if (resolved is ListModel) {
-    valueModel = resolved.content;
-    resolved = valueModel.resolved;
-    if (resolved is ListModel) {
-      return 'Arrays of arrays are not supported for dynamic multipart values '
-          '(${model.context}).';
-    }
-    if (resolved is TupleModel) {
-      return 'Arrays of tuples are not supported for dynamic multipart values '
-          '(${model.context}).';
-    }
-  }
-  if (resolved is AnyModel) {
-    return 'Untyped dynamic multipart values are not supported '
-        '(${valueModel.context}).';
-  }
-  if (resolved is AliasModel || resolved is NeverModel) {
-    return 'Unsupported dynamic multipart value ${resolved.runtimeType} '
-        '(${valueModel.context}).';
-  }
-  return null;
-}
-
-bool _containsRecursiveCollection(Model model) {
-  final visited = <Model>{};
-  bool walk(Model current) {
-    if (!visited.add(current)) return false;
-    return switch (current) {
-      AliasModel(:final model) => walk(model),
-      MapModel(:final valueModel) => _isRecursive(current) || walk(valueModel),
-      ListModel(:final content) => _isRecursive(current) || walk(content),
-      _ => false,
-    };
-  }
-
-  return walk(model);
-}
-
-bool _isRecursive(Model start) {
-  if (start is! MapModel && start is! ListModel) return false;
-  if (start is MapModel && start.name == null ||
-      start is ListModel && start.name == null) {
-    return false;
-  }
-  final stack = <Model>{start};
-  final visited = <Model>{start};
-  bool reaches(Model current) {
-    final resolved = current.resolved;
-    if (resolved is MapModel || resolved is ListModel) {
-      if (stack.contains(resolved)) return true;
-      if (!visited.add(resolved)) return false;
-      if (resolved is MapModel && resolved.name != null ||
-          resolved is ListModel && resolved.name != null) {
-        stack.add(resolved);
-      }
-      final found = reaches(
-        resolved is MapModel
-            ? resolved.valueModel
-            : (resolved as ListModel).content,
-      );
-      stack.remove(resolved);
-      return found;
-    }
-    return false;
-  }
-
-  return reaches(
-    start is MapModel ? start.valueModel : (start as ListModel).content,
-  );
-}
 
 bool _isNullable(Model model, [Set<Model>? active]) {
   final visited = active ?? <Model>{};

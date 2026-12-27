@@ -35,6 +35,28 @@ sealed class Model({required final Context context}) {
     _ => false,
   };
 
+  /// Whether this model is read-only, including through alias chains.
+  bool get isEffectivelyReadOnly {
+    final visited = <Model>{};
+    var current = this;
+    while (current is AliasModel) {
+      if (current.isReadOnly) return true;
+      if (!visited.add(current)) return false;
+      current = current.model;
+    }
+    return switch (current) {
+      ClassModel(:final isReadOnly) ||
+      ListModel(:final isReadOnly) ||
+      MapModel(:final isReadOnly) ||
+      TupleModel(:final isReadOnly) ||
+      EnumModel(:final isReadOnly) ||
+      AllOfModel(:final isReadOnly) ||
+      OneOfModel(:final isReadOnly) ||
+      AnyOfModel(:final isReadOnly) => isReadOnly,
+      _ => false,
+    };
+  }
+
   /// Short non-recursive label for use in other models' [toString] output.
   String get _ref => switch (this) {
     AliasModel(:final name) => 'AliasModel($name)',

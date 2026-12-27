@@ -47,7 +47,7 @@ void main() {
     final file = field('file', BinaryModel(context: context));
     final body = content(object('Upload', [label, file]));
 
-    expect(body.layout.runtimeEncodingError, isNull);
+    expect(body.layout.definitionError, isNull);
     expect(body.layout.fields.map((part) => part.wireName), ['label', 'file']);
     expect(body.layout.fields.first.sources.single.property, same(label));
     expect(body.layout.fields.first.encoding.contentType, ContentType.text);
@@ -123,7 +123,10 @@ void main() {
       wireContentType: null,
       textEncoding: TextEncoding.utf8,
     );
-    expect(body.layout.runtimeEncodingError, isNotNull);
+    expect(
+      body.layout.fields.single.sources.single.members.single.model,
+      same(member),
+    );
     final requestBody = RequestBodyObject(
       name: 'Request',
       context: context,
@@ -261,7 +264,7 @@ void main() {
     );
 
     expect(
-      body.layout.runtimeEncodingError,
+      body.layout.definitionError,
       'Multipart encoding references properties that are not writable or '
       'do not exist in the body model: unknown.',
     );
@@ -271,7 +274,7 @@ void main() {
 
     expect(body.layout.fields, isEmpty);
     expect(
-      body.layout.runtimeEncodingError,
+      body.layout.definitionError,
       'Multipart encoding references properties that are not writable or '
       'do not exist in the body model: unknown, tag.',
     );
@@ -320,7 +323,7 @@ void main() {
       allowReserved: null,
     );
 
-    expect(body.layout.runtimeEncodingError, isNull);
+    expect(body.layout.definitionError, isNull);
     expect(body.layout.fields.single.wireName, 'tag');
   });
 
@@ -450,7 +453,7 @@ void main() {
           isWriteOnly: false,
           defaultValue: null,
         ),
-      ).layout.runtimeEncodingError;
+      ).layout.definitionError;
       final integer = (
         model: IntegerModel(context: context),
         isNullable: false,
@@ -499,30 +502,6 @@ void main() {
           ),
         ),
         incompatible,
-      );
-    });
-
-    test('in arrays are rejected as dynamic values', () {
-      final model = object('Upload', [])
-        ..additionalPropertiesPolicy = AllowedAdditionalProperties(
-          valueModel: ListModel(
-            content: pair(),
-            context: context,
-            name: null,
-            examples: const [],
-            nameOverride: null,
-            isNullable: false,
-            isContentNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-          ),
-          origin: AdditionalPropertiesOrigin.explicit,
-        );
-
-      expect(
-        content(model).layout.runtimeEncodingError,
-        'Arrays of tuples are not supported for dynamic multipart values '
-        '($context).',
       );
     });
   });

@@ -4,6 +4,7 @@ import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/naming/name_utils.dart';
 import 'package:tonik_generate/src/naming/parameter_name_normalizer.dart';
 import 'package:tonik_generate/src/naming/property_name_normalizer.dart';
+import 'package:tonik_generate/src/transport/multipart_limits.dart';
 import 'package:tonik_generate/src/util/type_reference_generator.dart';
 
 typedef MultipartHeaderParamInfo = ({
@@ -144,6 +145,9 @@ typedef MultipartAccessSegment = ({String name, bool receiverNullable});
 
 final class const MultipartDynamicSource({
   required final MultipartDynamicFields fields,
+
+  /// Why entries of this map cannot be sent, or null if they can.
+  required final String? limit,
   required final List<MultipartAccessSegment> accessPath,
 });
 
@@ -159,6 +163,21 @@ MultipartPropertyNormalizationResult normalizeMultipartProperties(
   required String package,
 }) {
   final layout = content.layout;
+  final dynamicSources = _dynamicSources(content, nameManager);
+  // An object with only patterns also has an untyped map for all other keys.
+  // It must not block the body while it is empty.
+  final hasPatterns = dynamicSources.any(
+    (source) => source.fields.pattern != null,
+  );
+  final limit =
+      multipartBodyLimit(content.model) ??
+      (hasPatterns ? null : dynamicSources.firstOrNull?.limit);
+  if (limit != null) {
+    return MultipartPropertyNormalizationResult(
+      properties: const [],
+      runtimeEncodingError: limit,
+    );
+  }
   final uniqueNames = ensureUniqueness([
     for (final part in layout.fields)
       (
@@ -170,8 +189,8 @@ MultipartPropertyNormalizationResult normalizeMultipartProperties(
       ),
   ], defaultPrefix: defaultFieldPrefix);
   return MultipartPropertyNormalizationResult(
-    runtimeEncodingError: layout.runtimeEncodingError,
-    dynamicSources: _dynamicSources(content, nameManager),
+    runtimeEncodingError: layout.definitionError,
+    dynamicSources: dynamicSources,
     properties: [
       for (final item in uniqueNames)
         MultipartPropertyPlan(
@@ -195,7 +214,11 @@ List<MultipartDynamicSource> _dynamicSources(
   if (model is! ClassModel) {
     return [
       for (final fields in dynamicFields)
-        MultipartDynamicSource(fields: fields, accessPath: const []),
+        MultipartDynamicSource(
+          fields: fields,
+          limit: multipartDynamicValueLimit(fields.valueModel),
+          accessPath: const [],
+        ),
     ];
   }
 
@@ -214,6 +237,7 @@ List<MultipartDynamicSource> _dynamicSources(
     for (final (index, fields) in dynamicFields.indexed)
       MultipartDynamicSource(
         fields: fields,
+        limit: multipartDynamicValueLimit(fields.valueModel),
         accessPath: [
           (name: names[index], receiverNullable: fields.receiverNullable),
         ],

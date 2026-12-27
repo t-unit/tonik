@@ -61,7 +61,7 @@ class const MultipartBodyPlanner({
     final dynamicSources = normalization.dynamicSources;
     final reservedNames =
         dynamicSources
-            .where((source) => source.fields.runtimeEncodingError == null)
+            .where((source) => source.limit == null)
             .firstOrNull
             ?.fields
             .declaredWireNames ??
@@ -290,20 +290,19 @@ class const MultipartBodyPlanner({
           ),
     ];
     final lastSupported = sources.lastIndexWhere(
-      (source) => source.fields.runtimeEncodingError == null,
+      (source) => source.limit == null,
     );
     final supportedCount = sources
-        .where((source) => source.fields.runtimeEncodingError == null)
+        .where((source) => source.limit == null)
         .length;
 
     return [
       for (final pattern in patterns.take(lastSupported + 1))
         MultipartCode(pattern.regexDeclaration),
       for (final source in sources)
-        if (source.fields.runtimeEncodingError case final error?)
-          _rejectEntries(source, body, error),
+        if (source.limit case final error?) _rejectEntries(source, body, error),
       for (final (index, source) in sources.indexed)
-        if (source.fields.runtimeEncodingError == null) ...[
+        if (source.limit == null) ...[
           // Every loop declares the same local variables.
           if (supportedCount > 1) const MultipartCode(Code('{')),
           ..._dynamicParts(
