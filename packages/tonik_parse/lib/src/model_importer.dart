@@ -2403,9 +2403,14 @@ class ModelImporter._(
   AdditionalPropertiesPolicy _importAdditionalProperties(
     Schema schema,
     Context context,
+  ) =>
+      _unsupportedPatternsPolicy(schema, context) ??
+      _declaredAdditionalProperties(schema, context);
+
+  AdditionalPropertiesPolicy _declaredAdditionalProperties(
+    Schema schema,
+    Context context,
   ) {
-    final unsupported = _unsupportedPatternsPolicy(schema, context);
-    if (unsupported != null) return unsupported;
     final ap = schema.additionalProperties;
     if (ap == false) return const ForbiddenAdditionalProperties();
     if (ap is Schema && !_isEmptySchema(ap)) {
@@ -2450,9 +2455,12 @@ class ModelImporter._(
   AdditionalPropertiesPolicy? _unsupportedPatternsPolicy(
     Schema schema,
     Context context,
-  ) => _hasUnsupportedPattern(schema)
-      ? _untypedAdditionalProperties(context)
-      : null;
+  ) {
+    if (!_hasUnsupportedPattern(schema)) return null;
+    // A broken reference in the replaced schema must still be reported.
+    _declaredAdditionalProperties(schema, context);
+    return _untypedAdditionalProperties(context);
+  }
 
   /// Returns `true` when the schema carries no meaningful constraints,
   /// i.e. it is equivalent to the JSON Schema "empty schema" `{}` which

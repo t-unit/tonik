@@ -467,6 +467,43 @@ void main() {
       expect(policy.origin, AdditionalPropertiesOrigin.explicit);
     });
 
+    test('still reports a missing additionalProperties reference', () {
+      expect(
+        () => importNamed({
+          'type': 'object',
+          'properties': {
+            'id': {'type': 'string'},
+          },
+          'patternProperties': {
+            '[': {'type': 'string'},
+          },
+          'additionalProperties': {r'$ref': '#/components/schemas/Missing'},
+        }),
+        throwsArgumentError,
+      );
+    });
+
+    test(r'still reports a missing reference next to a $ref', () {
+      expect(
+        () => import({
+          'Base': {
+            'type': 'object',
+            'properties': {
+              'id': {'type': 'string'},
+            },
+          },
+          'Item': {
+            r'$ref': '#/components/schemas/Base',
+            'patternProperties': {
+              '[': {'type': 'string'},
+            },
+            'additionalProperties': {r'$ref': '#/components/schemas/Missing'},
+          },
+        }),
+        throwsArgumentError,
+      );
+    });
+
     test('logs one warning with the regex and its schema', () {
       final records = <LogRecord>[];
       final subscription = Logger.root.onRecord
