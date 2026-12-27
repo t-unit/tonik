@@ -433,6 +433,19 @@ void main() {
     });
   });
 
+  test('patternProperties that are not a map are ignored', () {
+    final model = importNamed({
+      'type': 'object',
+      'properties': {
+        'id': {'type': 'string'},
+      },
+      'patternProperties': <Object?>[],
+    }) as ClassModel;
+
+    expect(model.properties.single.name, 'id');
+    expect(model.patternProperties, isEmpty);
+  });
+
   group('an invalid regex', () {
     test('leaves its keys in untyped additional properties', () {
       final model = importNamed({

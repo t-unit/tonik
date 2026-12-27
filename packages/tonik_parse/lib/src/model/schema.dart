@@ -124,7 +124,10 @@ class Schema({
         map['properties'] as Map<String, dynamic>?,
       ),
       patternProperties: const SchemaMapConverter().fromJson(
-        map['patternProperties'] as Map<String, dynamic>?,
+        switch (map['patternProperties']) {
+          final Map<String, dynamic> patterns => patterns,
+          _ => null,
+        },
       ),
       description: map['description'] as String?,
       isNullable: map['nullable'] as bool?,
