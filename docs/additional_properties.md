@@ -77,6 +77,43 @@ This applies to all value types — primitives, enums, nested objects, arrays, a
 
 ---
 
+## Pattern Properties
+
+`patternProperties` gives a type to every key that matches a regex. The generated class has one typed map per pattern:
+
+```yaml
+Resource:
+  type: object
+  required: [id]
+  properties:
+    id:
+      type: string
+  patternProperties:
+    '^x-':
+      type: string
+    '^count_':
+      type: integer
+  additionalProperties:
+    type: boolean
+```
+
+```dart
+final resource = Resource(
+  id: '1',
+  xProperties: {'x-team': 'backend'},
+  countProperties: {'count_open': 3},
+  additionalProperties: {'archived': true},
+);
+```
+
+**Field names** come from the fixed text in the regex: `^x-` becomes `xProperties` and `_url$` becomes `urlProperties`. A regex without such text, such as `^[a-z]{2}$`, becomes `patternProperties`. You can also [choose the name yourself](configuration.md#property-names).
+
+**Each key belongs to one field.** Tonik checks the named properties first, then the patterns from top to bottom, then `additionalProperties`. If you put a key into the wrong map, sending the object throws an `EncodingException`.
+
+**A schema with only patterns** also gets an untyped `additionalProperties` map for all other keys. With a single pattern and `additionalProperties: false`, Tonik generates a typedef instead, such as `Map<String, String>`.
+
+---
+
 ## allOf with Additional Properties
 
 `additionalProperties` on an `allOf` schema captures keys beyond those contributed by all member schemas:

@@ -202,6 +202,14 @@ nameOverrides:
 
 The format is `"SchemaName.originalPropertyName": newPropertyName`.
 
+To name the map of a [pattern property](additional_properties.md#pattern-properties), use the regex as the property name:
+
+```yaml
+nameOverrides:
+  properties:
+    "Resource.^x-": extensions
+```
+
 > **Note:** Tonik automatically converts `snake_case` to `camelCase`, so `created_at` already becomes `createdAt`.
 
 ### Operation Names
