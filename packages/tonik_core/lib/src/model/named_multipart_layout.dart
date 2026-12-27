@@ -29,6 +29,12 @@ final class NamedMultipartPart({
 
 /// A map whose entries each become a multipart field.
 final class MultipartDynamicFields({
+  /// The allOf branches that lead to [source]. Empty for the body itself.
+  required final List<({Model model, int index})> members,
+
+  /// The model that declares the map.
+  required final Model source,
+
   /// The pattern that all keys match, or null for keys that match no pattern.
   required final PatternProperty? pattern,
   required final Model valueModel,
@@ -42,8 +48,12 @@ final class NamedMultipartLayout._({
   required final Model model,
   required final List<NamedMultipartPart> fields,
 
-  /// The maps of the body itself, without those of its allOf members.
+  /// The maps of the body and its allOf members.
   required final List<MultipartDynamicFields> dynamicFields,
+
+  /// The body or those of its allOf members that are not objects, so that their
+  /// fields are unknown.
+  required final List<Model> nonObjectModels,
 
   /// What is wrong with the body's definition in the document, or null.
   required final String? definitionError,
@@ -69,6 +79,7 @@ NamedMultipartLayout _resolveNamedMultipartLayout(
       model: model,
       fields: const [],
       dynamicFields: const [],
+      nonObjectModels: const [],
       definitionError: error,
       declaredEncodings: declaredEncodings,
     );
@@ -87,6 +98,7 @@ NamedMultipartLayout _resolveNamedMultipartLayout(
       model: model,
       fields: const [],
       dynamicFields: collection.dynamicFields,
+      nonObjectModels: collection.nonObjectModels,
       definitionError: _unmatchedEncodingError(unmatched),
       declaredEncodings: declaredEncodings,
     );
@@ -109,6 +121,7 @@ NamedMultipartLayout _resolveNamedMultipartLayout(
         _part(name, grouped[name]!, encoding[name]),
     ]),
     dynamicFields: collection.dynamicFields,
+    nonObjectModels: collection.nonObjectModels,
     definitionError: incompatibleError,
     declaredEncodings: declaredEncodings,
   );
@@ -227,6 +240,7 @@ ContentType _defaultContentType(Model model, Set<Model> active) {
 typedef _Collection = ({
   String? error,
   List<MultipartDynamicFields> dynamicFields,
+  List<Model> nonObjectModels,
 });
 
 _Collection _collect(
@@ -243,8 +257,9 @@ _Collection _collect(
                 'Multipart body root ${model.runtimeType} at ${model.context} '
                 'is read-only and cannot be used as a request body.',
             dynamicFields: const [],
+            nonObjectModels: const [],
           )
-        : (error: null, dynamicFields: const []);
+        : (error: null, dynamicFields: const [], nonObjectModels: const []);
   }
   if (!active.add(model)) {
     return (
@@ -252,6 +267,7 @@ _Collection _collect(
           'Multipart body model contains a cycle while resolving '
           '${model.context}.',
       dynamicFields: const [],
+      nonObjectModels: const [],
     );
   }
   try {
@@ -270,12 +286,15 @@ _Collection _collect(
           dynamicFields: [
             _dynamicFields(
               model.valueModel,
+              members: members,
+              source: model,
               pattern: null,
               isValueNullable: model.isValueNullable,
               receiverNullable: receiverNullable,
               declaredWireNames: const {},
             ),
           ],
+          nonObjectModels: const [],
         );
       case ClassModel():
         final declaredWireNames = Set<String>.unmodifiable(
@@ -285,6 +304,8 @@ _Collection _collect(
           for (final pattern in model.patternProperties)
             _dynamicFields(
               pattern.model,
+              members: members,
+              source: model,
               pattern: pattern,
               isValueNullable: pattern.isValueNullable,
               receiverNullable: receiverNullable,
@@ -296,6 +317,8 @@ _Collection _collect(
           ))
             _dynamicFields(
               valueModel,
+              members: members,
+              source: model,
               pattern: null,
               isValueNullable: false,
               receiverNullable: receiverNullable,
@@ -311,8 +334,15 @@ _Collection _collect(
             ),
           );
         }
-        return (error: null, dynamicFields: dynamicFields);
+        return (
+          error: null,
+          dynamicFields: dynamicFields,
+          nonObjectModels: const [],
+        );
       case AllOfModel():
+        final firstPart = result.length;
+        final memberFields = <MultipartDynamicFields>[];
+        final nonObjectModels = <Model>[];
         for (var index = 0; index < model.models.length; index++) {
           final member = model.models[index];
           final collected = _collect(
@@ -323,10 +353,34 @@ _Collection _collect(
             result,
           );
           if (collected.error != null) return collected;
+          memberFields.addAll(collected.dynamicFields);
+          nonObjectModels.addAll(collected.nonObjectModels);
         }
-        return (error: null, dynamicFields: const []);
+        return (
+          error: null,
+          dynamicFields: [
+            if (model.additionalPropertiesPolicy
+                case AllowedAdditionalProperties(
+                  origin: AdditionalPropertiesOrigin.explicit,
+                  :final valueModel,
+                ))
+              _dynamicFields(
+                valueModel,
+                members: members,
+                source: model,
+                pattern: null,
+                isValueNullable: false,
+                receiverNullable: receiverNullable,
+                declaredWireNames: {
+                  for (final part in result.skip(firstPart)) part.property.name,
+                },
+              ),
+            ...memberFields,
+          ],
+          nonObjectModels: nonObjectModels,
+        );
       default:
-        return (error: null, dynamicFields: const []);
+        return (error: null, dynamicFields: const [], nonObjectModels: [model]);
     }
   } finally {
     active.remove(model);
@@ -335,11 +389,15 @@ _Collection _collect(
 
 MultipartDynamicFields _dynamicFields(
   Model valueModel, {
+  required List<({Model model, int index})> members,
+  required Model source,
   required PatternProperty? pattern,
   required bool isValueNullable,
   required bool receiverNullable,
   required Set<String> declaredWireNames,
 }) => MultipartDynamicFields(
+  members: List.unmodifiable(members),
+  source: source,
   pattern: pattern,
   valueModel: valueModel,
   isValueNullable: isValueNullable || _isNullable(valueModel),

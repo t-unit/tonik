@@ -27,18 +27,20 @@ void main() {
     String name, {
     List<Property> properties = const [],
     List<PatternProperty> patternProperties = const [],
+    AdditionalPropertiesPolicy? additionalPropertiesPolicy,
+    bool isReadOnly = false,
   }) => ClassModel(
     name: name,
     properties: properties,
     patternProperties: patternProperties,
     context: context.push(name),
-    additionalPropertiesPolicy: null,
+    additionalPropertiesPolicy: additionalPropertiesPolicy,
     isDeprecated: false,
     examples: const [],
     nameOverride: null,
     description: null,
     isNullable: false,
-    isReadOnly: false,
+    isReadOnly: isReadOnly,
     isWriteOnly: false,
   );
 
@@ -360,6 +362,113 @@ void main() {
         layout(body).dynamicFields.single.encoding.contentType,
         ContentType.bytes,
       );
+    });
+
+    test('lists the patterns of an allOf member', () {
+      final extension = pattern('^x-', StringModel(context: context));
+      final member = object(
+        'Labels',
+        properties: [field('id', StringModel(context: context))],
+        patternProperties: [extension],
+      );
+      final body = allOf('Combined', [object('Base'), member]);
+
+      final fields = layout(body).dynamicFields.single;
+
+      expect(fields.pattern, same(extension));
+      expect(fields.source, same(member));
+      expect(fields.members, [(model: member, index: 1)]);
+      expect(fields.declaredWireNames, {'id'});
+    });
+
+    test('lists the additional properties of an allOf member', () {
+      final value = StringModel(context: context);
+      final member = object(
+        'Labels',
+        additionalPropertiesPolicy: AllowedAdditionalProperties(
+          valueModel: value,
+          origin: AdditionalPropertiesOrigin.explicit,
+        ),
+      );
+      final body = allOf('Combined', [member]);
+
+      final fields = layout(body).dynamicFields.single;
+
+      expect(fields.pattern, isNull);
+      expect(fields.valueModel, same(value));
+      expect(fields.source, same(member));
+      expect(fields.members, [(model: member, index: 0)]);
+    });
+
+    test('lists the additional properties of the allOf itself', () {
+      final value = StringModel(context: context);
+      final body = allOf(
+        'Combined',
+        [
+          object(
+            'Base',
+            properties: [field('id', StringModel(context: context))],
+          ),
+        ],
+        additionalPropertiesPolicy: AllowedAdditionalProperties(
+          valueModel: value,
+          origin: AdditionalPropertiesOrigin.explicit,
+        ),
+      );
+
+      final fields = layout(body).dynamicFields.single;
+
+      expect(fields.pattern, isNull);
+      expect(fields.valueModel, same(value));
+      expect(fields.source, same(body));
+      expect(fields.members, isEmpty);
+      expect(fields.declaredWireNames, {'id'});
+    });
+
+    test('lists the patterns of a nested allOf member with its path', () {
+      final member = object(
+        'Labels',
+        patternProperties: [pattern('^x-', StringModel(context: context))],
+      );
+      final inner = allOf('Inner', [object('Base'), member]);
+      final body = allOf('Outer', [inner]);
+
+      expect(layout(body).dynamicFields.single.members, [
+        (model: inner, index: 0),
+        (model: member, index: 1),
+      ]);
+    });
+
+    test('leaves out the patterns of a read-only allOf member', () {
+      final body = allOf('Combined', [
+        object('Base'),
+        object(
+          'Labels',
+          patternProperties: [pattern('^x-', StringModel(context: context))],
+          isReadOnly: true,
+        ),
+      ]);
+
+      expect(layout(body).dynamicFields, isEmpty);
+    });
+
+    test('lists an allOf member that is not an object', () {
+      final member = AnyModel(context: context);
+      final body = allOf('Combined', [object('Base'), member]);
+
+      expect(layout(body).nonObjectModels, [same(member)]);
+    });
+
+    test('lists a body that is not an object', () {
+      final body = StringModel(context: context);
+
+      expect(layout(body).nonObjectModels, [same(body)]);
+    });
+
+    test('has no other models when the body and its members are objects', () {
+      final body = allOf('Combined', [object('Base')]);
+
+      expect(layout(body).nonObjectModels, isEmpty);
     });
 
     String? mergeError(PatternProperty left, PatternProperty right) => layout(

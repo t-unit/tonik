@@ -170,7 +170,7 @@ MultipartPropertyNormalizationResult normalizeMultipartProperties(
     (source) => source.fields.pattern != null,
   );
   final limit =
-      multipartBodyLimit(content.model) ??
+      multipartBodyLimit(layout) ??
       (hasPatterns ? null : dynamicSources.firstOrNull?.limit);
   if (limit != null) {
     return MultipartPropertyNormalizationResult(
@@ -209,7 +209,9 @@ List<MultipartDynamicSource> _dynamicSources(
   MultipartRequestContent content,
   NameManager nameManager,
 ) {
-  final dynamicFields = content.layout.dynamicFields;
+  final dynamicFields = content.layout.dynamicFields.where(
+    (fields) => fields.members.isEmpty,
+  );
   final model = content.model.resolved;
   if (model is! ClassModel) {
     return [

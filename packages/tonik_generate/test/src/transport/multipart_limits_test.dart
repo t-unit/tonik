@@ -44,6 +44,15 @@ void main() {
     defaultValue: null,
   );
 
+  NamedMultipartLayout layout(Model model) => multipartRequestContentFixture(
+    model: model,
+    encoding: const {},
+    rawContentType: 'multipart/form-data',
+    examples: const [],
+    wireContentType: null,
+    textEncoding: TextEncoding.utf8,
+  ).layout;
+
   final patterns = [
     PatternProperty(
       pattern: '^x-',
@@ -58,7 +67,7 @@ void main() {
 
   test('rejects an allOf member with patterns', () {
     expect(
-      multipartBodyLimit(allOf([object(patternProperties: patterns)])),
+      multipartBodyLimit(layout(allOf([object(patternProperties: patterns)]))),
       'Dynamic multipart sources inside allOf are not supported '
       '(ClassModel at Upload).',
     );
@@ -77,9 +86,11 @@ void main() {
 
     expect(
       multipartBodyLimit(
-        allOf([
-          object(patternProperties: [readOnlyPattern]),
-        ]),
+        layout(
+          allOf([
+            object(patternProperties: [readOnlyPattern]),
+          ]),
+        ),
       ),
       isNull,
     );
@@ -88,10 +99,12 @@ void main() {
   test('ignores patterns of a read-only allOf member', () {
     expect(
       multipartBodyLimit(
-        allOf([
-          object(),
-          object(patternProperties: patterns, isReadOnly: true),
-        ]),
+        layout(
+          allOf([
+            object(),
+            object(patternProperties: patterns, isReadOnly: true),
+          ]),
+        ),
       ),
       isNull,
     );
@@ -99,7 +112,7 @@ void main() {
 
   test('rejects a body that is not an object', () {
     expect(
-      multipartBodyLimit(StringModel(context: context)),
+      multipartBodyLimit(layout(StringModel(context: context))),
       'Unsupported multipart body root/member StringModel at Upload. '
       'Multipart bodies require a class, an alias to a supported model, or an '
       'allOf containing supported members.',
@@ -108,7 +121,7 @@ void main() {
 
   test('rejects an allOf member that is not an object', () {
     expect(
-      multipartBodyLimit(allOf([object(), AnyModel(context: context)])),
+      multipartBodyLimit(layout(allOf([object(), AnyModel(context: context)]))),
       'Unsupported multipart body root/member AnyModel at Upload. '
       'Multipart bodies require a class, an alias to a supported model, or an '
       'allOf containing supported members.',

@@ -1,59 +1,26 @@
 import 'package:tonik_core/tonik_core.dart';
 
-/// Why Tonik cannot send [body] as multipart, or null if it can.
+/// Why Tonik cannot send a body with this [layout] as multipart, or null if it
+/// can.
 ///
 /// Only covers the shape of the body. For the values of its maps, see
 /// [multipartDynamicValueLimit].
-String? multipartBodyLimit(Model body) =>
-    _shapeLimit(body, isMember: false, active: <Model>{});
-
-String? _shapeLimit(
-  Model model, {
-  required bool isMember,
-  required Set<Model> active,
-}) {
-  // Read-only and cyclic models are definition errors of the layout.
-  if (model.isEffectivelyReadOnly || !active.add(model)) return null;
-  try {
-    switch (model) {
-      case AliasModel(:final model):
-        return _shapeLimit(model, isMember: isMember, active: active);
-      case MapModel():
-        return isMember ? _dynamicAllOfError(model) : null;
-      case ClassModel(
-        :final patternProperties,
-        :final additionalPropertiesPolicy,
-      ):
-        final hasMaps =
-            patternProperties.any((pattern) => !pattern.isReadOnly) ||
-            _isExplicitlyAllowed(additionalPropertiesPolicy);
-        return isMember && hasMaps ? _dynamicAllOfError(model) : null;
-      case AllOfModel(:final models, :final additionalPropertiesPolicy):
-        if (_isExplicitlyAllowed(additionalPropertiesPolicy)) {
-          return _dynamicAllOfError(model);
-        }
-        for (final member in models) {
-          final limit = _shapeLimit(member, isMember: true, active: active);
-          if (limit != null) return limit;
-        }
-        return null;
-      default:
-        return 'Unsupported multipart body root/member ${model.runtimeType} at '
-            '${model.context}. Multipart bodies require a class, an alias to '
-            'a supported model, or an allOf containing supported members.';
-    }
-  } finally {
-    active.remove(model);
+String? multipartBodyLimit(NamedMultipartLayout layout) {
+  if (layout.nonObjectModels.firstOrNull case final model?) {
+    return 'Unsupported multipart body root/member ${model.runtimeType} at '
+        '${model.context}. Multipart bodies require a class, an alias to '
+        'a supported model, or an allOf containing supported members.';
   }
+  for (final MultipartDynamicFields(:members, :source, :pattern)
+      in layout.dynamicFields) {
+    final isInsideAllOf = members.isNotEmpty || source is AllOfModel;
+    if (isInsideAllOf && !(pattern?.isReadOnly ?? false)) {
+      return 'Dynamic multipart sources inside allOf are not supported '
+          '(${source.runtimeType} at ${source.context}).';
+    }
+  }
+  return null;
 }
-
-bool _isExplicitlyAllowed(AdditionalPropertiesPolicy? policy) =>
-    policy is AllowedAdditionalProperties &&
-    policy.origin == AdditionalPropertiesOrigin.explicit;
-
-String _dynamicAllOfError(Model model) =>
-    'Dynamic multipart sources inside allOf are not supported '
-    '(${model.runtimeType} at ${model.context}).';
 
 /// Why entries with values of [model] cannot be sent, or null if they can.
 String? multipartDynamicValueLimit(Model model) {
