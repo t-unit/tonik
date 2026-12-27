@@ -296,11 +296,11 @@ class const AllOfGenerator({
     ];
   }
 
-  /// Removes entries from the output of [member] that a pattern caught but that
-  /// are properties of another member.
+  /// Removes entries from the output of [member] that one of its maps caught
+  /// but that are properties of another member.
   ///
-  /// Without this, a property that was cleared would still be sent from the
-  /// pattern map.
+  /// Without this, a property that was cleared or is read-only would still be
+  /// sent from that map.
   Expression _withoutForeignKeys(
     Expression output,
     ({String normalizedName, Property property}) member,
@@ -313,6 +313,13 @@ class const AllOfGenerator({
     ];
     if (patterns.isEmpty) return output;
 
+    final keepsUnknownKeys = switch (model.resolved) {
+      ClassModel(:final additionalPropertiesPolicy) =>
+        activeApPolicy(additionalPropertiesPolicy) != null,
+      AllOfModel(:final additionalPropertiesPolicy) =>
+        activeApPolicy(additionalPropertiesPolicy) != null,
+      _ => false,
+    };
     final ownKeys = collectKnownKeys(model);
     final foreignKeys =
         {
@@ -322,7 +329,8 @@ class const AllOfGenerator({
         }.where(
           (key) =>
               !ownKeys.contains(key) &&
-              patterns.any((pattern) => pattern.hasMatch(key)),
+              (keepsUnknownKeys ||
+                  patterns.any((pattern) => pattern.hasMatch(key))),
         );
     return foreignKeys.fold(
       output,

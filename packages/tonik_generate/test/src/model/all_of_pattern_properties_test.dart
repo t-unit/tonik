@@ -45,6 +45,7 @@ void main() {
     List<String> properties = const [],
     List<PatternProperty> patternProperties = const [],
     bool isRequired = true,
+    AdditionalPropertiesPolicy? additionalPropertiesPolicy,
   }) => ClassModel(
     name: name,
     properties: [
@@ -65,7 +66,7 @@ void main() {
     ],
     patternProperties: patternProperties,
     context: context,
-    additionalPropertiesPolicy: null,
+    additionalPropertiesPolicy: additionalPropertiesPolicy,
     isDeprecated: false,
     examples: const [],
     nameOverride: null,
@@ -356,6 +357,69 @@ void main() {
               _$e.value.toString(),
             );
           }
+          return _$mergedProperties;
+        }
+      ''');
+    });
+  });
+
+  group('a member that keeps unknown keys next to its pattern', () {
+    AllOfModel accountWithLabels() => allOf([
+      object('Account', properties: ['id', 'name']),
+      object(
+        'Labels',
+        patternProperties: [pattern('^x-', StringModel(context: context))],
+        additionalPropertiesPolicy: AllowedAdditionalProperties(
+          valueModel: AnyModel(context: context),
+          origin: AdditionalPropertiesOrigin.explicit,
+        ),
+      ),
+    ]);
+
+    test('does not send properties of another member in toJson', () {
+      expectMethod(generate(accountWithLabels()), 'toJson', r'''
+        @override
+        Object? toJson() {
+          final _$map = <String, Object?>{};
+          final _$labelsJson = this.labels.toJson();
+          if (_$labelsJson is! Map<String, Object?>) {
+            throw EncodingException(
+              'Expected labels.toJson() to return Map<String, Object?>, got ${_$labelsJson.runtimeType}',
+            );
+          }
+          mergeJsonObject(
+            _$map,
+            _$labelsJson
+              ..remove(r'id')
+              ..remove(r'name'),
+          );
+          final _$accountJson = this.account.toJson();
+          if (_$accountJson is! Map<String, Object?>) {
+            throw EncodingException(
+              'Expected account.toJson() to return Map<String, Object?>, got ${_$accountJson.runtimeType}',
+            );
+          }
+          mergeJsonObject(_$map, _$accountJson);
+          return _$map;
+        }
+      ''');
+    });
+
+    test('does not send properties of another member as parameters', () {
+      expectMethod(generate(accountWithLabels()), 'parameterProperties', r'''
+        @override
+        Map<String, PropertyValue> parameterProperties({
+          bool allowEmpty = true,
+        }) {
+          final _$mergedProperties = <String, PropertyValue>{};
+          _$mergedProperties.addAll(
+            this.labels.parameterProperties(allowEmpty: allowEmpty)
+              ..remove(r'id')
+              ..remove(r'name'),
+          );
+          _$mergedProperties.addAll(
+            this.account.parameterProperties(allowEmpty: allowEmpty),
+          );
           return _$mergedProperties;
         }
       ''');
