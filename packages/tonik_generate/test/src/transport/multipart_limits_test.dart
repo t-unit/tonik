@@ -132,6 +132,104 @@ void main() {
     );
   });
 
+  test('rejects arrays of arrays as map values', () {
+    final row = ListModel(
+      content: StringModel(context: context),
+      context: context,
+      name: null,
+      examples: const [],
+      nameOverride: null,
+      isNullable: false,
+      isContentNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+    final table = ListModel(
+      content: row,
+      context: context,
+      name: null,
+      examples: const [],
+      nameOverride: null,
+      isNullable: false,
+      isContentNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    expect(
+      multipartDynamicValueLimit(table),
+      'Arrays of arrays are not supported for dynamic multipart values '
+      '(Upload).',
+    );
+  });
+
+  test('rejects map values that can never exist', () {
+    expect(
+      multipartDynamicValueLimit(
+        NeverModel(context: context, isNullable: false),
+      ),
+      'Unsupported dynamic multipart value NeverModel (Upload).',
+    );
+  });
+
+  test('rejects a map that contains itself through a named list', () {
+    final tree = MapModel(
+      valueModel: StringModel(context: context),
+      context: context,
+      name: 'Tree',
+      examples: const [],
+      nameOverride: null,
+      isNullable: false,
+      isValueNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+    tree.valueModel = ListModel(
+      content: tree,
+      context: context,
+      name: 'Trees',
+      examples: const [],
+      nameOverride: null,
+      isNullable: false,
+      isContentNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    expect(
+      multipartDynamicValueLimit(tree),
+      'Recursive collection types are not supported for dynamic '
+      'multipart values.',
+    );
+  });
+
+  test('accepts a map with a named map as its value', () {
+    final labels = MapModel(
+      valueModel: StringModel(context: context),
+      context: context,
+      name: 'Labels',
+      examples: const [],
+      nameOverride: null,
+      isNullable: false,
+      isValueNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+    final groups = MapModel(
+      valueModel: labels,
+      context: context,
+      name: 'Groups',
+      examples: const [],
+      nameOverride: null,
+      isNullable: false,
+      isValueNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    expect(multipartDynamicValueLimit(groups), isNull);
+  });
+
   test('reports an unsupported map before an unmatched encoding key', () {
     final content = multipartRequestContentFixture(
       model: object(

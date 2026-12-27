@@ -403,6 +403,67 @@ Object? encode() {
 }
 ''');
   });
+
+  test('a null body has no untyped entries to reject', () {
+    final body = AliasModel(
+      name: 'NullableUpload',
+      model: upload(
+        patternProperties: [
+          pattern('^y-', AnyModel(context: context)),
+          pattern('^x-', StringModel(context: context)),
+        ],
+        additionalPropertiesPolicy: const ForbiddenAdditionalProperties(),
+      ),
+      context: context,
+      description: null,
+      isDeprecated: false,
+      examples: const [],
+      nameOverride: null,
+      isNullable: true,
+      isReadOnly: false,
+      isWriteOnly: false,
+      defaultValue: null,
+    );
+
+    _expectMethod(_content(body), TransportBackend.http, r'''
+Object? encode() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$yPropertiesPattern = RegExp(r'^y-', unicode: true);
+  final _$xPropertiesPattern = RegExp(r'^x-', unicode: true);
+  if (body?.yProperties.isNotEmpty ?? false) {
+    throw EncodingException(
+      r'Untyped dynamic multipart values are not supported (schemas/Upload).',
+    );
+  }
+  final _$multipartMap = body?.xProperties;
+  if (_$multipartMap == null) {
+    throw EncodingException(r'Required multipart body is null.');
+  }
+  for (final _$multipartEntry in _$multipartMap.entries) {
+    if (_$yPropertiesPattern.hasMatch(_$multipartEntry.key) ||
+        !_$xPropertiesPattern.hasMatch(_$multipartEntry.key)) {
+      throw EncodingException(
+        r'Keys of Upload.xProperties must match ^x- and must not belong to another field',
+      );
+    }
+    final _$multipartValue = _$multipartEntry.value;
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (_$multipartEntry.key).replaceAll(r'\', r'\\'),
+        utf8.encode(_$multipartValue),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''');
+  });
 }
 
 MultipartRequestContent _content(Model model) => multipartRequestContentFixture(

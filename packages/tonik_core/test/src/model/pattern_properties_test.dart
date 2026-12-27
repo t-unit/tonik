@@ -315,6 +315,51 @@ void main() {
       expect(layout(body).fields.single.wireName, 'id');
     });
 
+    test('has one map for a body that is a map', () {
+      final value = StringModel(context: context);
+      final body = MapModel(
+        valueModel: value,
+        context: context,
+        name: 'Labels',
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isValueNullable: true,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      final fields = layout(body).dynamicFields.single;
+
+      expect(fields.pattern, isNull);
+      expect(fields.valueModel, same(value));
+      expect(fields.isValueNullable, isTrue);
+      expect(fields.encoding.contentType, ContentType.text);
+    });
+
+    test('sends a list of files in a pattern as binary parts', () {
+      final files = ListModel(
+        content: BinaryModel(context: context),
+        context: context,
+        name: null,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isContentNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final body = object(
+        'Upload',
+        patternProperties: [pattern('^file_', files)],
+      );
+
+      expect(
+        layout(body).dynamicFields.single.encoding.contentType,
+        ContentType.bytes,
+      );
+    });
+
     String? mergeError(PatternProperty left, PatternProperty right) => layout(
       allOf('Combined', [
         object(
@@ -373,6 +418,49 @@ void main() {
           pattern('^x-', StringModel(context: context), isValueNullable: true),
         ),
         incompatible,
+      );
+    });
+
+    test('rejects merging when patterns inside allOf differ', () {
+      final body = allOf('Combined', [
+        object(
+          'Left',
+          properties: [
+            field(
+              'meta',
+              allOf('LeftMeta', [
+                object(
+                  'LeftMember',
+                  patternProperties: [
+                    pattern('^x-', StringModel(context: context)),
+                  ],
+                ),
+              ]),
+            ),
+          ],
+        ),
+        object(
+          'Right',
+          properties: [
+            field(
+              'meta',
+              allOf('RightMeta', [
+                object(
+                  'RightMember',
+                  patternProperties: [
+                    pattern('^x-', IntegerModel(context: context)),
+                  ],
+                ),
+              ]),
+            ),
+          ],
+        ),
+      ]);
+
+      expect(
+        layout(body).definitionError,
+        'Multipart property "meta" has incompatible '
+        'definitions (AllOfModel and AllOfModel).',
       );
     });
   });
