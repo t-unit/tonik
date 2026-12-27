@@ -93,8 +93,6 @@ Resource:
       type: string
     '^count_':
       type: integer
-  additionalProperties:
-    type: boolean
 ```
 
 ```dart
@@ -102,17 +100,10 @@ final resource = Resource(
   id: '1',
   xProperties: {'x-team': 'backend'},
   countProperties: {'count_open': 3},
-  additionalProperties: {'archived': true},
 );
 ```
 
-**Field names** come from the fixed text in the regex: `^x-` becomes `xProperties` and `_url$` becomes `urlProperties`. A regex without such text, such as `^[a-z]{2}$`, becomes `patternProperties`. You can also [choose the name yourself](configuration.md#property-names).
-
-**Each key belongs to one field.** Tonik checks the named properties first, then the patterns from top to bottom, then `additionalProperties`. If you put a key into the wrong map, sending the object throws an `EncodingException`.
-
-**`readOnly` and `writeOnly`** work as they do for [properties](data_types.md#readonly--writeonly-properties): entries of a `readOnly` pattern are never sent, and entries of a `writeOnly` pattern are skipped when reading a response.
-
-**A schema with only patterns** also gets an untyped `additionalProperties` map for all other keys. With a single pattern and `additionalProperties: false`, Tonik generates a typedef instead, such as `Map<String, String>`. A typedef does not check its keys.
+Map names come from the regex. You can also [choose them yourself](configuration.md#property-names).
 
 ---
 
