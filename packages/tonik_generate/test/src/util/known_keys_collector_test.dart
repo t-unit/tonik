@@ -1109,6 +1109,8 @@ void main() {
           isUnicode: isUnicode,
           model: StringModel(context: context),
           isValueNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
           nameOverride: null,
         );
 

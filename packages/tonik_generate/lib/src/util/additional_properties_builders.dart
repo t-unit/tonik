@@ -62,7 +62,8 @@ final class const ApBuilderResult({
 sealed class const ApFlatCaptureResult({
   required final List<Code> codes,
 
-  /// The patterns whose entries are collected. The others throw.
+  /// The patterns whose entries are collected. The others throw or are
+  /// write-only.
   final List<PatternField> capturedPatterns = const [],
 });
 
@@ -193,11 +194,12 @@ ApBuilderResult buildApJsonCaptureLoop(
   final codes = <Code>[
     ..._knownKeysConst(plan),
     for (final pattern in plan.patterns)
-      declareTarget(
-        pattern.valuesVar,
-        pattern.property.model,
-        isValueNullable: pattern.property.isValueNullable,
-      ),
+      if (!pattern.property.isWriteOnly)
+        declareTarget(
+          pattern.valuesVar,
+          pattern.property.model,
+          isValueNullable: pattern.property.isValueNullable,
+        ),
     if (valueModel != null) declareTarget(r'_$additional', valueModel),
     Code('for (final _\$entry in $sourceMapVar.entries) {'),
     ..._exclusionOpen(plan),
@@ -205,12 +207,15 @@ ApBuilderResult buildApJsonCaptureLoop(
       Code(index == 0 ? 'if (' : '} else if ('),
       pattern.matches(refer(r'_$entry').property('key')).code,
       const Code(') {'),
-      ...capture(
-        pattern.valuesVar,
-        pattern.property.model,
-        contextProperty: pattern.fieldName,
-        isValueNullable: pattern.property.isValueNullable,
-      ),
+      if (pattern.property.isWriteOnly)
+        const Code('continue;')
+      else
+        ...capture(
+          pattern.valuesVar,
+          pattern.property.model,
+          contextProperty: pattern.fieldName,
+          isValueNullable: pattern.property.isValueNullable,
+        ),
     ],
     if (valueModel != null) ...[
       if (plan.patterns.isNotEmpty) const Code('} else {'),
@@ -266,23 +271,24 @@ ApBuilderResult buildApJsonEncode(
   final valueModel = plan.valueModel;
   final codes = <Code>[
     ..._knownKeysConst(plan),
-    for (final (index, pattern) in plan.patterns.indexed) ...[
-      ..._keyGuard(
-        refer('this').property(pattern.fieldName),
-        _patternKeyCheck(
-          plan,
-          index,
-          key: refer(r'_$k'),
-          contextClass: contextClass,
+    for (final (index, pattern) in plan.patterns.indexed)
+      if (!pattern.property.isReadOnly) ...[
+        ..._keyGuard(
+          refer('this').property(pattern.fieldName),
+          _patternKeyCheck(
+            plan,
+            index,
+            key: refer(r'_$k'),
+            contextClass: contextClass,
+          ),
         ),
-      ),
-      addAll(
-        refer('this').property(pattern.fieldName),
-        pattern.property.model,
-        contextProperty: pattern.fieldName,
-        isValueNullable: pattern.property.isValueNullable,
-      ),
-    ],
+        addAll(
+          refer('this').property(pattern.fieldName),
+          pattern.property.model,
+          contextProperty: pattern.fieldName,
+          isValueNullable: pattern.property.isValueNullable,
+        ),
+      ],
     if (valueModel != null) ...[
       ..._keyGuard(
         apAccess!,
@@ -384,7 +390,8 @@ ApFlatCaptureResult buildApFlatCaptureLoop(
   ];
   final capturedPatterns = [
     for (final (:pattern, :decodePlan) in patternPlans)
-      if (decodePlan is FlatScalarDecodePlan) pattern,
+      if (decodePlan is FlatScalarDecodePlan && !pattern.property.isWriteOnly)
+        pattern,
   ];
   final usesEntry =
       plan.knownWireKeys.isNotEmpty ||
@@ -411,11 +418,14 @@ ApFlatCaptureResult buildApFlatCaptureLoop(
       Code(index == 0 ? 'if (' : '} else if ('),
       pattern.matches(refer(r'_$entry').property('key')).code,
       const Code(') {'),
-      ...capture(
-        pattern.valuesVar,
-        decodePlan,
-        contextProperty: pattern.fieldName,
-      ),
+      if (pattern.property.isWriteOnly)
+        const Code('continue;')
+      else
+        ...capture(
+          pattern.valuesVar,
+          decodePlan,
+          contextProperty: pattern.fieldName,
+        ),
     ],
     if (additionalPlan != null) ...[
       if (plan.patterns.isNotEmpty) const Code('} else {'),
@@ -509,18 +519,19 @@ ApBuilderResult buildApPropertyValueEntries(
   return ApBuilderResult(
     codes: [
       for (final (index, pattern) in plan.patterns.indexed)
-        ...entries(
-          refer('this').property(pattern.fieldName),
-          pattern.property.model,
-          keyCheck: _patternKeyCheck(
-            plan,
-            index,
-            key: key,
-            contextClass: contextClass,
+        if (!pattern.property.isReadOnly)
+          ...entries(
+            refer('this').property(pattern.fieldName),
+            pattern.property.model,
+            keyCheck: _patternKeyCheck(
+              plan,
+              index,
+              key: key,
+              contextClass: contextClass,
+            ),
+            contextProperty: pattern.fieldName,
+            isValueNullable: pattern.property.isValueNullable,
           ),
-          contextProperty: pattern.fieldName,
-          isValueNullable: pattern.property.isValueNullable,
-        ),
       if (valueModel != null)
         ...entries(
           apAccess!,

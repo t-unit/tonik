@@ -18,6 +18,8 @@ void main() {
     isUnicode: isUnicode,
     model: model,
     isValueNullable: isValueNullable,
+    isReadOnly: false,
+    isWriteOnly: false,
     nameOverride: nameOverride,
   );
 

@@ -110,7 +110,9 @@ final resource = Resource(
 
 **Each key belongs to one field.** Tonik checks the named properties first, then the patterns from top to bottom, then `additionalProperties`. If you put a key into the wrong map, sending the object throws an `EncodingException`.
 
-**A schema with only patterns** also gets an untyped `additionalProperties` map for all other keys. With a single pattern and `additionalProperties: false`, Tonik generates a typedef instead, such as `Map<String, String>`.
+**`readOnly` and `writeOnly`** work as they do for [properties](data_types.md#readonly--writeonly-properties): entries of a `readOnly` pattern are never sent, and entries of a `writeOnly` pattern are skipped when reading a response.
+
+**A schema with only patterns** also gets an untyped `additionalProperties` map for all other keys. With a single pattern and `additionalProperties: false`, Tonik generates a typedef instead, such as `Map<String, String>`. A typedef does not check its keys.
 
 ---
 

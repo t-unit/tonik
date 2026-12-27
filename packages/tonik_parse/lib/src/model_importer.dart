@@ -1151,7 +1151,13 @@ class ModelImporter._(
     }
     final ap = schema.additionalProperties;
     if (_hasPatterns(schema)) {
-      return ap == false &&
+      final (:isReadOnly, :isWriteOnly) = _propertyAccessFlags(
+        schema.patternProperties!.values.first,
+      );
+      // A plain map cannot leave its entries out of requests or responses.
+      return !isReadOnly &&
+          !isWriteOnly &&
+          ap == false &&
           schema.patternProperties!.length == 1 &&
           !_hasUnsupportedPattern(schema) &&
           (types.isEmpty || types.contains('object'));
@@ -1247,6 +1253,7 @@ class ModelImporter._(
         );
         continue;
       }
+      final (:isReadOnly, :isWriteOnly) = _propertyAccessFlags(valueSchema);
       patternProperties.add(
         PatternProperty(
           pattern: pattern,
@@ -1259,6 +1266,8 @@ class ModelImporter._(
             ]),
           ),
           isValueNullable: valueSchema.isNullable ?? valueSchema.hasNullType,
+          isReadOnly: isReadOnly,
+          isWriteOnly: isWriteOnly,
           nameOverride: valueSchema.xDartName,
         ),
       );

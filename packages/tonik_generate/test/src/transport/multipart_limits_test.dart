@@ -50,6 +50,8 @@ void main() {
       isUnicode: true,
       model: StringModel(context: context),
       isValueNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
       nameOverride: null,
     ),
   ];
@@ -59,6 +61,27 @@ void main() {
       multipartBodyLimit(allOf([object(patternProperties: patterns)])),
       'Dynamic multipart sources inside allOf are not supported '
       '(ClassModel at Upload).',
+    );
+  });
+
+  test('ignores read-only patterns of an allOf member', () {
+    final readOnlyPattern = PatternProperty(
+      pattern: '^x-',
+      isUnicode: true,
+      model: StringModel(context: context),
+      isValueNullable: false,
+      isReadOnly: true,
+      isWriteOnly: false,
+      nameOverride: null,
+    );
+
+    expect(
+      multipartBodyLimit(
+        allOf([
+          object(patternProperties: [readOnlyPattern]),
+        ]),
+      ),
+      isNull,
     );
   });
 

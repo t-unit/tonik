@@ -894,6 +894,7 @@ class const ClassGenerator({
       ];
 
       for (final pattern in patterns) {
+        if (pattern.property.isWriteOnly) continue;
         propertyAssignments.addAll(
           assignMap(pattern.fieldName, pattern.valuesVar),
         );

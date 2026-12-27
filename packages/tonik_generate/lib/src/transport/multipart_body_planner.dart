@@ -289,22 +289,23 @@ class const MultipartBodyPlanner({
             property: property,
           ),
     ];
-    final lastSupported = sources.lastIndexWhere(
-      (source) => source.limit == null,
-    );
-    final supportedCount = sources
-        .where((source) => source.limit == null)
-        .length;
+    bool isReadOnly(MultipartDynamicSource source) =>
+        source.fields.pattern?.isReadOnly ?? false;
+    bool isSent(MultipartDynamicSource source) =>
+        source.limit == null && !isReadOnly(source);
+    final lastSent = sources.lastIndexWhere(isSent);
+    final sentCount = sources.where(isSent).length;
 
     return [
-      for (final pattern in patterns.take(lastSupported + 1))
+      for (final pattern in patterns.take(lastSent + 1))
         MultipartCode(pattern.regexDeclaration),
       for (final source in sources)
-        if (source.limit case final error?) _rejectEntries(source, body, error),
+        if (source.limit case final error? when !isReadOnly(source))
+          _rejectEntries(source, body, error),
       for (final (index, source) in sources.indexed)
-        if (source.limit == null) ...[
+        if (isSent(source)) ...[
           // Every loop declares the same local variables.
-          if (supportedCount > 1) const MultipartCode(Code('{')),
+          if (sentCount > 1) const MultipartCode(Code('{')),
           ..._dynamicParts(
             source,
             body,
@@ -315,7 +316,7 @@ class const MultipartBodyPlanner({
               checkCollisions: checkCollisions,
             ),
           ),
-          if (supportedCount > 1) const MultipartCode(Code('}')),
+          if (sentCount > 1) const MultipartCode(Code('}')),
         ],
     ];
   }

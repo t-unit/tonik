@@ -10,11 +10,14 @@ class PatternProperty({
 
   /// Describes the values, not the map that holds them.
   required final bool isValueNullable,
+  required final bool isReadOnly,
+  required final bool isWriteOnly,
   required var String? nameOverride,
 }) {
   @override
   String toString() =>
       'PatternProperty{pattern: $pattern, isUnicode: $isUnicode, '
       'model: ${model.runtimeType}, isValueNullable: $isValueNullable, '
+      'isReadOnly: $isReadOnly, isWriteOnly: $isWriteOnly, '
       'nameOverride: $nameOverride}';
 }

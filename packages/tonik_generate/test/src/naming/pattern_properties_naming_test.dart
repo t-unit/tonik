@@ -9,6 +9,8 @@ void main() {
         isUnicode: true,
         model: StringModel(context: Context.initial()),
         isValueNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
         nameOverride: nameOverride,
       );
 

@@ -35,6 +35,8 @@ void main() {
     isUnicode: isUnicode,
     model: model,
     isValueNullable: false,
+    isReadOnly: false,
+    isWriteOnly: false,
     nameOverride: null,
   );
 

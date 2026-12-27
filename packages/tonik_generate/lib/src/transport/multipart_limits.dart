@@ -25,7 +25,7 @@ String? _shapeLimit(
         :final additionalPropertiesPolicy,
       ):
         final hasMaps =
-            patternProperties.isNotEmpty ||
+            patternProperties.any((pattern) => !pattern.isReadOnly) ||
             _isExplicitlyAllowed(additionalPropertiesPolicy);
         return isMember && hasMaps ? _dynamicAllOfError(model) : null;
       case AllOfModel(:final models, :final additionalPropertiesPolicy):

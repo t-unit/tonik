@@ -439,3 +439,32 @@ components:
       patternProperties:
         '^x-':
           type: string
+
+    Account:
+      type: object
+      properties:
+        id:
+          type: string
+          readOnly: true
+        password:
+          type: string
+          writeOnly: true
+        name:
+          type: string
+
+    AccountWithLabels:
+      allOf:
+        - $ref: '#/components/schemas/Account'
+        - $ref: '#/components/schemas/Labels'
+
+    Session:
+      type: object
+      patternProperties:
+        '^created_':
+          type: string
+          readOnly: true
+        '^secret_':
+          type: string
+          writeOnly: true
+      additionalProperties:
+        type: string
