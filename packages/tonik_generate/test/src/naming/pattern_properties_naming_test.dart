@@ -21,31 +21,73 @@ void main() {
   );
 
   group('text of the regex', () {
-    const cases = {
-      '^x-': 'xProperties',
-      'x-': 'xProperties',
-      '^count_': 'countProperties',
-      '^xCount': 'xCountProperties',
-      r'_url$': 'urlProperties',
-      r'^x\-': 'xProperties',
-      r'^x\.team\.': 'xTeamProperties',
-      '^/api/': 'apiProperties',
-      '^x-.*': 'xProperties',
-      r'^x-.*_url$': 'xProperties',
-      r'^[a-z]+_url$': 'urlProperties',
-      r'^\d+_id$': 'idProperties',
-      r'\d_id$': 'idProperties',
-      r'^foo$': 'fooProperties',
-      '^x-(a|b)': 'xProperties',
-      '^x-[a|b]': 'xProperties',
-      '^label[0-9]+': 'labelProperties',
-    };
+    test('^x- becomes xProperties', () {
+      expect(namesOf([pattern('^x-')]), ['xProperties']);
+    });
 
-    for (final MapEntry(key: regex, value: name) in cases.entries) {
-      test('names the map for $regex', () {
-        expect(namesOf([pattern(regex)]), [name]);
-      });
-    }
+    test('x- becomes xProperties', () {
+      expect(namesOf([pattern('x-')]), ['xProperties']);
+    });
+
+    test('^count_ becomes countProperties', () {
+      expect(namesOf([pattern('^count_')]), ['countProperties']);
+    });
+
+    test('^xCount becomes xCountProperties', () {
+      expect(namesOf([pattern('^xCount')]), ['xCountProperties']);
+    });
+
+    test(r'_url$ becomes urlProperties', () {
+      expect(namesOf([pattern(r'_url$')]), ['urlProperties']);
+    });
+
+    test(r'^x\- becomes xProperties', () {
+      expect(namesOf([pattern(r'^x\-')]), ['xProperties']);
+    });
+
+    test(r'^x\.team\. becomes xTeamProperties', () {
+      expect(namesOf([pattern(r'^x\.team\.')]), ['xTeamProperties']);
+    });
+
+    test('^/api/ becomes apiProperties', () {
+      expect(namesOf([pattern('^/api/')]), ['apiProperties']);
+    });
+
+    test('^x-.* becomes xProperties', () {
+      expect(namesOf([pattern('^x-.*')]), ['xProperties']);
+    });
+
+    test(r'^x-.*_url$ becomes xProperties', () {
+      expect(namesOf([pattern(r'^x-.*_url$')]), ['xProperties']);
+    });
+
+    test(r'^[a-z]+_url$ becomes urlProperties', () {
+      expect(namesOf([pattern(r'^[a-z]+_url$')]), ['urlProperties']);
+    });
+
+    test(r'^\d+_id$ becomes idProperties', () {
+      expect(namesOf([pattern(r'^\d+_id$')]), ['idProperties']);
+    });
+
+    test(r'\d_id$ becomes idProperties', () {
+      expect(namesOf([pattern(r'\d_id$')]), ['idProperties']);
+    });
+
+    test(r'^foo$ becomes fooProperties', () {
+      expect(namesOf([pattern(r'^foo$')]), ['fooProperties']);
+    });
+
+    test('^x-(a|b) becomes xProperties', () {
+      expect(namesOf([pattern('^x-(a|b)')]), ['xProperties']);
+    });
+
+    test('^x-[a|b] becomes xProperties', () {
+      expect(namesOf([pattern('^x-[a|b]')]), ['xProperties']);
+    });
+
+    test('^label[0-9]+ becomes labelProperties', () {
+      expect(namesOf([pattern('^label[0-9]+')]), ['labelProperties']);
+    });
 
     test('leaves out a last character that is optional or repeated', () {
       expect(namesOf([pattern('^items?')]), ['itemProperties']);
@@ -59,25 +101,49 @@ void main() {
   });
 
   group('regex without usable text', () {
-    const regexes = [
-      r'^[a-z]{2}$',
-      '.*',
-      '',
-      '^/',
-      r'^\d+$',
-      r'^\w+$',
-      '^x?',
-      '^(x-|y-)',
-      '^(?!x-)',
-      r'^a|b$',
-      '^x-|^y-',
-    ];
+    test(r'^[a-z]{2}$ becomes patternProperties', () {
+      expect(namesOf([pattern(r'^[a-z]{2}$')]), ['patternProperties']);
+    });
 
-    for (final regex in regexes) {
-      test('uses patternProperties for "$regex"', () {
-        expect(namesOf([pattern(regex)]), ['patternProperties']);
-      });
-    }
+    test('.* becomes patternProperties', () {
+      expect(namesOf([pattern('.*')]), ['patternProperties']);
+    });
+
+    test('an empty regex becomes patternProperties', () {
+      expect(namesOf([pattern('')]), ['patternProperties']);
+    });
+
+    test('^/ becomes patternProperties', () {
+      expect(namesOf([pattern('^/')]), ['patternProperties']);
+    });
+
+    test(r'^\d+$ becomes patternProperties', () {
+      expect(namesOf([pattern(r'^\d+$')]), ['patternProperties']);
+    });
+
+    test(r'^\w+$ becomes patternProperties', () {
+      expect(namesOf([pattern(r'^\w+$')]), ['patternProperties']);
+    });
+
+    test('^x? becomes patternProperties', () {
+      expect(namesOf([pattern('^x?')]), ['patternProperties']);
+    });
+
+    test('^(x-|y-) becomes patternProperties', () {
+      expect(namesOf([pattern('^(x-|y-)')]), ['patternProperties']);
+    });
+
+    test('^(?!x-) becomes patternProperties', () {
+      expect(namesOf([pattern('^(?!x-)')]), ['patternProperties']);
+    });
+
+    test(r'^a|b$ becomes patternProperties', () {
+      expect(namesOf([pattern(r'^a|b$')]), ['patternProperties']);
+    });
+
+    test('^x-|^y- becomes patternProperties', () {
+      expect(namesOf([pattern('^x-|^y-')]), ['patternProperties']);
+    });
   });
 
   group('custom name', () {
