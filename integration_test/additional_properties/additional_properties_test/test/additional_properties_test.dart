@@ -402,6 +402,62 @@ void main() {
     });
   });
 
+  group('ExtendedProfile (inherited object key + AP)', () {
+    const json = {
+      'label': 'main',
+      'details': {'name': 'Ada', 'note': 'old', 'level': 3},
+      'other': {'level': 4},
+    };
+
+    test('fromJson keeps the fields that only additionalProperties has', () {
+      final profile = ExtendedProfile.fromJson(json);
+
+      expect(profile.profile.details, const Details(name: 'Ada', note: 'old'));
+      expect(profile.additionalProperties, {
+        'details': const ExtraDetails(level: 3, note: 'old'),
+        'other': const ExtraDetails(level: 4),
+      });
+    });
+
+    test('toJson sends the fields of both objects', () {
+      expect(ExtendedProfile.fromJson(json).toJson(), json);
+    });
+
+    test('toJson prefers the inherited property for shared fields', () {
+      final profile = ExtendedProfile.fromJson(json);
+
+      final changed = profile.copyWith(
+        profile: const Profile(
+          details: Details(name: 'Bob', note: 'new'),
+        ),
+      );
+
+      expect(changed.toJson(), {
+        'label': 'main',
+        'details': {'name': 'Bob', 'note': 'new', 'level': 3},
+        'other': {'level': 4},
+      });
+    });
+
+    test('toJson does not send an inherited property that was cleared', () {
+      final profile = ExtendedProfile.fromJson(json);
+
+      final cleared = profile.copyWith(profile: const Profile());
+
+      expect(cleared.toJson(), {
+        'label': 'main',
+        'other': {'level': 4},
+      });
+    });
+
+    test('fromJson accepts a missing inherited property', () {
+      final profile = ExtendedProfile.fromJson(const {'label': 'main'});
+
+      expect(profile.profile.details, isNull);
+      expect(profile.additionalProperties, isEmpty);
+    });
+  });
+
   // -------------------------------------------------------------------
   // 8. Nested: property whose type has AP
   // -------------------------------------------------------------------

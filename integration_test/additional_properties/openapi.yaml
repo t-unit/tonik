@@ -445,17 +445,59 @@ components:
 
     ExtendedScores:
       allOf:
-        - $ref: '#/components/schemas/Person'
+        - $ref: '#/components/schemas/ScoreSummary'
         - type: object
           properties:
-            grade:
-              type: string
+            bonus:
+              type: integer
       additionalProperties:
         type: integer
+
+    # An inherited key whose value must match both the member's schema and
+    # additionalProperties
+    ExtendedProfile:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Profile'
+      properties:
+        label:
+          type: string
+      additionalProperties:
+        $ref: '#/components/schemas/ExtraDetails'
 
     # ---------------------------------------------------------------
     # Helper schemas (used by the above)
     # ---------------------------------------------------------------
+
+    ScoreSummary:
+      type: object
+      required:
+        - total
+      properties:
+        total:
+          type: integer
+
+    Profile:
+      type: object
+      properties:
+        details:
+          $ref: '#/components/schemas/Details'
+
+    Details:
+      type: object
+      properties:
+        name:
+          type: string
+        note:
+          type: string
+
+    ExtraDetails:
+      type: object
+      properties:
+        level:
+          type: integer
+        note:
+          type: string
 
     Address:
       type: object

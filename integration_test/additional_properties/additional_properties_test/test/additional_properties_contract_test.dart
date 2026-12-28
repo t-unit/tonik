@@ -569,7 +569,7 @@ void main() {
   group('ExtendedScores (allOf with integer-valued AP)', () {
     test('fromSimple decodes integer AP beyond all member keys', () {
       final obj = ExtendedScores.fromSimple(
-        'firstName=Ada,lastName=L,grade=A,math=90',
+        'total=95,bonus=5,math=90',
         explode: true,
       );
 
@@ -578,14 +578,14 @@ void main() {
 
     test('toSimple encodes integer AP entries', () {
       const obj = ExtendedScores(
-        person: Person(firstName: 'Ada', lastName: 'L'),
-        extendedScoresModel: ExtendedScoresModel(grade: 'A'),
+        scoreSummary: ScoreSummary(total: 95),
+        extendedScoresModel: ExtendedScoresModel(bonus: 5),
         additionalProperties: {'math': 90},
       );
 
       expect(
         obj.toSimple(explode: true, allowEmpty: true),
-        'firstName=Ada,lastName=L,grade=A,math=90',
+        'total=95,bonus=5,math=90',
       );
     });
   });
