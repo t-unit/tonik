@@ -76,7 +76,8 @@ extension ObjectDecoder on String? {
   ///   to help identify where decoding failed.
   /// - [isHeader]: Treat separators outside quotes as header boundaries,
   ///   removing surrounding spaces and tabs while preserving quoted text.
-  /// - [percentDecodeKeys]: Decode URI escapes in keys and list-key lookahead.
+  /// - [percentDecodeKeys]: Decode URI escapes, and `+` as a space, in keys and
+  ///   list-key lookahead.
   ///   Set to false for simple-style input. Header keys always remain literal.
   ///
   /// ## Returns
@@ -207,7 +208,7 @@ extension ObjectDecoder on String? {
       final rawKey = pair.substring(0, separator);
       final String key;
       try {
-        key = percentDecodeKeys ? Uri.decodeComponent(rawKey) : rawKey;
+        key = percentDecodeKeys ? Uri.decodeQueryComponent(rawKey) : rawKey;
       } on Object {
         throw InvalidFormatException(
           value: rawKey,
@@ -290,7 +291,7 @@ extension ObjectDecoder on String? {
     var i = 0;
     while (i < parts.length) {
       final rawKey = parts[i];
-      final key = percentDecodeKeys ? Uri.decodeComponent(rawKey) : rawKey;
+      final key = percentDecodeKeys ? Uri.decodeQueryComponent(rawKey) : rawKey;
 
       if (!expectedKeys.contains(key)) {
         if (captureAdditionalKeys) {
@@ -325,7 +326,7 @@ extension ObjectDecoder on String? {
         while (i < parts.length) {
           final potentialValue = parts[i];
           final decodedPotentialValue = percentDecodeKeys
-              ? Uri.decodeComponent(potentialValue)
+              ? Uri.decodeQueryComponent(potentialValue)
               : potentialValue;
 
           if (expectedKeys.contains(decodedPotentialValue)) {
