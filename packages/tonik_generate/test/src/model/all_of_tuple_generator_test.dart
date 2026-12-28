@@ -71,6 +71,7 @@ void main() {
       AllOfModel(
         name: 'Shape',
         models: models,
+        ownMember: null,
         additionalPropertiesPolicy: null,
         defaultValue: null,
         context: context,

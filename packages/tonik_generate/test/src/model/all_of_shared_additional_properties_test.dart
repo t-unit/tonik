@@ -71,6 +71,7 @@ void main() {
       AllOfModel(
         name: 'Combined',
         models: models,
+        ownMember: null,
         context: context,
         additionalPropertiesPolicy: AllowedAdditionalProperties(
           valueModel: additionalProperties,
@@ -235,6 +236,49 @@ void main() {
         }
       ''');
     });
+  });
+
+  test('an inherited property and pattern are both merged in toJson', () {
+    final model = allOf([
+      object(
+        'Parent',
+        properties: [property('details', details())],
+        patternProperties: [
+          PatternProperty(
+            pattern: '^part_',
+            isUnicode: true,
+            model: details(),
+            isValueNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+            nameOverride: null,
+          ),
+        ],
+      ),
+    ], additionalProperties: extra());
+
+    expectMethod(generate(model), 'toJson', r'''
+      @override
+      Object? toJson() {
+        final _$map = <String, Object?>{};
+        final _$parentJson = this.parent.toJson();
+        if (_$parentJson is! Map<String, Object?>) {
+          throw EncodingException(
+            'Expected parent.toJson() to return Map<String, Object?>, got ${_$parentJson.runtimeType}',
+          );
+        }
+        mergeJsonObject(_$map, _$parentJson);
+        const _$sharedKeys = {r'details'};
+        mergeAdditionalJson(
+          _$map,
+          this.additionalProperties.map((k, v) => MapEntry(k, v.toJson())),
+          isShared: (_$k) =>
+              _$sharedKeys.contains(_$k) ||
+              _$partPropertiesPattern.hasMatch(_$k),
+        );
+        return _$map;
+      }
+    ''');
   });
 
   group('untyped additionalProperties', () {

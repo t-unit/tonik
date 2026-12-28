@@ -36,6 +36,7 @@ void main() {
     );
     final cat = AllOfModel(
       models: [pet, details],
+      ownMember: null,
       context: context,
       isDeprecated: false,
       examples: const [],
@@ -95,6 +96,7 @@ void main() {
     () {
       final composite = AllOfModel(
         models: [],
+        ownMember: null,
         context: context,
         isDeprecated: false,
         examples: const [],
@@ -165,6 +167,7 @@ void main() {
       );
       final parent = AllOfModel(
         models: [child, alias, child, alias],
+        ownMember: null,
         context: context,
         isDeprecated: false,
         examples: const [],

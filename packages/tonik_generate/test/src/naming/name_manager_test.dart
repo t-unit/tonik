@@ -813,6 +813,7 @@ void main() {
       final model1 = AllOfModel(
         isDeprecated: false,
         models: [StringModel(context: sharedContext)],
+        ownMember: null,
         context: sharedContext,
         examples: const [],
         name: null,
@@ -828,6 +829,7 @@ void main() {
       final model2 = AllOfModel(
         isDeprecated: false,
         models: [IntegerModel(context: sharedContext)],
+        ownMember: null,
         context: sharedContext,
         examples: const [],
         name: null,

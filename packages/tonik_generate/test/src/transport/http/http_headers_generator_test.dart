@@ -689,6 +689,7 @@ Map<String, String> _options({
           isDeprecated: false,
           context: context,
           models: [pet, classModel('Owner')],
+          ownMember: null,
           name: 'Combined',
           examples: const [],
           nameOverride: null,

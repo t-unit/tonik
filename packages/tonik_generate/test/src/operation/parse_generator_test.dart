@@ -7259,6 +7259,7 @@ AnonymousResponse _parseResponse(Response response) {
                 'X-All',
                 AllOfModel(
                   models: [classModel('Cat'), classModel('Dog')],
+                  ownMember: null,
                   context: context,
                   isDeprecated: false,
                   examples: const [],

@@ -178,6 +178,7 @@ void main() {
           isDeprecated: false,
           name: 'Combined',
           models: const [],
+          ownMember: null,
           context: context,
           examples: const [],
           nameOverride: null,

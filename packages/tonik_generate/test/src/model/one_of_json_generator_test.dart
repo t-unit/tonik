@@ -792,6 +792,7 @@ void main() {
               isWriteOnly: false,
             ),
           ],
+          ownMember: null,
           context: context,
           examples: const [],
           nameOverride: null,

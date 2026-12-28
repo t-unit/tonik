@@ -916,6 +916,7 @@ void main() {
       ),
       AllOfModel(
         models: const [],
+        ownMember: null,
         context: context,
         isDeprecated: false,
         examples: const [],

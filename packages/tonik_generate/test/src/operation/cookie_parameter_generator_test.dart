@@ -1001,6 +1001,7 @@ void main() {
             isWriteOnly: false,
           ),
         ],
+        ownMember: null,
         examples: const [],
         nameOverride: null,
         description: null,

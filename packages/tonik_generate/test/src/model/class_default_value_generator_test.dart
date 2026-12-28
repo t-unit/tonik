@@ -525,6 +525,7 @@ factory WithChild.fromJson(Object? json) {
                 isDeprecated: false,
                 name: 'Union',
                 models: const [],
+                ownMember: null,
                 context: context,
                 examples: const [],
                 nameOverride: null,

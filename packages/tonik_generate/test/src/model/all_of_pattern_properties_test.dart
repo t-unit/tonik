@@ -80,6 +80,7 @@ void main() {
       AllOfModel(
         name: 'Combined',
         models: models,
+        ownMember: null,
         context: context,
         additionalPropertiesPolicy: additionalProperties == null
             ? null

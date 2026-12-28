@@ -130,8 +130,8 @@ void main() {
           }
         }
         return Combined(
-          parent: Parent.fromJson(json),
           own: Own.fromJson(json),
+          parent: Parent.fromJson(json),
           additionalProperties: _$additional,
         );
       }

@@ -317,6 +317,7 @@ void main() {
       final allOf = AllOfModel(
         name: 'Outer',
         models: [classModel],
+        ownMember: null,
         context: context,
         isDeprecated: false,
         examples: const [],
@@ -577,6 +578,7 @@ void main() {
             isWriteOnly: false,
           ),
         ],
+        ownMember: null,
         context: context,
         isDeprecated: false,
         examples: const [],

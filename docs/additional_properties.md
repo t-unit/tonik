@@ -109,7 +109,7 @@ Map names come from the regex. You can also [choose them yourself](configuration
 
 ## allOf with Additional Properties
 
-`additionalProperties` on an `allOf` schema captures keys beyond those contributed by all member schemas:
+`additionalProperties` on an `allOf` schema captures the keys that no member schema defines:
 
 ```yaml
 ExtendedPet:
@@ -124,6 +124,45 @@ ExtendedPet:
 ```
 
 The generated class includes fields from all members plus the additional properties map.
+
+### Objects That Match Both
+
+An object from a member can have more fields in `additionalProperties`:
+
+```yaml
+Profile:
+  type: object
+  properties:
+    details:
+      type: object
+      properties:
+        name:
+          type: string
+
+ExtendedProfile:
+  allOf:
+    - $ref: '#/components/schemas/Profile'
+  additionalProperties:
+    type: object
+    properties:
+      level:
+        type: integer
+```
+
+`details` is then in both places, so no field is lost:
+
+```dart
+final extended = ExtendedProfile.fromJson({
+  'details': {'name': 'Jane', 'level': 3},
+});
+
+extended.profile.details?.name; // Jane
+extended.additionalProperties['details']?.level; // 3
+```
+
+`toJson` merges both objects again. If both have the same field, the value from the member is sent. If you clear `details` on the member, it is not sent at all.
+
+This only applies to JSON objects. Text, numbers, and lists stay in the member only.
 
 ---
 

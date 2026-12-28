@@ -51,6 +51,33 @@ List<PatternProperty> collectKnownPatterns(Model model) {
   ];
 }
 
+/// Collects the property keys that at least one definition in [model] types as
+/// an object.
+Set<String> collectObjectKeys(Model model) => switch (model) {
+  ClassModel(:final properties) => {
+    for (final property in properties)
+      if (canBeTypedObject(property.model)) property.name,
+  },
+  CompositeModel(:final containedModels) =>
+    containedModels.expand(collectObjectKeys).toSet(),
+  AliasModel(:final model) => collectObjectKeys(model),
+  _ => <String>{},
+};
+
+/// Whether values of [model] can be objects with a known type.
+bool canBeTypedObject(Model model) {
+  final visited = <Model>{};
+  bool check(Model model) =>
+      visited.add(model) &&
+      switch (model) {
+        ClassModel() || MapModel() => true,
+        CompositeModel(:final containedModels) => containedModels.any(check),
+        AliasModel(:final model) => check(model),
+        _ => false,
+      };
+  return check(model);
+}
+
 /// Collects all property keys whose values are arrays.
 ///
 /// For ClassModel, these are properties whose model is a list or tuple.

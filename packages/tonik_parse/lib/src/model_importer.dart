@@ -245,6 +245,7 @@ class ModelImporter._(
         defaultValue: schema.rawDefault,
         isDeprecated: schema.isDeprecated ?? false,
         models: <Model>[],
+        ownMember: null,
         context: modelContext,
         name: name,
         description: schema.description,
@@ -807,6 +808,7 @@ class ModelImporter._(
           );
     shell
       ..models = hasOneOf ? [union, siblings] : [siblings, union]
+      ..ownMember = siblings
       ..isNullable =
           siblings.isEffectivelyNullable && union.isEffectivelyNullable;
     if (_unsupportedPatternsPolicy(schema, modelContext) case final policy?) {
@@ -855,6 +857,7 @@ class ModelImporter._(
       );
       _addModelToSet(siblings);
       resolvedModels.add(siblings);
+      shell.ownMember = siblings;
       if (schema.isNullable == null && siblings.isNullable) {
         shell.isNullable = _schemaAllowsNull(schema, <Schema>{}) == true;
       }
@@ -1676,6 +1679,7 @@ class ModelImporter._(
       defaultValue: schema.rawDefault,
       name: name,
       models: <Model>[],
+      ownMember: null,
       context: modelContext,
       description: schema.description,
       isDeprecated: schema.isDeprecated ?? false,
@@ -1704,9 +1708,14 @@ class ModelImporter._(
       }
     }
     if (schema.properties != null || _hasPatterns(schema)) {
-      members.add(
-        _parseClassModel(null, schema, modelContext, isCompositionMember: true),
+      final siblings = _parseClassModel(
+        null,
+        schema,
+        modelContext,
+        isCompositionMember: true,
       );
+      members.add(siblings);
+      model.ownMember = siblings;
     }
     if (schema.oneOf != null) {
       final member = _parseOneOf(
@@ -2044,6 +2053,7 @@ class ModelImporter._(
       defaultValue: schema.rawDefault,
       isDeprecated: schema.isDeprecated ?? false,
       models: <Model>[],
+      ownMember: null,
       context: modelContext,
       name: name,
       description: schema.description,

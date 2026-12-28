@@ -593,6 +593,7 @@ void main() {
         description: 'A composite model',
         isDeprecated: true,
         models: [nonDeprecatedClass],
+        ownMember: null,
         examples: const [],
         name: null,
         nameOverride: null,

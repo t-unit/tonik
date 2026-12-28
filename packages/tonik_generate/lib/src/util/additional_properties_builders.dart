@@ -19,7 +19,15 @@ final class const AdditionalPropertiesPlan({
 
   /// Patterns of allOf members, which hold the matching entries themselves.
   final List<PatternField> memberPatterns = const [],
+
+  /// Keys of allOf members whose objects additional properties can add to.
+  final Set<String> sharedWireKeys = const {},
+
+  /// Patterns of allOf members whose objects additional properties can add to.
+  final List<PatternField> sharedPatterns = const [],
 }) {
+  bool get _hasShared => sharedWireKeys.isNotEmpty || sharedPatterns.isNotEmpty;
+
   /// Whether a key can match more than one pattern.
   bool get _canOverlap => patterns.length > 1;
 }
@@ -244,6 +252,7 @@ ApBuilderResult buildApJsonEncode(
     required String contextProperty,
     bool isValueNullable = false,
     bool isPattern = false,
+    Expression? isShared,
   }) {
     final encoded = buildToJsonAdditionalPropertiesExpression(
       field,
@@ -265,6 +274,14 @@ ApBuilderResult buildApJsonEncode(
         refer(targetMapVar),
         _withoutReadOnlyKeys(plan, encoded.unsafeRawBody),
       ]).statement;
+    }
+    if (isShared != null) {
+      return refer('mergeAdditionalJson', 'package:tonik_util/tonik_util.dart')
+          .call(
+            [refer(targetMapVar), encoded.unsafeRawBody],
+            {'isShared': isShared},
+          )
+          .statement;
     }
     return refer(targetMapVar)
         .property('addAll')
@@ -303,7 +320,12 @@ ApBuilderResult buildApJsonEncode(
           contextClass: contextClass,
         ),
       ),
-      addAll(apAccess, valueModel, contextProperty: 'additionalProperties'),
+      addAll(
+        apAccess,
+        valueModel,
+        contextProperty: 'additionalProperties',
+        isShared: _isSharedCallback(plan),
+      ),
     ],
   ];
   return ApBuilderResult(codes: codes, inlineHelpers: helpers);
@@ -545,9 +567,44 @@ ApBuilderResult buildApPropertyValueEntries(
 }
 
 List<Code> _knownKeysConst(AdditionalPropertiesPlan plan) {
-  if (plan.knownWireKeys.isEmpty) return const [];
-  final keys = plan.knownWireKeys.map(specLiteralStringCode).join(', ');
-  return [Code('const _\$knownKeys = {$keys};')];
+  String literals(Set<String> keys) =>
+      keys.map(specLiteralStringCode).join(', ');
+  return [
+    if (plan.knownWireKeys.isNotEmpty)
+      Code('const _\$knownKeys = {${literals(plan.knownWireKeys)}};'),
+    if (plan.sharedWireKeys.isNotEmpty)
+      Code('const _\$sharedKeys = {${literals(plan.sharedWireKeys)}};'),
+  ];
+}
+
+Expression get _isSharedKey => refer(r'_$sharedKeys').property('contains');
+
+/// Whether [key] belongs to a member, but additional properties can add to it.
+List<Expression> _sharedKeyCheck(
+  AdditionalPropertiesPlan plan,
+  Expression key,
+) => [
+  if (plan.sharedWireKeys.isNotEmpty) _isSharedKey.call([key]),
+  for (final pattern in plan.sharedPatterns) pattern.matches(key),
+];
+
+/// The `isShared` argument of `mergeAdditionalJson`, or null without shared
+/// keys.
+Expression? _isSharedCallback(AdditionalPropertiesPlan plan) {
+  if (!plan._hasShared) return null;
+  if (plan.sharedPatterns.isEmpty) return _isSharedKey;
+  if (plan.sharedWireKeys.isEmpty && plan.sharedPatterns.length == 1) {
+    return refer(plan.sharedPatterns.single.regexVar).property('hasMatch');
+  }
+  return Method(
+    (b) => b
+      ..lambda = true
+      ..requiredParameters.add(Parameter((b) => b..name = r'_$k'))
+      ..body = _sharedKeyCheck(
+        plan,
+        refer(r'_$k'),
+      ).reduce((a, b) => a.or(b)).code,
+  ).closure;
 }
 
 /// The loop body that puts `_$entry` into the maps its key belongs to.
@@ -613,20 +670,34 @@ Code skipKeyOf(PatternField pattern, Expression key) => Block.of([
 ]);
 
 List<Code> _exclusionOpen(AdditionalPropertiesPlan plan) {
-  final exclusions = _foreignKeyCheck(plan, refer(r'_$entry').property('key'));
-  if (exclusions.isEmpty) return const [];
+  final key = refer(r'_$entry').property('key');
+  final conditions = [
+    for (final exclusion in _foreignKeyCheck(plan, key)) exclusion.negate(),
+  ];
+  if (plan._hasShared) {
+    // Only an object can hold fields that the member does not know.
+    final addsToMember = _sharedKeyCheck(plan, key)
+        .map((isShared) => isShared.negate())
+        .reduce((a, b) => a.and(b))
+        .or(
+          refer(r'_$entry').property('value').isA(buildMapStringObjectType()),
+        );
+    conditions.add(
+      conditions.isEmpty ? addsToMember : addsToMember.parenthesized,
+    );
+  }
+  if (conditions.isEmpty) return const [];
   return [
     const Code('if ('),
-    exclusions
-        .map((exclusion) => exclusion.negate())
-        .reduce((a, b) => a.and(b))
-        .code,
+    conditions.reduce((a, b) => a.and(b)).code,
     const Code(') {'),
   ];
 }
 
 List<Code> _exclusionClose(AdditionalPropertiesPlan plan) => [
-  if (plan.knownWireKeys.isNotEmpty || plan.memberPatterns.isNotEmpty)
+  if (plan.knownWireKeys.isNotEmpty ||
+      plan.memberPatterns.isNotEmpty ||
+      plan._hasShared)
     const Code('}'),
 ];
 

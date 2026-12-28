@@ -51,6 +51,7 @@ void main() {
   }) => AllOfModel(
     name: name,
     models: models,
+    ownMember: null,
     context: context.push(name),
     additionalPropertiesPolicy: additionalPropertiesPolicy,
     isDeprecated: false,

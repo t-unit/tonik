@@ -1138,6 +1138,7 @@ Object? test() {
         model: AllOfModel(
           name: 'Combined',
           models: [_classModel(context, 'AllOfMember')],
+          ownMember: null,
           context: context,
           isDeprecated: false,
           examples: const [],
@@ -3178,6 +3179,7 @@ AllOfModel _allOf(
 }) => AllOfModel(
   name: name,
   models: models,
+  ownMember: null,
   context: context,
   isNullable: isNullable,
   isDeprecated: false,

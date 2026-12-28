@@ -649,6 +649,7 @@ void main() {
             isDeprecated: false,
             name: 'Region',
             models: const [],
+            ownMember: null,
             context: context,
             examples: const [],
             nameOverride: null,
