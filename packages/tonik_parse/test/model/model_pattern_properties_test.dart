@@ -147,15 +147,19 @@ void main() {
       expect(policy.valueModel, isA<IntegerModel>());
     });
 
-    test('is an object without a type keyword', () {
+    test('is a list or an object when it has items but no type', () {
       final model = importNamed({
-        'items': {'type': 'string'},
+        'items': {'type': 'integer'},
         'patternProperties': {
           '^x-': {'type': 'string'},
         },
-      }) as ClassModel;
+      }) as OneOfModel;
 
-      expect(model.patternProperties.single.pattern, '^x-');
+      expect(model.models, hasLength(2));
+      final list = model.models.first.model as ListModel;
+      expect(list.content, isA<IntegerModel>());
+      final object = model.models.last.model as ClassModel;
+      expect(object.patternProperties.single.pattern, '^x-');
     });
 
     test('keeps its patterns when it is one of several types', () {
@@ -289,15 +293,19 @@ void main() {
       expect(policy.valueModel, isA<IntegerModel>());
     });
 
-    test('is an object without a type keyword', () {
+    test('is a list or an object when it has items but no type', () {
       final model = importInline({
-        'items': {'type': 'string'},
+        'items': {'type': 'integer'},
         'patternProperties': {
           '^x-': {'type': 'string'},
         },
-      }) as ClassModel;
+      }) as OneOfModel;
 
-      expect(model.patternProperties.single.pattern, '^x-');
+      expect(model.models, hasLength(2));
+      final list = model.models.first.model as ListModel;
+      expect(list.content, isA<IntegerModel>());
+      final object = model.models.last.model as ClassModel;
+      expect(object.patternProperties.single.pattern, '^x-');
     });
 
     test('keeps its patterns when it is one of several types', () {

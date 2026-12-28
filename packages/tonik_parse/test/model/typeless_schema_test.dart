@@ -254,7 +254,7 @@ void main() {
     expect(api.models.whereType<EnumModel<Object?>>(), isEmpty);
   });
 
-  test('preserves explicitly typed schemas and untyped object properties', () {
+  test('preserves explicitly typed schemas', () {
     final api = Importer().import({
       'openapi': '3.1.0',
       'info': {'title': 'Test API', 'version': '1.0.0'},
@@ -269,7 +269,24 @@ void main() {
             'type': 'string',
             'enum': ['red', 1],
           },
-          'Setting': {
+        },
+      },
+    });
+
+    final values = api.models.whereType<ListModel>().single;
+    final typedEnum = api.models.whereType<EnumModel<String>>().single;
+    expect(values.content, isA<IntegerModel>());
+    expect(typedEnum.values.map((entry) => entry.value), ['red']);
+  });
+
+  test('a named schema with items and properties is a list or an object', () {
+    final api = Importer().import({
+      'openapi': '3.1.0',
+      'info': {'title': 'Test API', 'version': '1.0.0'},
+      'paths': <String, dynamic>{},
+      'components': {
+        'schemas': {
+          'Item': {
             'items': {'type': 'integer'},
             'properties': {
               'label': {'type': 'string'},
@@ -279,12 +296,172 @@ void main() {
       },
     });
 
-    final values = api.models.whereType<ListModel>().single;
-    final typedEnum = api.models.whereType<EnumModel<String>>().single;
-    final setting = api.models.whereType<ClassModel>().single;
-    expect(values.content, isA<IntegerModel>());
-    expect(typedEnum.values.map((entry) => entry.value), ['red']);
-    expect(setting.properties.single.name, 'label');
-    expect(setting.properties.single.model, isA<StringModel>());
+    final item = api.models.whereType<OneOfModel>().single;
+    expect(item.name, 'Item');
+    expect(item.models, hasLength(2));
+    final list = item.models.first.model as ListModel;
+    expect(list.content, isA<IntegerModel>());
+    final object = item.models.last.model as ClassModel;
+    expect(object.properties.single.name, 'label');
+    expect(object.properties.single.model, isA<StringModel>());
+  });
+
+  test('an inline schema with items and properties is a list or an object', () {
+    final api = Importer().import({
+      'openapi': '3.1.0',
+      'info': {'title': 'Test API', 'version': '1.0.0'},
+      'paths': <String, dynamic>{},
+      'components': {
+        'schemas': {
+          'Holder': {
+            'type': 'object',
+            'properties': {
+              'item': {
+                'items': {'type': 'integer'},
+                'properties': {
+                  'label': {'type': 'string'},
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    final holder = api.models.whereType<ClassModel>().singleWhere(
+      (model) => model.name == 'Holder',
+    );
+    final item = holder.properties.single.model as OneOfModel;
+    expect(item.models, hasLength(2));
+    final list = item.models.first.model as ListModel;
+    expect(list.content, isA<IntegerModel>());
+    final object = item.models.last.model as ClassModel;
+    expect(object.properties.single.name, 'label');
+    expect(object.properties.single.model, isA<StringModel>());
+  });
+
+  test(
+    'a named schema with items and additionalProperties is a list or a map',
+    () {
+      final api = Importer().import({
+        'openapi': '3.1.0',
+        'info': {'title': 'Test API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'schemas': {
+            'Item': {
+              'items': {'type': 'integer'},
+              'additionalProperties': {'type': 'string'},
+            },
+          },
+        },
+      });
+
+      final item = api.models.whereType<OneOfModel>().single;
+      expect(item.name, 'Item');
+      expect(item.models, hasLength(2));
+      final list = item.models.first.model as ListModel;
+      expect(list.content, isA<IntegerModel>());
+      final object = item.models.last.model as MapModel;
+      expect(object.valueModel, isA<StringModel>());
+    },
+  );
+
+  test(
+    'an inline schema with items and additionalProperties is a list or a map',
+    () {
+      final api = Importer().import({
+        'openapi': '3.1.0',
+        'info': {'title': 'Test API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'schemas': {
+            'Holder': {
+              'type': 'object',
+              'properties': {
+                'item': {
+                  'items': {'type': 'integer'},
+                  'additionalProperties': {'type': 'string'},
+                },
+              },
+            },
+          },
+        },
+      });
+
+      final holder = api.models.whereType<ClassModel>().singleWhere(
+        (model) => model.name == 'Holder',
+      );
+      final item = holder.properties.single.model as OneOfModel;
+      expect(item.models, hasLength(2));
+      final list = item.models.first.model as ListModel;
+      expect(list.content, isA<IntegerModel>());
+      final object = item.models.last.model as MapModel;
+      expect(object.valueModel, isA<StringModel>());
+    },
+  );
+
+  test('a nullable schema with items and properties is a nullable oneOf', () {
+    final api = Importer().import({
+      'openapi': '3.0.4',
+      'info': {'title': 'Test API', 'version': '1.0.0'},
+      'paths': <String, dynamic>{},
+      'components': {
+        'schemas': {
+          'Item': {
+            'nullable': true,
+            'items': {'type': 'integer'},
+            'properties': {
+              'label': {'type': 'string'},
+            },
+          },
+        },
+      },
+    });
+
+    final item = api.models.whereType<OneOfModel>().single;
+    expect(item.name, 'Item');
+    expect(item.models, hasLength(2));
+    expect(item.isNullable, isTrue);
+  });
+
+  test('an array with additionalProperties is a list', () {
+    final api = Importer().import({
+      'openapi': '3.1.0',
+      'info': {'title': 'Test API', 'version': '1.0.0'},
+      'paths': <String, dynamic>{},
+      'components': {
+        'schemas': {
+          'Item': {
+            'type': 'array',
+            'items': {'type': 'integer'},
+            'additionalProperties': {'type': 'string'},
+          },
+        },
+      },
+    });
+
+    final item = api.models.whereType<ListModel>().single;
+    expect(item.name, 'Item');
+    expect(item.content, isA<IntegerModel>());
+  });
+
+  test('items next to empty properties accept any value', () {
+    final api = Importer().import({
+      'openapi': '3.1.0',
+      'info': {'title': 'Test API', 'version': '1.0.0'},
+      'paths': <String, dynamic>{},
+      'components': {
+        'schemas': {
+          'Item': {
+            'items': {'type': 'integer'},
+            'properties': <String, Object?>{},
+          },
+        },
+      },
+    });
+
+    final item = api.models.whereType<AliasModel>().single;
+    expect(item.model, isA<AnyModel>());
   });
 }

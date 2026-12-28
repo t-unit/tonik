@@ -609,3 +609,36 @@ components:
           enum: [cmVk, null]
           format: byte
           contentEncoding: base64
+
+    TypelessListOrObject:
+      items:
+        type: integer
+      properties:
+        label:
+          type: string
+
+    TypelessListOrMap:
+      items:
+        type: integer
+      additionalProperties:
+        type: string
+
+    TypelessListsOrObjects:
+      type: object
+      required: [object, inlineObject, map, inlineMap]
+      properties:
+        object:
+          $ref: '#/components/schemas/TypelessListOrObject'
+        inlineObject:
+          items:
+            type: integer
+          properties:
+            label:
+              type: string
+        map:
+          $ref: '#/components/schemas/TypelessListOrMap'
+        inlineMap:
+          items:
+            type: integer
+          additionalProperties:
+            type: string

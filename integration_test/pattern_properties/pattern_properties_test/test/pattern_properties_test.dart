@@ -51,6 +51,42 @@ void main() {
     });
   });
 
+  group('a schema with items and a pattern but no type', () {
+    test('round-trips a list', () async {
+      final body = ListOrLabels.fromJson(const ['ok']);
+
+      final result = await api.echoListOrLabels(body: body);
+
+      expect(await sentJson(), ['ok']);
+      expect(requireSuccess(result).value.toJson(), ['ok']);
+    });
+
+    test('round-trips an object', () async {
+      final body = ListOrLabels.fromJson(const {'x-id': 'ok'});
+
+      final result = await api.echoListOrLabels(body: body);
+
+      expect(await sentJson(), {'x-id': 'ok'});
+      expect(requireSuccess(result).value.toJson(), {'x-id': 'ok'});
+    });
+
+    test('round-trips a list as an inline property', () {
+      const json = {
+        'value': ['ok'],
+      };
+
+      expect(ListOrLabelsHolder.fromJson(json).toJson(), json);
+    });
+
+    test('round-trips an object as an inline property', () {
+      const json = {
+        'value': {'x-id': 'ok'},
+      };
+
+      expect(ListOrLabelsHolder.fromJson(json).toJson(), json);
+    });
+  });
+
   group('an object with a property and a pattern', () {
     test('round-trips both', () async {
       const body = Host(id: '1', xProperties: {'x-team': 'backend'});
