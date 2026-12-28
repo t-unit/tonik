@@ -92,7 +92,6 @@ void main() {
         AnyModel(context: context),
         member,
       ],
-      ownMember: null,
       context: context,
       description: null,
       isDeprecated: false,
@@ -173,7 +172,6 @@ void main() {
     final root = AllOfModel(
       name: 'Combined',
       models: [left, right],
-      ownMember: null,
       context: context,
       description: null,
       isDeprecated: false,
@@ -218,7 +216,6 @@ void main() {
     final root = AllOfModel(
       name: 'Combined',
       models: [left, right],
-      ownMember: null,
       context: context,
       description: null,
       isDeprecated: false,
@@ -337,7 +334,6 @@ void main() {
     final root = AllOfModel(
       name: 'Combined',
       models: [member, member],
-      ownMember: null,
       context: context,
       description: null,
       isDeprecated: false,
@@ -446,7 +442,6 @@ void main() {
             object('Left', [field('pair', left)]),
             object('Right', [field('pair', right)]),
           ],
-          ownMember: null,
           context: context,
           description: null,
           isDeprecated: false,

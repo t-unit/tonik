@@ -11,22 +11,11 @@ import 'package:tonik_generate/src/util/spec_literal_string.dart';
 import 'package:tonik_generate/src/util/to_json_value_expression_generator.dart';
 import 'package:tonik_generate/src/util/type_reference_generator.dart';
 
-/// The keys that the schemas listed in an allOf define in every variant.
-typedef MemberKeys = ({Set<String> keys, List<PatternField> patterns});
-
 final class const AdditionalPropertiesPlan({
   /// Null when keys that match no property and no pattern are ignored.
   required final Model? valueModel,
   required final Set<String> knownWireKeys,
   final List<PatternField> patterns = const [],
-
-  /// Patterns declared next to an allOf. A member holds their entries.
-  final List<PatternField> ownPatterns = const [],
-
-  /// What the schemas listed in an allOf define, or null for a class.
-  ///
-  /// Additional properties contain these keys as well.
-  final MemberKeys? members,
 }) {
   /// Whether a key can match more than one pattern.
   bool get _canOverlap => patterns.length > 1;
@@ -252,7 +241,6 @@ ApBuilderResult buildApJsonEncode(
     required String contextProperty,
     bool isValueNullable = false,
     bool isPattern = false,
-    MemberKeys? members,
   }) {
     final encoded = buildToJsonAdditionalPropertiesExpression(
       field,
@@ -274,21 +262,6 @@ ApBuilderResult buildApJsonEncode(
         refer(targetMapVar),
         _withoutReadOnlyKeys(plan, encoded.unsafeRawBody),
       ]).statement;
-    }
-    if (members != null) {
-      return refer('mergeAdditionalJson', 'package:tonik_util/tonik_util.dart')
-          .call(
-            [refer(targetMapVar), encoded.unsafeRawBody],
-            {
-              'isMemberKey': Method(
-                (b) => b
-                  ..lambda = true
-                  ..requiredParameters.add(Parameter((b) => b..name = r'_$k'))
-                  ..body = _isMemberKey(members, refer(r'_$k')).code,
-              ).closure,
-            },
-          )
-          .statement;
     }
     return refer(targetMapVar)
         .property('addAll')
@@ -327,13 +300,7 @@ ApBuilderResult buildApJsonEncode(
           contextClass: contextClass,
         ),
       ),
-      ..._memberKeysConst(plan.members),
-      addAll(
-        apAccess,
-        valueModel,
-        contextProperty: 'additionalProperties',
-        members: plan.members,
-      ),
+      addAll(apAccess, valueModel, contextProperty: 'additionalProperties'),
     ],
   ];
   return ApBuilderResult(codes: codes, inlineHelpers: helpers);
@@ -429,7 +396,6 @@ ApFlatCaptureResult buildApFlatCaptureLoop(
   final usesEntry =
       plan.knownWireKeys.isNotEmpty ||
       plan.patterns.isNotEmpty ||
-      plan.ownPatterns.isNotEmpty ||
       additionalPlan is FlatScalarDecodePlan;
 
   final codes = <Code>[
@@ -488,7 +454,6 @@ ApBuilderResult buildApPropertyValueEntries(
     required _KeyCheck keyCheck,
     required String contextProperty,
     Iterable<PatternField> skippedPatterns = const [],
-    MemberKeys? members,
     bool isValueNullable = false,
   }) {
     final context = '$contextClass.$contextProperty';
@@ -528,21 +493,11 @@ ApBuilderResult buildApPropertyValueEntries(
     hasKnownKeysConst = true;
     return [
       ...knownKeysConst,
-      ..._memberKeysConst(members),
       const Code(r'for (final _$e in '),
       field.property('entries').code,
       const Code(') {'),
       ..._throwOnWrongKey(keyCheck),
       for (final skipped in skippedPatterns) skipKeyOf(skipped, key),
-      if (members != null) ...[
-        const Code('if ('),
-        refer(targetVar)
-            .property('containsKey')
-            .call([key])
-            .or(_isMemberKey(members, key))
-            .code,
-        const Code(') { continue; }'),
-      ],
       if (omitsNull) ...[
         declareFinal(r'_$v').assign(refer(r'_$e').property('value')).statement,
         const Code(r'if (_$v == null) continue;'),
@@ -580,7 +535,6 @@ ApBuilderResult buildApPropertyValueEntries(
             contextClass: contextClass,
           ),
           contextProperty: 'additionalProperties',
-          members: plan.members,
         ),
     ],
   );
@@ -590,25 +544,6 @@ List<Code> _knownKeysConst(AdditionalPropertiesPlan plan) {
   if (plan.knownWireKeys.isEmpty) return const [];
   final keys = plan.knownWireKeys.map(specLiteralStringCode).join(', ');
   return [Code('const _\$knownKeys = {$keys};')];
-}
-
-List<Code> _memberKeysConst(MemberKeys? members) {
-  final keys = members?.keys ?? const {};
-  if (keys.isEmpty) return const [];
-  return [
-    Code(
-      'const _\$memberKeys = {${keys.map(specLiteralStringCode).join(', ')}};',
-    ),
-  ];
-}
-
-Expression _isMemberKey(MemberKeys members, Expression key) {
-  final checks = [
-    if (members.keys.isNotEmpty)
-      refer(r'_$memberKeys').property('contains').call([key]),
-    for (final pattern in members.patterns) pattern.matches(key),
-  ];
-  return checks.isEmpty ? literalFalse : checks.reduce((a, b) => a.or(b));
 }
 
 /// The loop body that puts `_$entry` into the maps its key belongs to.
@@ -687,8 +622,7 @@ List<Code> _exclusionOpen(AdditionalPropertiesPlan plan) {
 }
 
 List<Code> _exclusionClose(AdditionalPropertiesPlan plan) => [
-  if (plan.knownWireKeys.isNotEmpty || plan.ownPatterns.isNotEmpty)
-    const Code('}'),
+  if (plan.knownWireKeys.isNotEmpty) const Code('}'),
 ];
 
 /// Leaves out the entries of [map] whose keys match a read-only pattern.
@@ -726,7 +660,7 @@ _KeyCheck _additionalKeyCheck(
     if (belongsElsewhere.isNotEmpty)
       (
         rejectWhen: belongsElsewhere.reduce((a, b) => a.or(b)),
-        message: plan.patterns.isEmpty && plan.ownPatterns.isEmpty
+        message: plan.patterns.isEmpty
             ? _collisionMessage(contextClass)
             : wrongAdditionalKeyMessage(contextClass),
       ),
@@ -765,14 +699,13 @@ _KeyCheck _patternKeyCheck(
   ];
 }
 
-/// Whether [key] belongs to a property or pattern of the schema itself.
+/// Whether [key] belongs to a named property.
 List<Expression> _foreignKeyCheck(
   AdditionalPropertiesPlan plan,
   Expression key,
 ) => [
   if (plan.knownWireKeys.isNotEmpty)
     refer(r'_$knownKeys').property('contains').call([key]),
-  for (final pattern in plan.ownPatterns) pattern.matches(key),
 ];
 
 List<Code> _keyGuard(Expression field, _KeyCheck keyCheck) {

@@ -890,11 +890,12 @@ void main() {
       (model) => model.name == 'Owner',
     );
     final child = owner.properties.single.model as AllOfModel;
+    final [named as ClassModel, map as ClassModel] = child.models;
+    expect(named.properties.single.name, 'name');
     final additional =
-        child.additionalPropertiesPolicy as AllowedAdditionalProperties;
+        map.additionalPropertiesPolicy as AllowedAdditionalProperties;
     expect(additional.valueModel, same(child));
     expect(api.models.whereType<AllOfModel>(), hasLength(1));
-    expect((child.models.single as ClassModel).properties.single.name, 'name');
   });
 
   test('reuses a class before resolving recursive additional properties', () {

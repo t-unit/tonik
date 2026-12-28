@@ -31,24 +31,6 @@ Set<String> collectCertainKeys(Model model) => switch (model) {
   _ => <String>{},
 };
 
-/// Collects the pattern properties that [model] has in every variant.
-///
-/// Each regex is returned once per compile mode.
-List<PatternProperty> collectCertainPatterns(Model model) {
-  Iterable<PatternProperty> collect(Model model) => switch (model) {
-    ClassModel(:final patternProperties) => patternProperties,
-    AllOfModel(:final models) => models.expand(collect),
-    AliasModel(:final model) => collect(model),
-    _ => const [],
-  };
-
-  final seen = <(String, bool)>{};
-  return [
-    for (final property in collect(model))
-      if (seen.add((property.pattern, property.isUnicode))) property,
-  ];
-}
-
 /// Collects the pattern properties of [model] and all its members and variants.
 ///
 /// Each regex is returned once per compile mode.

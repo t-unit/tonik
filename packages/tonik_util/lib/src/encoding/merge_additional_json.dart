@@ -1,15 +1,14 @@
 import 'package:tonik_util/src/encoding/merge_json_object.dart';
 
-/// Adds the additional properties in [source] to the JSON of the allOf members
-/// in [target].
+/// Adds the JSON of an allOf member that also holds the keys of other members.
 ///
-/// When both have a key, objects are merged and the value in [target] wins.
-/// A key that a member defines but does not send was cleared, so it is left
-/// out.
+/// When [target] already has a key, objects are merged and the value in
+/// [target] wins. A key in [memberKeys] that [target] does not have was
+/// cleared in its own member, so it is left out.
 void mergeAdditionalJson(
   Map<String, Object?> target,
   Map<String, Object?> source, {
-  required bool Function(String key) isMemberKey,
+  required Set<String> memberKeys,
 }) {
   for (final MapEntry(:key, :value) in source.entries) {
     if (target.containsKey(key)) {
@@ -19,7 +18,7 @@ void mergeAdditionalJson(
         mergeJsonObject(merged, own);
         target[key] = merged;
       }
-    } else if (!isMemberKey(key)) {
+    } else if (!memberKeys.contains(key)) {
       target[key] = value;
     }
   }

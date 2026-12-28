@@ -3313,7 +3313,6 @@ Object? _data({required String body}) {
                 isWriteOnly: false,
               ),
             ],
-            ownMember: null,
             context: testContext,
             examples: const [],
             nameOverride: null,

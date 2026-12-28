@@ -5,7 +5,7 @@ void main() {
   test('adds keys that no member defines', () {
     final target = <String, Object?>{'id': '1'};
 
-    mergeAdditionalJson(target, {'size': 3}, isMemberKey: {'details'}.contains);
+    mergeAdditionalJson(target, {'size': 3}, memberKeys: {'details'});
 
     expect(target, {'id': '1', 'size': 3});
   });
@@ -15,9 +15,13 @@ void main() {
       'details': {'name': 'Ada'},
     };
 
-    mergeAdditionalJson(target, {
-      'details': {'level': 3},
-    }, isMemberKey: {'details'}.contains);
+    mergeAdditionalJson(
+      target,
+      {
+        'details': {'level': 3},
+      },
+      memberKeys: {'details'},
+    );
 
     expect(target, {
       'details': {'name': 'Ada', 'level': 3},
@@ -32,12 +36,16 @@ void main() {
       },
     };
 
-    mergeAdditionalJson(target, {
-      'details': {
-        'note': 'old',
-        'owner': {'name': 'Ada', 'age': 36},
+    mergeAdditionalJson(
+      target,
+      {
+        'details': {
+          'note': 'old',
+          'owner': {'name': 'Ada', 'age': 36},
+        },
       },
-    }, isMemberKey: {'details'}.contains);
+      memberKeys: {'details'},
+    );
 
     expect(target, {
       'details': {
@@ -50,9 +58,13 @@ void main() {
   test('leaves out a member key that was cleared', () {
     final target = <String, Object?>{'id': '1'};
 
-    mergeAdditionalJson(target, {
-      'details': {'level': 3},
-    }, isMemberKey: {'details'}.contains);
+    mergeAdditionalJson(
+      target,
+      {
+        'details': {'level': 3},
+      },
+      memberKeys: {'details'},
+    );
 
     expect(target, {'id': '1'});
   });
@@ -60,9 +72,13 @@ void main() {
   test('keeps a null that a member sends', () {
     final target = <String, Object?>{'details': null};
 
-    mergeAdditionalJson(target, {
-      'details': {'level': 3},
-    }, isMemberKey: {'details'}.contains);
+    mergeAdditionalJson(
+      target,
+      {
+        'details': {'level': 3},
+      },
+      memberKeys: {'details'},
+    );
 
     expect(target, {'details': null});
   });
@@ -70,7 +86,7 @@ void main() {
   test('keeps the value of a member that defines the key in one variant', () {
     final target = <String, Object?>{'id': '2'};
 
-    mergeAdditionalJson(target, {'id': '1'}, isMemberKey: (_) => false);
+    mergeAdditionalJson(target, {'id': '1'}, memberKeys: {});
 
     expect(target, {'id': '2'});
   });
@@ -82,7 +98,7 @@ void main() {
     mergeAdditionalJson(
       {'details': details},
       {'details': additional},
-      isMemberKey: {'details'}.contains,
+      memberKeys: {'details'},
     );
 
     expect(details, {'name': 'Ada'});

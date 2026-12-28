@@ -585,7 +585,6 @@ void main() {
         ),
         AllOfModel(
           models: [StringModel(context: context)],
-          ownMember: null,
           context: context,
           isDeprecated: false,
           examples: const [],
@@ -789,7 +788,6 @@ void main() {
         ),
         AllOfModel(
           models: [StringModel(context: context)],
-          ownMember: null,
           context: context,
           isDeprecated: false,
           examples: const [],

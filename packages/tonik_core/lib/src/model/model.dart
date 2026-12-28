@@ -469,12 +469,6 @@ class DateTimeEnumModel({
 
 class AllOfModel({
   required var List<Model> models,
-
-  /// The entry of [models] for the properties declared next to `allOf`.
-  ///
-  /// `additionalProperties` never applies to these, but it does apply to the
-  /// properties of the other members.
-  required var ClassModel? ownMember,
   required super.context,
   required var bool isDeprecated,
   required var List<Example> examples,

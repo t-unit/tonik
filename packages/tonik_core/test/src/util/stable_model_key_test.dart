@@ -352,7 +352,6 @@ void main() {
           IntegerModel(context: sharedContext),
           BooleanModel(context: sharedContext),
         ],
-        ownMember: null,
         context: sharedContext,
         isDeprecated: false,
         examples: const [],
@@ -372,7 +371,6 @@ void main() {
           StringModel(context: sharedContext),
           IntegerModel(context: sharedContext),
         ],
-        ownMember: null,
         context: sharedContext,
         isDeprecated: false,
         examples: const [],
@@ -402,7 +400,6 @@ void main() {
 
         final model1 = AllOfModel(
           models: [StringModel(context: sharedContext)],
-          ownMember: null,
           context: sharedContext,
           isDeprecated: false,
           examples: const [],
@@ -418,7 +415,6 @@ void main() {
 
         final model2 = AllOfModel(
           models: [IntegerModel(context: sharedContext)],
-          ownMember: null,
           context: sharedContext,
           isDeprecated: false,
           examples: const [],
@@ -823,7 +819,6 @@ void main() {
           StringModel(context: context),
           IntegerModel(context: context),
         ],
-        ownMember: null,
         context: context.push('inner'),
         isDeprecated: false,
         examples: const [],
@@ -842,7 +837,6 @@ void main() {
           innerAllOf,
           BooleanModel(context: context),
         ],
-        ownMember: null,
         context: context.push('outer'),
         isDeprecated: false,
         examples: const [],
@@ -1418,7 +1412,6 @@ void main() {
       final sharedContext = context.push('Test').push('allOf');
       final withoutAp = AllOfModel(
         models: [StringModel(context: sharedContext)],
-        ownMember: null,
         context: sharedContext,
         isDeprecated: false,
         examples: const [],
@@ -1433,7 +1426,6 @@ void main() {
       );
       final withAp = AllOfModel(
         models: [StringModel(context: sharedContext)],
-        ownMember: null,
         context: sharedContext,
         isDeprecated: false,
         examples: const [],

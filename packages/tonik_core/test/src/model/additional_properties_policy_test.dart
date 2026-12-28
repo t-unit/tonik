@@ -111,7 +111,6 @@ void main() {
       AdditionalPropertiesPolicy? additionalPropertiesPolicy,
     }) => AllOfModel(
       models: [StringModel(context: context)],
-      ownMember: null,
       context: context,
       isDeprecated: false,
       examples: const [],

@@ -53,7 +53,9 @@ void main() {
   test('allOf rejects object extras accompanying a scalar union', () {
     final value = AllOfUnionWithExtras(
       allOfUnionDisplayName: AllOfUnionDisplayName.fromJson('Ada'),
-      additionalProperties: const {'nickname': 'A'},
+      allOfUnionWithExtrasModel: const AllOfUnionWithExtrasModel(
+        additionalProperties: {'nickname': 'A'},
+      ),
     );
     expect(value.toJson, throwsA(isA<EncodingException>()));
   });

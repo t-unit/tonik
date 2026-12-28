@@ -111,7 +111,6 @@ void main() {
     test('returns the enclosing allOf default, including zero', () {
       final model = AllOfModel(
         models: [IntegerModel(context: context)],
-        ownMember: null,
         context: context,
         isDeprecated: false,
         examples: const [],
@@ -171,7 +170,6 @@ void main() {
     test('follows aliases to the enclosing compound default', () {
       final compound = AllOfModel(
         models: [IntegerModel(context: context)],
-        ownMember: null,
         context: context,
         isDeprecated: false,
         examples: const [],
@@ -220,7 +218,6 @@ void main() {
       () {
         final compound = AllOfModel(
           models: [IntegerModel(context: context)],
-          ownMember: null,
           context: context,
           isDeprecated: false,
           examples: const [],
@@ -269,7 +266,6 @@ void main() {
       );
       final allOf = AllOfModel(
         models: [member],
-        ownMember: null,
         context: context,
         isDeprecated: false,
         examples: const [],

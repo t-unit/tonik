@@ -53,7 +53,6 @@ void main() {
         anyAlias,
         integer,
       ],
-      ownMember: null,
       context: context,
       description: 'A count.',
       isDeprecated: false,
@@ -68,7 +67,6 @@ void main() {
     final singleton = AllOfModel(
       name: 'SingleCount',
       models: [integer],
-      ownMember: null,
       context: context,
       isDeprecated: false,
       examples: const [],
@@ -97,7 +95,6 @@ void main() {
         AnyModel(context: context),
         AnyModel(context: context),
       ],
-      ownMember: null,
       context: context,
       description: 'Any JSON value.',
       nameOverride: 'JsonValue',
@@ -186,7 +183,6 @@ void main() {
       final open = AllOfModel(
         name: 'Open',
         models: [AnyModel(context: context)],
-        ownMember: null,
         additionalPropertiesPolicy: policy,
         context: context,
         isDeprecated: false,
@@ -201,7 +197,6 @@ void main() {
       final closed = AllOfModel(
         name: 'Closed',
         models: [AnyModel(context: context)],
-        ownMember: null,
         additionalPropertiesPolicy: const ForbiddenAdditionalProperties(),
         context: context,
         isDeprecated: false,
@@ -272,7 +267,6 @@ void main() {
       final recursive = AllOfModel(
         name: 'Recursive',
         models: [AnyModel(context: context)],
-        ownMember: null,
         context: context,
         isDeprecated: false,
         examples: const [],

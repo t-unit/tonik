@@ -109,7 +109,7 @@ Map names come from the regex. You can also [choose them yourself](configuration
 
 ## allOf with Additional Properties
 
-`additionalProperties` on an `allOf` schema captures every key that is not defined next to the `allOf`. This includes the keys of the schemas listed in `allOf`:
+Everything you write next to `allOf` gets a class of its own, including `additionalProperties`:
 
 ```yaml
 Pet:
@@ -129,8 +129,6 @@ ExtendedPet:
     type: string
 ```
 
-`name` is in both `pet` and the map. `vaccinated` is defined next to the `allOf`, so it is not in the map:
-
 ```dart
 final extended = ExtendedPet.fromJson({
   'name': 'Rex',
@@ -139,12 +137,13 @@ final extended = ExtendedPet.fromJson({
 });
 
 extended.pet.name; // Rex
-extended.additionalProperties; // {name: Rex, color: brown}
+extended.extendedPetModel.vaccinated; // true
+extended.extendedPetModel.additionalProperties; // {name: Rex, color: brown}
 ```
 
-When you change or clear `name`, do it in `pet`. The value in `pet` is the one that is sent.
+The map also contains `name`, because it is not defined next to `additionalProperties`. To change or clear it, use `pet`. The value in `pet` is the one that is sent.
 
-A value must match both schemas. If `additionalProperties` were `type: integer` here, decoding `name` would throw.
+If `Pet` has a list, read `ExtendedPet` from JSON only. Reading it from a header or form value does not work when the list has more than one item.
 
 ---
 

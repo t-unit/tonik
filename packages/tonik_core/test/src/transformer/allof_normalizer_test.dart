@@ -31,7 +31,6 @@ void main() {
         final allOfModel = AllOfModel(
           name: 'ExtendedModel',
           models: [baseModel],
-          ownMember: null,
           context: context.push('ExtendedModel'),
           description: 'Additional documentation',
           isDeprecated: false,
@@ -96,7 +95,6 @@ void main() {
         final compound = AllOfModel(
           name: 'RetryCount',
           models: [inner],
-          ownMember: null,
           context: context,
           isDeprecated: false,
           examples: const [],
@@ -139,7 +137,6 @@ void main() {
         final allOfModel = AllOfModel(
           name: 'DeprecatedAlias',
           models: [baseModel],
-          ownMember: null,
           context: context.push('DeprecatedAlias'),
           description: 'This is deprecated',
           isDeprecated: true,
@@ -199,7 +196,6 @@ void main() {
         final allOfModel = AllOfModel(
           name: 'OuterWithDescription',
           models: [innerAlias],
-          ownMember: null,
           context: context.push('OuterWithDescription'),
           description: 'Adds description',
           isDeprecated: false,
@@ -261,7 +257,6 @@ void main() {
         final allOfModel = AllOfModel(
           name: 'OuterWithDescription',
           models: [innerAlias],
-          ownMember: null,
           context: context.push('OuterWithDescription'),
           description: 'Adds description',
           isDeprecated: false,
@@ -310,7 +305,6 @@ void main() {
         final allOfModel = AllOfModel(
           name: 'NullableAlias',
           models: [baseModel],
-          ownMember: null,
           context: context.push('NullableAlias'),
           isDeprecated: false,
           isNullable: true,
@@ -355,7 +349,6 @@ void main() {
 
         final allOfModel = AllOfModel(
           models: [baseModel],
-          ownMember: null,
           context: context.push('allOf'),
           isDeprecated: false,
           examples: const [],
@@ -434,7 +427,6 @@ void main() {
         final allOfModel = AllOfModel(
           name: 'CompositeModel',
           models: [model1, model2],
-          ownMember: null,
           context: context.push('CompositeModel'),
           isDeprecated: false,
           examples: const [],
@@ -591,7 +583,6 @@ void main() {
         final outerAllOf = AllOfModel(
           name: 'OuterAllOf',
           models: [innerAlias],
-          ownMember: null,
           context: context.push('OuterAllOf'),
           description: 'Wraps an alias',
           isDeprecated: false,
@@ -718,7 +709,6 @@ void main() {
         final allOfModel = AllOfModel(
           name: 'ArtistObjectExternalUrlsAllOfModel',
           models: [baseModel],
-          ownMember: null,
           context: context.push('ArtistObjectExternalUrlsAllOfModel'),
           description: 'Known external URLs for this artist.',
           isDeprecated: false,
@@ -831,7 +821,6 @@ void main() {
         final allOfModel = AllOfModel(
           name: 'ItemsAllOfModel',
           models: [baseModel],
-          ownMember: null,
           context: context.push('ItemsAllOfModel'),
           description: 'Collection items',
           isDeprecated: false,
@@ -897,7 +886,6 @@ void main() {
         AllOfModel wrapped(String name) => AllOfModel(
           name: name,
           models: [StringModel(context: context)],
-          ownMember: null,
           context: context.push(name),
           description: null,
           isDeprecated: false,
@@ -985,7 +973,6 @@ void main() {
         final innerAllOf = AllOfModel(
           name: 'InnerAllOf',
           models: [baseModel],
-          ownMember: null,
           context: context.push('InnerAllOf'),
           description: 'Inner model',
           isDeprecated: false,
@@ -1001,7 +988,6 @@ void main() {
         final outerAllOf = AllOfModel(
           name: 'OuterAllOf',
           models: [innerAllOf],
-          ownMember: null,
           context: context.push('OuterAllOf'),
           description: 'Outer model',
           isDeprecated: false,
@@ -1088,7 +1074,6 @@ void main() {
         final multiAllOf = AllOfModel(
           name: 'MultiAllOf',
           models: [baseModel1, baseModel2],
-          ownMember: null,
           context: context.push('MultiAllOf'),
           description: 'Composition of multiple models',
           isDeprecated: false,
@@ -1183,7 +1168,6 @@ void main() {
         final allOf1 = AllOfModel(
           name: 'Wrapper1',
           models: [sharedModel],
-          ownMember: null,
           context: context.push('Wrapper1'),
           isDeprecated: false,
           examples: const [],
@@ -1199,7 +1183,6 @@ void main() {
         final allOf2 = AllOfModel(
           name: 'Wrapper2',
           models: [sharedModel],
-          ownMember: null,
           context: context.push('Wrapper2'),
           isDeprecated: false,
           examples: const [],

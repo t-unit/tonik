@@ -15,24 +15,18 @@ void main() {
 
   setUp(() => context = Context.initial());
 
-  Class generate(AllOfModel model, {bool useImmutableCollections = false}) =>
-      AllOfGenerator(
-        nameManager: NameManager(
-          generator: NameGenerator(),
-          stableModelSorter: StableModelSorter(),
-        ),
-        package: 'example',
-        stableModelSorter: StableModelSorter(),
-        useImmutableCollections: useImmutableCollections,
-      ).generateClass(model);
+  Class generate(AllOfModel model) => AllOfGenerator(
+    nameManager: NameManager(
+      generator: NameGenerator(),
+      stableModelSorter: StableModelSorter(),
+    ),
+    package: 'example',
+    stableModelSorter: StableModelSorter(),
+  ).generateClass(model);
 
-  PatternProperty pattern(
-    String pattern,
-    Model model, {
-    bool isUnicode = true,
-  }) => PatternProperty(
+  PatternProperty pattern(String pattern, Model model) => PatternProperty(
     pattern: pattern,
-    isUnicode: isUnicode,
+    isUnicode: true,
     model: model,
     isValueNullable: false,
     isReadOnly: false,
@@ -44,7 +38,6 @@ void main() {
     String name, {
     List<String> properties = const [],
     List<PatternProperty> patternProperties = const [],
-    bool isRequired = true,
     AdditionalPropertiesPolicy? additionalPropertiesPolicy,
   }) => ClassModel(
     name: name,
@@ -55,7 +48,7 @@ void main() {
           nameOverride: null,
           description: null,
           model: StringModel(context: context),
-          isRequired: isRequired,
+          isRequired: true,
           isNullable: false,
           isDeprecated: false,
           isReadOnly: false,
@@ -76,267 +69,32 @@ void main() {
     isWriteOnly: false,
   );
 
-  AllOfModel allOf(List<Model> models, {Model? additionalProperties}) =>
-      AllOfModel(
-        name: 'Combined',
-        models: models,
-        ownMember: null,
-        context: context,
-        additionalPropertiesPolicy: additionalProperties == null
-            ? null
-            : AllowedAdditionalProperties(
-                valueModel: additionalProperties,
-                origin: AdditionalPropertiesOrigin.explicit,
-              ),
-        isDeprecated: false,
-        examples: const [],
-        nameOverride: null,
-        description: null,
-        defaultValue: null,
-        isNullable: false,
-        isReadOnly: false,
-        isWriteOnly: false,
-      );
+  AllOfModel allOf(List<Model> models) => AllOfModel(
+    name: 'Combined',
+    models: models,
+    context: context,
+    additionalPropertiesPolicy: null,
+    isDeprecated: false,
+    examples: const [],
+    nameOverride: null,
+    description: null,
+    defaultValue: null,
+    isNullable: false,
+    isReadOnly: false,
+    isWriteOnly: false,
+  );
 
-  // `x-team` belongs to both `Labels` and `additionalProperties`.
-  AllOfModel labelsWithIntegers() => allOf([
-    object(
-      'Labels',
-      properties: ['id'],
-      patternProperties: [pattern('^x-', StringModel(context: context))],
-    ),
-  ], additionalProperties: IntegerModel(context: context));
-
-  void expectMembers(
-    Class generated,
-    String expected, {
-    Iterable<Constructor> constructors = const [],
-    Iterable<Method> methods = const [],
-    Iterable<Field> fields = const [],
-  }) {
+  void expectMethod(Class generated, String name, String expected) {
     final actual = Class(
       (b) => b
         ..name = generated.name
-        ..constructors.addAll(constructors)
-        ..methods.addAll(methods)
-        ..fields.addAll(fields),
+        ..methods.add(generated.methods.singleWhere((m) => m.name == name)),
     ).accept(DartEmitter(useNullSafetySyntax: true)).toString();
     expect(
       collapseWhitespace(format(actual)),
       collapseWhitespace(format('class ${generated.name} { $expected }')),
     );
   }
-
-  void expectConstructor(Class generated, String name, String expected) =>
-      expectMembers(
-        generated,
-        expected,
-        constructors: [
-          generated.constructors.singleWhere((c) => c.name == name),
-        ],
-      );
-
-  void expectMethod(Class generated, String name, String expected) =>
-      expectMembers(
-        generated,
-        expected,
-        methods: [generated.methods.singleWhere((m) => m.name == name)],
-      );
-
-  group('additional properties', () {
-    test('get one compiled regex per pattern of the members', () {
-      final model = allOf([
-        object(
-          'Labels',
-          patternProperties: [
-            pattern('^x-', StringModel(context: context)),
-            pattern(r'^y\-', StringModel(context: context), isUnicode: false),
-          ],
-        ),
-        object(
-          'MoreLabels',
-          patternProperties: [pattern('^x-', StringModel(context: context))],
-        ),
-      ], additionalProperties: IntegerModel(context: context));
-
-      final generated = generate(model);
-      expectMembers(generated, r'''
-        static final RegExp _$xPropertiesPattern = RegExp(
-          r'^x-',
-          unicode: true,
-        );
-        static final RegExp _$yPropertiesPattern = RegExp(r'^y\-');
-        final Labels labels;
-        final MoreLabels moreLabels;
-        final Map<String, int> additionalProperties;
-      ''', fields: generated.fields);
-    });
-
-    test('need no regex when the allOf has none', () {
-      final model = allOf([
-        object(
-          'Labels',
-          patternProperties: [pattern('^x-', StringModel(context: context))],
-        ),
-      ]);
-
-      final generated = generate(model);
-      expectMembers(
-        generated,
-        'final Labels labels;',
-        fields: generated.fields,
-      );
-    });
-
-    test('contain the pattern keys of a member in fromJson', () {
-      expectConstructor(generate(labelsWithIntegers()), 'fromJson', r'''
-  factory Combined.fromJson(Object? json) {
-    final _$map = json.decodeMap(context: r'Combined');
-    final _$additional = <String, int>{};
-    for (final _$entry in _$map.entries) {
-      _$additional[_$entry.key] = _$entry.value.decodeJsonInt(
-        context: r'Combined.additionalProperties',
-      );
-    }
-    return Combined(
-      labels: Labels.fromJson(json),
-      additionalProperties: _$additional,
-    );
-  }
-      ''');
-    });
-
-    test('contain the keys of a member that has only patterns', () {
-      final model = allOf([
-        object(
-          'Labels',
-          patternProperties: [
-            pattern('^x-', StringModel(context: context)),
-            pattern('^y-', StringModel(context: context)),
-          ],
-        ),
-      ], additionalProperties: IntegerModel(context: context));
-
-      expectConstructor(generate(model), 'fromJson', r'''
-  factory Combined.fromJson(Object? json) {
-    final _$map = json.decodeMap(context: r'Combined');
-    final _$additional = <String, int>{};
-    for (final _$entry in _$map.entries) {
-      _$additional[_$entry.key] = _$entry.value.decodeJsonInt(
-        context: r'Combined.additionalProperties',
-      );
-    }
-    return Combined(
-      labels: Labels.fromJson(json),
-      additionalProperties: _$additional,
-    );
-  }
-      ''');
-    });
-
-    test('contain the pattern keys of a member in fromSimple', () {
-      expectConstructor(generate(labelsWithIntegers()), 'fromSimple', r'''
-  factory Combined.fromSimple(
-    String? value, {
-    required bool explode,
-    bool isHeader = false,
-  }) {
-    final _$values = value.decodeObject(
-      explode: explode,
-      explodeSeparator: ',',
-      expectedKeys: {r'id'},
-      listKeys: {},
-      context: r'Combined',
-      captureAdditionalKeys: true,
-      isHeader: isHeader,
-      percentDecodeKeys: false,
-    );
-    final _$additional = <String, int>{};
-    for (final _$entry in _$values.entries) {
-      _$additional[_$entry.key] = _$entry.value.decodeSimpleInt(
-        context: r'Combined.additionalProperties',
-      );
-    }
-    return Combined(
-      labels: Labels.fromSimple(value, explode: explode, isHeader: isHeader),
-      additionalProperties: _$additional,
-    );
-  }
-      ''');
-    });
-
-    test('contain the pattern keys of a member in fromForm', () {
-      expectConstructor(generate(labelsWithIntegers()), 'fromForm', r'''
-  factory Combined.fromForm(String? value, {required bool explode}) {
-    final _$values = value.decodeObject(
-      explode: explode,
-      explodeSeparator: '&',
-      expectedKeys: {r'id'},
-      listKeys: {},
-      context: r'Combined',
-      captureAdditionalKeys: true,
-    );
-    final _$additional = <String, int>{};
-    for (final _$entry in _$values.entries) {
-      _$additional[_$entry.key] = _$entry.value.decodeFormInt(
-        context: r'Combined.additionalProperties',
-      );
-    }
-    return Combined(
-      labels: Labels.fromForm(value, explode: explode),
-      additionalProperties: _$additional,
-    );
-  }
-      ''');
-    });
-
-    test('send the pattern keys of a member from the member in toJson', () {
-      expectMethod(generate(labelsWithIntegers()), 'toJson', r'''
-  @override
-  Object? toJson() {
-    final _$map = <String, Object?>{};
-    final _$labelsJson = this.labels.toJson();
-    if (_$labelsJson is! Map<String, Object?>) {
-      throw EncodingException(
-        'Expected labels.toJson() to return Map<String, Object?>, got ${_$labelsJson.runtimeType}',
-      );
-    }
-    mergeJsonObject(_$map, _$labelsJson);
-    const _$memberKeys = {r'id'};
-
-    mergeAdditionalJson(
-      _$map,
-      this.additionalProperties,
-      isMemberKey: (_$k) =>
-          _$memberKeys.contains(_$k) || _$xPropertiesPattern.hasMatch(_$k),
-    );
-    return _$map;
-  }
-      ''');
-    });
-
-    test('send the pattern keys of a member from the member as parameters', () {
-      expectMethod(generate(labelsWithIntegers()), 'parameterProperties', r'''
-  @override
-  Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
-    final _$mergedProperties = <String, PropertyValue>{};
-    _$mergedProperties.addAll(
-      this.labels.parameterProperties(allowEmpty: allowEmpty),
-    );
-    const _$memberKeys = {r'id'};
-    for (final _$e in this.additionalProperties.entries) {
-      if (_$mergedProperties.containsKey(_$e.key) ||
-          _$memberKeys.contains(_$e.key) ||
-          _$xPropertiesPattern.hasMatch(_$e.key)) {
-        continue;
-      }
-      _$mergedProperties[_$e.key] = PropertyValue.scalar(_$e.value.toString());
-    }
-    return _$mergedProperties;
-  }
-      ''');
-    });
-  });
 
   group('a member that keeps unknown keys next to its pattern', () {
     AllOfModel accountWithLabels() => allOf([
@@ -356,18 +114,6 @@ void main() {
         @override
         Object? toJson() {
           final _$map = <String, Object?>{};
-          final _$labelsJson = this.labels.toJson();
-          if (_$labelsJson is! Map<String, Object?>) {
-            throw EncodingException(
-              'Expected labels.toJson() to return Map<String, Object?>, got ${_$labelsJson.runtimeType}',
-            );
-          }
-          mergeJsonObject(
-            _$map,
-            _$labelsJson
-              ..remove(r'id')
-              ..remove(r'name'),
-          );
           final _$accountJson = this.account.toJson();
           if (_$accountJson is! Map<String, Object?>) {
             throw EncodingException(
@@ -375,6 +121,17 @@ void main() {
             );
           }
           mergeJsonObject(_$map, _$accountJson);
+          final _$labelsJson = this.labels.toJson();
+          if (_$labelsJson is! Map<String, Object?>) {
+            throw EncodingException(
+              'Expected labels.toJson() to return Map<String, Object?>, got ${_$labelsJson.runtimeType}',
+            );
+          }
+          mergeAdditionalJson(
+            _$map,
+            _$labelsJson,
+            memberKeys: const {r'id', r'name'},
+          );
           return _$map;
         }
       ''');
@@ -401,6 +158,62 @@ void main() {
     });
   });
 
+  group('a member with only additional properties', () {
+    AllOfModel accountWithExtras() => allOf([
+      object('Account', properties: ['id']),
+      object(
+        'Extras',
+        additionalPropertiesPolicy: AllowedAdditionalProperties(
+          valueModel: StringModel(context: context),
+          origin: AdditionalPropertiesOrigin.explicit,
+        ),
+      ),
+    ]);
+
+    test('does not send properties of another member in toJson', () {
+      expectMethod(generate(accountWithExtras()), 'toJson', r'''
+        @override
+        Object? toJson() {
+          final _$map = <String, Object?>{};
+          final _$accountJson = this.account.toJson();
+          if (_$accountJson is! Map<String, Object?>) {
+            throw EncodingException(
+              'Expected account.toJson() to return Map<String, Object?>, got ${_$accountJson.runtimeType}',
+            );
+          }
+          mergeJsonObject(_$map, _$accountJson);
+          final _$extrasJson = this.extras.toJson();
+          if (_$extrasJson is! Map<String, Object?>) {
+            throw EncodingException(
+              'Expected extras.toJson() to return Map<String, Object?>, got ${_$extrasJson.runtimeType}',
+            );
+          }
+          mergeAdditionalJson(_$map, _$extrasJson, memberKeys: const {r'id'});
+          return _$map;
+        }
+      ''');
+    });
+
+    test('does not send properties of another member as parameters', () {
+      expectMethod(generate(accountWithExtras()), 'parameterProperties', r'''
+        @override
+        Map<String, PropertyValue> parameterProperties({
+          bool allowEmpty = true,
+        }) {
+          final _$mergedProperties = <String, PropertyValue>{};
+          _$mergedProperties.addAll(
+            this.extras.parameterProperties(allowEmpty: allowEmpty)
+              ..remove(r'id'),
+          );
+          _$mergedProperties.addAll(
+            this.account.parameterProperties(allowEmpty: allowEmpty),
+          );
+          return _$mergedProperties;
+        }
+      ''');
+    });
+  });
+
   group('a property that matches the pattern of another member', () {
     AllOfModel resourceWithLabels() => allOf([
       object('Resource', properties: ['x-id', 'x-kind', 'name']),
@@ -416,13 +229,6 @@ void main() {
         @override
         Object? toJson() {
           final _$map = <String, Object?>{};
-          final _$labelsJson = this.labels.toJson();
-          if (_$labelsJson is! Map<String, Object?>) {
-            throw EncodingException(
-              'Expected labels.toJson() to return Map<String, Object?>, got ${_$labelsJson.runtimeType}',
-            );
-          }
-          mergeJsonObject(_$map, _$labelsJson..remove(r'x-id'));
           final _$resourceJson = this.resource.toJson();
           if (_$resourceJson is! Map<String, Object?>) {
             throw EncodingException(
@@ -430,6 +236,13 @@ void main() {
             );
           }
           mergeJsonObject(_$map, _$resourceJson);
+          final _$labelsJson = this.labels.toJson();
+          if (_$labelsJson is! Map<String, Object?>) {
+            throw EncodingException(
+              'Expected labels.toJson() to return Map<String, Object?>, got ${_$labelsJson.runtimeType}',
+            );
+          }
+          mergeAdditionalJson(_$map, _$labelsJson, memberKeys: const {r'x-id'});
           return _$map;
         }
       ''');
@@ -488,13 +301,6 @@ void main() {
           final _$map = <String, Object?>{};
           final _$values = <Object?>[];
           var _$hasMap = false;
-          final _$labelsJson = this.labels.toJson();
-          if (_$labelsJson is Map<String, Object?>) {
-            _$hasMap = true;
-            mergeJsonObject(_$map, _$labelsJson..remove(r'x-id'));
-          } else {
-            _$values.add(_$labelsJson);
-          }
           final _$choiceJson = this.choice.toJson();
           if (_$choiceJson is Map<String, Object?>) {
             _$hasMap = true;
@@ -508,6 +314,13 @@ void main() {
             mergeJsonObject(_$map, _$resourceJson);
           } else {
             _$values.add(_$resourceJson);
+          }
+          final _$labelsJson = this.labels.toJson();
+          if (_$labelsJson is Map<String, Object?>) {
+            _$hasMap = true;
+            mergeAdditionalJson(_$map, _$labelsJson, memberKeys: const {r'x-id'});
+          } else {
+            _$values.add(_$labelsJson);
           }
           if (_$values.isNotEmpty) {
             if (_$hasMap) {

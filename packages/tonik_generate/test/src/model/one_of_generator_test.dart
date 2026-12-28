@@ -895,7 +895,6 @@ class Value {
         isDeprecated: false,
         name: 'AllOfExample',
         models: [classA],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,

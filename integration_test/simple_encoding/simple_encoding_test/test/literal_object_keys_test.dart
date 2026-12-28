@@ -59,7 +59,7 @@ void main() {
       explode: false,
     );
 
-    expect(decoded.additionalProperties, {
+    expect(decoded.headerPersonWithExtrasModel.additionalProperties, {
       'a%': 'raw',
       '%41': 'encoded',
       'name': 'Alice',
@@ -74,7 +74,7 @@ void main() {
       isHeader: true,
     );
 
-    expect(decoded.additionalProperties, {
+    expect(decoded.headerPersonWithExtrasModel.additionalProperties, {
       'a%': 'raw',
       '%41': 'encoded',
       'name': 'Alice',

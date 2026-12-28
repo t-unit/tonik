@@ -1137,7 +1137,6 @@ void main() {
       final model = AllOfModel(
         name: 'Form',
         models: [base, tagged],
-        ownMember: null,
         context: context,
         isDeprecated: false,
         examples: const [],

@@ -52,7 +52,7 @@ void main() {
         'x-person': 'name,Alice, age,30, tags,red, "blue,green"',
         'x-exploded-person':
             'name="Alice=Bob, Jr.", age=30, tags=red, "blue=green,yellow"',
-        'x-extended-person': 'note,"a=b,c", name,Alice, age,30, tags,red, blue',
+        'x-extended-person': 'note,"a=b,c", name,Alice, age,30, tags,red',
         'x-person-composition':
             'kind=person, name="Alice=Bob, Jr.", age=30, '
             'tags=red, "blue,green"',
@@ -73,13 +73,11 @@ void main() {
     expect(headers.xExplodedPerson?.tags, ['red', '"blue=green,yellow"']);
     expect(headers.xExtendedPerson?.headerPerson.name, 'Alice');
     expect(headers.xExtendedPerson?.headerPerson.age, 30);
-    expect(headers.xExtendedPerson?.headerPerson.tags, ['red', 'blue']);
-    expect(headers.xExtendedPerson?.additionalProperties, {
-      'note': '"a=b,c"',
-      'name': 'Alice',
-      'age': '30',
-      'tags': 'red,blue',
-    });
+    expect(headers.xExtendedPerson?.headerPerson.tags, ['red']);
+    expect(
+      headers.xExtendedPerson?.headerPersonWithExtrasModel.additionalProperties,
+      {'note': '"a=b,c"', 'name': 'Alice', 'age': '30', 'tags': 'red'},
+    );
     expect(headers.xPersonComposition?.toJson(), {
       'kind': 'person',
       'name': '"Alice=Bob, Jr."',

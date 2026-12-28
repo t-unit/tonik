@@ -224,7 +224,6 @@ void main() {
           StringModel(context: ctx),
           IntegerModel(context: ctx),
         ],
-        ownMember: null,
         context: ctx,
         examples: const [],
         nameOverride: null,

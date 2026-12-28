@@ -620,7 +620,6 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
         isDeprecated: false,
         name: 'StringAndInt',
         models: [stringModel, complexModel],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,

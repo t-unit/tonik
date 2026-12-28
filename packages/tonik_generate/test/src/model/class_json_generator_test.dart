@@ -884,7 +884,6 @@ void main() {
         isDeprecated: false,
         name: 'Combined',
         models: [baseModel, mixinModel],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -1033,7 +1032,6 @@ void main() {
         isDeprecated: false,
         name: 'Combined',
         models: [baseModel, mixinModel],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -2241,6 +2239,90 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
       id: _$values[r'id'].decodeFormInt(context: r'Labels.id'),
       additionalProperties: _$additional,
     );
+  }''';
+
+        final generatedClass = generator.generateClass(model);
+        expect(
+          collapseWhitespace(format(generatedClass.accept(emitter).toString())),
+          contains(collapseWhitespace(expectedMethod)),
+        );
+      });
+    });
+
+    group('additionalProperties without any property', () {
+      late ClassModel model;
+
+      setUp(() {
+        model = ClassModel(
+          isDeprecated: false,
+          name: 'Labels',
+          properties: const [],
+          context: context,
+          patternProperties: const [],
+          additionalPropertiesPolicy: AllowedAdditionalProperties(
+            valueModel: StringModel(context: context),
+            origin: AdditionalPropertiesOrigin.explicit,
+          ),
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+      });
+
+      test('are decoded in fromSimple', () {
+        const expectedMethod = r'''
+  factory Labels.fromSimple(
+    String? value, {
+    required bool explode,
+    bool isHeader = false,
+  }) {
+    final _$values = value.decodeObject(
+      explode: explode,
+      explodeSeparator: ',',
+      expectedKeys: {},
+      listKeys: {},
+      context: r'Labels',
+      isHeader: isHeader,
+      percentDecodeKeys: false,
+      captureAdditionalKeys: true,
+    );
+    final _$additional = <String, String>{};
+    for (final _$entry in _$values.entries) {
+      _$additional[_$entry.key] = _$entry.value.decodeSimpleString(
+        context: r'Labels.additionalProperties',
+      );
+    }
+    return Labels(additionalProperties: _$additional);
+  }''';
+
+        final generatedClass = generator.generateClass(model);
+        expect(
+          collapseWhitespace(format(generatedClass.accept(emitter).toString())),
+          contains(collapseWhitespace(expectedMethod)),
+        );
+      });
+
+      test('are decoded in fromForm', () {
+        const expectedMethod = r'''
+  factory Labels.fromForm(String? value, {required bool explode}) {
+    final _$values = value.decodeObject(
+      explode: explode,
+      explodeSeparator: '&',
+      expectedKeys: {},
+      listKeys: {},
+      context: r'Labels',
+      captureAdditionalKeys: true,
+    );
+    final _$additional = <String, String>{};
+    for (final _$entry in _$values.entries) {
+      _$additional[_$entry.key] = _$entry.value.decodeFormString(
+        context: r'Labels.additionalProperties',
+      );
+    }
+    return Labels(additionalProperties: _$additional);
   }''';
 
         final generatedClass = generator.generateClass(model);

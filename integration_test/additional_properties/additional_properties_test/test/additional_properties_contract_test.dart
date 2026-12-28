@@ -562,7 +562,7 @@ void main() {
         explode: true,
       );
 
-      expect(obj.additionalProperties, {
+      expect(obj.extendedPersonModel.additionalProperties, {
         'firstName': 'Ada',
         'lastName': 'L',
         'email': 'a@b.c',
@@ -578,19 +578,25 @@ void main() {
         explode: true,
       );
 
-      expect(obj.additionalProperties, {'total': 95, 'bonus': 5, 'math': 90});
+      expect(obj.extendedScoresModel.additionalProperties, {
+        'total': 95,
+        'bonus': 5,
+        'math': 90,
+      });
     });
 
     test('toSimple encodes integer AP entries', () {
       const obj = ExtendedScores(
         scoreSummary: ScoreSummary(total: 95),
-        extendedScoresModel: ExtendedScoresModel(bonus: 5),
-        additionalProperties: {'math': 90},
+        extendedScoresModel: ExtendedScoresModel(
+          additionalProperties: {'math': 90},
+        ),
+        extendedScoresModel2: ExtendedScoresModel2(bonus: 5),
       );
 
       expect(
         obj.toSimple(explode: true, allowEmpty: true),
-        'total=95,bonus=5,math=90',
+        'math=90,total=95,bonus=5',
       );
     });
   });

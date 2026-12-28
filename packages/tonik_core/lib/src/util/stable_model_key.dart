@@ -172,19 +172,13 @@ class StableModelSorter() {
     if (!visited.add(model)) return '<cycle>';
 
     return switch (model) {
-      AllOfModel(
-        :final models,
-        :final ownMember,
-        :final additionalPropertiesPolicy,
-      ) =>
-        _allOfKey(
-          models,
-          ownMember,
-          additionalPropertiesPolicy,
-          visited,
-          depth,
-          preserveCompoundOrder: preserveCompoundOrder,
-        ),
+      AllOfModel(:final models, :final additionalPropertiesPolicy) => _allOfKey(
+        models,
+        additionalPropertiesPolicy,
+        visited,
+        depth,
+        preserveCompoundOrder: preserveCompoundOrder,
+      ),
       OneOfModel(
         :final models,
         :final discriminator,
@@ -321,7 +315,6 @@ class StableModelSorter() {
 
   String _allOfKey(
     List<Model> models,
-    ClassModel? ownMember,
     AdditionalPropertiesPolicy policy,
     Set<Model> visited,
     int depth, {
@@ -336,8 +329,7 @@ class StableModelSorter() {
       depth,
       preserveCompoundOrder: preserveCompoundOrder,
     );
-    final ownKey = ownMember == null ? '' : ',own:${models.indexOf(ownMember)}';
-    return 'AllOfModel{$modelsKey$ownKey,ap:$policyKey}';
+    return 'AllOfModel{$modelsKey,ap:$policyKey}';
   }
 
   String _discriminatedKey(

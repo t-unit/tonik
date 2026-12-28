@@ -32,7 +32,6 @@ void main() {
   AllOfModel allOf(List<Model> models) => AllOfModel(
     name: 'Combined',
     models: models,
-    ownMember: null,
     context: context,
     description: null,
     isDeprecated: false,

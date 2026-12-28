@@ -529,7 +529,6 @@ void main() {
           name: 'A',
           isDeprecated: false,
           models: const [],
-          ownMember: null,
           context: context,
           examples: const [],
           nameOverride: null,

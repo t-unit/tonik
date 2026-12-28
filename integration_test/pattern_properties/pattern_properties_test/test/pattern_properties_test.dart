@@ -220,7 +220,14 @@ void main() {
 
       expect(await sentJson(), json);
       final echoed = requireSuccess(result).value;
-      expect(echoed.additionalProperties, {'id': '1', 'size': 'large'});
+      expect(echoed.extendedModel.xProperties, {
+        'x-id': '2',
+        'x-team': 'backend',
+      });
+      expect(echoed.extendedModel.additionalProperties, {
+        'id': '1',
+        'size': 'large',
+      });
       expect(echoed.toJson(), json);
     });
 
@@ -241,7 +248,7 @@ void main() {
       final value = ExtendedParts.fromJson(json);
 
       expect(value.partsByKey.partProperties, {'part_1': const PartA(a: 'x')});
-      expect(value.additionalProperties, {
+      expect(value.extendedPartsModel.additionalProperties, {
         'part_1': const PartB(b: 3),
         'other': const PartB(b: 4),
       });

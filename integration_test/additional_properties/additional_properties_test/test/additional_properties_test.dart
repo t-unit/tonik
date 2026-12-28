@@ -386,7 +386,7 @@ void main() {
         'email': 'john@example.com',
         'nickname': 'JD',
       });
-      expect(obj.additionalProperties, {
+      expect(obj.extendedPersonModel.additionalProperties, {
         'firstName': 'John',
         'lastName': 'Doe',
         'email': 'john@example.com',
@@ -447,7 +447,8 @@ void main() {
       final profile = ExtendedProfile.fromJson(json);
 
       expect(profile.profile.details, const Details(name: 'Ada', note: 'old'));
-      expect(profile.additionalProperties, {
+      expect(profile.extendedProfileModel.label, 'main');
+      expect(profile.extendedProfileModel.additionalProperties, {
         'details': const ExtraDetails(level: 3, note: 'old'),
         'other': const ExtraDetails(level: 4),
       });
@@ -488,7 +489,7 @@ void main() {
       final profile = ExtendedProfile.fromJson(const {'label': 'main'});
 
       expect(profile.profile.details, isNull);
-      expect(profile.additionalProperties, isEmpty);
+      expect(profile.extendedProfileModel.additionalProperties, isEmpty);
     });
   });
 

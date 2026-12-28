@@ -536,7 +536,6 @@ void main() {
         model: AllOfModel(
           name: 'Upload',
           models: [left, right],
-          ownMember: null,
           context: context,
           isNullable: false,
           isDeprecated: false,

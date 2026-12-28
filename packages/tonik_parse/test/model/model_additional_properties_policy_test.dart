@@ -98,8 +98,7 @@ void main() {
       );
     });
 
-    test('allOf sibling additionalProperties imports as explicit typed '
-        'policy on the composite', () {
+    test('additionalProperties next to allOf become a member of their own', () {
       final api = Importer().import(
         specWithSchemas({
           'Base': classSchema(additionalProperties: null),
@@ -113,10 +112,16 @@ void main() {
       );
       final model = api.models.whereType<AllOfModel>().first;
 
+      expect(model.models, hasLength(2));
+      final member = model.models.last as ClassModel;
+      expect(member.properties, isEmpty);
+      final memberPolicy =
+          member.additionalPropertiesPolicy as AllowedAdditionalProperties;
+      expect(memberPolicy.valueModel, isA<StringModel>());
+      expect(memberPolicy.origin, AdditionalPropertiesOrigin.explicit);
       final policy =
           model.additionalPropertiesPolicy as AllowedAdditionalProperties;
-      expect(policy.valueModel, isA<StringModel>());
-      expect(policy.origin, AdditionalPropertiesOrigin.explicit);
+      expect(policy.origin, AdditionalPropertiesOrigin.implicitDefault);
     });
 
     test('allOf without sibling additionalProperties imports as implicit '

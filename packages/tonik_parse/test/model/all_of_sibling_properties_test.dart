@@ -54,7 +54,7 @@ void main() {
     expect(label.isRequired, isTrue);
     expect(label.isReadOnly, isTrue);
     expect(
-      labeled.additionalPropertiesPolicy,
+      siblings.additionalPropertiesPolicy,
       isA<AllowedAdditionalProperties>().having(
         (policy) => policy.valueModel,
         'value model',
@@ -62,7 +62,7 @@ void main() {
       ),
     );
     expect(
-      siblings.additionalPropertiesPolicy,
+      labeled.additionalPropertiesPolicy,
       isA<AllowedAdditionalProperties>().having(
         (policy) => policy.origin,
         'origin',
@@ -130,6 +130,27 @@ void main() {
             'properties': {
               'label': {'type': 'string'},
             },
+          },
+        },
+      },
+    });
+
+    final text = api.models.whereType<AllOfModel>().single;
+    expect(text.models.single, isA<StringModel>());
+  });
+
+  test('additionalProperties next to a scalar allOf add no member', () {
+    final api = Importer().import({
+      'openapi': '3.1.0',
+      'info': {'title': 'Test API', 'version': '1.0.0'},
+      'paths': <String, dynamic>{},
+      'components': {
+        'schemas': {
+          'Text': {
+            'allOf': [
+              {'type': 'string'},
+            ],
+            'additionalProperties': true,
           },
         },
       },

@@ -220,7 +220,6 @@ void main() {
       name: 'FooBarModel',
       isNullable: true,
       models: [member],
-      ownMember: null,
       context: context,
       isDeprecated: false,
       examples: const [],

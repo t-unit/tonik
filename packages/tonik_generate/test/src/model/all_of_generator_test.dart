@@ -38,7 +38,6 @@ void main() {
         isDeprecated: false,
         name: 'Combined',
         models: [StringModel(context: context)],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -81,7 +80,6 @@ void main() {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -124,7 +122,6 @@ void main() {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -163,7 +160,6 @@ void main() {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -203,7 +199,6 @@ class Combined {
           description: 'Combines multiple schemas into one',
           name: 'Combined',
           models: [StringModel(context: context)],
-          ownMember: null,
           context: context,
           examples: const [],
           nameOverride: null,
@@ -225,7 +220,6 @@ class Combined {
           description: 'A combined model.\nInherits from multiple schemas.',
           name: 'Combined',
           models: [StringModel(context: context)],
-          ownMember: null,
           context: context,
           examples: const [],
           nameOverride: null,
@@ -249,7 +243,6 @@ class Combined {
           isDeprecated: false,
           name: 'Combined',
           models: [StringModel(context: context)],
-          ownMember: null,
           context: context,
           examples: const [],
           nameOverride: null,
@@ -272,7 +265,6 @@ class Combined {
           description: '',
           name: 'Combined',
           models: [StringModel(context: context)],
-          ownMember: null,
           context: context,
           examples: const [],
           nameOverride: null,
@@ -293,7 +285,6 @@ class Combined {
           isDeprecated: false,
           name: 'Combined',
           models: [StringModel(context: context)],
-          ownMember: null,
           context: context,
           examples: const [
             DataExample(
@@ -329,7 +320,6 @@ class Combined {
           description: 'A combined model',
           name: 'Combined',
           models: [StringModel(context: context)],
-          ownMember: null,
           context: context,
           examples: const [
             DataExample(
@@ -382,7 +372,6 @@ class Combined {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -413,7 +402,6 @@ class Combined {
           StringModel(context: context),
           IntegerModel(context: context),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -500,7 +488,6 @@ class Combined {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -560,7 +547,6 @@ class Combined {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -627,7 +613,6 @@ class Combined {
           oneOfModel,
           IntegerModel(context: context),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -722,7 +707,6 @@ class Combined {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -816,7 +800,6 @@ class Combined {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -919,7 +902,6 @@ class Combined {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -1047,7 +1029,6 @@ class Combined {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -1147,7 +1128,6 @@ class Combined {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -1197,7 +1177,6 @@ class Combined {
           StringModel(context: context),
           DecimalModel(context: context),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -1275,7 +1254,6 @@ class Combined {
           ),
           StringModel(context: context),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -1362,7 +1340,6 @@ class Combined {
           DateModel(context: context),
           StringModel(context: context),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -1427,7 +1404,6 @@ class Combined {
             DoubleModel(context: context),
             IntegerModel(context: context),
           ],
-          ownMember: null,
           context: context,
           examples: const [],
           nameOverride: null,
@@ -1525,7 +1501,6 @@ class Combined {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -1566,7 +1541,6 @@ class Combined {
             StringModel(context: context),
             DateModel(context: context),
           ],
-          ownMember: null,
           context: context,
           examples: const [],
           nameOverride: null,
@@ -1655,7 +1629,6 @@ class Combined {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -1744,7 +1717,6 @@ class Combined {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -1778,7 +1750,6 @@ class Combined {
           IntegerModel(context: context),
           DecimalModel(context: context),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -1817,7 +1788,6 @@ class Combined {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -1865,7 +1835,6 @@ class Combined {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -1931,7 +1900,6 @@ class Combined {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -1974,7 +1942,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -2060,7 +2027,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -2127,7 +2093,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -2201,7 +2166,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -2290,7 +2254,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -2382,7 +2345,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
           ),
           classModel,
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -2439,7 +2401,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
           ),
           IntegerModel(context: context),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -2536,7 +2497,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
           ),
           classModel,
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -2627,7 +2587,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
         isDeprecated: false,
         name: 'AllOfComplex',
         models: [classModel1, classModel2],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -2679,7 +2638,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -2723,7 +2681,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -2797,7 +2754,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
           ),
           classModel,
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -2845,7 +2801,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
         isDeprecated: false,
         name: 'AllOfNullablePrimitive',
         models: [nullableAlias],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -2941,7 +2896,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         isNullable: true,
         examples: const [],
@@ -3002,7 +2956,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -3049,7 +3002,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         isNullable: true,
         examples: const [],
@@ -3100,7 +3052,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -3135,7 +3086,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
           StringModel(context: context),
           IntegerModel(context: context),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -3184,7 +3134,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
           StringModel(context: context),
           IntegerModel(context: context),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -3258,7 +3207,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
         isDeprecated: false,
         name: 'AllOfNullablePrimitive',
         models: [nullableAlias],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -3339,7 +3287,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
         isDeprecated: false,
         name: 'AllOfNullableByte',
         models: [byteAlias],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -3454,7 +3401,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
         isDeprecated: false,
         name: 'DynamicByte',
         models: [byteAlias, statusOneOf],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -3529,7 +3475,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
         isDeprecated: false,
         name: 'AllOfByte',
         models: [byteAlias],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -3556,7 +3501,6 @@ String toSimple({ required bool explode, required bool allowEmpty, bool literal 
         isDeprecated: false,
         name: 'AllOfBinary',
         models: [BinaryModel(context: context)],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -3776,7 +3720,6 @@ String toLabel({required bool explode, required bool allowEmpty}) {
           StringModel(context: context),
           IntegerModel(context: context),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -3872,7 +3815,6 @@ String toLabel({required bool explode, required bool allowEmpty}) {
           StringModel(context: context),
           statusOneOf,
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -3988,7 +3930,6 @@ String toLabel({required bool explode, required bool allowEmpty}) {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -4069,7 +4010,6 @@ String toLabel({required bool explode, required bool allowEmpty}) {
         isDeprecated: false,
         name: 'Combined',
         models: [statusOneOf, nullableClass],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -4127,7 +4067,6 @@ String toLabel({required bool explode, required bool allowEmpty}) {
               isWriteOnly: false,
             ),
           ],
-          ownMember: null,
           context: context,
           examples: const [],
           nameOverride: null,
@@ -4152,732 +4091,6 @@ String toLabel({required bool explode, required bool allowEmpty}) {
   });
 
   group('AllOfGenerator additionalProperties', () {
-    group('unrestricted additionalProperties', () {
-      late AllOfModel model;
-
-      setUp(() {
-        model = AllOfModel(
-          isDeprecated: false,
-          name: 'ExtendedConfig',
-          models: [
-            ClassModel(
-              isDeprecated: false,
-              name: 'Base',
-              context: context,
-              properties: [
-                Property(
-                  name: 'id',
-                  model: IntegerModel(context: context),
-                  isRequired: true,
-                  isNullable: false,
-                  isDeprecated: false,
-                  examples: const [],
-                  defaultValue: null,
-                  isReadOnly: false,
-                  isWriteOnly: false,
-                  nameOverride: null,
-                  description: null,
-                ),
-              ],
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              patternProperties: const [],
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-          ],
-          ownMember: null,
-          context: context,
-          additionalPropertiesPolicy: AllowedAdditionalProperties(
-            valueModel: AnyModel(context: context),
-            origin: AdditionalPropertiesOrigin.explicit,
-          ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          isNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-          defaultValue: null,
-        );
-      });
-
-      test('generates fromJson with AP collection', () {
-        const expectedMethod = r'''
-  factory ExtendedConfig.fromJson(Object? json) {
-    final _$map = json.decodeMap(context: r'ExtendedConfig');
-    final _$additional = <String, Object?>{};
-    for (final _$entry in _$map.entries) {
-      _$additional[_$entry.key] = _$entry.value;
-    }
-    return ExtendedConfig(
-      $base: Base.fromJson(json),
-      additionalProperties: _$additional,
-    );
-  }''';
-
-        final combinedClass = generator.generateClass(model);
-        expect(
-          collapseWhitespace(format(combinedClass.accept(emitter).toString())),
-          contains(collapseWhitespace(expectedMethod)),
-        );
-      });
-
-      test('generates toJson merging member JSON with collision rejection '
-          'and recursive Any encoding', () {
-        const expectedMethod = r'''
-  @override
-  Object? toJson() {
-    final _$map = <String, Object?>{};
-    final _$$baseJson = this.$base.toJson();
-    if (_$$baseJson is! Map<String, Object?>) {
-      throw EncodingException(
-        'Expected \$base.toJson() to return Map<String, Object?>, got ${_$$baseJson.runtimeType}',
-      );
-    }
-    mergeJsonObject(_$map, _$$baseJson);
-    const _$memberKeys = {r'id'};
-
-    mergeAdditionalJson(
-      _$map,
-      this.additionalProperties.map(
-        (k, v) => MapEntry(
-          k,
-          encodeUnknownJson(v, context: r'ExtendedConfig.additionalProperties'),
-        ),
-      ),
-      isMemberKey: (_$k) => _$memberKeys.contains(_$k),
-    );
-    return _$map;
-  }''';
-
-        final combinedClass = generator.generateClass(model);
-        expect(
-          collapseWhitespace(format(combinedClass.accept(emitter).toString())),
-          contains(collapseWhitespace(format(expectedMethod))),
-        );
-      });
-    });
-
-    group('typed additionalProperties with string values', () {
-      late AllOfModel model;
-
-      setUp(() {
-        model = AllOfModel(
-          isDeprecated: false,
-          name: 'TypedExtended',
-          models: [
-            ClassModel(
-              isDeprecated: false,
-              name: 'Base',
-              context: context,
-              properties: [
-                Property(
-                  name: 'name',
-                  model: StringModel(context: context),
-                  isRequired: true,
-                  isNullable: false,
-                  isDeprecated: false,
-                  examples: const [],
-                  defaultValue: null,
-                  isReadOnly: false,
-                  isWriteOnly: false,
-                  nameOverride: null,
-                  description: null,
-                ),
-              ],
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              patternProperties: const [],
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-          ],
-          ownMember: null,
-          context: context,
-          additionalPropertiesPolicy: AllowedAdditionalProperties(
-            valueModel: StringModel(context: context),
-            origin: AdditionalPropertiesOrigin.explicit,
-          ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          isNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-          defaultValue: null,
-        );
-      });
-
-      test('generates fromJson decoding string AP values', () {
-        const expectedMethod = r'''
-  factory TypedExtended.fromJson(Object? json) {
-    final _$map = json.decodeMap(context: r'TypedExtended');
-    final _$additional = <String, String>{};
-    for (final _$entry in _$map.entries) {
-      _$additional[_$entry.key] = _$entry.value.decodeJsonString(
-        context: r'TypedExtended.additionalProperties',
-      );
-    }
-    return TypedExtended(
-      $base: Base.fromJson(json),
-      additionalProperties: _$additional,
-    );
-  }''';
-
-        final combinedClass = generator.generateClass(model);
-        expect(
-          collapseWhitespace(format(combinedClass.accept(emitter).toString())),
-          contains(collapseWhitespace(expectedMethod)),
-        );
-      });
-    });
-
-    group('typed additionalProperties with complex values', () {
-      late AllOfModel model;
-
-      setUp(() {
-        model = AllOfModel(
-          isDeprecated: false,
-          name: 'ComplexExtended',
-          models: [
-            ClassModel(
-              isDeprecated: false,
-              name: 'Base',
-              context: context,
-              properties: [
-                Property(
-                  name: 'id',
-                  model: IntegerModel(context: context),
-                  isRequired: true,
-                  isNullable: false,
-                  isDeprecated: false,
-                  examples: const [],
-                  defaultValue: null,
-                  isReadOnly: false,
-                  isWriteOnly: false,
-                  nameOverride: null,
-                  description: null,
-                ),
-              ],
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              patternProperties: const [],
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-          ],
-          ownMember: null,
-          context: context,
-          additionalPropertiesPolicy: AllowedAdditionalProperties(
-            valueModel: ClassModel(
-              isDeprecated: false,
-              name: 'Widget',
-              properties: const [],
-              context: context,
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              patternProperties: const [],
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-            origin: AdditionalPropertiesOrigin.explicit,
-          ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          isNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-          defaultValue: null,
-        );
-      });
-
-      test('generates fromJson decoding complex AP values', () {
-        const expectedMethod = r'''
-  factory ComplexExtended.fromJson(Object? json) {
-    final _$map = json.decodeMap(context: r'ComplexExtended');
-    final _$additional = <String, Widget>{};
-    for (final _$entry in _$map.entries) {
-      _$additional[_$entry.key] = Widget.fromJson(_$entry.value);
-    }
-    return ComplexExtended(
-      $base: Base.fromJson(json),
-      additionalProperties: _$additional,
-    );
-  }''';
-
-        final combinedClass = generator.generateClass(model);
-        expect(
-          collapseWhitespace(format(combinedClass.accept(emitter).toString())),
-          contains(collapseWhitespace(expectedMethod)),
-        );
-      });
-
-      test('generates toJson encoding complex AP values', () {
-        const expectedMethod = r'''
-  @override
-  Object? toJson() {
-    final _$map = <String, Object?>{};
-    final _$$baseJson = this.$base.toJson();
-    if (_$$baseJson is! Map<String, Object?>) {
-      throw EncodingException(
-        'Expected \$base.toJson() to return Map<String, Object?>, got ${_$$baseJson.runtimeType}',
-      );
-    }
-    mergeJsonObject(_$map, _$$baseJson);
-    const _$memberKeys = {r'id'};
-
-    mergeAdditionalJson(
-      _$map,
-      this.additionalProperties.map((k, v) => MapEntry(k, v.toJson())),
-      isMemberKey: (_$k) => _$memberKeys.contains(_$k),
-    );
-    return _$map;
-  }''';
-
-        final combinedClass = generator.generateClass(model);
-        expect(
-          collapseWhitespace(format(combinedClass.accept(emitter).toString())),
-          contains(collapseWhitespace(format(expectedMethod))),
-        );
-      });
-    });
-
-    group('typed additionalProperties with recursive named typedef', () {
-      AllOfModel buildRecursiveTreeBag({
-        AdditionalPropertiesPolicy? overrideAdditionalPropertiesPolicy,
-      }) {
-        final tree = MapModel(
-          name: 'Tree',
-          valueModel: AnyModel(context: context),
-          context: context,
-          examples: const [],
-          nameOverride: null,
-          isNullable: false,
-          isValueNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-        tree.valueModel = tree;
-        return AllOfModel(
-          isDeprecated: false,
-          name: 'TreeBag',
-          models: [
-            ClassModel(
-              isDeprecated: false,
-              name: 'Base',
-              context: context,
-              properties: [
-                Property(
-                  name: 'id',
-                  model: IntegerModel(context: context),
-                  isRequired: true,
-                  isNullable: false,
-                  isDeprecated: false,
-                  examples: const [],
-                  defaultValue: null,
-                  isReadOnly: false,
-                  isWriteOnly: false,
-                  nameOverride: null,
-                  description: null,
-                ),
-              ],
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              patternProperties: const [],
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-          ],
-          ownMember: null,
-          context: context,
-          additionalPropertiesPolicy:
-              overrideAdditionalPropertiesPolicy ??
-              AllowedAdditionalProperties(
-                valueModel: tree,
-                origin: AdditionalPropertiesOrigin.explicit,
-              ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          isNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-          defaultValue: null,
-        );
-      }
-
-      String emitMethodMember(Method method) {
-        final library = Library(
-          (b) => b.body.add(
-            Class(
-              (c) => c
-                ..name = 'Holder'
-                ..methods.add(method),
-            ),
-          ),
-        );
-        return format(library.accept(emitter).toString());
-      }
-
-      String emitConstructorMember(Constructor ctor) {
-        final library = Library(
-          (b) => b.body.add(
-            Class(
-              (c) => c
-                ..name = 'Holder'
-                ..constructors.add(ctor),
-            ),
-          ),
-        );
-        return format(library.accept(emitter).toString());
-      }
-
-      test(
-        r'splices _$decode helper into fromJson for recursive AP values',
-        () {
-          final model = buildRecursiveTreeBag();
-          final clazz = generator.generateClass(model);
-          final fromJson = clazz.constructors.firstWhere(
-            (c) => c.name == 'fromJson',
-          );
-          final emittedClass = emitConstructorMember(fromJson);
-
-          const expected = r'''
-class Holder {
-  factory Holder.fromJson(Object? json) {
-    late final Tree Function(Object?) _$decodeTree;
-    _$decodeTree = (Object? v) => v.decodeJsonMap(
-      (v) => _$decodeTree(v),
-      context: r"Tree (at 'TreeBag.additionalProperties')",
-    );
-    final _$map = json.decodeMap(context: r'TreeBag');
-    final _$additional = <String, Tree>{};
-    for (final _$entry in _$map.entries) {
-      _$additional[_$entry.key] = _$decodeTree(_$entry.value);
-    }
-    return TreeBag(
-      $base: Base.fromJson(json),
-      additionalProperties: _$additional,
-    );
-  }
-}''';
-
-          expect(
-            collapseWhitespace(emittedClass),
-            collapseWhitespace(format(expected)),
-          );
-        },
-      );
-
-      test(
-        r'splices _$encode helper into toJson dynamic branch when a member has '
-        'mixed encoding shape and AP is recursive',
-        () {
-          final mixedOneOf = OneOfModel(
-            name: 'IdOrUser',
-            models: [
-              (discriminatorValue: null, model: StringModel(context: context)),
-              (
-                discriminatorValue: null,
-                model: ClassModel(
-                  isDeprecated: false,
-                  name: 'User',
-                  properties: const [],
-                  context: context,
-                  examples: const [],
-                  nameOverride: null,
-                  description: null,
-                  patternProperties: const [],
-                  additionalPropertiesPolicy: null,
-                  isNullable: false,
-                  isReadOnly: false,
-                  isWriteOnly: false,
-                ),
-              ),
-            ],
-            context: context,
-            isDeprecated: false,
-            examples: const [],
-            nameOverride: null,
-            description: null,
-            discriminator: null,
-            isNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-            defaultValue: null,
-          );
-          final tree = MapModel(
-            name: 'Tree',
-            valueModel: AnyModel(context: context),
-            context: context,
-            examples: const [],
-            nameOverride: null,
-            isNullable: false,
-            isValueNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-          );
-          tree.valueModel = tree;
-
-          final model = AllOfModel(
-            isDeprecated: false,
-            name: 'DynamicTreeBag',
-            models: [mixedOneOf],
-            ownMember: null,
-            context: context,
-            additionalPropertiesPolicy: AllowedAdditionalProperties(
-              valueModel: tree,
-              origin: AdditionalPropertiesOrigin.explicit,
-            ),
-            examples: const [],
-            nameOverride: null,
-            description: null,
-            isNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-            defaultValue: null,
-          );
-
-          final clazz = generator.generateClass(model);
-          final toJson = clazz.methods.firstWhere((m) => m.name == 'toJson');
-          final emittedSource = emitMethodMember(toJson);
-
-          const expected = r'''
-class Holder {
-  @override
-  Object? toJson() {
-    late final Object? Function(Object?) _$encodeTree;
-    _$encodeTree = (Object? raw) {
-      if (raw is! Tree) {
-        throw EncodingException(
-          'Cannot encode value as Tree (at \'DynamicTreeBag.additionalProperties\'); got: '
-          '${raw.runtimeType}',
-        );
-      }
-      final v = raw;
-      return v.map((k, v) => MapEntry(k, _$encodeTree(v)));
-    };
-    if (this.currentEncodingShape == EncodingShape.mixed) {
-      throw EncodingException(
-        r'Cannot encode DynamicTreeBag: mixing simple values (primitives/enums) and complex types is not supported',
-      );
-    }
-    final _$map = <String, Object?>{};
-    final _$values = <Object?>[];
-    var _$hasMap = false;
-    final _$idOrUserJson = this.idOrUser.toJson();
-    if (_$idOrUserJson is Map<String, Object?>) {
-      _$hasMap = true;
-      mergeJsonObject(_$map, _$idOrUserJson);
-    } else {
-      _$values.add(_$idOrUserJson);
-    }
-    if (_$values.isNotEmpty) {
-      if (_$hasMap || this.additionalProperties.isNotEmpty) {
-        throw EncodingException(
-          r'Cannot encode DynamicTreeBag: mixing JSON objects with other values is not supported',
-        );
-      }
-      const deepEquals = DeepCollectionEquality();
-      for (var i = 1; i < _$values.length; i++) {
-        if (!deepEquals.equals(_$values.first, _$values[i])) {
-          throw EncodingException(
-            r'Inconsistent allOf JSON encoding: all values must encode to the same result',
-          );
-        }
-      }
-      return _$values.first;
-    }
-    mergeAdditionalJson(
-      _$map,
-      this.additionalProperties.map((k, v) => MapEntry(k, _$encodeTree(v))),
-      isMemberKey: (_$k) => false,
-    );
-    return _$map;
-  }
-}''';
-
-          expect(
-            collapseWhitespace(emittedSource),
-            collapseWhitespace(format(expected)),
-          );
-        },
-      );
-
-      test(r'splices _$encode helper into toJson for recursive AP values', () {
-        final model = buildRecursiveTreeBag();
-        final clazz = generator.generateClass(model);
-        final toJson = clazz.methods.firstWhere((m) => m.name == 'toJson');
-        final emittedClass = emitMethodMember(toJson);
-
-        const expected = r'''
-class Holder {
-  @override
-  Object? toJson() {
-    late final Object? Function(Object?) _$encodeTree;
-    _$encodeTree = (Object? raw) {
-      if (raw is! Tree) {
-        throw EncodingException(
-          'Cannot encode value as Tree (at \'TreeBag.additionalProperties\'); got: '
-          '${raw.runtimeType}',
-        );
-      }
-      final v = raw;
-      return v.map((k, v) => MapEntry(k, _$encodeTree(v)));
-    };
-    final _$map = <String, Object?>{};
-    final _$$baseJson = this.$base.toJson();
-    if (_$$baseJson is! Map<String, Object?>) {
-      throw EncodingException(
-        'Expected \$base.toJson() to return Map<String, Object?>, got ${_$$baseJson.runtimeType}',
-      );
-    }
-    mergeJsonObject(_$map, _$$baseJson);
-    const _$memberKeys = {r'id'};
-
-    mergeAdditionalJson(
-      _$map,
-      this.additionalProperties.map((k, v) => MapEntry(k, _$encodeTree(v))),
-      isMemberKey: (_$k) => _$memberKeys.contains(_$k),
-    );
-    return _$map;
-  }
-}''';
-
-        expect(
-          collapseWhitespace(emittedClass),
-          collapseWhitespace(format(expected)),
-        );
-      });
-
-      test('indirect cycle A <-> B in AP splices two mutually recursive '
-          'decode helpers into fromJson', () {
-        final a = MapModel(
-          name: 'A',
-          valueModel: AnyModel(context: context),
-          context: context,
-          examples: const [],
-          nameOverride: null,
-          isNullable: false,
-          isValueNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-        final b = MapModel(
-          name: 'B',
-          valueModel: AnyModel(context: context),
-          context: context,
-          examples: const [],
-          nameOverride: null,
-          isNullable: false,
-          isValueNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-        );
-        a.valueModel = b;
-        b.valueModel = a;
-
-        final model = AllOfModel(
-          isDeprecated: false,
-          name: 'AAndBBag',
-          models: [
-            ClassModel(
-              isDeprecated: false,
-              name: 'Base',
-              context: context,
-              properties: [
-                Property(
-                  name: 'id',
-                  model: IntegerModel(context: context),
-                  isRequired: true,
-                  isNullable: false,
-                  isDeprecated: false,
-                  examples: const [],
-                  defaultValue: null,
-                  isReadOnly: false,
-                  isWriteOnly: false,
-                  nameOverride: null,
-                  description: null,
-                ),
-              ],
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              patternProperties: const [],
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-          ],
-          ownMember: null,
-          context: context,
-          additionalPropertiesPolicy: AllowedAdditionalProperties(
-            valueModel: a,
-            origin: AdditionalPropertiesOrigin.explicit,
-          ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          isNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-          defaultValue: null,
-        );
-
-        final clazz = generator.generateClass(model);
-        final fromJson = clazz.constructors.firstWhere(
-          (c) => c.name == 'fromJson',
-        );
-        final emittedClass = emitConstructorMember(fromJson);
-
-        const expected = r'''
-class Holder {
-  factory Holder.fromJson(Object? json) {
-    late final B Function(Object?) _$decodeB;
-    late final A Function(Object?) _$decodeA;
-    _$decodeB = (Object? v) =>
-        v.decodeJsonMap((v) => _$decodeA(v), context: r'B');
-    _$decodeA = (Object? v) => v.decodeJsonMap(
-      (v) => _$decodeB(v),
-      context: r"A (at 'AAndBBag.additionalProperties')",
-    );
-    final _$map = json.decodeMap(context: r'AAndBBag');
-    final _$additional = <String, A>{};
-    for (final _$entry in _$map.entries) {
-      _$additional[_$entry.key] = _$decodeA(_$entry.value);
-    }
-    return AAndBBag(
-      $base: Base.fromJson(json),
-      additionalProperties: _$additional,
-    );
-  }
-}''';
-
-        expect(
-          collapseWhitespace(emittedClass),
-          collapseWhitespace(format(expected)),
-        );
-      });
-    });
-
     group('forbidden additionalProperties', () {
       test('generates fromJson without AP logic', () {
         final model = AllOfModel(
@@ -4913,7 +4126,6 @@ class Holder {
               isWriteOnly: false,
             ),
           ],
-          ownMember: null,
           context: context,
           additionalPropertiesPolicy: const ForbiddenAdditionalProperties(),
           examples: const [],
@@ -4934,997 +4146,6 @@ class Holder {
         expect(
           collapseWhitespace(format(combinedClass.accept(emitter).toString())),
           contains(collapseWhitespace(expectedMethod)),
-        );
-      });
-    });
-
-    group('known keys across multiple members', () {
-      test('collects keys from all member classes', () {
-        final model = AllOfModel(
-          isDeprecated: false,
-          name: 'MultiMember',
-          models: [
-            ClassModel(
-              isDeprecated: false,
-              name: 'First',
-              context: context,
-              properties: [
-                Property(
-                  name: 'alpha',
-                  model: StringModel(context: context),
-                  isRequired: true,
-                  isNullable: false,
-                  isDeprecated: false,
-                  examples: const [],
-                  defaultValue: null,
-                  isReadOnly: false,
-                  isWriteOnly: false,
-                  nameOverride: null,
-                  description: null,
-                ),
-              ],
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              patternProperties: const [],
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-            ClassModel(
-              isDeprecated: false,
-              name: 'Second',
-              context: context,
-              properties: [
-                Property(
-                  name: 'beta',
-                  model: StringModel(context: context),
-                  isRequired: true,
-                  isNullable: false,
-                  isDeprecated: false,
-                  examples: const [],
-                  defaultValue: null,
-                  isReadOnly: false,
-                  isWriteOnly: false,
-                  nameOverride: null,
-                  description: null,
-                ),
-              ],
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              patternProperties: const [],
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-          ],
-          ownMember: null,
-          context: context,
-          additionalPropertiesPolicy: AllowedAdditionalProperties(
-            valueModel: AnyModel(context: context),
-            origin: AdditionalPropertiesOrigin.explicit,
-          ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          isNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-          defaultValue: null,
-        );
-
-        const expectedMethod = r'''
-  factory MultiMember.fromJson(Object? json) {
-    final _$map = json.decodeMap(context: r'MultiMember');
-    final _$additional = <String, Object?>{};
-    for (final _$entry in _$map.entries) {
-      _$additional[_$entry.key] = _$entry.value;
-    }
-    return MultiMember(
-      first: First.fromJson(json),
-      second: Second.fromJson(json),
-      additionalProperties: _$additional,
-    );
-  }''';
-
-        final combinedClass = generator.generateClass(model);
-        expect(
-          collapseWhitespace(format(combinedClass.accept(emitter).toString())),
-          contains(collapseWhitespace(expectedMethod)),
-        );
-      });
-    });
-
-    group('fromSimple with additionalProperties', () {
-      test('generates fromSimple capturing unrestricted AP', () {
-        final model = AllOfModel(
-          isDeprecated: false,
-          name: 'ExtendedConfig',
-          models: [
-            ClassModel(
-              isDeprecated: false,
-              name: 'Base',
-              context: context,
-              properties: [
-                Property(
-                  name: 'id',
-                  model: IntegerModel(context: context),
-                  isRequired: true,
-                  isNullable: false,
-                  isDeprecated: false,
-                  examples: const [],
-                  defaultValue: null,
-                  isReadOnly: false,
-                  isWriteOnly: false,
-                  nameOverride: null,
-                  description: null,
-                ),
-              ],
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              patternProperties: const [],
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-          ],
-          ownMember: null,
-          context: context,
-          additionalPropertiesPolicy: AllowedAdditionalProperties(
-            valueModel: AnyModel(context: context),
-            origin: AdditionalPropertiesOrigin.explicit,
-          ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          isNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-          defaultValue: null,
-        );
-
-        const expectedMethod = r'''
-  factory ExtendedConfig.fromSimple(
-    String? value, {
-    required bool explode,
-    bool isHeader = false,
-  }) {
-    final _$values = value.decodeObject(
-      explode: explode,
-      explodeSeparator: ',',
-      expectedKeys: {r'id'},
-      listKeys: {},
-      context: r'ExtendedConfig',
-      captureAdditionalKeys: true,
-      isHeader: isHeader,
-      percentDecodeKeys: false,
-    );
-    final _$additional = <String, Object?>{};
-    for (final _$entry in _$values.entries) {
-      _$additional[_$entry.key] = _$entry.value;
-    }
-    return ExtendedConfig(
-      $base: Base.fromSimple(value, explode: explode, isHeader: isHeader),
-      additionalProperties: _$additional,
-    );
-  }''';
-
-        final combinedClass = generator.generateClass(model);
-        expect(
-          collapseWhitespace(format(combinedClass.accept(emitter).toString())),
-          contains(collapseWhitespace(expectedMethod)),
-        );
-      });
-
-      test('generates fromSimple capturing typed string AP', () {
-        final model = AllOfModel(
-          isDeprecated: false,
-          name: 'TypedExtended',
-          models: [
-            ClassModel(
-              isDeprecated: false,
-              name: 'Base',
-              context: context,
-              properties: [
-                Property(
-                  name: 'name',
-                  model: StringModel(context: context),
-                  isRequired: true,
-                  isNullable: false,
-                  isDeprecated: false,
-                  examples: const [],
-                  defaultValue: null,
-                  isReadOnly: false,
-                  isWriteOnly: false,
-                  nameOverride: null,
-                  description: null,
-                ),
-              ],
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              patternProperties: const [],
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-          ],
-          ownMember: null,
-          context: context,
-          additionalPropertiesPolicy: AllowedAdditionalProperties(
-            valueModel: StringModel(context: context),
-            origin: AdditionalPropertiesOrigin.explicit,
-          ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          isNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-          defaultValue: null,
-        );
-
-        const expectedMethod = r'''
-  factory TypedExtended.fromSimple(
-    String? value, {
-    required bool explode,
-    bool isHeader = false,
-  }) {
-    final _$values = value.decodeObject(
-      explode: explode,
-      explodeSeparator: ',',
-      expectedKeys: {r'name'},
-      listKeys: {},
-      context: r'TypedExtended',
-      captureAdditionalKeys: true,
-      isHeader: isHeader,
-      percentDecodeKeys: false,
-    );
-    final _$additional = <String, String>{};
-    for (final _$entry in _$values.entries) {
-      _$additional[_$entry.key] = _$entry.value.decodeSimpleString(
-        context: r'TypedExtended.additionalProperties',
-      );
-    }
-    return TypedExtended(
-      $base: Base.fromSimple(value, explode: explode, isHeader: isHeader),
-      additionalProperties: _$additional,
-    );
-  }''';
-
-        final combinedClass = generator.generateClass(model);
-        expect(
-          collapseWhitespace(format(combinedClass.accept(emitter).toString())),
-          contains(collapseWhitespace(expectedMethod)),
-        );
-      });
-
-      test('generates fromSimple rejecting every key for typed complex '
-          'AP', () {
-        final model = AllOfModel(
-          isDeprecated: false,
-          name: 'ComplexExtended',
-          models: [
-            ClassModel(
-              isDeprecated: false,
-              name: 'Base',
-              context: context,
-              properties: [
-                Property(
-                  name: 'id',
-                  model: IntegerModel(context: context),
-                  isRequired: true,
-                  isNullable: false,
-                  isDeprecated: false,
-                  examples: const [],
-                  defaultValue: null,
-                  isReadOnly: false,
-                  isWriteOnly: false,
-                  nameOverride: null,
-                  description: null,
-                ),
-              ],
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              patternProperties: const [],
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-          ],
-          ownMember: null,
-          context: context,
-          additionalPropertiesPolicy: AllowedAdditionalProperties(
-            valueModel: ClassModel(
-              isDeprecated: false,
-              name: 'Widget',
-              properties: const [],
-              context: context,
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              patternProperties: const [],
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-            origin: AdditionalPropertiesOrigin.explicit,
-          ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          isNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-          defaultValue: null,
-        );
-
-        const expectedMethod = r'''
-  factory ComplexExtended.fromSimple(
-    String? value, {
-    required bool explode,
-    bool isHeader = false,
-  }) {
-    final _$values = value.decodeObject(
-      explode: explode,
-      explodeSeparator: ',',
-      expectedKeys: {r'id'},
-      listKeys: {},
-      context: r'ComplexExtended',
-      captureAdditionalKeys: true,
-      isHeader: isHeader,
-      percentDecodeKeys: false,
-    );
-    for (final _ in _$values.entries) {
-      throw SimpleDecodingException(
-        r'ClassModel values cannot be decoded from a flat value at ComplexExtended.additionalProperties',
-      );
-    }
-    return ComplexExtended(
-      $base: Base.fromSimple(value, explode: explode, isHeader: isHeader),
-    );
-  }''';
-
-        final combinedClass = generator.generateClass(model);
-        expect(
-          collapseWhitespace(format(combinedClass.accept(emitter).toString())),
-          contains(collapseWhitespace(expectedMethod)),
-        );
-      });
-
-      test(
-        'generates fromSimple with AP collecting keys from multiple members',
-        () {
-          final model = AllOfModel(
-            isDeprecated: false,
-            name: 'MultiMember',
-            models: [
-              ClassModel(
-                isDeprecated: false,
-                name: 'First',
-                context: context,
-                properties: [
-                  Property(
-                    name: 'alpha',
-                    model: StringModel(context: context),
-                    isRequired: true,
-                    isNullable: false,
-                    isDeprecated: false,
-                    examples: const [],
-                    defaultValue: null,
-                    isReadOnly: false,
-                    isWriteOnly: false,
-                    nameOverride: null,
-                    description: null,
-                  ),
-                ],
-                examples: const [],
-                nameOverride: null,
-                description: null,
-                patternProperties: const [],
-                additionalPropertiesPolicy: null,
-                isNullable: false,
-                isReadOnly: false,
-                isWriteOnly: false,
-              ),
-              ClassModel(
-                isDeprecated: false,
-                name: 'Second',
-                context: context,
-                properties: [
-                  Property(
-                    name: 'beta',
-                    model: StringModel(context: context),
-                    isRequired: true,
-                    isNullable: false,
-                    isDeprecated: false,
-                    examples: const [],
-                    defaultValue: null,
-                    isReadOnly: false,
-                    isWriteOnly: false,
-                    nameOverride: null,
-                    description: null,
-                  ),
-                ],
-                examples: const [],
-                nameOverride: null,
-                description: null,
-                patternProperties: const [],
-                additionalPropertiesPolicy: null,
-                isNullable: false,
-                isReadOnly: false,
-                isWriteOnly: false,
-              ),
-            ],
-            ownMember: null,
-            context: context,
-            additionalPropertiesPolicy: AllowedAdditionalProperties(
-              valueModel: AnyModel(context: context),
-              origin: AdditionalPropertiesOrigin.explicit,
-            ),
-            examples: const [],
-            nameOverride: null,
-            description: null,
-            isNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-            defaultValue: null,
-          );
-
-          const expectedMethod = r'''
-  factory MultiMember.fromSimple(
-    String? value, {
-    required bool explode,
-    bool isHeader = false,
-  }) {
-    final _$values = value.decodeObject(
-      explode: explode,
-      explodeSeparator: ',',
-      expectedKeys: {r'alpha', r'beta'},
-      listKeys: {},
-      context: r'MultiMember',
-      captureAdditionalKeys: true,
-      isHeader: isHeader,
-      percentDecodeKeys: false,
-    );
-    final _$additional = <String, Object?>{};
-    for (final _$entry in _$values.entries) {
-      _$additional[_$entry.key] = _$entry.value;
-    }
-    return MultiMember(
-      first: First.fromSimple(value, explode: explode, isHeader: isHeader),
-      second: Second.fromSimple(value, explode: explode, isHeader: isHeader),
-      additionalProperties: _$additional,
-    );
-  }''';
-
-          final combinedClass = generator.generateClass(model);
-          expect(
-            collapseWhitespace(
-              format(combinedClass.accept(emitter).toString()),
-            ),
-            contains(collapseWhitespace(expectedMethod)),
-          );
-        },
-      );
-    });
-
-    group('fromForm with additionalProperties', () {
-      test('generates fromForm capturing unrestricted AP', () {
-        final model = AllOfModel(
-          isDeprecated: false,
-          name: 'ExtendedConfig',
-          models: [
-            ClassModel(
-              isDeprecated: false,
-              name: 'Base',
-              context: context,
-              properties: [
-                Property(
-                  name: 'id',
-                  model: IntegerModel(context: context),
-                  isRequired: true,
-                  isNullable: false,
-                  isDeprecated: false,
-                  examples: const [],
-                  defaultValue: null,
-                  isReadOnly: false,
-                  isWriteOnly: false,
-                  nameOverride: null,
-                  description: null,
-                ),
-              ],
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              patternProperties: const [],
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-          ],
-          ownMember: null,
-          context: context,
-          additionalPropertiesPolicy: AllowedAdditionalProperties(
-            valueModel: AnyModel(context: context),
-            origin: AdditionalPropertiesOrigin.explicit,
-          ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          isNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-          defaultValue: null,
-        );
-
-        const expectedMethod = r'''
-  factory ExtendedConfig.fromForm(String? value, {required bool explode}) {
-    final _$values = value.decodeObject(
-      explode: explode,
-      explodeSeparator: '&',
-      expectedKeys: {r'id'},
-      listKeys: {},
-      context: r'ExtendedConfig',
-      captureAdditionalKeys: true,
-    );
-    final _$additional = <String, Object?>{};
-    for (final _$entry in _$values.entries) {
-      _$additional[_$entry.key] = _$entry.value.decodeFormString(
-        context: r'ExtendedConfig.additionalProperties',
-      );
-    }
-    return ExtendedConfig(
-      $base: Base.fromForm(value, explode: explode),
-      additionalProperties: _$additional,
-    );
-  }''';
-
-        final combinedClass = generator.generateClass(model);
-        expect(
-          collapseWhitespace(format(combinedClass.accept(emitter).toString())),
-          contains(collapseWhitespace(expectedMethod)),
-        );
-      });
-    });
-
-    group('parameterProperties with additionalProperties', () {
-      test('generates parameterProperties with unrestricted AP loop', () {
-        final model = AllOfModel(
-          isDeprecated: false,
-          name: 'ExtendedConfig',
-          models: [
-            ClassModel(
-              isDeprecated: false,
-              name: 'Base',
-              context: context,
-              properties: [
-                Property(
-                  name: 'id',
-                  model: IntegerModel(context: context),
-                  isRequired: true,
-                  isNullable: false,
-                  isDeprecated: false,
-                  examples: const [],
-                  defaultValue: null,
-                  isReadOnly: false,
-                  isWriteOnly: false,
-                  nameOverride: null,
-                  description: null,
-                ),
-              ],
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              patternProperties: const [],
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-          ],
-          ownMember: null,
-          context: context,
-          additionalPropertiesPolicy: AllowedAdditionalProperties(
-            valueModel: AnyModel(context: context),
-            origin: AdditionalPropertiesOrigin.explicit,
-          ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          isNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-          defaultValue: null,
-        );
-
-        const expectedMethod = r'''
-  @override
-  Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
-    final _$mergedProperties = <String, PropertyValue>{};
-    _$mergedProperties.addAll(
-      this.$base.parameterProperties(allowEmpty: allowEmpty),
-    );
-    const _$memberKeys = {r'id'};
-    for (final _$e in this.additionalProperties.entries) {
-      if (_$mergedProperties.containsKey(_$e.key) ||
-          _$memberKeys.contains(_$e.key)) {
-        continue;
-      }
-      final _$v = _$e.value;
-      if (_$v == null) continue;
-      _$mergedProperties[_$e.key] = PropertyValue.scalar(
-        encodeUnknownFlatScalar(
-          _$v,
-          context: r'ExtendedConfig.additionalProperties',
-        ),
-      );
-    }
-    return _$mergedProperties;
-  }
-''';
-
-        final combinedClass = generator.generateClass(model);
-        expect(
-          collapseWhitespace(format(combinedClass.accept(emitter).toString())),
-          contains(collapseWhitespace(format(expectedMethod))),
-        );
-      });
-
-      test(
-        'generates parameterProperties with typed simple AP uriEncode loop',
-        () {
-          final model = AllOfModel(
-            isDeprecated: false,
-            name: 'TypedExtended',
-            models: [
-              ClassModel(
-                isDeprecated: false,
-                name: 'Base',
-                context: context,
-                properties: [
-                  Property(
-                    name: 'name',
-                    model: StringModel(context: context),
-                    isRequired: true,
-                    isNullable: false,
-                    isDeprecated: false,
-                    examples: const [],
-                    defaultValue: null,
-                    isReadOnly: false,
-                    isWriteOnly: false,
-                    nameOverride: null,
-                    description: null,
-                  ),
-                ],
-                examples: const [],
-                nameOverride: null,
-                description: null,
-                patternProperties: const [],
-                additionalPropertiesPolicy: null,
-                isNullable: false,
-                isReadOnly: false,
-                isWriteOnly: false,
-              ),
-            ],
-            ownMember: null,
-            context: context,
-            additionalPropertiesPolicy: AllowedAdditionalProperties(
-              valueModel: StringModel(context: context),
-              origin: AdditionalPropertiesOrigin.explicit,
-            ),
-            examples: const [],
-            nameOverride: null,
-            description: null,
-            isNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-            defaultValue: null,
-          );
-
-          const expectedMethod = r'''
-  @override
-  Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
-    final _$mergedProperties = <String, PropertyValue>{};
-    _$mergedProperties.addAll(
-      this.$base.parameterProperties(allowEmpty: allowEmpty),
-    );
-    const _$memberKeys = {r'name'};
-    for (final _$e in this.additionalProperties.entries) {
-      if (_$mergedProperties.containsKey(_$e.key) ||
-          _$memberKeys.contains(_$e.key)) {
-        continue;
-      }
-      _$mergedProperties[_$e.key] = PropertyValue.scalar(_$e.value);
-    }
-    return _$mergedProperties;
-  }
-''';
-
-          final combinedClass = generator.generateClass(model);
-          expect(
-            collapseWhitespace(
-              format(combinedClass.accept(emitter).toString()),
-            ),
-            contains(collapseWhitespace(format(expectedMethod))),
-          );
-        },
-      );
-
-      test('base64-encodes typed byte additionalProperties values before '
-          'uriEncode', () {
-        final model = AllOfModel(
-          isDeprecated: false,
-          name: 'TypedByteExtended',
-          models: [
-            ClassModel(
-              isDeprecated: false,
-              name: 'Base',
-              context: context,
-              properties: [
-                Property(
-                  name: 'name',
-                  model: StringModel(context: context),
-                  isRequired: true,
-                  isNullable: false,
-                  isDeprecated: false,
-                  examples: const [],
-                  defaultValue: null,
-                  isReadOnly: false,
-                  isWriteOnly: false,
-                  nameOverride: null,
-                  description: null,
-                ),
-              ],
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              patternProperties: const [],
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-          ],
-          ownMember: null,
-          context: context,
-          additionalPropertiesPolicy: AllowedAdditionalProperties(
-            valueModel: Base64Model(context: context),
-            origin: AdditionalPropertiesOrigin.explicit,
-          ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          isNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-          defaultValue: null,
-        );
-
-        const expectedMethod = r'''
-  @override
-  Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
-    final _$mergedProperties = <String, PropertyValue>{};
-    _$mergedProperties.addAll(
-      this.$base.parameterProperties(allowEmpty: allowEmpty),
-    );
-    const _$memberKeys = {r'name'};
-    for (final _$e in this.additionalProperties.entries) {
-      if (_$mergedProperties.containsKey(_$e.key) ||
-          _$memberKeys.contains(_$e.key)) {
-        continue;
-      }
-      _$mergedProperties[_$e.key] = PropertyValue.scalar(
-        _$e.value.toBase64String(),
-      );
-    }
-    return _$mergedProperties;
-  }
-''';
-
-        final combinedClass = generator.generateClass(model);
-        expect(
-          collapseWhitespace(format(combinedClass.accept(emitter).toString())),
-          contains(collapseWhitespace(format(expectedMethod))),
-        );
-      });
-
-      test(
-        'base64-encodes nullable typed byte additionalProperties values',
-        () {
-          final nullableByte = AliasModel(
-            name: 'NullableSignature',
-            model: Base64Model(context: context),
-            context: context,
-            isNullable: true,
-            examples: const [],
-            defaultValue: null,
-            nameOverride: null,
-            description: null,
-            isDeprecated: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-          );
-
-          final model = AllOfModel(
-            isDeprecated: false,
-            name: 'NullableByteExtended',
-            models: [
-              ClassModel(
-                isDeprecated: false,
-                name: 'Base',
-                context: context,
-                properties: [
-                  Property(
-                    name: 'name',
-                    model: StringModel(context: context),
-                    isRequired: true,
-                    isNullable: false,
-                    isDeprecated: false,
-                    examples: const [],
-                    defaultValue: null,
-                    isReadOnly: false,
-                    isWriteOnly: false,
-                    nameOverride: null,
-                    description: null,
-                  ),
-                ],
-                examples: const [],
-                nameOverride: null,
-                description: null,
-                patternProperties: const [],
-                additionalPropertiesPolicy: null,
-                isNullable: false,
-                isReadOnly: false,
-                isWriteOnly: false,
-              ),
-            ],
-            ownMember: null,
-            context: context,
-            additionalPropertiesPolicy: AllowedAdditionalProperties(
-              valueModel: nullableByte,
-              origin: AdditionalPropertiesOrigin.explicit,
-            ),
-            examples: const [],
-            nameOverride: null,
-            description: null,
-            isNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-            defaultValue: null,
-          );
-
-          nameManager.prime(
-            models: {model, nullableByte},
-            requestBodies: const <RequestBody>[],
-            responses: const <Response>[],
-            operations: const <Operation>[],
-            tags: const <Tag>[],
-            servers: const <Server>[],
-          );
-
-          const expectedMethod = r'''
-  @override
-  Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
-    final _$mergedProperties = <String, PropertyValue>{};
-    _$mergedProperties.addAll(
-      this.$base.parameterProperties(allowEmpty: allowEmpty),
-    );
-    const _$memberKeys = {r'name'};
-    for (final _$e in this.additionalProperties.entries) {
-      if (_$mergedProperties.containsKey(_$e.key) ||
-          _$memberKeys.contains(_$e.key)) {
-        continue;
-      }
-      final _$v = _$e.value;
-      if (_$v == null) continue;
-      _$mergedProperties[_$e.key] = PropertyValue.scalar(_$v.toBase64String());
-    }
-    return _$mergedProperties;
-  }
-''';
-
-          final combinedClass = generator.generateClass(model);
-          expect(
-            collapseWhitespace(
-              format(combinedClass.accept(emitter).toString()),
-            ),
-            contains(collapseWhitespace(format(expectedMethod))),
-          );
-        },
-      );
-
-      test('generates parameterProperties with typed complex AP throwing', () {
-        final model = AllOfModel(
-          isDeprecated: false,
-          name: 'ComplexExtended',
-          models: [
-            ClassModel(
-              isDeprecated: false,
-              name: 'Base',
-              context: context,
-              properties: [
-                Property(
-                  name: 'id',
-                  model: IntegerModel(context: context),
-                  isRequired: true,
-                  isNullable: false,
-                  isDeprecated: false,
-                  examples: const [],
-                  defaultValue: null,
-                  isReadOnly: false,
-                  isWriteOnly: false,
-                  nameOverride: null,
-                  description: null,
-                ),
-              ],
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              patternProperties: const [],
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-          ],
-          ownMember: null,
-          context: context,
-          additionalPropertiesPolicy: AllowedAdditionalProperties(
-            valueModel: ClassModel(
-              isDeprecated: false,
-              name: 'Widget',
-              properties: const [],
-              context: context,
-              examples: const [],
-              nameOverride: null,
-              description: null,
-              patternProperties: const [],
-              additionalPropertiesPolicy: null,
-              isNullable: false,
-              isReadOnly: false,
-              isWriteOnly: false,
-            ),
-            origin: AdditionalPropertiesOrigin.explicit,
-          ),
-          examples: const [],
-          nameOverride: null,
-          description: null,
-          isNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-          defaultValue: null,
-        );
-
-        const expectedMethod = r'''
-  @override
-  Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
-    final _$mergedProperties = <String, PropertyValue>{};
-    _$mergedProperties.addAll(
-      this.$base.parameterProperties(allowEmpty: allowEmpty),
-    );
-    if (this.additionalProperties.isNotEmpty) {
-      throw EncodingException(
-        r'ClassModel values have no flat representation at ComplexExtended.additionalProperties',
-      );
-    }
-    return _$mergedProperties;
-  }''';
-
-        final combinedClass = generator.generateClass(model);
-        expect(
-          collapseWhitespace(format(combinedClass.accept(emitter).toString())),
-          contains(collapseWhitespace(format(expectedMethod))),
         );
       });
     });
@@ -5959,7 +4180,6 @@ class Holder {
             isWriteOnly: false,
           ),
         ],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -5995,225 +4215,6 @@ bool operator ==(Object other) {
       expect(
         collapseWhitespace(generated),
         contains(collapseWhitespace(expectedEquals)),
-      );
-    });
-
-    test('allOf with additional properties and useImmutableCollections', () {
-      final model = AllOfModel(
-        isDeprecated: false,
-        name: 'ExtendedImmutable',
-        models: [
-          ClassModel(
-            isDeprecated: false,
-            name: 'Base',
-            context: context,
-            properties: [
-              Property(
-                name: 'id',
-                model: IntegerModel(context: context),
-                isRequired: true,
-                isNullable: false,
-                isDeprecated: false,
-                examples: const [],
-                defaultValue: null,
-                isReadOnly: false,
-                isWriteOnly: false,
-                nameOverride: null,
-                description: null,
-              ),
-            ],
-            examples: const [],
-            nameOverride: null,
-            description: null,
-            patternProperties: const [],
-            additionalPropertiesPolicy: null,
-            isNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-          ),
-        ],
-        ownMember: null,
-        context: context,
-        additionalPropertiesPolicy: AllowedAdditionalProperties(
-          valueModel: AnyModel(context: context),
-          origin: AdditionalPropertiesOrigin.explicit,
-        ),
-        examples: const [],
-        nameOverride: null,
-        description: null,
-        isNullable: false,
-        isReadOnly: false,
-        isWriteOnly: false,
-        defaultValue: null,
-      );
-
-      final combinedClass = immutableGenerator.generateClass(model);
-      final generated = format(combinedClass.accept(emitter).toString());
-
-      // AP field type should be IMap
-      final apField = combinedClass.fields.firstWhere(
-        (f) => f.name == 'additionalProperties',
-      );
-      final apTypeRef = apField.type! as TypeReference;
-      expect(apTypeRef.symbol, 'IMap');
-      expect(
-        apTypeRef.url,
-        'package:fast_immutable_collections/'
-        'fast_immutable_collections.dart',
-      );
-      expect(apTypeRef.types.length, 2);
-      expect(apTypeRef.types.first.symbol, 'String');
-
-      // Constructor default should be IMapConst
-      final defaultCtor = combinedClass.constructors.firstWhere(
-        (c) => c.name == null,
-      );
-      final apParam = defaultCtor.optionalParameters.firstWhere(
-        (p) => p.name == 'additionalProperties',
-      );
-      expect(
-        apParam.defaultTo?.accept(emitter).toString(),
-        'const IMapConst({})',
-      );
-
-      // fromJson should wrap _$additional in IMap constructor
-      const expectedFromJson = r'''
-  factory ExtendedImmutable.fromJson(Object? json) {
-    final _$map = json.decodeMap(context: r'ExtendedImmutable');
-    final _$additional = <String, Object?>{};
-    for (final _$entry in _$map.entries) {
-      _$additional[_$entry.key] = _$entry.value;
-    }
-    return ExtendedImmutable(
-      $base: Base.fromJson(json),
-      additionalProperties: IMap(_$additional),
-    );
-  }
-''';
-      expect(
-        collapseWhitespace(generated),
-        contains(collapseWhitespace(expectedFromJson)),
-      );
-
-      // toJson should use .unlock on AP
-      const expectedToJson = r'''
-  Object? toJson() {
-    final _$map = <String, Object?>{};
-    final _$$baseJson = this.$base.toJson();
-    if (_$$baseJson is! Map<String, Object?>) {
-      throw EncodingException(
-        'Expected \$base.toJson() to return Map<String, Object?>, got ${_$$baseJson.runtimeType}',
-      );
-    }
-    mergeJsonObject(_$map, _$$baseJson);
-    const _$memberKeys = {r'id'};
-
-    mergeAdditionalJson(
-      _$map,
-      this.additionalProperties.unlock.map(
-        (k, v) => MapEntry(
-          k,
-          encodeUnknownJson(
-            v,
-            context: r'ExtendedImmutable.additionalProperties',
-          ),
-        ),
-      ),
-      isMemberKey: (_$k) => _$memberKeys.contains(_$k),
-    );
-    return _$map;
-  }
-''';
-      expect(
-        collapseWhitespace(generated),
-        contains(collapseWhitespace(format(expectedToJson))),
-      );
-    });
-
-    test('allOf with typed additionalProperties (list values) and '
-        'useImmutableCollections', () {
-      final model = AllOfModel(
-        isDeprecated: false,
-        name: 'ExtendedItem',
-        models: [
-          ClassModel(
-            isDeprecated: false,
-            name: 'Base',
-            context: context,
-            properties: [
-              Property(
-                name: 'id',
-                model: StringModel(context: context),
-                isRequired: true,
-                isNullable: false,
-                isDeprecated: false,
-                examples: const [],
-                defaultValue: null,
-                isReadOnly: false,
-                isWriteOnly: false,
-                nameOverride: null,
-                description: null,
-              ),
-            ],
-            examples: const [],
-            nameOverride: null,
-            description: null,
-            patternProperties: const [],
-            additionalPropertiesPolicy: null,
-            isNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-          ),
-        ],
-        ownMember: null,
-        context: context,
-        additionalPropertiesPolicy: AllowedAdditionalProperties(
-          valueModel: ListModel(
-            content: StringModel(context: context),
-            context: context,
-            examples: const [],
-            name: null,
-            nameOverride: null,
-            isNullable: false,
-            isContentNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-          ),
-          origin: AdditionalPropertiesOrigin.explicit,
-        ),
-        examples: const [],
-        nameOverride: null,
-        description: null,
-        isNullable: false,
-        isReadOnly: false,
-        isWriteOnly: false,
-        defaultValue: null,
-      );
-
-      final combinedClass = immutableGenerator.generateClass(model);
-      final generated = format(combinedClass.accept(emitter).toString());
-
-      // fromJson scratch map should use IList<String> as value type
-      const expectedFromJson = r'''
-  factory ExtendedItem.fromJson(Object? json) {
-    final _$map = json.decodeMap(context: r'ExtendedItem');
-    final _$additional = <String, IList<String>>{};
-    for (final _$entry in _$map.entries) {
-      _$additional[_$entry.key] = IList(
-        _$entry.value.decodeJsonList<String>(
-          context: r'ExtendedItem.additionalProperties',
-        ),
-      );
-    }
-    return ExtendedItem(
-      $base: Base.fromJson(json),
-      additionalProperties: IMap(_$additional),
-    );
-  }
-''';
-      expect(
-        collapseWhitespace(generated),
-        contains(collapseWhitespace(expectedFromJson)),
       );
     });
   });
@@ -6266,7 +4267,6 @@ bool operator ==(Object other) {
         isDeprecated: false,
         name: 'CombinedWithMap',
         models: [classModel, mapModel],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -6350,7 +4350,6 @@ bool operator ==(Object other) {
         isDeprecated: false,
         name: 'CombinedWithNullableMap',
         models: [classModel, mapModel],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -6443,7 +4442,6 @@ bool operator ==(Object other) {
         isDeprecated: false,
         name: 'DynamicWithMap',
         models: [statusOneOf, mapModel],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,
@@ -6572,7 +4570,6 @@ bool operator ==(Object other) {
         isDeprecated: false,
         name: 'Combined',
         models: [classModel, mapModel],
-        ownMember: null,
         context: context,
         examples: const [],
         nameOverride: null,

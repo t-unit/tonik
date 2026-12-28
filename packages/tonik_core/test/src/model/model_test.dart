@@ -202,7 +202,6 @@ void main() {
       final model = AllOfModel(
         name: 'Test',
         models: [StringModel(context: context)],
-        ownMember: null,
         context: context,
         isDeprecated: false,
         examples: const [],
@@ -224,7 +223,6 @@ void main() {
       final model = AllOfModel(
         name: 'Test',
         models: [StringModel(context: context)],
-        ownMember: null,
         context: context,
         isDeprecated: false,
         additionalPropertiesPolicy: AllowedAdditionalProperties(
