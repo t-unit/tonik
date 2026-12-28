@@ -478,7 +478,9 @@ void main() {
                 if (_$separator >= 0) {
                   final String _$key;
                   try {
-                    _$key = Uri.decodeComponent(pair.substring(0, _$separator));
+                    _$key = Uri.decodeQueryComponent(
+                      pair.substring(0, _$separator),
+                    );
                     // ignore: avoid_catching_errors
                   } on ArgumentError catch (_) {
                     continue;
