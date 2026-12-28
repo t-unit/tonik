@@ -772,13 +772,27 @@ class ModelImporter._(
     return false;
   }
 
-  bool _hasObjectUnionSiblings(Schema schema) =>
-      schema.allOf == null &&
-      schema.nonNullTypes.singleOrNull == 'object' &&
-      (schema.oneOf != null
-          ? (schema.properties?.isNotEmpty ?? false) || _hasPatterns(schema)
-          : schema.anyOf != null &&
-                (schema.properties != null || _hasPatterns(schema)));
+  bool _hasObjectUnionSiblings(Schema schema) {
+    final isUnion = schema.oneOf != null || schema.anyOf != null;
+    if (!isUnion || schema.allOf != null) {
+      return false;
+    }
+
+    final isObject = schema.nonNullTypes.singleOrNull == 'object';
+    if (!isObject) {
+      return false;
+    }
+
+    if (_hasPatterns(schema)) {
+      return true;
+    }
+
+    // Empty `properties` count next to anyOf, but not next to oneOf.
+    if (schema.oneOf != null) {
+      return schema.properties?.isNotEmpty ?? false;
+    }
+    return schema.properties != null;
+  }
 
   void _populateObjectUnionSiblings(Schema schema, AllOfModel shell) {
     final modelContext = shell.context;
