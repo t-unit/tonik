@@ -771,13 +771,10 @@ Object? encode() {
       package: 'api',
     );
     expect(result.runtimeEncodingError, isNull);
-    expect(
-      result.dynamicSource!.additionalFields.valueModel,
-      same(nullableValue),
-    );
-    expect(result.dynamicSource!.additionalFields.isValueNullable, isTrue);
-    expect(result.dynamicSource!.additionalFields.receiverNullable, isTrue);
-    expect(result.dynamicSource!.accessPath, isEmpty);
+    expect(result.dynamicSources.single.fields.valueModel, same(nullableValue));
+    expect(result.dynamicSources.single.fields.isValueNullable, isTrue);
+    expect(result.dynamicSources.single.fields.receiverNullable, isTrue);
+    expect(result.dynamicSources.single.accessPath, isEmpty);
   });
 
   test('uses the model naming policy including overridden property names', () {
@@ -796,6 +793,7 @@ Object? encode() {
       isDeprecated: false,
       examples: const [],
       properties: [named, readOnly],
+      patternProperties: const [],
       additionalPropertiesPolicy: AllowedAdditionalProperties(
         valueModel: StringModel(context: context),
         origin: AdditionalPropertiesOrigin.explicit,
@@ -817,10 +815,10 @@ Object? encode() {
       'additionalProperties',
     );
     expect(
-      result.dynamicSource!.accessPath.single.name,
+      result.dynamicSources.single.accessPath.single.name,
       'additionalProperties2',
     );
-    expect(result.dynamicSource!.additionalFields.declaredWireNames, {
+    expect(result.dynamicSources.single.fields.declaredWireNames, {
       'raw-name',
       'read-only',
     });
@@ -1077,7 +1075,7 @@ Object? encode() {
       nameManager: _nameManager(),
       package: 'api',
     );
-    expect(result.dynamicSource, isNull);
+    expect(result.dynamicSources, isEmpty);
     expect(
       result.runtimeEncodingError,
       'Recursive collection types are not supported for dynamic '
@@ -1094,6 +1092,7 @@ Object? encode() {
       examples: const [],
       nameOverride: null,
       description: null,
+      patternProperties: const [],
       additionalPropertiesPolicy: null,
       isNullable: false,
       isReadOnly: false,
@@ -1124,7 +1123,7 @@ Object? encode() {
       package: 'api',
     );
     expect(result.runtimeEncodingError, isNull);
-    expect(result.dynamicSource!.additionalFields.valueModel, same(node));
+    expect(result.dynamicSources.single.fields.valueModel, same(node));
   });
 
   test('forbidden additional properties create no dynamic source', () {
@@ -1134,6 +1133,7 @@ Object? encode() {
       isDeprecated: false,
       examples: const [],
       properties: [],
+      patternProperties: const [],
       additionalPropertiesPolicy: const ForbiddenAdditionalProperties(),
       nameOverride: null,
       description: null,
@@ -1146,8 +1146,8 @@ Object? encode() {
         _content(model),
         nameManager: _nameManager(),
         package: 'api',
-      ).dynamicSource,
-      isNull,
+      ).dynamicSources,
+      isEmpty,
     );
   });
 }

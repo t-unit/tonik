@@ -30,6 +30,7 @@ void main() {
         name: null,
         nameOverride: null,
         description: null,
+        patternProperties: const [],
         additionalPropertiesPolicy: null,
         isNullable: false,
         isReadOnly: false,

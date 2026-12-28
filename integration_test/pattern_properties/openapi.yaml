@@ -1,0 +1,513 @@
+openapi: 3.1.0
+info:
+  title: Pattern Properties API
+  description: Objects whose keys are typed by a regex.
+  version: 1.0.0
+  contact:
+    name: Example
+    url: https://example.com
+    email: example@example.com
+
+servers:
+  - url: https://api.example.com/v1
+
+tags:
+  - name: patterns
+    description: Operations that send or return objects with pattern properties.
+
+paths:
+  /labels:
+    post:
+      operationId: echoLabels
+      tags:
+        - patterns
+      summary: Returns the object that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Labels'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Labels'
+
+  /strict-labels:
+    post:
+      operationId: echoStrictLabels
+      tags:
+        - patterns
+      summary: Returns the object that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StrictLabels'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StrictLabels'
+
+  /host:
+    post:
+      operationId: echoHost
+      tags:
+        - patterns
+      summary: Returns the object that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Host'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Host'
+
+  /resource:
+    post:
+      operationId: echoResource
+      tags:
+        - patterns
+      summary: Returns the object that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resource'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+
+  /extended:
+    post:
+      operationId: echoExtended
+      tags:
+        - patterns
+      summary: Returns the object that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Extended'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Extended'
+
+  /choice:
+    post:
+      operationId: echoChoice
+      tags:
+        - patterns
+      summary: Returns the object that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Choice'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Choice'
+
+  /form:
+    post:
+      operationId: echoForm
+      tags:
+        - patterns
+      summary: Returns the form that was sent.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Resource'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                $ref: '#/components/schemas/Resource'
+
+  /upload:
+    post:
+      operationId: uploadEntries
+      tags:
+        - patterns
+      summary: Takes pattern properties as multipart fields.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Upload'
+      responses:
+        '204':
+          description: No Content
+
+  /upload-labels:
+    post:
+      operationId: uploadLabels
+      tags:
+        - patterns
+      summary: Takes an object with only a pattern as multipart fields.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Labels'
+      responses:
+        '204':
+          description: No Content
+
+  /search:
+    get:
+      operationId: search
+      tags:
+        - patterns
+      summary: Takes objects as query parameters.
+      parameters:
+        - name: exploded
+          in: query
+          schema:
+            $ref: '#/components/schemas/Resource'
+        - name: deep
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            $ref: '#/components/schemas/Resource'
+      responses:
+        '204':
+          description: No Content
+
+  /segments/{simple}/{matrix}:
+    get:
+      operationId: getSegment
+      tags:
+        - patterns
+      summary: Takes objects as path parameters.
+      parameters:
+        - name: simple
+          in: path
+          required: true
+          explode: true
+          schema:
+            $ref: '#/components/schemas/Resource'
+        - name: matrix
+          in: path
+          required: true
+          style: matrix
+          explode: true
+          schema:
+            $ref: '#/components/schemas/Resource'
+      responses:
+        '204':
+          description: No Content
+
+  /headers:
+    get:
+      operationId: getHeaders
+      tags:
+        - patterns
+      summary: Takes and returns an object as a header.
+      parameters:
+        - name: X-Filter
+          in: header
+          explode: true
+          schema:
+            $ref: '#/components/schemas/Resource'
+      responses:
+        '204':
+          description: No Content
+          headers:
+            X-Labels:
+              explode: true
+              schema:
+                $ref: '#/components/schemas/Resource'
+
+components:
+  schemas:
+    Labels:
+      type: object
+      patternProperties:
+        '^x-':
+          type: string
+
+    StrictLabels:
+      type: object
+      patternProperties:
+        '^x-':
+          type: string
+      additionalProperties: false
+
+    Host:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+      patternProperties:
+        '^x-':
+          type: string
+
+    Resource:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+      patternProperties:
+        '^x-':
+          type: string
+        '^count_':
+          type: integer
+      additionalProperties:
+        type: boolean
+
+    Upload:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+      patternProperties:
+        '^note_':
+          type: [string, 'null']
+        '^tags_':
+          type: array
+          items:
+            type: string
+        '^meta_':
+          $ref: '#/components/schemas/Host'
+        '^file_':
+          type: string
+          format: binary
+      additionalProperties:
+        type: integer
+
+    Overlap:
+      type: object
+      patternProperties:
+        '^env_':
+          type: string
+        '_total$':
+          type: integer
+      additionalProperties: false
+
+    PartA:
+      type: object
+      required: [a]
+      properties:
+        a:
+          type: string
+
+    PartB:
+      type: object
+      required: [b]
+      properties:
+        b:
+          type: integer
+
+    Layered:
+      type: object
+      patternProperties:
+        '^x-':
+          $ref: '#/components/schemas/PartA'
+        'end$':
+          $ref: '#/components/schemas/PartB'
+      additionalProperties: false
+
+    Audited:
+      type: object
+      patternProperties:
+        '^x-':
+          type: string
+        'created$':
+          type: string
+          readOnly: true
+      additionalProperties: false
+
+    Protected:
+      type: object
+      patternProperties:
+        '^x-':
+          type: string
+        'secret$':
+          type: string
+          writeOnly: true
+      additionalProperties: false
+
+    Loose:
+      type: object
+      patternProperties:
+        'url':
+          type: string
+          format: uri
+        '^x\-':
+          type: string
+        '^[a-z]{2}$':
+          type: boolean
+      additionalProperties: false
+
+    Broken:
+      type: object
+      properties:
+        id:
+          type: string
+      patternProperties:
+        '[':
+          type: string
+      additionalProperties: false
+
+    Node:
+      type: object
+      properties:
+        name:
+          type: string
+      patternProperties:
+        '^child_':
+          $ref: '#/components/schemas/Node'
+        '^pet_':
+          type: object
+          required:
+            - id
+          properties:
+            id:
+              type: integer
+        '^tags_':
+          type: array
+          items:
+            type: string
+        '^state_':
+          type: string
+          enum: [open, closed]
+        '^note_':
+          type: [string, 'null']
+
+    Custom:
+      type: object
+      patternProperties:
+        '^x-':
+          type: string
+          x-dart-name: extensions
+
+    Item:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+        x-id:
+          type: string
+
+    ItemWithLabels:
+      $ref: '#/components/schemas/Item'
+      patternProperties:
+        '^x-':
+          type: string
+
+    Extended:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Item'
+      patternProperties:
+        '^x-':
+          type: string
+      additionalProperties:
+        type: integer
+
+    Card:
+      type: object
+      required:
+        - number
+      properties:
+        number:
+          type: string
+
+    Transfer:
+      type: object
+      required:
+        - iban
+      properties:
+        iban:
+          type: string
+
+    Choice:
+      type: object
+      oneOf:
+        - $ref: '#/components/schemas/Card'
+        - $ref: '#/components/schemas/Transfer'
+      patternProperties:
+        '^x-':
+          type: string
+
+    AnyChoice:
+      type: object
+      anyOf:
+        - $ref: '#/components/schemas/Card'
+        - $ref: '#/components/schemas/Transfer'
+      patternProperties:
+        '^x-':
+          type: string
+
+    Account:
+      type: object
+      properties:
+        id:
+          type: string
+          readOnly: true
+        password:
+          type: string
+          writeOnly: true
+        name:
+          type: string
+
+    AccountWithLabels:
+      allOf:
+        - $ref: '#/components/schemas/Account'
+        - $ref: '#/components/schemas/Labels'
+
+    Session:
+      type: object
+      patternProperties:
+        '^created_':
+          type: string
+          readOnly: true
+        '^secret_':
+          type: string
+          writeOnly: true
+      additionalProperties:
+        type: string

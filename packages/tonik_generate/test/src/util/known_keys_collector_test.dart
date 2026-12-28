@@ -60,6 +60,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -78,6 +79,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -112,6 +114,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -140,6 +143,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -187,6 +191,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -230,6 +235,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -336,6 +342,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -364,6 +371,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -418,6 +426,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -505,6 +514,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -533,6 +543,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -583,6 +594,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -632,6 +644,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -678,6 +691,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -798,6 +812,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -860,6 +875,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -922,6 +938,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -950,6 +967,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -996,6 +1014,7 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
+          patternProperties: const [],
           additionalPropertiesPolicy: null,
           isNullable: false,
           isReadOnly: false,
@@ -1073,6 +1092,7 @@ void main() {
       examples: const [],
       nameOverride: null,
       description: null,
+      patternProperties: const [],
       additionalPropertiesPolicy: null,
       isNullable: false,
       isReadOnly: false,
@@ -1080,5 +1100,146 @@ void main() {
     );
 
     expect(collectListKeys(model), {'pair'});
+  });
+
+  group('collectKnownPatterns', () {
+    PatternProperty pattern(String pattern, {bool isUnicode = true}) =>
+        PatternProperty(
+          pattern: pattern,
+          isUnicode: isUnicode,
+          model: StringModel(context: context),
+          isValueNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+          nameOverride: null,
+        );
+
+    ClassModel object(List<PatternProperty> patternProperties) => ClassModel(
+      isDeprecated: false,
+      name: null,
+      context: context,
+      properties: const [],
+      patternProperties: patternProperties,
+      examples: const [],
+      nameOverride: null,
+      description: null,
+      additionalPropertiesPolicy: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    AllOfModel allOf(List<Model> models) => AllOfModel(
+      isDeprecated: false,
+      name: null,
+      context: context,
+      models: models,
+      examples: const [],
+      nameOverride: null,
+      description: null,
+      additionalPropertiesPolicy: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+      defaultValue: null,
+    );
+
+    List<(String, bool)> patternsOf(Model model) => [
+      for (final property in collectKnownPatterns(model))
+        (property.pattern, property.isUnicode),
+    ];
+
+    test('returns the patterns of a class in order', () {
+      expect(patternsOf(object([pattern('^x-'), pattern('^a-')])), [
+        ('^x-', true),
+        ('^a-', true),
+      ]);
+    });
+
+    test('returns the patterns behind an alias', () {
+      final model = AliasModel(
+        name: 'Alias',
+        model: object([pattern('^x-')]),
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+        description: null,
+        isDeprecated: false,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      expect(patternsOf(model), [('^x-', true)]);
+    });
+
+    test('returns the patterns of nested allOf members', () {
+      final model = allOf([
+        object([pattern('^x-')]),
+        allOf([
+          object([pattern('^y-')]),
+        ]),
+      ]);
+
+      expect(patternsOf(model), [('^x-', true), ('^y-', true)]);
+    });
+
+    test('returns the patterns of all oneOf variants', () {
+      final model = OneOfModel(
+        isDeprecated: false,
+        name: null,
+        context: context,
+        models: [
+          (discriminatorValue: null, model: object([pattern('^x-')])),
+          (discriminatorValue: null, model: object([pattern('^y-')])),
+        ],
+        discriminator: null,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      expect(patternsOf(model), [('^x-', true), ('^y-', true)]);
+    });
+
+    test('returns the patterns of all anyOf variants', () {
+      final model = AnyOfModel(
+        isDeprecated: false,
+        name: null,
+        context: context,
+        models: [
+          (discriminatorValue: null, model: object([pattern('^x-')])),
+          (discriminatorValue: null, model: object([pattern('^y-')])),
+        ],
+        discriminator: null,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      expect(patternsOf(model), [('^x-', true), ('^y-', true)]);
+    });
+
+    test('returns a regex once per compile mode', () {
+      final model = allOf([
+        object([pattern('^x-')]),
+        object([pattern('^x-'), pattern('^x-', isUnicode: false)]),
+      ]);
+
+      expect(patternsOf(model), [('^x-', true), ('^x-', false)]);
+    });
+
+    test('returns nothing for other models', () {
+      expect(patternsOf(StringModel(context: context)), isEmpty);
+    });
   });
 }

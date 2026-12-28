@@ -111,7 +111,8 @@ BuiltExpression buildToJsonQueryParameterExpression(
   );
 }
 
-/// Builds the serialization expression for typed additional properties.
+/// Builds the serialization expression for a map of typed additional or
+/// pattern properties.
 ///
 /// Returns a [BuiltExpression] suitable for spreading into a map literal
 /// (class generator) or passing to `addAll` (allOf generator). Handles
@@ -123,6 +124,8 @@ BuiltExpression buildToJsonAdditionalPropertiesExpression(
   String? package,
   InlineHelperContext? helperContext,
   String? contextClass,
+  String contextProperty = 'additionalProperties',
+  bool isValueNullable = false,
   bool useImmutableCollections = false,
 }) {
   final ctx = helperContext ?? InlineHelperContext(nameManager: nameManager);
@@ -138,12 +141,12 @@ BuiltExpression buildToJsonAdditionalPropertiesExpression(
   final inner = _buildSerializationExpression(
     refer('v'),
     valueModel,
-    false,
+    isValueNullable,
     nameManager: nameManager,
     package: package,
     helperContext: ctx,
     contextClass: contextClass,
-    contextProperty: 'additionalProperties',
+    contextProperty: contextProperty,
     useImmutableCollections: useImmutableCollections,
   );
 

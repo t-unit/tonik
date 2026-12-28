@@ -1,4 +1,5 @@
 import 'package:code_builder/code_builder.dart';
+import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
@@ -282,6 +283,86 @@ class const AllOfGenerator({
     }).toList();
   }
 
+  /// Sorts members with pattern properties first, so that a property of another
+  /// member overwrites a pattern entry with the same key.
+  List<({String normalizedName, Property property})> _inMergeOrder(
+    List<({String normalizedName, Property property})> properties,
+  ) {
+    bool hasPatterns(({String normalizedName, Property property}) member) =>
+        collectKnownPatterns(member.property.model).isNotEmpty;
+    return [
+      ...properties.where(hasPatterns),
+      ...properties.whereNot(hasPatterns),
+    ];
+  }
+
+  /// Removes entries from the output of [member] that one of its maps caught
+  /// but that are properties of another member.
+  ///
+  /// Without this, a property that was cleared or is read-only would still be
+  /// sent from that map.
+  Expression _withoutForeignKeys(
+    Expression output,
+    ({String normalizedName, Property property}) member,
+    List<({String normalizedName, Property property})> members,
+  ) {
+    final model = member.property.model;
+    final patterns = [
+      for (final property in collectKnownPatterns(model))
+        RegExp(property.pattern, unicode: property.isUnicode),
+    ];
+    if (patterns.isEmpty) return output;
+
+    final keepsUnknownKeys = switch (model.resolved) {
+      ClassModel(:final additionalPropertiesPolicy) =>
+        activeApPolicy(additionalPropertiesPolicy) != null,
+      AllOfModel(:final additionalPropertiesPolicy) =>
+        activeApPolicy(additionalPropertiesPolicy) != null,
+      _ => false,
+    };
+    final ownKeys = collectKnownKeys(model);
+    final foreignKeys =
+        {
+          for (final other in members)
+            if (other != member && !other.property.model.isEffectivelyNullable)
+              ...collectCertainKeys(other.property.model),
+        }.where(
+          (key) =>
+              !ownKeys.contains(key) &&
+              (keepsUnknownKeys ||
+                  patterns.any((pattern) => pattern.hasMatch(key))),
+        );
+    return foreignKeys.fold(
+      output,
+      (output, key) => output.cascade('remove').call([specLiteralString(key)]),
+    );
+  }
+
+  List<PatternField> _memberPatterns(
+    AllOfModel model,
+    List<({String normalizedName, Property property})> normalizedProperties,
+  ) {
+    final patterns = collectKnownPatterns(model);
+    final names = nameManager.patternPropertiesFieldNames(
+      normalizedProperties,
+      patterns,
+    );
+    return [
+      for (final (index, property) in patterns.indexed)
+        PatternField(fieldName: names[index], property: property),
+    ];
+  }
+
+  AdditionalPropertiesPlan _additionalPropertiesPlan(
+    AllOfModel model,
+    AllowedAdditionalProperties policy,
+    List<({String normalizedName, Property property})> normalizedProperties,
+  ) => AdditionalPropertiesPlan(
+    valueModel: policy.valueModel,
+    knownWireKeys: collectKnownKeys(model),
+    memberPatterns: _memberPatterns(model, normalizedProperties),
+  );
+
   List<Field> _buildFields(
     List<({String normalizedName, Property property})> normalizedProperties,
     AllOfModel model,
@@ -304,6 +385,13 @@ class const AllOfGenerator({
 
     final fieldApPolicy = activeApPolicy(model.additionalPropertiesPolicy);
     if (fieldApPolicy != null) {
+      fields.insertAll(
+        0,
+        _memberPatterns(
+          model,
+          normalizedProperties,
+        ).map((pattern) => pattern.regexField),
+      );
       final apFieldName = nameManager.additionalPropertiesFieldName(
         normalizedProperties,
       );
@@ -468,10 +556,7 @@ class const AllOfGenerator({
     ];
 
     final capture = buildApJsonCaptureLoop(
-      AdditionalPropertiesPlan(
-        valueModel: apPolicy.valueModel,
-        knownWireKeys: collectKnownKeys(model),
-      ),
+      _additionalPropertiesPlan(model, apPolicy, normalizedProperties),
       sourceMapVar: r'_$map',
       nameManager: nameManager,
       package: package,
@@ -745,7 +830,7 @@ class const AllOfGenerator({
       ];
 
       final mapType = buildMapStringObjectType();
-      for (final normalized in normalizedProperties) {
+      for (final normalized in _inMergeOrder(normalizedProperties)) {
         final fieldName = normalized.normalizedName;
         final fieldNameJson = '_\$${fieldName}Json';
         final isNullable = normalized.property.model.isEffectivelyNullable;
@@ -795,7 +880,11 @@ class const AllOfGenerator({
             const Code(r'_$hasMap = true;'),
             refer('mergeJsonObject', 'package:tonik_util/tonik_util.dart').code,
             const Code(r'(_$map, '),
-            refer(fieldNameJson).code,
+            _withoutForeignKeys(
+              refer(fieldNameJson),
+              normalized,
+              normalizedProperties,
+            ).code,
             const Code(');'),
             const Code('} else {'),
             refer(r'_$values')
@@ -851,10 +940,7 @@ class const AllOfGenerator({
           normalizedProperties,
         );
         final apEncode = buildApJsonEncode(
-          AdditionalPropertiesPlan(
-            valueModel: apPolicy.valueModel,
-            knownWireKeys: collectKnownKeys(model),
-          ),
+          _additionalPropertiesPlan(model, apPolicy, normalizedProperties),
           targetMapVar: r'_$map',
           apAccess: refer('this').property(apFieldName),
           nameManager: nameManager,
@@ -956,7 +1042,7 @@ class const AllOfGenerator({
           buildEmptyMapStringObject().statement,
         ];
 
-        for (final normalized in normalizedProperties) {
+        for (final normalized in _inMergeOrder(normalizedProperties)) {
           final fieldName = normalized.normalizedName;
           final fieldNameJson = '_\$${fieldName}Json';
           final isNullable = normalized.property.model.isEffectivelyNullable;
@@ -1017,7 +1103,11 @@ class const AllOfGenerator({
                 'package:tonik_util/tonik_util.dart',
               ).code,
               const Code(r'(_$map, '),
-              refer(fieldNameJson).code,
+              _withoutForeignKeys(
+                refer(fieldNameJson),
+                normalized,
+                normalizedProperties,
+              ).code,
               const Code(');'),
             ]);
           }
@@ -1032,9 +1122,10 @@ class const AllOfGenerator({
             normalizedProperties,
           );
           final apEncode = buildApJsonEncode(
-            AdditionalPropertiesPlan(
-              valueModel: mixedApPolicy.valueModel,
-              knownWireKeys: collectKnownKeys(model),
+            _additionalPropertiesPlan(
+              model,
+              mixedApPolicy,
+              normalizedProperties,
             ),
             targetMapVar: r'_$map',
             apAccess: refer('this').property(apFieldName),
@@ -1181,10 +1272,7 @@ class const AllOfGenerator({
     ];
 
     final capture = buildApFlatCaptureLoop(
-      AdditionalPropertiesPlan(
-        valueModel: apPolicy.valueModel,
-        knownWireKeys: knownKeys,
-      ),
+      _additionalPropertiesPlan(model, apPolicy, normalizedProperties),
       format: isForm ? FlatWireFormat.form : FlatWireFormat.simple,
       sourceMapVar: r'_$values',
       nameManager: nameManager,
@@ -1263,30 +1351,24 @@ class const AllOfGenerator({
           .statement,
     ];
 
-    for (final normalized in normalizedProperties) {
+    for (final normalized in _inMergeOrder(normalizedProperties)) {
       final isNullable = normalized.property.model.isEffectivelyNullable;
-      if (isNullable) {
-        propertyMergingLines.addAll([
+      final receiver = refer('this').property(normalized.normalizedName);
+      final merge = refer(r'_$mergedProperties').property('addAll').call([
+        _withoutForeignKeys(
+          (isNullable ? receiver.nullChecked : receiver)
+              .property('parameterProperties')
+              .call([], {'allowEmpty': refer('allowEmpty')}),
+          normalized,
+          normalizedProperties,
+        ),
+      ]).statement;
+      propertyMergingLines.addAll([
+        if (isNullable)
           Code('if (this.${normalized.normalizedName} != null) {'),
-          refer(r'_$mergedProperties').property('addAll').call([
-            refer('this')
-                .property(normalized.normalizedName)
-                .nullChecked
-                .property('parameterProperties')
-                .call([], {'allowEmpty': refer('allowEmpty')}),
-          ]).statement,
-          const Code('}'),
-        ]);
-      } else {
-        propertyMergingLines.add(
-          refer(r'_$mergedProperties').property('addAll').call([
-            refer('this')
-                .property(normalized.normalizedName)
-                .property('parameterProperties')
-                .call([], {'allowEmpty': refer('allowEmpty')}),
-          ]).statement,
-        );
-      }
+        merge,
+        if (isNullable) const Code('}'),
+      ]);
     }
 
     propertyMergingLines
@@ -1319,10 +1401,7 @@ class const AllOfGenerator({
     final className = nameManager.modelName(model);
 
     return buildApPropertyValueEntries(
-      AdditionalPropertiesPlan(
-        valueModel: apPolicy.valueModel,
-        knownWireKeys: collectKnownKeys(model),
-      ),
+      _additionalPropertiesPlan(model, apPolicy, normalizedProperties),
       targetVar: r'_$mergedProperties',
       apAccess: refer('this').property(apFieldName),
       contextClass: className,

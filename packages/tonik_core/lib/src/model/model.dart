@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import 'package:tonik_core/src/model/additional_properties_policy.dart';
 import 'package:tonik_core/src/model/effective_default.dart';
 import 'package:tonik_core/src/model/example.dart';
+import 'package:tonik_core/src/model/pattern_property.dart';
 import 'package:tonik_core/src/util/context.dart';
 import 'package:tonik_util/tonik_util.dart';
 
@@ -33,6 +34,28 @@ sealed class Model({required final Context context}) {
     NeverModel(:final isNullable) => isNullable,
     _ => false,
   };
+
+  /// Whether this model is read-only, including through alias chains.
+  bool get isEffectivelyReadOnly {
+    final visited = <Model>{};
+    var current = this;
+    while (current is AliasModel) {
+      if (current.isReadOnly) return true;
+      if (!visited.add(current)) return false;
+      current = current.model;
+    }
+    return switch (current) {
+      ClassModel(:final isReadOnly) ||
+      ListModel(:final isReadOnly) ||
+      MapModel(:final isReadOnly) ||
+      TupleModel(:final isReadOnly) ||
+      EnumModel(:final isReadOnly) ||
+      AllOfModel(:final isReadOnly) ||
+      OneOfModel(:final isReadOnly) ||
+      AnyOfModel(:final isReadOnly) => isReadOnly,
+      _ => false,
+    };
+  }
 
   /// Short non-recursive label for use in other models' [toString] output.
   String get _ref => switch (this) {
@@ -330,6 +353,9 @@ class TupleElement({
 
 class ClassModel({
   required var List<Property> properties,
+
+  /// In document order. A key belongs to every pattern it matches.
+  required var List<PatternProperty> patternProperties,
   required super.context,
   required var bool isDeprecated,
   required var List<Example> examples,
@@ -358,6 +384,7 @@ class ClassModel({
   String toString() =>
       'ClassModel{name: $name, nameOverride: $nameOverride, '
       'properties: [${properties.map((p) => p.name).join(', ')}], '
+      'patternProperties: $patternProperties, '
       'additionalPropertiesPolicy: $additionalPropertiesPolicy, '
       'description: $description, isDeprecated: $isDeprecated, '
       'examples: $examples}';

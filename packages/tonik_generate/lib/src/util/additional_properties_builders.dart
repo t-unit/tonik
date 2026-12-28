@@ -12,22 +12,75 @@ import 'package:tonik_generate/src/util/to_json_value_expression_generator.dart'
 import 'package:tonik_generate/src/util/type_reference_generator.dart';
 
 final class const AdditionalPropertiesPlan({
-  required final Model valueModel,
+  /// Null when keys that match no property and no pattern are ignored.
+  required final Model? valueModel,
   required final Set<String> knownWireKeys,
-});
+  final List<PatternField> patterns = const [],
+
+  /// Patterns of allOf members, which hold the matching entries themselves.
+  final List<PatternField> memberPatterns = const [],
+}) {
+  /// Whether a key can match more than one pattern.
+  bool get _canOverlap => patterns.length > 1;
+}
+
+/// The generated map field for one [PatternProperty].
+final class const PatternField({
+  required final String fieldName,
+  required final PatternProperty property,
+}) {
+  /// The static field that holds the compiled regex.
+  String get regexVar => '_\$${fieldName}Pattern';
+
+  /// The local variable that collects decoded entries.
+  String get valuesVar => '_\$${fieldName}Values';
+
+  Expression matches(Expression key) =>
+      refer(regexVar).property('hasMatch').call([key]);
+
+  /// The static field that compiles the regex.
+  Field get regexField => Field(
+    (b) => b
+      ..name = regexVar
+      ..static = true
+      ..modifier = FieldModifier.final$
+      ..type = refer('RegExp', 'dart:core')
+      ..assignment = _regex.code,
+  );
+
+  /// The local variable that compiles the regex, for code outside the model.
+  Code get regexDeclaration => declareFinal(regexVar).assign(_regex).statement;
+
+  Expression get _regex => refer('RegExp', 'dart:core').call(
+    [specLiteralString(property.pattern)],
+    {if (property.isUnicode) 'unicode': literalTrue},
+  );
+}
 
 final class const ApBuilderResult({
   required final List<Code> codes,
   final List<InlineHelper> inlineHelpers = const [],
 });
 
-sealed class const ApFlatCaptureResult({required final List<Code> codes});
+sealed class const ApFlatCaptureResult({
+  required final List<Code> codes,
 
-final class const CapturingApFlatCapture({required super.codes})
-    extends ApFlatCaptureResult;
+  /// The patterns whose entries are collected. The others throw or are
+  /// write-only.
+  final List<PatternField> capturedPatterns = const [],
+});
 
-final class const RejectingApFlatCapture({required super.codes})
-    extends ApFlatCaptureResult;
+/// Collects additional entries in `_$additional`.
+final class const CapturingApFlatCapture({
+  required super.codes,
+  super.capturedPatterns,
+}) extends ApFlatCaptureResult;
+
+/// Has no `_$additional`, because additional entries throw or are ignored.
+final class const RejectingApFlatCapture({
+  required super.codes,
+  super.capturedPatterns,
+}) extends ApFlatCaptureResult;
 
 const _ficUrl =
     'package:fast_immutable_collections/fast_immutable_collections.dart';
@@ -44,6 +97,7 @@ TypeReference apMapTypeReference(
   Model valueModel,
   NameManager nameManager,
   String package, {
+  bool isValueNullable = false,
   bool useImmutableCollections = false,
 }) => TypeReference(
   (b) => b
@@ -55,6 +109,7 @@ TypeReference apMapTypeReference(
         valueModel,
         nameManager,
         package,
+        isValueNullable: isValueNullable,
         useImmutableCollections: useImmutableCollections,
       ),
     ]),
@@ -64,6 +119,7 @@ Reference apValueTypeReference(
   Model valueModel,
   NameManager nameManager,
   String package, {
+  bool isValueNullable = false,
   bool useImmutableCollections = false,
 }) {
   if (valueModel.resolved is AnyModel) {
@@ -73,6 +129,7 @@ Reference apValueTypeReference(
     valueModel,
     nameManager,
     package,
+    isNullableOverride: isValueNullable,
     useImmutableCollections: useImmutableCollections,
   );
 }
@@ -86,83 +143,170 @@ ApBuilderResult buildApJsonCaptureLoop(
   InlineHelperContext? helperContext,
   bool useImmutableCollections = false,
 }) {
-  final codes = <Code>[
-    ..._knownKeysConst(plan),
-    declareFinal(r'_$additional')
-        .assign(
-          literalMap(
-            {},
-            refer('String', 'dart:core'),
-            apValueTypeReference(
-              plan.valueModel,
-              nameManager,
-              package,
-              useImmutableCollections: useImmutableCollections,
-            ),
-          ),
-        )
-        .statement,
-    Code('for (final _\$entry in $sourceMapVar.entries) {'),
-    ..._exclusionOpen(plan),
-  ];
-
   final helpers = <InlineHelper>[];
-  if (plan.valueModel.resolved is AnyModel) {
-    codes.add(const Code(r'_$additional[_$entry.key] = _$entry.value;'));
-  } else {
+
+  Code declareTarget(
+    String target,
+    Model valueModel, {
+    bool isValueNullable = false,
+  }) => declareFinal(target)
+      .assign(
+        literalMap(
+          {},
+          refer('String', 'dart:core'),
+          apValueTypeReference(
+            valueModel,
+            nameManager,
+            package,
+            isValueNullable: isValueNullable,
+            useImmutableCollections: useImmutableCollections,
+          ),
+        ),
+      )
+      .statement;
+
+  List<Code> capture(
+    String target,
+    Model valueModel, {
+    required String contextProperty,
+    bool isValueNullable = false,
+  }) {
+    if (valueModel.resolved is AnyModel) {
+      return [Code('$target[_\$entry.key] = _\$entry.value;')];
+    }
     final decodeBuilt = buildFromJsonValueExpression(
       r'_$entry.value',
-      model: plan.valueModel,
+      model: valueModel,
       nameManager: nameManager,
       package: package,
       helperContext: helperContext,
       contextClass: contextClass,
-      contextProperty: 'additionalProperties',
+      contextProperty: contextProperty,
+      isNullable: isValueNullable,
       useImmutableCollections: useImmutableCollections,
     );
     helpers.addAll(decodeBuilt.inlineFunctions);
-    codes.addAll([
-      const Code(r'_$additional[_$entry.key] = '),
+    return [
+      Code('$target[_\$entry.key] = '),
       decodeBuilt.unsafeRawBody.code,
       const Code(';'),
-    ]);
+    ];
   }
 
-  codes.addAll([..._exclusionClose(plan), const Code('}')]);
+  final valueModel = plan.valueModel;
+  final codes = <Code>[
+    ..._knownKeysConst(plan),
+    for (final pattern in plan.patterns)
+      if (!pattern.property.isWriteOnly)
+        declareTarget(
+          pattern.valuesVar,
+          pattern.property.model,
+          isValueNullable: pattern.property.isValueNullable,
+        ),
+    if (valueModel != null) declareTarget(r'_$additional', valueModel),
+    Code('for (final _\$entry in $sourceMapVar.entries) {'),
+    ..._captureEntry(
+      plan,
+      capturePattern: (pattern) => capture(
+        pattern.valuesVar,
+        pattern.property.model,
+        contextProperty: pattern.fieldName,
+        isValueNullable: pattern.property.isValueNullable,
+      ),
+      captureAdditional: valueModel == null
+          ? null
+          : capture(
+              r'_$additional',
+              valueModel,
+              contextProperty: 'additionalProperties',
+            ),
+    ),
+    const Code('}'),
+  ];
   return ApBuilderResult(codes: codes, inlineHelpers: helpers);
 }
 
 ApBuilderResult buildApJsonEncode(
   AdditionalPropertiesPlan plan, {
   required String targetMapVar,
-  required Expression apAccess,
+  required Expression? apAccess,
   required NameManager nameManager,
   required String package,
   required String contextClass,
   InlineHelperContext? helperContext,
   bool useImmutableCollections = false,
 }) {
-  final codes = <Code>[
-    ..._collisionGuard(plan, apAccess: apAccess, contextClass: contextClass),
-  ];
+  final helpers = <InlineHelper>[];
 
-  final encoded = buildToJsonAdditionalPropertiesExpression(
-    apAccess,
-    plan.valueModel,
-    nameManager: nameManager,
-    package: package,
-    helperContext: helperContext,
-    contextClass: contextClass,
-    useImmutableCollections: useImmutableCollections,
-  );
-
-  codes.add(
-    refer(targetMapVar)
+  Code addAll(
+    Expression field,
+    Model valueModel, {
+    required String contextProperty,
+    bool isValueNullable = false,
+    bool isPattern = false,
+  }) {
+    final encoded = buildToJsonAdditionalPropertiesExpression(
+      field,
+      valueModel,
+      nameManager: nameManager,
+      package: package,
+      helperContext: helperContext,
+      contextClass: contextClass,
+      contextProperty: contextProperty,
+      isValueNullable: isValueNullable,
+      useImmutableCollections: useImmutableCollections,
+    );
+    helpers.addAll(encoded.inlineFunctions);
+    if (isPattern && plan._canOverlap) {
+      return refer(
+        'mergeJsonObject',
+        'package:tonik_util/tonik_util.dart',
+      ).call([
+        refer(targetMapVar),
+        _withoutReadOnlyKeys(plan, encoded.unsafeRawBody),
+      ]).statement;
+    }
+    return refer(targetMapVar)
         .property('addAll')
         .call([encoded.unsafeRawBody])
-        .statement,
-  );
-  return ApBuilderResult(codes: codes, inlineHelpers: encoded.inlineFunctions);
+        .statement;
+  }
+
+  final valueModel = plan.valueModel;
+  final codes = <Code>[
+    ..._knownKeysConst(plan),
+    for (final (index, pattern) in plan.patterns.indexed)
+      if (!pattern.property.isReadOnly) ...[
+        ..._keyGuard(
+          refer('this').property(pattern.fieldName),
+          _patternKeyCheck(
+            plan,
+            index,
+            key: refer(r'_$k'),
+            contextClass: contextClass,
+          ),
+        ),
+        addAll(
+          refer('this').property(pattern.fieldName),
+          pattern.property.model,
+          contextProperty: pattern.fieldName,
+          isValueNullable: pattern.property.isValueNullable,
+          isPattern: true,
+        ),
+      ],
+    if (valueModel != null) ...[
+      ..._keyGuard(
+        apAccess!,
+        _additionalKeyCheck(
+          plan,
+          key: refer(r'_$k'),
+          contextClass: contextClass,
+        ),
+      ),
+      addAll(apAccess, valueModel, contextProperty: 'additionalProperties'),
+    ],
+  ];
+  return ApBuilderResult(codes: codes, inlineHelpers: helpers);
 }
 
 ApFlatCaptureResult buildApFlatCaptureLoop(
@@ -174,153 +318,231 @@ ApFlatCaptureResult buildApFlatCaptureLoop(
   required String contextClass,
   bool useImmutableCollections = false,
 }) {
-  final decodePlan = buildFlatDecodePlan(
+  FlatDecodePlan decodePlan(
+    Model valueModel, {
+    required String contextProperty,
+    bool isValueNullable = false,
+  }) => buildFlatDecodePlan(
     refer(r'_$entry').property('value'),
-    plan.valueModel,
+    valueModel,
     format: format,
-    isRequired: true,
+    isRequired: !isValueNullable,
     nameManager: nameManager,
     explode: refer('explode'),
     package: package,
     contextClass: contextClass,
-    contextProperty: 'additionalProperties',
+    contextProperty: contextProperty,
   );
 
-  switch (decodePlan) {
-    case UnsupportedFlatDecodePlan(:final reason):
-      final throwExpression = switch (format) {
+  Code declareTarget(
+    String target,
+    Model valueModel, {
+    bool isValueNullable = false,
+  }) => declareFinal(target)
+      .assign(
+        literalMap(
+          {},
+          refer('String', 'dart:core'),
+          apValueTypeReference(
+            valueModel,
+            nameManager,
+            package,
+            isValueNullable: isValueNullable,
+            useImmutableCollections: useImmutableCollections,
+          ),
+        ),
+      )
+      .statement;
+
+  List<Code> capture(
+    String target,
+    FlatDecodePlan decodePlan, {
+    required String contextProperty,
+  }) => switch (decodePlan) {
+    FlatScalarDecodePlan(:final value) => [
+      Code('$target[_\$entry.key] = '),
+      value.code,
+      const Code(';'),
+    ],
+    UnsupportedFlatDecodePlan(:final reason) => [
+      switch (format) {
         FlatWireFormat.simple => generateSimpleDecodingExceptionExpression(
-          '$reason at $contextClass.additionalProperties',
+          '$reason at $contextClass.$contextProperty',
           raw: true,
         ),
         FlatWireFormat.form => generateFormDecodingExceptionExpression(
-          '$reason at $contextClass.additionalProperties',
+          '$reason at $contextClass.$contextProperty',
           raw: true,
         ),
-      };
-      return RejectingApFlatCapture(
-        codes: [
-          ..._knownKeysConst(plan),
-          Code(
-            'for (final ${plan.knownWireKeys.isEmpty ? '_' : r'_$entry'} '
-            'in $sourceMapVar.entries) {',
-          ),
-          ..._exclusionOpen(plan),
-          throwExpression.statement,
-          ..._exclusionClose(plan),
-          const Code('}'),
-        ],
-      );
-    case FlatScalarDecodePlan(:final value):
-      return CapturingApFlatCapture(
-        codes: [
-          ..._knownKeysConst(plan),
-          declareFinal(r'_$additional')
-              .assign(
-                literalMap(
-                  {},
-                  refer('String', 'dart:core'),
-                  apValueTypeReference(
-                    plan.valueModel,
-                    nameManager,
-                    package,
-                    useImmutableCollections: useImmutableCollections,
-                  ),
-                ),
-              )
-              .statement,
-          Code('for (final _\$entry in $sourceMapVar.entries) {'),
-          ..._exclusionOpen(plan),
-          const Code(r'_$additional[_$entry.key] = '),
-          value.code,
-          const Code(';'),
-          ..._exclusionClose(plan),
-          const Code('}'),
-        ],
-      );
-  }
+      }.statement,
+    ],
+  };
+
+  final valueModel = plan.valueModel;
+  final additionalPlan = valueModel == null
+      ? null
+      : decodePlan(valueModel, contextProperty: 'additionalProperties');
+  final patternPlans = {
+    for (final pattern in plan.patterns)
+      pattern: decodePlan(
+        pattern.property.model,
+        contextProperty: pattern.fieldName,
+        isValueNullable: pattern.property.isValueNullable,
+      ),
+  };
+  final capturedPatterns = [
+    for (final MapEntry(key: pattern, value: decodePlan)
+        in patternPlans.entries)
+      if (decodePlan is FlatScalarDecodePlan && !pattern.property.isWriteOnly)
+        pattern,
+  ];
+  final usesEntry =
+      plan.knownWireKeys.isNotEmpty ||
+      plan.patterns.isNotEmpty ||
+      plan.memberPatterns.isNotEmpty ||
+      additionalPlan is FlatScalarDecodePlan;
+
+  final codes = <Code>[
+    ..._knownKeysConst(plan),
+    for (final pattern in capturedPatterns)
+      declareTarget(
+        pattern.valuesVar,
+        pattern.property.model,
+        isValueNullable: pattern.property.isValueNullable,
+      ),
+    if (additionalPlan is FlatScalarDecodePlan)
+      declareTarget(r'_$additional', valueModel!),
+    Code(
+      'for (final ${usesEntry ? r'_$entry' : '_'} '
+      'in $sourceMapVar.entries) {',
+    ),
+    ..._captureEntry(
+      plan,
+      capturePattern: (pattern) => capture(
+        pattern.valuesVar,
+        patternPlans[pattern]!,
+        contextProperty: pattern.fieldName,
+      ),
+      captureAdditional: additionalPlan == null
+          ? null
+          : capture(
+              r'_$additional',
+              additionalPlan,
+              contextProperty: 'additionalProperties',
+            ),
+    ),
+    const Code('}'),
+  ];
+
+  return additionalPlan is FlatScalarDecodePlan
+      ? CapturingApFlatCapture(codes: codes, capturedPatterns: capturedPatterns)
+      : RejectingApFlatCapture(
+          codes: codes,
+          capturedPatterns: capturedPatterns,
+        );
 }
 
 ApBuilderResult buildApPropertyValueEntries(
   AdditionalPropertiesPlan plan, {
   required String targetVar,
-  required Expression apAccess,
+  required Expression? apAccess,
   required String contextClass,
   bool useImmutableCollections = false,
 }) {
-  final context = '$contextClass.additionalProperties';
-  final valueModel = plan.valueModel;
-  final omitsNull =
-      valueModel.isEffectivelyNullable || valueModel.resolved is AnyModel;
-  final receiver = omitsNull ? refer(r'_$v') : refer(r'_$e').property('value');
+  final key = refer(r'_$e').property('key');
+  var hasKnownKeysConst = false;
 
-  final encodePlan = buildFlatEncodePlan(
-    receiver,
-    valueModel,
-    context: context,
-    useImmutableCollections: useImmutableCollections,
-  );
+  List<Code> entries(
+    Expression field,
+    Model valueModel, {
+    required _KeyCheck keyCheck,
+    required String contextProperty,
+    Iterable<PatternField> skippedPatterns = const [],
+    bool isValueNullable = false,
+  }) {
+    final context = '$contextClass.$contextProperty';
+    final omitsNull =
+        isValueNullable ||
+        valueModel.isEffectivelyNullable ||
+        valueModel.resolved is AnyModel;
+    final encodePlan = buildFlatEncodePlan(
+      omitsNull ? refer(r'_$v') : refer(r'_$e').property('value'),
+      valueModel,
+      context: context,
+      useImmutableCollections: useImmutableCollections,
+    );
 
-  switch (encodePlan) {
-    case UnsupportedFlatEncodePlan(:final reason):
-      return ApBuilderResult(
-        codes: [
+    final Expression entryValue;
+    switch (encodePlan) {
+      case UnsupportedFlatEncodePlan(:final reason):
+        return [
           const Code('if ('),
-          apAccess.property('isNotEmpty').code,
+          field.property('isNotEmpty').code,
           const Code(') {'),
           generateEncodingExceptionExpression(
             '$reason at $context',
             raw: true,
           ).statement,
           const Code('}'),
-        ],
-      );
-    case FlatScalarEncodePlan(:final value):
-      return _propertyValueEntriesLoop(
-        plan,
-        targetVar: targetVar,
-        apAccess: apAccess,
-        contextClass: contextClass,
-        omitsNull: omitsNull,
-        entryValue: propertyValueScalar(value),
-      );
-    case FlatArrayEncodePlan(:final values):
-      return _propertyValueEntriesLoop(
-        plan,
-        targetVar: targetVar,
-        apAccess: apAccess,
-        contextClass: contextClass,
-        omitsNull: omitsNull,
-        entryValue: propertyValueArray(values),
-      );
-  }
-}
+        ];
+      case FlatScalarEncodePlan(:final value):
+        entryValue = propertyValueScalar(value);
+      case FlatArrayEncodePlan(:final values):
+        entryValue = propertyValueArray(values);
+    }
 
-ApBuilderResult _propertyValueEntriesLoop(
-  AdditionalPropertiesPlan plan, {
-  required String targetVar,
-  required Expression apAccess,
-  required String contextClass,
-  required bool omitsNull,
-  required Expression entryValue,
-}) => ApBuilderResult(
-  codes: [
-    ..._knownKeysConst(plan),
-    const Code(r'for (final _$e in '),
-    apAccess.property('entries').code,
-    const Code(') {'),
-    ..._collisionThrowInLoop(plan, contextClass: contextClass),
-    if (omitsNull) ...[
-      declareFinal(r'_$v').assign(refer(r'_$e').property('value')).statement,
-      const Code(r'if (_$v == null) continue;'),
+    final knownKeysConst = hasKnownKeysConst
+        ? const <Code>[]
+        : _knownKeysConst(plan);
+    hasKnownKeysConst = true;
+    return [
+      ...knownKeysConst,
+      const Code(r'for (final _$e in '),
+      field.property('entries').code,
+      const Code(') {'),
+      ..._throwOnWrongKey(keyCheck),
+      for (final skipped in skippedPatterns) skipKeyOf(skipped, key),
+      if (omitsNull) ...[
+        declareFinal(r'_$v').assign(refer(r'_$e').property('value')).statement,
+        const Code(r'if (_$v == null) continue;'),
+      ],
+      refer(targetVar).index(key).assign(entryValue).statement,
+      const Code('}'),
+    ];
+  }
+
+  final valueModel = plan.valueModel;
+  return ApBuilderResult(
+    codes: [
+      for (final (index, pattern) in plan.patterns.indexed)
+        if (!pattern.property.isReadOnly)
+          ...entries(
+            refer('this').property(pattern.fieldName),
+            pattern.property.model,
+            keyCheck: _patternKeyCheck(
+              plan,
+              index,
+              key: key,
+              contextClass: contextClass,
+            ),
+            contextProperty: pattern.fieldName,
+            skippedPatterns: plan.patterns.where((p) => p.property.isReadOnly),
+            isValueNullable: pattern.property.isValueNullable,
+          ),
+      if (valueModel != null)
+        ...entries(
+          apAccess!,
+          valueModel,
+          keyCheck: _additionalKeyCheck(
+            plan,
+            key: key,
+            contextClass: contextClass,
+          ),
+          contextProperty: 'additionalProperties',
+        ),
     ],
-    refer(targetVar)
-        .index(refer(r'_$e').property('key'))
-        .assign(entryValue)
-        .statement,
-    const Code('}'),
-  ],
-);
+  );
+}
 
 List<Code> _knownKeysConst(AdditionalPropertiesPlan plan) {
   if (plan.knownWireKeys.isEmpty) return const [];
@@ -328,51 +550,207 @@ List<Code> _knownKeysConst(AdditionalPropertiesPlan plan) {
   return [Code('const _\$knownKeys = {$keys};')];
 }
 
+/// The loop body that puts `_$entry` into the maps its key belongs to.
+List<Code> _captureEntry(
+  AdditionalPropertiesPlan plan, {
+  required List<Code> Function(PatternField pattern) capturePattern,
+  required List<Code>? captureAdditional,
+}) {
+  final key = refer(r'_$entry').property('key');
+  if (!plan._canOverlap) {
+    final pattern = plan.patterns.firstOrNull;
+    return [
+      ..._exclusionOpen(plan),
+      if (pattern != null) ...[
+        const Code('if ('),
+        pattern.matches(key).code,
+        const Code(') {'),
+        if (pattern.property.isWriteOnly)
+          const Code('continue;')
+        else
+          ...capturePattern(pattern),
+        if (captureAdditional != null) const Code('} else {'),
+      ],
+      ...?captureAdditional,
+      if (pattern != null) const Code('}'),
+      ..._exclusionClose(plan),
+    ];
+  }
+
+  final readPatterns = plan.patterns.where((p) => !p.property.isWriteOnly);
+  return [
+    for (final pattern in plan.patterns)
+      if (pattern.property.isWriteOnly) skipKeyOf(pattern, key),
+    ..._exclusionOpen(plan),
+    for (final pattern in readPatterns) ...[
+      const Code('if ('),
+      pattern.matches(key).code,
+      const Code(') {'),
+      ...capturePattern(pattern),
+      const Code('}'),
+    ],
+    if (captureAdditional != null) ...[
+      if (readPatterns.isNotEmpty) ...[
+        const Code('if ('),
+        readPatterns
+            .map((pattern) => pattern.matches(key).negate())
+            .reduce((a, b) => a.and(b))
+            .code,
+        const Code(') {'),
+      ],
+      ...captureAdditional,
+      if (readPatterns.isNotEmpty) const Code('}'),
+    ],
+    ..._exclusionClose(plan),
+  ];
+}
+
+/// Skips the current loop entry when [key] matches [pattern].
+Code skipKeyOf(PatternField pattern, Expression key) => Block.of([
+  const Code('if ('),
+  pattern.matches(key).code,
+  const Code(') continue;'),
+]);
+
 List<Code> _exclusionOpen(AdditionalPropertiesPlan plan) {
-  if (plan.knownWireKeys.isEmpty) return const [];
-  return [const Code(r'if (!_$knownKeys.contains(_$entry.key)) {')];
-}
-
-List<Code> _exclusionClose(AdditionalPropertiesPlan plan) {
-  if (plan.knownWireKeys.isEmpty) return const [];
-  return [const Code('}')];
-}
-
-List<Code> _collisionGuard(
-  AdditionalPropertiesPlan plan, {
-  required Expression apAccess,
-  required String contextClass,
-}) {
-  if (plan.knownWireKeys.isEmpty) return const [];
+  final exclusions = _foreignKeyCheck(plan, refer(r'_$entry').property('key'));
+  if (exclusions.isEmpty) return const [];
   return [
-    ..._knownKeysConst(plan),
-    const Code(r'for (final _$k in '),
-    apAccess.property('keys').code,
+    const Code('if ('),
+    exclusions
+        .map((exclusion) => exclusion.negate())
+        .reduce((a, b) => a.and(b))
+        .code,
     const Code(') {'),
-    const Code(r'if (_$knownKeys.contains(_$k)) {'),
-    generateEncodingExceptionExpression(
-      _collisionMessage(contextClass),
-      raw: true,
-    ).statement,
+  ];
+}
+
+List<Code> _exclusionClose(AdditionalPropertiesPlan plan) => [
+  if (plan.knownWireKeys.isNotEmpty || plan.memberPatterns.isNotEmpty)
     const Code('}'),
+];
+
+/// Leaves out the entries of [map] whose keys match a read-only pattern.
+Expression _withoutReadOnlyKeys(AdditionalPropertiesPlan plan, Expression map) {
+  final readOnly = plan.patterns.where((p) => p.property.isReadOnly);
+  if (readOnly.isEmpty) return map;
+  final key = refer(r'_$e').property('key');
+  return CodeExpression(
+    Block.of([
+      const Code(r'{for (final _$e in '),
+      map.property('entries').code,
+      const Code(') if ('),
+      readOnly
+          .map((pattern) => pattern.matches(key).negate())
+          .reduce((a, b) => a.and(b))
+          .code,
+      const Code(r') _$e.key: _$e.value,}'),
+    ]),
+  );
+}
+
+/// When a key must not be sent, and the error message for each case.
+typedef _KeyCheck = List<({Expression rejectWhen, String message})>;
+
+_KeyCheck _additionalKeyCheck(
+  AdditionalPropertiesPlan plan, {
+  required Expression key,
+  required String contextClass,
+}) {
+  final belongsElsewhere = [
+    ..._foreignKeyCheck(plan, key),
+    for (final pattern in plan.patterns) pattern.matches(key),
+  ];
+  return [
+    if (belongsElsewhere.isNotEmpty)
+      (
+        rejectWhen: belongsElsewhere.reduce((a, b) => a.or(b)),
+        message: plan.patterns.isEmpty && plan.memberPatterns.isEmpty
+            ? _collisionMessage(contextClass)
+            : wrongAdditionalKeyMessage(contextClass),
+      ),
+  ];
+}
+
+_KeyCheck _patternKeyCheck(
+  AdditionalPropertiesPlan plan,
+  int index, {
+  required Expression key,
+  required String contextClass,
+}) {
+  final pattern = plan.patterns[index];
+  return [
+    (
+      rejectWhen: [
+        ..._foreignKeyCheck(plan, key),
+        pattern.matches(key).negate(),
+      ].reduce((a, b) => a.or(b)),
+      message: wrongPatternKeyMessage(contextClass, pattern),
+    ),
+    for (final other in plan.patterns)
+      if (other != pattern && !other.property.isReadOnly)
+        (
+          rejectWhen: other
+              .matches(key)
+              .and(
+                refer('this')
+                    .property(other.fieldName)
+                    .property('containsKey')
+                    .call([key])
+                    .negate(),
+              ),
+          message: missingPatternKeyMessage(contextClass, pattern, other),
+        ),
+  ];
+}
+
+/// Whether [key] belongs to a named property or to a pattern of a member.
+List<Expression> _foreignKeyCheck(
+  AdditionalPropertiesPlan plan,
+  Expression key,
+) => [
+  if (plan.knownWireKeys.isNotEmpty)
+    refer(r'_$knownKeys').property('contains').call([key]),
+  for (final pattern in plan.memberPatterns) pattern.matches(key),
+];
+
+List<Code> _keyGuard(Expression field, _KeyCheck keyCheck) {
+  if (keyCheck.isEmpty) return const [];
+  return [
+    const Code(r'for (final _$k in '),
+    field.property('keys').code,
+    const Code(') {'),
+    ..._throwOnWrongKey(keyCheck),
     const Code('}'),
   ];
 }
 
-List<Code> _collisionThrowInLoop(
-  AdditionalPropertiesPlan plan, {
-  required String contextClass,
-}) {
-  if (plan.knownWireKeys.isEmpty) return const [];
-  return [
-    const Code(r'if (_$knownKeys.contains(_$e.key)) {'),
-    generateEncodingExceptionExpression(
-      _collisionMessage(contextClass),
-      raw: true,
-    ).statement,
+List<Code> _throwOnWrongKey(_KeyCheck keyCheck) => [
+  for (final (:rejectWhen, :message) in keyCheck) ...[
+    const Code('if ('),
+    rejectWhen.code,
+    const Code(') {'),
+    generateEncodingExceptionExpression(message, raw: true).statement,
     const Code('}'),
-  ];
-}
+  ],
+];
+
+String wrongPatternKeyMessage(String contextClass, PatternField pattern) =>
+    'Keys of $contextClass.${pattern.fieldName} must match '
+    '${pattern.property.pattern} and must not belong to another field';
+
+String missingPatternKeyMessage(
+  String contextClass,
+  PatternField pattern,
+  PatternField other,
+) =>
+    'Keys of $contextClass.${pattern.fieldName} that match '
+    '${other.property.pattern} must also be in '
+    '$contextClass.${other.fieldName}';
+
+String wrongAdditionalKeyMessage(String contextClass) =>
+    'Keys of $contextClass.additionalProperties must not belong to '
+    'another field';
 
 String _collisionMessage(String contextClass) =>
     'Additional property keys must not collide with declared wire keys '

@@ -4,6 +4,7 @@ import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/naming/name_utils.dart';
 import 'package:tonik_generate/src/naming/parameter_name_normalizer.dart';
 import 'package:tonik_generate/src/naming/property_name_normalizer.dart';
+import 'package:tonik_generate/src/transport/multipart_limits.dart';
 import 'package:tonik_generate/src/util/type_reference_generator.dart';
 
 typedef MultipartHeaderParamInfo = ({
@@ -143,14 +144,17 @@ class const MultipartPropertyPlan({
 typedef MultipartAccessSegment = ({String name, bool receiverNullable});
 
 final class const MultipartDynamicSource({
-  required final MultipartAdditionalFields additionalFields,
+  required final MultipartDynamicFields fields,
+
+  /// Why entries of this map cannot be sent, or null if they can.
+  required final String? limit,
   required final List<MultipartAccessSegment> accessPath,
 });
 
 final class const MultipartPropertyNormalizationResult({
   required final List<MultipartPropertyPlan> properties,
   final String? runtimeEncodingError,
-  final MultipartDynamicSource? dynamicSource,
+  final List<MultipartDynamicSource> dynamicSources = const [],
 });
 
 MultipartPropertyNormalizationResult normalizeMultipartProperties(
@@ -159,6 +163,21 @@ MultipartPropertyNormalizationResult normalizeMultipartProperties(
   required String package,
 }) {
   final layout = content.layout;
+  final dynamicSources = _dynamicSources(content, nameManager);
+  // An object with only patterns also has an untyped map for all other keys.
+  // It must not block the body while it is empty.
+  final hasPatterns = dynamicSources.any(
+    (source) => source.fields.pattern != null,
+  );
+  final limit =
+      multipartBodyLimit(layout) ??
+      (hasPatterns ? null : dynamicSources.firstOrNull?.limit);
+  if (limit != null) {
+    return MultipartPropertyNormalizationResult(
+      properties: const [],
+      runtimeEncodingError: limit,
+    );
+  }
   final uniqueNames = ensureUniqueness([
     for (final part in layout.fields)
       (
@@ -169,31 +188,9 @@ MultipartPropertyNormalizationResult normalizeMultipartProperties(
         originalValue: part,
       ),
   ], defaultPrefix: defaultFieldPrefix);
-  final additional = layout.additionalFields;
-  MultipartDynamicSource? dynamicSource;
-  if (additional != null) {
-    final resolved = content.model.resolved;
-    final normalizedProperties = resolved is ClassModel
-        ? normalizeProperties(resolved.properties)
-        : const <({String normalizedName, Property property})>[];
-    final accessPath = resolved is ClassModel
-        ? [
-            (
-              name: nameManager.additionalPropertiesFieldName(
-                normalizedProperties,
-              ),
-              receiverNullable: additional.receiverNullable,
-            ),
-          ]
-        : <MultipartAccessSegment>[];
-    dynamicSource = MultipartDynamicSource(
-      additionalFields: additional,
-      accessPath: accessPath,
-    );
-  }
   return MultipartPropertyNormalizationResult(
-    runtimeEncodingError: layout.runtimeEncodingError,
-    dynamicSource: dynamicSource,
+    runtimeEncodingError: layout.definitionError,
+    dynamicSources: dynamicSources,
     properties: [
       for (final item in uniqueNames)
         MultipartPropertyPlan(
@@ -206,6 +203,48 @@ MultipartPropertyNormalizationResult normalizeMultipartProperties(
         ),
     ],
   );
+}
+
+List<MultipartDynamicSource> _dynamicSources(
+  MultipartRequestContent content,
+  NameManager nameManager,
+) {
+  final dynamicFields = content.layout.dynamicFields.where(
+    (fields) => fields.members.isEmpty,
+  );
+  final model = content.model.resolved;
+  if (model is! ClassModel) {
+    return [
+      for (final fields in dynamicFields)
+        MultipartDynamicSource(
+          fields: fields,
+          limit: multipartDynamicValueLimit(fields.valueModel),
+          accessPath: const [],
+        ),
+    ];
+  }
+
+  final properties = normalizeProperties(model.properties);
+  final names = [
+    ...nameManager.patternPropertiesFieldNames(
+      properties,
+      model.patternProperties,
+    ),
+    nameManager.additionalPropertiesFieldName(
+      properties,
+      patternProperties: model.patternProperties,
+    ),
+  ];
+  return [
+    for (final (index, fields) in dynamicFields.indexed)
+      MultipartDynamicSource(
+        fields: fields,
+        limit: multipartDynamicValueLimit(fields.valueModel),
+        accessPath: [
+          (name: names[index], receiverNullable: fields.receiverNullable),
+        ],
+      ),
+  ];
 }
 
 List<MultipartAccessSegment> _accessPath(

@@ -61,6 +61,9 @@ await api.postForm(body: Form(
 ));
 ```
 
+The maps of [pattern properties](additional_properties.md#pattern-properties)
+are sent the same way.
+
 ---
 
 ## File Uploads

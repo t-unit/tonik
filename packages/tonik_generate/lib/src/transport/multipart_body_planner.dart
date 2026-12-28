@@ -3,6 +3,7 @@ import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/transport/multipart_header_plan.dart';
 import 'package:tonik_generate/src/transport/operation_request_plan.dart';
+import 'package:tonik_generate/src/util/additional_properties_builders.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/content_value_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
@@ -14,6 +15,7 @@ import 'package:tonik_generate/src/util/to_json_value_expression_generator.dart'
 import 'package:tonik_generate/src/util/to_simple_value_expression_generator.dart';
 import 'package:tonik_generate/src/util/tuple_expression_builder.dart';
 import 'package:tonik_generate/src/util/type_reference_generator.dart';
+import 'package:tonik_util/tonik_util.dart' show EncodingShape;
 
 /// Resolves serialization before native multipart containers are constructed.
 class const MultipartBodyPlanner({
@@ -57,9 +59,14 @@ class const MultipartBodyPlanner({
         runtimeEncodingError: runtimeEncodingError,
       );
     }
-    final dynamicSource = normalization.dynamicSource;
+    final dynamicSources = normalization.dynamicSources;
     final reservedNames =
-        dynamicSource?.additionalFields.declaredWireNames ?? const <String>{};
+        dynamicSources
+            .where((source) => source.limit == null)
+            .firstOrNull
+            ?.fields
+            .declaredWireNames ??
+        const <String>{};
     if (reservedNames.isNotEmpty) {
       emissions.add(
         MultipartCode(
@@ -218,7 +225,7 @@ class const MultipartBodyPlanner({
       final input = (
         name: property.part.wireName,
         wireName: specLiteralString(property.part.wireName),
-        preserveOrder: dynamicSource != null,
+        preserveOrder: dynamicSources.isNotEmpty,
         normalizedName: property.normalizedName,
         value: nullable && accesses.length == 1
             ? (hasNullAwareAccess ? accessor.parenthesized : accessor)
@@ -246,15 +253,14 @@ class const MultipartBodyPlanner({
       }
       if (guardNullable) emissions.add(const MultipartCode(Code('}')));
     }
-    if (dynamicSource != null) {
-      emissions.addAll(
-        _dynamicParts(
-          dynamicSource,
-          refer(bodyAccessor),
-          checkCollisions: reservedNames.isNotEmpty,
-        ),
-      );
-    }
+    emissions.addAll(
+      _allDynamicParts(
+        dynamicSources,
+        refer(bodyAccessor),
+        content.model,
+        checkCollisions: reservedNames.isNotEmpty,
+      ),
+    );
     return MultipartBodyPlan(
       value: refer(bodyAccessor),
       rawContentType: content.rawContentType,
@@ -270,10 +276,170 @@ class const MultipartBodyPlanner({
     );
   }
 
+  List<MultipartEmission> _allDynamicParts(
+    List<MultipartDynamicSource> sources,
+    Expression body,
+    Model model, {
+    required bool checkCollisions,
+  }) {
+    final patterns = [
+      for (final source in sources)
+        if (source.fields.pattern case final property?)
+          PatternField(
+            fieldName: source.accessPath.last.name,
+            property: property,
+          ),
+    ];
+    bool isReadOnly(MultipartDynamicSource source) =>
+        source.fields.pattern?.isReadOnly ?? false;
+    bool isSent(MultipartDynamicSource source) =>
+        source.limit == null && !isReadOnly(source);
+    final sentCount = sources.where(isSent).length;
+
+    return [
+      if (sentCount > 0)
+        for (final pattern in patterns) MultipartCode(pattern.regexDeclaration),
+      for (final source in sources)
+        if (source.limit case final error? when !isReadOnly(source))
+          _rejectEntries(source, body, error),
+      for (final (index, source) in sources.indexed)
+        if (isSent(source)) ...[
+          // Every loop declares the same local variables.
+          if (sentCount > 1) const MultipartCode(Code('{')),
+          ..._dynamicParts(
+            source,
+            body,
+            keyChecks: [
+              ?_dynamicKeyCheck(
+                patterns,
+                index,
+                model,
+                checkCollisions: checkCollisions,
+              ),
+              if (index < patterns.length)
+                ..._overlapChecks(
+                  sources.take(patterns.length).toList(),
+                  patterns,
+                  index,
+                  body,
+                  model,
+                ),
+            ],
+          ),
+          if (sentCount > 1) const MultipartCode(Code('}')),
+        ],
+    ];
+  }
+
+  MultipartEmission _rejectEntries(
+    MultipartDynamicSource source,
+    Expression body,
+    String error,
+  ) {
+    final isNotEmpty = _access(body, source.accessPath).property('isNotEmpty');
+    return _throwWhen(
+      source.fields.receiverNullable
+          ? isNotEmpty.ifNullThen(literalFalse)
+          : isNotEmpty,
+      error,
+    );
+  }
+
+  /// Throws for a key that decoding would put into another field.
+  MultipartEmission? _dynamicKeyCheck(
+    List<PatternField> patterns,
+    int index,
+    Model model, {
+    required bool checkCollisions,
+  }) {
+    final key = refer(r'_$multipartEntry').property('key');
+    final pattern = patterns.elementAtOrNull(index);
+    final rejectWhen = [
+      if (checkCollisions)
+        refer(r'_$multipartReservedNames').property('contains').call([key]),
+      if (pattern == null)
+        for (final other in patterns) other.matches(key)
+      else
+        pattern.matches(key).negate(),
+    ];
+    if (rejectWhen.isEmpty) return null;
+
+    final String message;
+    if (patterns.isEmpty) {
+      message =
+          'Additional property keys must not collide with declared wire '
+          'keys or emitted named multipart parts.';
+    } else {
+      final className = nameManager.modelName(model.resolved);
+      message = pattern == null
+          ? wrongAdditionalKeyMessage(className)
+          : wrongPatternKeyMessage(className, pattern);
+    }
+    return _throwWhen(rejectWhen.reduce((a, b) => a.or(b)), message);
+  }
+
+  /// Handles keys that also match another pattern, so that each key is sent
+  /// once.
+  List<MultipartEmission> _overlapChecks(
+    List<MultipartDynamicSource> sources,
+    List<PatternField> patterns,
+    int index,
+    Expression body,
+    Model model,
+  ) {
+    final key = refer(r'_$multipartEntry').property('key');
+    final className = nameManager.modelName(model.resolved);
+    final pattern = patterns[index];
+
+    Expression isMissingFrom(MultipartDynamicSource source) {
+      final containsKey = _access(
+        body,
+        source.accessPath,
+      ).property('containsKey').call([key]);
+      return (source.fields.receiverNullable
+              ? containsKey.ifNullThen(literalFalse).parenthesized
+              : containsKey)
+          .negate();
+    }
+
+    return [
+      for (final (otherIndex, other) in patterns.indexed)
+        if (otherIndex != index && !other.property.isReadOnly)
+          _throwWhen(
+            other.matches(key).and(isMissingFrom(sources[otherIndex])),
+            missingPatternKeyMessage(className, pattern, other),
+          ),
+      for (final other in patterns)
+        if (other.property.isReadOnly) MultipartCode(skipKeyOf(other, key)),
+      for (final (otherIndex, other) in patterns.take(index).indexed)
+        if (sources[otherIndex].limit == null && !other.property.isReadOnly)
+          if (_isObject(pattern.property.model) &&
+              _isObject(other.property.model))
+            _throwWhen(
+              other.matches(key),
+              'Objects with the same key in $className.${other.fieldName} and '
+              '$className.${pattern.fieldName} cannot be sent as multipart',
+            )
+          else
+            MultipartCode(skipKeyOf(other, key)),
+    ];
+  }
+
+  MultipartCode _throwWhen(Expression condition, String message) =>
+      MultipartCode(
+        Block.of([
+          const Code('if ('),
+          condition.code,
+          const Code(') {'),
+          generateEncodingExceptionExpression(message, raw: true).statement,
+          const Code('}'),
+        ]),
+      );
+
   List<MultipartEmission> _dynamicParts(
     MultipartDynamicSource source,
     Expression body, {
-    required bool checkCollisions,
+    required List<MultipartEmission> keyChecks,
   }) {
     final emissions = <MultipartEmission>[
       MultipartCode(
@@ -281,7 +447,7 @@ class const MultipartBodyPlanner({
             .assign(_access(body, source.accessPath))
             .statement,
       ),
-      if (source.additionalFields.receiverNullable)
+      if (source.fields.receiverNullable)
         MultipartCode(
           Block.of([
             const Code(r'if (_$multipartMap == null) {'),
@@ -296,29 +462,13 @@ class const MultipartBodyPlanner({
     final entry = refer(r'_$multipartEntry');
     final value = refer(r'_$multipartValue');
     final loopBody = <MultipartEmission>[
-      if (checkCollisions)
-        MultipartCode(
-          Block.of([
-            const Code('if ('),
-            refer(r'_$multipartReservedNames')
-                .property('contains')
-                .call([entry.property('key')])
-                .code,
-            const Code(') {'),
-            generateEncodingExceptionExpression(
-              'Additional property keys must not collide with declared wire '
-              'keys or emitted named multipart parts.',
-              raw: true,
-            ).statement,
-            const Code('}'),
-          ]),
-        ),
+      ...keyChecks,
       MultipartCode(
         declareFinal(r'_$multipartValue')
             .assign(entry.property('value'))
             .statement,
       ),
-      if (source.additionalFields.isValueNullable)
+      if (source.fields.isValueNullable)
         const MultipartCode(Code(r'if (_$multipartValue == null) continue;')),
     ];
     final headers = _headers(
@@ -327,13 +477,13 @@ class const MultipartBodyPlanner({
       const [],
       false,
       loopBody,
-      base64: switch (source.additionalFields.valueModel.resolved) {
+      base64: switch (source.fields.valueModel.resolved) {
         Base64Model() => true,
         ListModel(:final content) => content.resolved is Base64Model,
         _ => false,
       },
     );
-    final valueModel = source.additionalFields.valueModel.resolved;
+    final valueModel = source.fields.valueModel.resolved;
     final itemModel = valueModel is ListModel
         ? valueModel.content.resolved
         : valueModel;
@@ -343,7 +493,7 @@ class const MultipartBodyPlanner({
       normalizedName: r'_$dynamic',
       preserveOrder: true,
       value: value,
-      encoding: source.additionalFields.encoding,
+      encoding: source.fields.encoding,
       headers: headers,
       isMergedObject: false,
       isMergedMap: false,
@@ -1221,6 +1371,11 @@ bool _occurrenceIsNullable(
     multipartModelIsNullable(property.model) ||
     !property.isRequired ||
     property.isWriteOnly;
+
+bool _isObject(Model model) =>
+    model.encodingShape != EncodingShape.simple &&
+    model.resolved is! ListModel &&
+    model.resolved is! TupleModel;
 
 Expression _json(Expression value) =>
     refer('jsonEncode', 'dart:convert').call([value]);

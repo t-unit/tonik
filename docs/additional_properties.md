@@ -77,6 +77,36 @@ This applies to all value types — primitives, enums, nested objects, arrays, a
 
 ---
 
+## Pattern Properties
+
+`patternProperties` gives a type to every key that matches a regex. The generated class has one typed map per pattern:
+
+```yaml
+Resource:
+  type: object
+  required: [id]
+  properties:
+    id:
+      type: string
+  patternProperties:
+    '^x-':
+      type: string
+    '^count_':
+      type: integer
+```
+
+```dart
+final resource = Resource(
+  id: '1',
+  xProperties: {'x-team': 'backend'},
+  countProperties: {'count_open': 3},
+);
+```
+
+Map names come from the regex. You can also [choose them yourself](configuration.md#property-names).
+
+---
+
 ## allOf with Additional Properties
 
 `additionalProperties` on an `allOf` schema captures keys beyond those contributed by all member schemas:

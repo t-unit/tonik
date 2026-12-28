@@ -104,7 +104,7 @@ native Dart and browsers.
 - [Data Types](https://github.com/t-unit/tonik/blob/main/docs/data_types.md) – OpenAPI to Dart type mappings
 - [Composite Data Types](https://github.com/t-unit/tonik/blob/main/docs/composite_data_types.md) – `oneOf`, `anyOf`, `allOf` usage
 - [Defaults](https://github.com/t-unit/tonik/blob/main/docs/defaults.md) – `default` keyword handling and generated constants
-- [Additional Properties](https://github.com/t-unit/tonik/blob/main/docs/additional_properties.md) – `additionalProperties` support and pure maps
+- [Additional Properties](https://github.com/t-unit/tonik/blob/main/docs/additional_properties.md) – `additionalProperties`, `patternProperties` and pure maps
 - [Multipart](https://github.com/t-unit/tonik/blob/main/docs/multipart.md) – `multipart/form-data` request bodies
 - [Authentication](https://github.com/t-unit/tonik/blob/main/docs/authentication.md) – Dio interceptors and `http.Client` wrappers
 - [URI Encoding](https://github.com/t-unit/tonik/blob/main/docs/uri_encoding.md) – query/body encoding and `allowReserved`
@@ -165,7 +165,7 @@ for Dart clients using FastAPI, NestJS, Fastify, Spring Boot, and Rails APIs.
 | **Multipart** | `multipart/form-data` with primitive, file, JSON, and array parts; per-part `encoding` and content types |
 | **Schema** | `readOnly`/`writeOnly` enforcement, `nullable`, `required`, `deprecated`, boolean schemas, `additionalProperties` |
 | **Configuration** | HTTP backend selection, name overrides, filtering by tag/operation/schema, deprecation handling, content-type mapping, parallel generation tuning |
-| **OAS 3.1** | `$ref` with siblings, `$defs` local definitions, `prefixItems` tuples as Dart records, boolean schemas, nullable type arrays, `contentEncoding`/`contentMediaType` |
+| **OAS 3.1** | `$ref` with siblings, `$defs` local definitions, `prefixItems` tuples as Dart records, `patternProperties` as typed maps, boolean schemas, nullable type arrays, `contentEncoding`/`contentMediaType` |
 
 OpenAPI 3.2 support includes typed `itemSchema` response streams, local reusable Media Type Objects under `components.mediaTypes`, and inline `dataValue` and `serializedValue` examples. See [Features](https://github.com/t-unit/tonik/blob/main/docs/features.md#supported-oas-32-features) for details.
 

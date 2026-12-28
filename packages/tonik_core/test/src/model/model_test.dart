@@ -155,6 +155,7 @@ void main() {
         examples: const [],
         nameOverride: null,
         description: null,
+        patternProperties: const [],
         additionalPropertiesPolicy: null,
         isNullable: false,
         isReadOnly: false,
@@ -172,6 +173,7 @@ void main() {
         properties: const [],
         context: context,
         isDeprecated: false,
+        patternProperties: const [],
         additionalPropertiesPolicy: AllowedAdditionalProperties(
           valueModel: AnyModel(context: context),
           origin: AdditionalPropertiesOrigin.explicit,
@@ -187,6 +189,7 @@ void main() {
       expect(
         model.toString(),
         'ClassModel{name: Test, nameOverride: null, properties: [], '
+        'patternProperties: [], '
         'additionalPropertiesPolicy: '
         'AllowedAdditionalProperties{origin: explicit, valueModel: AnyModel}, '
         'description: null, isDeprecated: false, examples: []}',

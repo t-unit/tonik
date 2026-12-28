@@ -448,6 +448,16 @@ paths:
 
 components:
   schemas:
+    PatternItem:
+      type: object
+      properties:
+        id:
+          type: string
+      patternProperties:
+        '^x-':
+          type: array
+          items:
+            type: string
     UrlEncodedMapForm:
       type: object
       required: [attrs]

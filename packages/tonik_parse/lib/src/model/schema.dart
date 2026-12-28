@@ -27,6 +27,7 @@ class Schema({
   required final Object? rawDefault,
   final List<Schema>? prefixItems,
   final int? minItems,
+  final Map<String, Schema>? patternProperties,
   final Object? additionalProperties,
   final bool? isReadOnly,
   final bool? isWriteOnly,
@@ -122,6 +123,12 @@ class Schema({
       properties: const SchemaMapConverter().fromJson(
         map['properties'] as Map<String, dynamic>?,
       ),
+      patternProperties: const SchemaMapConverter().fromJson(
+        switch (map['patternProperties']) {
+          final Map<String, dynamic> patterns => patterns,
+          _ => null,
+        },
+      ),
       description: map['description'] as String?,
       isNullable: map['nullable'] as bool?,
       discriminator: map['discriminator'] == null
@@ -175,8 +182,9 @@ class Schema({
       'Schema{ref: $ref, type: $type, format: $format, required: $required, '
       'enumerated: $enumerated, allOf: $allOf, anyOf: $anyOf, oneOf: $oneOf, '
       'not: $not, items: $items, prefixItems: $prefixItems, '
-      'minItems: $minItems, properties: $properties, description: '
-      '$description, isNullable: $isNullable, discriminator: $discriminator, '
+      'minItems: $minItems, properties: $properties, '
+      'patternProperties: $patternProperties, description: $description, '
+      'isNullable: $isNullable, discriminator: $discriminator, '
       'isDeprecated: $isDeprecated, uniqueItems: $uniqueItems, '
       'xDartName: $xDartName, xDartEnum: $xDartEnum, '
       'contentEncoding: $contentEncoding, contentMediaType: $contentMediaType, '

@@ -28,6 +28,9 @@ class const AllOfNormalizer({required final bool normalizeSingleMembers}) {
             prop.model = transformed;
           }
         }
+        for (final pattern in model.patternProperties) {
+          pattern.model = cache[pattern.model] ?? pattern.model;
+        }
       }
     }
 
@@ -157,6 +160,9 @@ class const AllOfNormalizer({required final bool normalizeSingleMembers}) {
       for (final prop in model.properties) {
         prop.model = _transformModel(prop.model, cache);
       }
+      for (final pattern in model.patternProperties) {
+        pattern.model = _transformModel(pattern.model, cache);
+      }
       model.additionalPropertiesPolicy = _transformAdditionalProperties(
         model.additionalPropertiesPolicy,
         cache,
@@ -251,6 +257,7 @@ class const AllOfNormalizer({required final bool normalizeSingleMembers}) {
       TupleModel() => model.itemModels,
       ClassModel() => [
         ...model.properties.map((property) => property.model),
+        ...model.patternProperties.map((pattern) => pattern.model),
         if (model.additionalPropertiesPolicy case AllowedAdditionalProperties(
           :final valueModel,
         ))

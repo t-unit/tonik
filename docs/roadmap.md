@@ -9,8 +9,6 @@
   - `$self` document identity for same-document reference resolution
 - Advanced OpenAPI 3.1 features (core 3.1 support is shipped — see [Features](features.md#supported-oas-31-features)):
   - Support for `if/then/else` schemas (via custom encoding/decoding checks)
-  - `dependentRequired` / `dependentSchemas`
-  - `patternProperties` for regex-matched property schemas
 - Supporting the `not` keyword
 - Support for comma-separated media type alternatives in multipart `encoding.contentType`, selecting a supported media type for each part
 - Telling unset from `null` for optional nullable properties
@@ -32,6 +30,7 @@
 - `minItems`, `maxItems`, `uniqueItems`
 - `minProperties`, `maxProperties`
 - `contains`, `minContains`, `maxContains`
+- `dependentRequired`
 
 **Encoding & Content:**
 - XML de- and encoding
@@ -46,6 +45,7 @@
 **Advanced JSON Schema:**
 - `unevaluatedProperties`, `unevaluatedItems`
 - `propertyNames`
+- `dependentSchemas`
 
 **Examples:**
 - Example Object `externalValue` URL fetching - external example resolution requires network access at build time; inline `value` and `dataValue` examples are supported
