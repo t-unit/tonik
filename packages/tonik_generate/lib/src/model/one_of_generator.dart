@@ -701,7 +701,7 @@ class const OneOfGenerator({
             const Code(r' _$key;'),
             const Code('try {'),
             const Code(r'_$key = '),
-            refer('Uri', 'dart:core').property('decodeComponent').call([
+            refer('Uri', 'dart:core').property('decodeQueryComponent').call([
               refer('pair')
                   .property('substring')
                   .call([literalNum(0), refer(r'_$separator')]),

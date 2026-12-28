@@ -44,6 +44,34 @@ void main() {
     );
   });
 
+  test('keeps plus signs literal in simple keys', () {
+    expect(
+      'first+name=Ada,x+y=1'.decodeObject(
+        explode: true,
+        explodeSeparator: ',',
+        expectedKeys: {'first+name'},
+        listKeys: {},
+        captureAdditionalKeys: true,
+        percentDecodeKeys: false,
+      ),
+      {'first+name': 'Ada', 'x+y': '1'},
+    );
+  });
+
+  test('keeps plus signs literal in header keys', () {
+    expect(
+      'first+name=Ada,x+y=1'.decodeObject(
+        explode: true,
+        explodeSeparator: ',',
+        expectedKeys: {'first+name'},
+        listKeys: {},
+        captureAdditionalKeys: true,
+        isHeader: true,
+      ),
+      {'first+name': 'Ada', 'x+y': '1'},
+    );
+  });
+
   test('matches literal percent discriminator names in headers', () {
     expect(
       'kind%=person'.findHeaderDiscriminator('kind%', {'person'}),
@@ -263,6 +291,29 @@ void main() {
         expect(result, {'first name': 'John', 'last name': 'Doe'});
       });
 
+      test('decodes plus as a space in keys', () {
+        final result = 'first+name=Ada'.decodeObject(
+          explode: true,
+          explodeSeparator: '&',
+          expectedKeys: {'first name'},
+          listKeys: {},
+        );
+
+        expect(result, {'first name': 'Ada'});
+      });
+
+      test('keeps plus and encoded plus keys apart', () {
+        final result = 'x-team+name=v&x-team%2Bname=w'.decodeObject(
+          explode: true,
+          explodeSeparator: '&',
+          expectedKeys: {},
+          listKeys: {},
+          captureAdditionalKeys: true,
+        );
+
+        expect(result, {'x-team name': 'v', 'x-team+name': 'w'});
+      });
+
       test('does not decode URI-encoded values with form style', () {
         final result = 'name=John%20Doe&email=test%40example.com'.decodeObject(
           explode: true,
@@ -465,6 +516,29 @@ void main() {
         expect(result, {'first name': 'John', 'last name': 'Doe'});
       });
 
+      test('decodes plus as a space in keys', () {
+        final result = 'first+name,Ada'.decodeObject(
+          explode: false,
+          explodeSeparator: '&',
+          expectedKeys: {'first name'},
+          listKeys: {},
+        );
+
+        expect(result, {'first name': 'Ada'});
+      });
+
+      test('keeps plus and encoded plus keys apart', () {
+        final result = 'x-team+name,v,x-team%2Bname,w'.decodeObject(
+          explode: false,
+          explodeSeparator: '&',
+          expectedKeys: {},
+          listKeys: {},
+          captureAdditionalKeys: true,
+        );
+
+        expect(result, {'x-team name': 'v', 'x-team+name': 'w'});
+      });
+
       test('does not decode URI-encoded values with form style', () {
         final result = 'name,John%20Doe,email,test%40example.com'.decodeObject(
           explode: false,
@@ -617,6 +691,17 @@ void main() {
         );
 
         expect(result, {'tags': 'foo%20bar,baz%20qux,quux', 'id': '123'});
+      });
+
+      test('ends a list at a key containing a plus-encoded space', () {
+        final result = 'tags,red,blue,first+name,Ada'.decodeObject(
+          explode: false,
+          explodeSeparator: '&',
+          expectedKeys: {'tags', 'first name'},
+          listKeys: {'tags'},
+        );
+
+        expect(result, {'tags': 'red,blue', 'first name': 'Ada'});
       });
 
       test('treats non-key values in list as list items', () {
