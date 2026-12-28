@@ -109,60 +109,42 @@ Map names come from the regex. You can also [choose them yourself](configuration
 
 ## allOf with Additional Properties
 
-`additionalProperties` on an `allOf` schema captures the keys that no member schema defines:
+`additionalProperties` on an `allOf` schema captures every key that is not defined next to the `allOf`. This includes the keys of the schemas listed in `allOf`:
 
 ```yaml
+Pet:
+  type: object
+  properties:
+    name:
+      type: string
+
 ExtendedPet:
+  type: object
   allOf:
     - $ref: '#/components/schemas/Pet'
-    - type: object
-      properties:
-        vaccinated:
-          type: boolean
+  properties:
+    vaccinated:
+      type: boolean
   additionalProperties:
     type: string
 ```
 
-The generated class includes fields from all members plus the additional properties map.
-
-### Objects That Match Both
-
-An object from a member can have more fields in `additionalProperties`:
-
-```yaml
-Profile:
-  type: object
-  properties:
-    details:
-      type: object
-      properties:
-        name:
-          type: string
-
-ExtendedProfile:
-  allOf:
-    - $ref: '#/components/schemas/Profile'
-  additionalProperties:
-    type: object
-    properties:
-      level:
-        type: integer
-```
-
-`details` is then in both places, so no field is lost:
+`name` is in both `pet` and the map. `vaccinated` is defined next to the `allOf`, so it is not in the map:
 
 ```dart
-final extended = ExtendedProfile.fromJson({
-  'details': {'name': 'Jane', 'level': 3},
+final extended = ExtendedPet.fromJson({
+  'name': 'Rex',
+  'vaccinated': true,
+  'color': 'brown',
 });
 
-extended.profile.details?.name; // Jane
-extended.additionalProperties['details']?.level; // 3
+extended.pet.name; // Rex
+extended.additionalProperties; // {name: Rex, color: brown}
 ```
 
-`toJson` merges both objects again. If both have the same field, the value from the member is sent. If you clear `details` on the member, it is not sent at all.
+When you change or clear `name`, do it in `pet`. The value in `pet` is the one that is sent.
 
-This only applies to JSON objects. Text, numbers, and lists stay in the member only.
+A value must match both schemas. If `additionalProperties` were `type: integer` here, decoding `name` would throw.
 
 ---
 

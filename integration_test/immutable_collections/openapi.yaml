@@ -602,21 +602,22 @@ components:
         type: string
 
     # Base schema for allOf composition test with typed additionalProperties
-    BaseItem:
-      type: object
-      properties:
-        id:
-          type: string
-
     # allOf with typed additionalProperties (list values) at the allOf level
     # Tests that fromJson scratch map in allOf generator uses IList<String>
     ExtendedItem:
       allOf:
-        - $ref: '#/components/schemas/BaseItem'
         - type: object
           properties:
-            name:
-              type: string
+            labels:
+              type: array
+              items:
+                type: string
+        - type: object
+          properties:
+            aliases:
+              type: array
+              items:
+                type: string
       additionalProperties:
         type: array
         items:

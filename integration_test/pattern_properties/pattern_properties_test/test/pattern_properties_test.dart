@@ -184,7 +184,7 @@ void main() {
 
       expect(await sentJson(), json);
       final echoed = requireSuccess(result).value;
-      expect(echoed.additionalProperties, {'size': 'large'});
+      expect(echoed.additionalProperties, {'id': '1', 'size': 'large'});
       expect(echoed.toJson(), json);
     });
 

@@ -453,7 +453,7 @@ components:
       additionalProperties:
         type: integer
 
-    # An inherited key whose value must match both the member's schema and
+    # The value of `details` must match both the property in Profile and
     # additionalProperties
     ExtendedProfile:
       type: object

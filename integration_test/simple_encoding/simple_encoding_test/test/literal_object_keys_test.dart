@@ -59,7 +59,12 @@ void main() {
       explode: false,
     );
 
-    expect(decoded.additionalProperties, {'a%': 'raw', '%41': 'encoded'});
+    expect(decoded.additionalProperties, {
+      'a%': 'raw',
+      '%41': 'encoded',
+      'name': 'Alice',
+      'age': '30',
+    });
   });
 
   test('preserves additional percent keys through header allOf decoding', () {
@@ -69,7 +74,12 @@ void main() {
       isHeader: true,
     );
 
-    expect(decoded.additionalProperties, {'a%': 'raw', '%41': 'encoded'});
+    expect(decoded.additionalProperties, {
+      'a%': 'raw',
+      '%41': 'encoded',
+      'name': 'Alice',
+      'age': '30',
+    });
   });
 
   test(

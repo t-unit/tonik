@@ -379,14 +379,19 @@ void main() {
   // -------------------------------------------------------------------
 
   group('ExtendedPerson (allOf + AP)', () {
-    test('fromJson collects additional keys beyond all members', () {
+    test('fromJson collects the keys of all members and unknown keys', () {
       final obj = ExtendedPerson.fromJson({
         'firstName': 'John',
         'lastName': 'Doe',
         'email': 'john@example.com',
         'nickname': 'JD',
       });
-      expect(obj.additionalProperties, {'nickname': 'JD'});
+      expect(obj.additionalProperties, {
+        'firstName': 'John',
+        'lastName': 'Doe',
+        'email': 'john@example.com',
+        'nickname': 'JD',
+      });
     });
 
     test('toJson includes additional properties', () {
@@ -400,9 +405,38 @@ void main() {
       expect(json['nickname'], 'JD');
       expect(json['firstName'], 'John');
     });
+
+    test('toJson sends a changed value from the member', () {
+      final obj = ExtendedPerson.fromJson({
+        'firstName': 'John',
+        'lastName': 'Doe',
+      });
+
+      final changed = obj.copyWith(
+        person: const Person(firstName: 'Jane', lastName: 'Doe'),
+      );
+
+      expect(changed.toJson(), {'firstName': 'Jane', 'lastName': 'Doe'});
+    });
+
+    test('toSimple sends a changed value from the member', () {
+      final obj = ExtendedPerson.fromJson({
+        'firstName': 'John',
+        'lastName': 'Doe',
+      });
+
+      final changed = obj.copyWith(
+        person: const Person(firstName: 'Jane', lastName: 'Doe'),
+      );
+
+      expect(
+        changed.toSimple(explode: true, allowEmpty: true),
+        'firstName=Jane,lastName=Doe',
+      );
+    });
   });
 
-  group('ExtendedProfile (inherited object key + AP)', () {
+  group('ExtendedProfile (object in a member and AP)', () {
     const json = {
       'label': 'main',
       'details': {'name': 'Ada', 'note': 'old', 'level': 3},
@@ -423,7 +457,7 @@ void main() {
       expect(ExtendedProfile.fromJson(json).toJson(), json);
     });
 
-    test('toJson prefers the inherited property for shared fields', () {
+    test('toJson prefers the value of the member', () {
       final profile = ExtendedProfile.fromJson(json);
 
       final changed = profile.copyWith(
@@ -439,7 +473,7 @@ void main() {
       });
     });
 
-    test('toJson does not send an inherited property that was cleared', () {
+    test('toJson does not send a property that was cleared in the member', () {
       final profile = ExtendedProfile.fromJson(json);
 
       final cleared = profile.copyWith(profile: const Profile());
@@ -450,7 +484,7 @@ void main() {
       });
     });
 
-    test('fromJson accepts a missing inherited property', () {
+    test('fromJson accepts a missing property of the member', () {
       final profile = ExtendedProfile.fromJson(const {'label': 'main'});
 
       expect(profile.profile.details, isNull);

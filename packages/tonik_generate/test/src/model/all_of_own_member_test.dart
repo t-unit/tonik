@@ -57,16 +57,6 @@ void main() {
     isWriteOnly: false,
   );
 
-  ClassModel details() => object(
-    'Details',
-    properties: [property('name', StringModel(context: context))],
-  );
-
-  ClassModel extra() => object(
-    'Extra',
-    properties: [property('level', IntegerModel(context: context))],
-  );
-
   AllOfModel allOf(
     List<Model> models, {
     required Model additionalProperties,
@@ -104,29 +94,57 @@ void main() {
     );
   }
 
-  test('own properties stay out of additionalProperties', () {
+  void expectMethod(Class generated, String name, String expected) {
+    final actual = Class(
+      (b) => b
+        ..name = generated.name
+        ..methods.add(generated.methods.singleWhere((m) => m.name == name)),
+    ).accept(DartEmitter(useNullSafetySyntax: true)).toString();
+    expect(
+      collapseWhitespace(format(actual)),
+      collapseWhitespace(format('class ${generated.name} { $expected }')),
+    );
+  }
+
+  AllOfModel withOwnMember() {
     final parent = object(
       'Parent',
-      properties: [property('details', details())],
+      properties: [property('id', StringModel(context: context))],
     );
-    final own = object('Own', properties: [property('owner', details())]);
-    final model = allOf(
+    final own = object(
+      'Own',
+      properties: [property('owner', StringModel(context: context))],
+      patternProperties: [
+        PatternProperty(
+          pattern: '^x-',
+          isUnicode: true,
+          model: StringModel(context: context),
+          isValueNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+          nameOverride: null,
+        ),
+      ],
+    );
+    return allOf(
       [parent, own],
       ownMember: own,
-      additionalProperties: extra(),
+      additionalProperties: StringModel(context: context),
     );
+  }
 
-    expectConstructor(generate(model), 'fromJson', r'''
+  test('fromJson leaves only own keys out of additionalProperties', () {
+    expectConstructor(generate(withOwnMember()), 'fromJson', r'''
       factory Combined.fromJson(Object? json) {
         final _$map = json.decodeMap(context: r'Combined');
         const _$knownKeys = {r'owner'};
-        const _$sharedKeys = {r'details'};
-        final _$additional = <String, Extra>{};
+        final _$additional = <String, String>{};
         for (final _$entry in _$map.entries) {
           if (!_$knownKeys.contains(_$entry.key) &&
-              (!_$sharedKeys.contains(_$entry.key) ||
-                  _$entry.value is Map<String, Object?>)) {
-            _$additional[_$entry.key] = Extra.fromJson(_$entry.value);
+              !_$xPropertiesPattern.hasMatch(_$entry.key)) {
+            _$additional[_$entry.key] = _$entry.value.decodeJsonString(
+              context: r'Combined.additionalProperties',
+            );
           }
         }
         return Combined(
@@ -134,6 +152,44 @@ void main() {
           parent: Parent.fromJson(json),
           additionalProperties: _$additional,
         );
+      }
+    ''');
+  });
+
+  test('toJson rejects own keys in additionalProperties', () {
+    expectMethod(generate(withOwnMember()), 'toJson', r'''
+      @override
+      Object? toJson() {
+        final _$map = <String, Object?>{};
+        final _$ownJson = this.own.toJson();
+        if (_$ownJson is! Map<String, Object?>) {
+          throw EncodingException(
+            'Expected own.toJson() to return Map<String, Object?>, got ${_$ownJson.runtimeType}',
+          );
+        }
+        mergeJsonObject(_$map, _$ownJson);
+        final _$parentJson = this.parent.toJson();
+        if (_$parentJson is! Map<String, Object?>) {
+          throw EncodingException(
+            'Expected parent.toJson() to return Map<String, Object?>, got ${_$parentJson.runtimeType}',
+          );
+        }
+        mergeJsonObject(_$map, _$parentJson);
+        const _$knownKeys = {r'owner'};
+        for (final _$k in this.additionalProperties.keys) {
+          if (_$knownKeys.contains(_$k) || _$xPropertiesPattern.hasMatch(_$k)) {
+            throw EncodingException(
+              r'Keys of Combined.additionalProperties must not belong to another field',
+            );
+          }
+        }
+        const _$memberKeys = {r'id'};
+        mergeAdditionalJson(
+          _$map,
+          this.additionalProperties,
+          isMemberKey: (_$k) => _$memberKeys.contains(_$k),
+        );
+        return _$map;
       }
     ''');
   });

@@ -2,22 +2,22 @@ import 'package:test/test.dart';
 import 'package:tonik_util/tonik_util.dart';
 
 void main() {
-  test('adds keys that are not shared', () {
+  test('adds keys that no member defines', () {
     final target = <String, Object?>{'id': '1'};
 
-    mergeAdditionalJson(target, {'size': 3}, isShared: {'details'}.contains);
+    mergeAdditionalJson(target, {'size': 3}, isMemberKey: {'details'}.contains);
 
     expect(target, {'id': '1', 'size': 3});
   });
 
-  test('adds the missing fields of a shared object', () {
+  test('adds the missing fields to an object of a member', () {
     final target = <String, Object?>{
       'details': {'name': 'Ada'},
     };
 
     mergeAdditionalJson(target, {
       'details': {'level': 3},
-    }, isShared: {'details'}.contains);
+    }, isMemberKey: {'details'}.contains);
 
     expect(target, {
       'details': {'name': 'Ada', 'level': 3},
@@ -37,7 +37,7 @@ void main() {
         'note': 'old',
         'owner': {'name': 'Ada', 'age': 36},
       },
-    }, isShared: {'details'}.contains);
+    }, isMemberKey: {'details'}.contains);
 
     expect(target, {
       'details': {
@@ -47,24 +47,32 @@ void main() {
     });
   });
 
-  test('leaves out a shared key that the target does not have', () {
+  test('leaves out a member key that was cleared', () {
     final target = <String, Object?>{'id': '1'};
 
     mergeAdditionalJson(target, {
       'details': {'level': 3},
-    }, isShared: {'details'}.contains);
+    }, isMemberKey: {'details'}.contains);
 
     expect(target, {'id': '1'});
   });
 
-  test('keeps a shared null of the target', () {
+  test('keeps a null that a member sends', () {
     final target = <String, Object?>{'details': null};
 
     mergeAdditionalJson(target, {
       'details': {'level': 3},
-    }, isShared: {'details'}.contains);
+    }, isMemberKey: {'details'}.contains);
 
     expect(target, {'details': null});
+  });
+
+  test('keeps the value of a member that defines the key in one variant', () {
+    final target = <String, Object?>{'id': '2'};
+
+    mergeAdditionalJson(target, {'id': '1'}, isMemberKey: (_) => false);
+
+    expect(target, {'id': '2'});
   });
 
   test('does not change the objects it merges', () {
@@ -74,7 +82,7 @@ void main() {
     mergeAdditionalJson(
       {'details': details},
       {'details': additional},
-      isShared: {'details'}.contains,
+      isMemberKey: {'details'}.contains,
     );
 
     expect(details, {'name': 'Ada'});

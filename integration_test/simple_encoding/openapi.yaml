@@ -1544,8 +1544,7 @@ components:
     HeaderPersonWithExtras:
       allOf:
         - $ref: '#/components/schemas/HeaderPerson'
-      additionalProperties:
-        type: string
+      additionalProperties: true
     HeaderPersonChoice:
       oneOf:
         - $ref: '#/components/schemas/HeaderPerson'

@@ -556,24 +556,29 @@ void main() {
   });
 
   group('ExtendedPerson (allOf with string-valued AP)', () {
-    test('fromSimple captures string AP beyond all member keys', () {
+    test('fromSimple captures the keys of all members and unknown keys', () {
       final obj = ExtendedPerson.fromSimple(
         'firstName=Ada,lastName=L,email=a@b.c,nick=JD',
         explode: true,
       );
 
-      expect(obj.additionalProperties, {'nick': 'JD'});
+      expect(obj.additionalProperties, {
+        'firstName': 'Ada',
+        'lastName': 'L',
+        'email': 'a@b.c',
+        'nick': 'JD',
+      });
     });
   });
 
   group('ExtendedScores (allOf with integer-valued AP)', () {
-    test('fromSimple decodes integer AP beyond all member keys', () {
+    test('fromSimple decodes the keys of all members and unknown keys', () {
       final obj = ExtendedScores.fromSimple(
         'total=95,bonus=5,math=90',
         explode: true,
       );
 
-      expect(obj.additionalProperties, {'math': 90});
+      expect(obj.additionalProperties, {'total': 95, 'bonus': 5, 'math': 90});
     });
 
     test('toSimple encodes integer AP entries', () {

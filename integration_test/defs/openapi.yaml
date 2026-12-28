@@ -379,11 +379,15 @@ components:
       required: [child]
       properties:
         child:
+          type: object
           allOf:
             - type: object
               properties:
-                name:
-                  type: string
+                parent:
+                  $ref: '#/components/schemas/RecursiveAllOfOwner/properties/child'
+          properties:
+            name:
+              type: string
           additionalProperties:
             $ref: '#/components/schemas/RecursiveAllOfOwner/properties/child'
     RecursiveAdditionalOwner:

@@ -4209,12 +4209,9 @@ String toLabel({required bool explode, required bool allowEmpty}) {
         const expectedMethod = r'''
   factory ExtendedConfig.fromJson(Object? json) {
     final _$map = json.decodeMap(context: r'ExtendedConfig');
-    const _$knownKeys = {r'id'};
     final _$additional = <String, Object?>{};
     for (final _$entry in _$map.entries) {
-      if (!_$knownKeys.contains(_$entry.key)) {
-        _$additional[_$entry.key] = _$entry.value;
-      }
+      _$additional[_$entry.key] = _$entry.value;
     }
     return ExtendedConfig(
       $base: Base.fromJson(json),
@@ -4242,21 +4239,17 @@ String toLabel({required bool explode, required bool allowEmpty}) {
       );
     }
     mergeJsonObject(_$map, _$$baseJson);
-    const _$knownKeys = {r'id'};
-    for (final _$k in this.additionalProperties.keys) {
-      if (_$knownKeys.contains(_$k)) {
-        throw EncodingException(
-          r'Additional property keys must not collide with declared wire keys of ExtendedConfig',
-        );
-      }
-    }
-    _$map.addAll(
+    const _$memberKeys = {r'id'};
+
+    mergeAdditionalJson(
+      _$map,
       this.additionalProperties.map(
         (k, v) => MapEntry(
           k,
           encodeUnknownJson(v, context: r'ExtendedConfig.additionalProperties'),
         ),
       ),
+      isMemberKey: (_$k) => _$memberKeys.contains(_$k),
     );
     return _$map;
   }''';
@@ -4326,14 +4319,11 @@ String toLabel({required bool explode, required bool allowEmpty}) {
         const expectedMethod = r'''
   factory TypedExtended.fromJson(Object? json) {
     final _$map = json.decodeMap(context: r'TypedExtended');
-    const _$knownKeys = {r'name'};
     final _$additional = <String, String>{};
     for (final _$entry in _$map.entries) {
-      if (!_$knownKeys.contains(_$entry.key)) {
-        _$additional[_$entry.key] = _$entry.value.decodeJsonString(
-          context: r'TypedExtended.additionalProperties',
-        );
-      }
+      _$additional[_$entry.key] = _$entry.value.decodeJsonString(
+        context: r'TypedExtended.additionalProperties',
+      );
     }
     return TypedExtended(
       $base: Base.fromJson(json),
@@ -4419,12 +4409,9 @@ String toLabel({required bool explode, required bool allowEmpty}) {
         const expectedMethod = r'''
   factory ComplexExtended.fromJson(Object? json) {
     final _$map = json.decodeMap(context: r'ComplexExtended');
-    const _$knownKeys = {r'id'};
     final _$additional = <String, Widget>{};
     for (final _$entry in _$map.entries) {
-      if (!_$knownKeys.contains(_$entry.key)) {
-        _$additional[_$entry.key] = Widget.fromJson(_$entry.value);
-      }
+      _$additional[_$entry.key] = Widget.fromJson(_$entry.value);
     }
     return ComplexExtended(
       $base: Base.fromJson(json),
@@ -4451,15 +4438,13 @@ String toLabel({required bool explode, required bool allowEmpty}) {
       );
     }
     mergeJsonObject(_$map, _$$baseJson);
-    const _$knownKeys = {r'id'};
-    for (final _$k in this.additionalProperties.keys) {
-      if (_$knownKeys.contains(_$k)) {
-        throw EncodingException(
-          r'Additional property keys must not collide with declared wire keys of ComplexExtended',
-        );
-      }
-    }
-    _$map.addAll(this.additionalProperties.map((k, v) => MapEntry(k, v.toJson())));
+    const _$memberKeys = {r'id'};
+
+    mergeAdditionalJson(
+      _$map,
+      this.additionalProperties.map((k, v) => MapEntry(k, v.toJson())),
+      isMemberKey: (_$k) => _$memberKeys.contains(_$k),
+    );
     return _$map;
   }''';
 
@@ -4583,12 +4568,9 @@ class Holder {
       context: r"Tree (at 'TreeBag.additionalProperties')",
     );
     final _$map = json.decodeMap(context: r'TreeBag');
-    const _$knownKeys = {r'id'};
     final _$additional = <String, Tree>{};
     for (final _$entry in _$map.entries) {
-      if (!_$knownKeys.contains(_$entry.key)) {
-        _$additional[_$entry.key] = _$decodeTree(_$entry.value);
-      }
+      _$additional[_$entry.key] = _$decodeTree(_$entry.value);
     }
     return TreeBag(
       $base: Base.fromJson(json),
@@ -4723,8 +4705,10 @@ class Holder {
       }
       return _$values.first;
     }
-    _$map.addAll(
+    mergeAdditionalJson(
+      _$map,
       this.additionalProperties.map((k, v) => MapEntry(k, _$encodeTree(v))),
+      isMemberKey: (_$k) => false,
     );
     return _$map;
   }
@@ -4766,16 +4750,12 @@ class Holder {
       );
     }
     mergeJsonObject(_$map, _$$baseJson);
-    const _$knownKeys = {r'id'};
-    for (final _$k in this.additionalProperties.keys) {
-      if (_$knownKeys.contains(_$k)) {
-        throw EncodingException(
-          r'Additional property keys must not collide with declared wire keys of TreeBag',
-        );
-      }
-    }
-    _$map.addAll(
+    const _$memberKeys = {r'id'};
+
+    mergeAdditionalJson(
+      _$map,
       this.additionalProperties.map((k, v) => MapEntry(k, _$encodeTree(v))),
+      isMemberKey: (_$k) => _$memberKeys.contains(_$k),
     );
     return _$map;
   }
@@ -4880,12 +4860,9 @@ class Holder {
       context: r"A (at 'AAndBBag.additionalProperties')",
     );
     final _$map = json.decodeMap(context: r'AAndBBag');
-    const _$knownKeys = {r'id'};
     final _$additional = <String, A>{};
     for (final _$entry in _$map.entries) {
-      if (!_$knownKeys.contains(_$entry.key)) {
-        _$additional[_$entry.key] = _$decodeA(_$entry.value);
-      }
+      _$additional[_$entry.key] = _$decodeA(_$entry.value);
     }
     return AAndBBag(
       $base: Base.fromJson(json),
@@ -5042,12 +5019,9 @@ class Holder {
         const expectedMethod = r'''
   factory MultiMember.fromJson(Object? json) {
     final _$map = json.decodeMap(context: r'MultiMember');
-    const _$knownKeys = {r'alpha', r'beta'};
     final _$additional = <String, Object?>{};
     for (final _$entry in _$map.entries) {
-      if (!_$knownKeys.contains(_$entry.key)) {
-        _$additional[_$entry.key] = _$entry.value;
-      }
+      _$additional[_$entry.key] = _$entry.value;
     }
     return MultiMember(
       first: First.fromJson(json),
@@ -5130,12 +5104,9 @@ class Holder {
       isHeader: isHeader,
       percentDecodeKeys: false,
     );
-    const _$knownKeys = {r'id'};
     final _$additional = <String, Object?>{};
     for (final _$entry in _$values.entries) {
-      if (!_$knownKeys.contains(_$entry.key)) {
-        _$additional[_$entry.key] = _$entry.value;
-      }
+      _$additional[_$entry.key] = _$entry.value;
     }
     return ExtendedConfig(
       $base: Base.fromSimple(value, explode: explode, isHeader: isHeader),
@@ -5215,14 +5186,11 @@ class Holder {
       isHeader: isHeader,
       percentDecodeKeys: false,
     );
-    const _$knownKeys = {r'name'};
     final _$additional = <String, String>{};
     for (final _$entry in _$values.entries) {
-      if (!_$knownKeys.contains(_$entry.key)) {
-        _$additional[_$entry.key] = _$entry.value.decodeSimpleString(
-          context: r'TypedExtended.additionalProperties',
-        );
-      }
+      _$additional[_$entry.key] = _$entry.value.decodeSimpleString(
+        context: r'TypedExtended.additionalProperties',
+      );
     }
     return TypedExtended(
       $base: Base.fromSimple(value, explode: explode, isHeader: isHeader),
@@ -5237,7 +5205,7 @@ class Holder {
         );
       });
 
-      test('generates fromSimple rejecting unknown keys for typed complex '
+      test('generates fromSimple rejecting every key for typed complex '
           'AP', () {
         final model = AllOfModel(
           isDeprecated: false,
@@ -5316,15 +5284,14 @@ class Holder {
       isHeader: isHeader,
       percentDecodeKeys: false,
     );
-    const _$knownKeys = {r'id'};
-    for (final _$entry in _$values.entries) {
-      if (!_$knownKeys.contains(_$entry.key)) {
-        throw SimpleDecodingException(
-          r'ClassModel values cannot be decoded from a flat value at ComplexExtended.additionalProperties',
-        );
-      }
+    for (final _ in _$values.entries) {
+      throw SimpleDecodingException(
+        r'ClassModel values cannot be decoded from a flat value at ComplexExtended.additionalProperties',
+      );
     }
-    return ComplexExtended( $base: Base.fromSimple(value, explode: explode, isHeader: isHeader), );
+    return ComplexExtended(
+      $base: Base.fromSimple(value, explode: explode, isHeader: isHeader),
+    );
   }''';
 
         final combinedClass = generator.generateClass(model);
@@ -5429,12 +5396,9 @@ class Holder {
       isHeader: isHeader,
       percentDecodeKeys: false,
     );
-    const _$knownKeys = {r'alpha', r'beta'};
     final _$additional = <String, Object?>{};
     for (final _$entry in _$values.entries) {
-      if (!_$knownKeys.contains(_$entry.key)) {
-        _$additional[_$entry.key] = _$entry.value;
-      }
+      _$additional[_$entry.key] = _$entry.value;
     }
     return MultiMember(
       first: First.fromSimple(value, explode: explode, isHeader: isHeader),
@@ -5514,14 +5478,11 @@ class Holder {
       context: r'ExtendedConfig',
       captureAdditionalKeys: true,
     );
-    const _$knownKeys = {r'id'};
     final _$additional = <String, Object?>{};
     for (final _$entry in _$values.entries) {
-      if (!_$knownKeys.contains(_$entry.key)) {
-        _$additional[_$entry.key] = _$entry.value.decodeFormString(
-          context: r'ExtendedConfig.additionalProperties',
-        );
-      }
+      _$additional[_$entry.key] = _$entry.value.decodeFormString(
+        context: r'ExtendedConfig.additionalProperties',
+      );
     }
     return ExtendedConfig(
       $base: Base.fromForm(value, explode: explode),
@@ -5588,8 +5549,29 @@ class Holder {
         );
 
         const expectedMethod = r'''
-@override
-Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final _$mergedProperties = <String, PropertyValue>{}; _$mergedProperties.addAll( this.$base.parameterProperties(allowEmpty: allowEmpty), ); const _$knownKeys = {r'id'}; for (final _$e in this.additionalProperties.entries) { if (_$knownKeys.contains(_$e.key)) { throw EncodingException( r'Additional property keys must not collide with declared wire keys of ExtendedConfig', ); } final _$v = _$e.value; if (_$v == null) continue; _$mergedProperties[_$e.key] = PropertyValue.scalar( encodeUnknownFlatScalar( _$v, context: r'ExtendedConfig.additionalProperties', ), ); } return _$mergedProperties; }
+  @override
+  Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
+    final _$mergedProperties = <String, PropertyValue>{};
+    _$mergedProperties.addAll(
+      this.$base.parameterProperties(allowEmpty: allowEmpty),
+    );
+    const _$memberKeys = {r'id'};
+    for (final _$e in this.additionalProperties.entries) {
+      if (_$mergedProperties.containsKey(_$e.key) ||
+          _$memberKeys.contains(_$e.key)) {
+        continue;
+      }
+      final _$v = _$e.value;
+      if (_$v == null) continue;
+      _$mergedProperties[_$e.key] = PropertyValue.scalar(
+        encodeUnknownFlatScalar(
+          _$v,
+          context: r'ExtendedConfig.additionalProperties',
+        ),
+      );
+    }
+    return _$mergedProperties;
+  }
 ''';
 
         final combinedClass = generator.generateClass(model);
@@ -5651,8 +5633,22 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
           );
 
           const expectedMethod = r'''
-@override
-Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final _$mergedProperties = <String, PropertyValue>{}; _$mergedProperties.addAll( this.$base.parameterProperties(allowEmpty: allowEmpty), ); const _$knownKeys = {r'name'}; for (final _$e in this.additionalProperties.entries) { if (_$knownKeys.contains(_$e.key)) { throw EncodingException( r'Additional property keys must not collide with declared wire keys of TypedExtended', ); } _$mergedProperties[_$e.key] = PropertyValue.scalar(_$e.value); } return _$mergedProperties; }
+  @override
+  Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
+    final _$mergedProperties = <String, PropertyValue>{};
+    _$mergedProperties.addAll(
+      this.$base.parameterProperties(allowEmpty: allowEmpty),
+    );
+    const _$memberKeys = {r'name'};
+    for (final _$e in this.additionalProperties.entries) {
+      if (_$mergedProperties.containsKey(_$e.key) ||
+          _$memberKeys.contains(_$e.key)) {
+        continue;
+      }
+      _$mergedProperties[_$e.key] = PropertyValue.scalar(_$e.value);
+    }
+    return _$mergedProperties;
+  }
 ''';
 
           final combinedClass = generator.generateClass(model);
@@ -5716,8 +5712,24 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
         );
 
         const expectedMethod = r'''
-@override
-Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final _$mergedProperties = <String, PropertyValue>{}; _$mergedProperties.addAll( this.$base.parameterProperties(allowEmpty: allowEmpty), ); const _$knownKeys = {r'name'}; for (final _$e in this.additionalProperties.entries) { if (_$knownKeys.contains(_$e.key)) { throw EncodingException( r'Additional property keys must not collide with declared wire keys of TypedByteExtended', ); } _$mergedProperties[_$e.key] = PropertyValue.scalar( _$e.value.toBase64String(), ); } return _$mergedProperties; }
+  @override
+  Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
+    final _$mergedProperties = <String, PropertyValue>{};
+    _$mergedProperties.addAll(
+      this.$base.parameterProperties(allowEmpty: allowEmpty),
+    );
+    const _$memberKeys = {r'name'};
+    for (final _$e in this.additionalProperties.entries) {
+      if (_$mergedProperties.containsKey(_$e.key) ||
+          _$memberKeys.contains(_$e.key)) {
+        continue;
+      }
+      _$mergedProperties[_$e.key] = PropertyValue.scalar(
+        _$e.value.toBase64String(),
+      );
+    }
+    return _$mergedProperties;
+  }
 ''';
 
         final combinedClass = generator.generateClass(model);
@@ -5802,8 +5814,24 @@ Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final
           );
 
           const expectedMethod = r'''
-@override
-Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) { final _$mergedProperties = <String, PropertyValue>{}; _$mergedProperties.addAll( this.$base.parameterProperties(allowEmpty: allowEmpty), ); const _$knownKeys = {r'name'}; for (final _$e in this.additionalProperties.entries) { if (_$knownKeys.contains(_$e.key)) { throw EncodingException( r'Additional property keys must not collide with declared wire keys of NullableByteExtended', ); } final _$v = _$e.value; if (_$v == null) continue; _$mergedProperties[_$e.key] = PropertyValue.scalar(_$v.toBase64String()); } return _$mergedProperties; }
+  @override
+  Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
+    final _$mergedProperties = <String, PropertyValue>{};
+    _$mergedProperties.addAll(
+      this.$base.parameterProperties(allowEmpty: allowEmpty),
+    );
+    const _$memberKeys = {r'name'};
+    for (final _$e in this.additionalProperties.entries) {
+      if (_$mergedProperties.containsKey(_$e.key) ||
+          _$memberKeys.contains(_$e.key)) {
+        continue;
+      }
+      final _$v = _$e.value;
+      if (_$v == null) continue;
+      _$mergedProperties[_$e.key] = PropertyValue.scalar(_$v.toBase64String());
+    }
+    return _$mergedProperties;
+  }
 ''';
 
           final combinedClass = generator.generateClass(model);
@@ -6050,20 +6078,17 @@ bool operator ==(Object other) {
 
       // fromJson should wrap _$additional in IMap constructor
       const expectedFromJson = r'''
-factory ExtendedImmutable.fromJson(Object? json) {
-  final _$map = json.decodeMap(context: r'ExtendedImmutable');
-  const _$knownKeys = {r'id'};
-  final _$additional = <String, Object?>{};
-  for (final _$entry in _$map.entries) {
-    if (!_$knownKeys.contains(_$entry.key)) {
+  factory ExtendedImmutable.fromJson(Object? json) {
+    final _$map = json.decodeMap(context: r'ExtendedImmutable');
+    final _$additional = <String, Object?>{};
+    for (final _$entry in _$map.entries) {
       _$additional[_$entry.key] = _$entry.value;
     }
+    return ExtendedImmutable(
+      $base: Base.fromJson(json),
+      additionalProperties: IMap(_$additional),
+    );
   }
-  return ExtendedImmutable(
-    $base: Base.fromJson(json),
-    additionalProperties: IMap(_$additional),
-  );
-}
 ''';
       expect(
         collapseWhitespace(generated),
@@ -6072,36 +6097,32 @@ factory ExtendedImmutable.fromJson(Object? json) {
 
       // toJson should use .unlock on AP
       const expectedToJson = r'''
-Object? toJson() {
-  final _$map = <String, Object?>{};
-  final _$$baseJson = this.$base.toJson();
-  if (_$$baseJson is! Map<String, Object?>) {
-    throw EncodingException(
-      'Expected \$base.toJson() to return Map<String, Object?>, got ${_$$baseJson.runtimeType}',
-    );
-  }
-  mergeJsonObject(_$map, _$$baseJson);
-  const _$knownKeys = {r'id'};
-  for (final _$k in this.additionalProperties.keys) {
-    if (_$knownKeys.contains(_$k)) {
+  Object? toJson() {
+    final _$map = <String, Object?>{};
+    final _$$baseJson = this.$base.toJson();
+    if (_$$baseJson is! Map<String, Object?>) {
       throw EncodingException(
-        r'Additional property keys must not collide with declared wire keys of ExtendedImmutable',
+        'Expected \$base.toJson() to return Map<String, Object?>, got ${_$$baseJson.runtimeType}',
       );
     }
-  }
-  _$map.addAll(
-    this.additionalProperties.unlock.map(
-      (k, v) => MapEntry(
-        k,
-        encodeUnknownJson(
-          v,
-          context: r'ExtendedImmutable.additionalProperties',
+    mergeJsonObject(_$map, _$$baseJson);
+    const _$memberKeys = {r'id'};
+
+    mergeAdditionalJson(
+      _$map,
+      this.additionalProperties.unlock.map(
+        (k, v) => MapEntry(
+          k,
+          encodeUnknownJson(
+            v,
+            context: r'ExtendedImmutable.additionalProperties',
+          ),
         ),
       ),
-    ),
-  );
-  return _$map;
-}
+      isMemberKey: (_$k) => _$memberKeys.contains(_$k),
+    );
+    return _$map;
+  }
 ''';
       expect(
         collapseWhitespace(generated),
@@ -6174,24 +6195,21 @@ Object? toJson() {
 
       // fromJson scratch map should use IList<String> as value type
       const expectedFromJson = r'''
-factory ExtendedItem.fromJson(Object? json) {
-  final _$map = json.decodeMap(context: r'ExtendedItem');
-  const _$knownKeys = {r'id'};
-  final _$additional = <String, IList<String>>{};
-  for (final _$entry in _$map.entries) {
-    if (!_$knownKeys.contains(_$entry.key)) {
+  factory ExtendedItem.fromJson(Object? json) {
+    final _$map = json.decodeMap(context: r'ExtendedItem');
+    final _$additional = <String, IList<String>>{};
+    for (final _$entry in _$map.entries) {
       _$additional[_$entry.key] = IList(
         _$entry.value.decodeJsonList<String>(
           context: r'ExtendedItem.additionalProperties',
         ),
       );
     }
+    return ExtendedItem(
+      $base: Base.fromJson(json),
+      additionalProperties: IMap(_$additional),
+    );
   }
-  return ExtendedItem(
-    $base: Base.fromJson(json),
-    additionalProperties: IMap(_$additional),
-  );
-}
 ''';
       expect(
         collapseWhitespace(generated),

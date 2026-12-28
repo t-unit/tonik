@@ -74,7 +74,12 @@ void main() {
     expect(headers.xExtendedPerson?.headerPerson.name, 'Alice');
     expect(headers.xExtendedPerson?.headerPerson.age, 30);
     expect(headers.xExtendedPerson?.headerPerson.tags, ['red', 'blue']);
-    expect(headers.xExtendedPerson?.additionalProperties, {'note': '"a=b,c"'});
+    expect(headers.xExtendedPerson?.additionalProperties, {
+      'note': '"a=b,c"',
+      'name': 'Alice',
+      'age': '30',
+      'tags': 'red,blue',
+    });
     expect(headers.xPersonComposition?.toJson(), {
       'kind': 'person',
       'name': '"Alice=Bob, Jr."',

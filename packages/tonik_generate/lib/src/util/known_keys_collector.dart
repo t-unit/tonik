@@ -31,6 +31,24 @@ Set<String> collectCertainKeys(Model model) => switch (model) {
   _ => <String>{},
 };
 
+/// Collects the pattern properties that [model] has in every variant.
+///
+/// Each regex is returned once per compile mode.
+List<PatternProperty> collectCertainPatterns(Model model) {
+  Iterable<PatternProperty> collect(Model model) => switch (model) {
+    ClassModel(:final patternProperties) => patternProperties,
+    AllOfModel(:final models) => models.expand(collect),
+    AliasModel(:final model) => collect(model),
+    _ => const [],
+  };
+
+  final seen = <(String, bool)>{};
+  return [
+    for (final property in collect(model))
+      if (seen.add((property.pattern, property.isUnicode))) property,
+  ];
+}
+
 /// Collects the pattern properties of [model] and all its members and variants.
 ///
 /// Each regex is returned once per compile mode.
@@ -49,33 +67,6 @@ List<PatternProperty> collectKnownPatterns(Model model) {
     for (final property in collect(model))
       if (seen.add((property.pattern, property.isUnicode))) property,
   ];
-}
-
-/// Collects the property keys that at least one definition in [model] types as
-/// an object.
-Set<String> collectObjectKeys(Model model) => switch (model) {
-  ClassModel(:final properties) => {
-    for (final property in properties)
-      if (canBeTypedObject(property.model)) property.name,
-  },
-  CompositeModel(:final containedModels) =>
-    containedModels.expand(collectObjectKeys).toSet(),
-  AliasModel(:final model) => collectObjectKeys(model),
-  _ => <String>{},
-};
-
-/// Whether values of [model] can be objects with a known type.
-bool canBeTypedObject(Model model) {
-  final visited = <Model>{};
-  bool check(Model model) =>
-      visited.add(model) &&
-      switch (model) {
-        ClassModel() || MapModel() => true,
-        CompositeModel(:final containedModels) => containedModels.any(check),
-        AliasModel(:final model) => check(model),
-        _ => false,
-      };
-  return check(model);
 }
 
 /// Collects all property keys whose values are arrays.

@@ -338,11 +338,11 @@ class const AllOfGenerator({
     );
   }
 
-  List<PatternField> _memberPatterns(
+  List<PatternField> _patterns(
     AllOfModel model,
     List<({String normalizedName, Property property})> normalizedProperties,
   ) {
-    final patterns = collectKnownPatterns(model);
+    final patterns = collectCertainPatterns(model);
     final names = nameManager.patternPropertiesFieldNames(
       normalizedProperties,
       patterns,
@@ -357,45 +357,28 @@ class const AllOfGenerator({
     AllOfModel model,
     AllowedAdditionalProperties policy,
     List<({String normalizedName, Property property})> normalizedProperties,
-  ) => AdditionalPropertiesPlan(
-    valueModel: policy.valueModel,
-    knownWireKeys: collectKnownKeys(model),
-    memberPatterns: _memberPatterns(model, normalizedProperties),
-  );
-
-  /// The plan for JSON, the only format that can merge an additional property
-  /// into the object of a member.
-  AdditionalPropertiesPlan _jsonAdditionalPropertiesPlan(
-    AllOfModel model,
-    AllowedAdditionalProperties policy,
-    List<({String normalizedName, Property property})> normalizedProperties,
   ) {
-    final plan = _additionalPropertiesPlan(model, policy, normalizedProperties);
-    if (!canBeTypedObject(policy.valueModel)) return plan;
-
     final own = model.ownMember;
-    final inherited = model.models.where((member) => member != own);
-    final sharedKeys = inherited
-        .expand(collectObjectKeys)
-        .toSet()
-        .difference(own == null ? const {} : collectKnownKeys(own));
-
-    (String, bool) regexOf(PatternProperty property) =>
-        (property.pattern, property.isUnicode);
-    final sharedRegexes = {
-      for (final member in inherited)
-        for (final property in collectKnownPatterns(member))
-          if (canBeTypedObject(property.model)) regexOf(property),
-    }.difference({...?own?.patternProperties.map(regexOf)});
-    bool isShared(PatternField pattern) =>
-        sharedRegexes.contains(regexOf(pattern.property));
+    final ownKeys = own == null ? const <String>{} : collectKnownKeys(own);
+    final ownRegexes = {
+      for (final property
+          in own?.patternProperties ?? const <PatternProperty>[])
+        (property.pattern, property.isUnicode),
+    };
+    bool isOwn(PatternField pattern) => ownRegexes.contains((
+      pattern.property.pattern,
+      pattern.property.isUnicode,
+    ));
+    final patterns = _patterns(model, normalizedProperties);
 
     return AdditionalPropertiesPlan(
-      valueModel: plan.valueModel,
-      knownWireKeys: plan.knownWireKeys.difference(sharedKeys),
-      memberPatterns: plan.memberPatterns.whereNot(isShared).toList(),
-      sharedWireKeys: sharedKeys,
-      sharedPatterns: plan.memberPatterns.where(isShared).toList(),
+      valueModel: policy.valueModel,
+      knownWireKeys: ownKeys,
+      ownPatterns: patterns.where(isOwn).toList(),
+      members: (
+        keys: collectCertainKeys(model).difference(ownKeys),
+        patterns: patterns.whereNot(isOwn).toList(),
+      ),
     );
   }
 
@@ -423,7 +406,7 @@ class const AllOfGenerator({
     if (fieldApPolicy != null) {
       fields.insertAll(
         0,
-        _memberPatterns(
+        _patterns(
           model,
           normalizedProperties,
         ).map((pattern) => pattern.regexField),
@@ -592,7 +575,7 @@ class const AllOfGenerator({
     ];
 
     final capture = buildApJsonCaptureLoop(
-      _jsonAdditionalPropertiesPlan(model, apPolicy, normalizedProperties),
+      _additionalPropertiesPlan(model, apPolicy, normalizedProperties),
       sourceMapVar: r'_$map',
       nameManager: nameManager,
       package: package,
@@ -976,7 +959,7 @@ class const AllOfGenerator({
           normalizedProperties,
         );
         final apEncode = buildApJsonEncode(
-          _jsonAdditionalPropertiesPlan(model, apPolicy, normalizedProperties),
+          _additionalPropertiesPlan(model, apPolicy, normalizedProperties),
           targetMapVar: r'_$map',
           apAccess: refer('this').property(apFieldName),
           nameManager: nameManager,
@@ -1158,7 +1141,7 @@ class const AllOfGenerator({
             normalizedProperties,
           );
           final apEncode = buildApJsonEncode(
-            _jsonAdditionalPropertiesPlan(
+            _additionalPropertiesPlan(
               model,
               mixedApPolicy,
               normalizedProperties,
