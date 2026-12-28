@@ -1403,3 +1403,37 @@ components:
         word:
           type: string
           description: Text percent-encoded from ISO-8859-1 bytes
+
+    SpacedKeyForm:
+      type: object
+      properties:
+        first name:
+          type: string
+      additionalProperties:
+        type: string
+
+    SpacedKeyCat:
+      type: object
+      required:
+        - pet kind
+      properties:
+        pet kind:
+          type: string
+
+    SpacedKeyDog:
+      type: object
+      required:
+        - pet kind
+      properties:
+        pet kind:
+          type: string
+
+    SpacedKeyPet:
+      oneOf:
+        - $ref: '#/components/schemas/SpacedKeyCat'
+        - $ref: '#/components/schemas/SpacedKeyDog'
+      discriminator:
+        propertyName: pet kind
+        mapping:
+          cat: '#/components/schemas/SpacedKeyCat'
+          dog: '#/components/schemas/SpacedKeyDog'
