@@ -65,4 +65,26 @@ void main() {
       'encoded': null,
     });
   });
+
+  test('typeless items next to object keywords round-trip lists', () {
+    const json = {
+      'object': [1, 2],
+      'inlineObject': [3],
+      'map': [4],
+      'inlineMap': <int>[],
+    };
+
+    expect(TypelessListsOrObjects.fromJson(json).toJson(), json);
+  });
+
+  test('typeless items next to object keywords round-trip objects', () {
+    const json = {
+      'object': {'label': 'a'},
+      'inlineObject': {'label': 'b'},
+      'map': {'any': 'c'},
+      'inlineMap': {'other': 'd'},
+    };
+
+    expect(TypelessListsOrObjects.fromJson(json).toJson(), json);
+  });
 }

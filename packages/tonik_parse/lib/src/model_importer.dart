@@ -438,7 +438,12 @@ class ModelImporter._(
 
   List<String> _schemaTypes(Schema schema) {
     final types = schema.nonNullTypes;
-    if (schema.type.isNotEmpty || schema.enumValues == null) return types;
+    if (schema.type.isNotEmpty) return types;
+    if (schema.enumValues == null) {
+      return schema.items != null && _hasObjectKeywords(schema)
+          ? const ['array', 'object']
+          : types;
+    }
 
     final values = schema.enumValues!.nonNulls;
     if (values.isEmpty) return types;
@@ -458,11 +463,13 @@ class ModelImporter._(
     // Unsupported enum shapes and items without a type must still accept
     // scalar values. AnyModel approximates their constraints permissively.
     if (schema.enumValues != null) return _schemaTypes(schema).isEmpty;
-    return schema.items != null &&
-        (schema.properties == null || schema.properties!.isEmpty) &&
-        !_hasPatterns(schema) &&
-        schema.additionalProperties == null;
+    return schema.items != null && !_hasObjectKeywords(schema);
   }
+
+  bool _hasObjectKeywords(Schema schema) =>
+      (schema.properties?.isNotEmpty ?? false) ||
+      _hasPatterns(schema) ||
+      schema.additionalProperties != null;
 
   /// Returns true if the type string represents a primitive type.
   bool _isPrimitiveType(String? type, Schema schema) => switch (type) {
@@ -1087,7 +1094,7 @@ class ModelImporter._(
     Context context,
     OneOfModel shell,
   ) {
-    final models = schema.nonNullTypes.map((type) {
+    final models = _schemaTypes(schema).map((type) {
       final singleTypeSchema = Schema(
         ref: null,
         type: [type],
@@ -1163,6 +1170,7 @@ class ModelImporter._(
   // Bare objects need maps to preserve unknown members.
   bool isOpenMapSchema(Schema schema, List<String> types) {
     if (schema.type.isEmpty && schema.enumValues != null) return false;
+    if (types.isNotEmpty && !types.contains('object')) return false;
     if (schema.properties != null && schema.properties!.isNotEmpty) {
       return false;
     }
@@ -1176,8 +1184,7 @@ class ModelImporter._(
           !isWriteOnly &&
           ap == false &&
           schema.patternProperties!.length == 1 &&
-          !_hasUnsupportedPattern(schema) &&
-          (types.isEmpty || types.contains('object'));
+          !_hasUnsupportedPattern(schema);
     }
     if (ap == false) return false;
     return ap != null || types.contains('object');
@@ -2499,9 +2506,7 @@ class ModelImporter._(
       schema.oneOf == null &&
       schema.not == null &&
       schema.items == null &&
-      (schema.properties == null || schema.properties!.isEmpty) &&
-      !_hasPatterns(schema) &&
-      schema.additionalProperties == null &&
+      !_hasObjectKeywords(schema) &&
       schema.isBooleanSchema == null;
 
   ClassModel _parseClassModel(
