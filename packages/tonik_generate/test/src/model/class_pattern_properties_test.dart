@@ -327,11 +327,14 @@ void main() {
                 _$xPropertiesValues[_$entry.key] = _$entry.value.decodeJsonString(
                   context: r'Resource.xProperties',
                 );
-              } else if (_$countPropertiesPattern.hasMatch(_$entry.key)) {
+              }
+              if (_$countPropertiesPattern.hasMatch(_$entry.key)) {
                 _$countPropertiesValues[_$entry.key] = _$entry.value.decodeJsonInt(
                   context: r'Resource.countProperties',
                 );
-              } else {
+              }
+              if (!_$xPropertiesPattern.hasMatch(_$entry.key) &&
+                  !_$countPropertiesPattern.hasMatch(_$entry.key)) {
                 _$additional[_$entry.key] = _$entry.value.decodeJsonBool(
                   context: r'Resource.additionalProperties',
                 );
@@ -461,7 +464,8 @@ void main() {
               _$mapValues[_$entry.key] = _$entry.value.decodeJsonString(
                 context: r'Resource.map',
               );
-            } else if (_$mapPatternPattern.hasMatch(_$entry.key)) {
+            }
+              if (_$mapPatternPattern.hasMatch(_$entry.key)) {
               _$mapPatternValues[_$entry.key] = _$entry.value.decodeJsonString(
                 context: r'Resource.mapPattern',
               );
@@ -513,18 +517,29 @@ void main() {
                 r'Keys of Resource.xProperties must match ^x- and must not belong to another field',
               );
             }
+            if (_$countPropertiesPattern.hasMatch(_$k) &&
+                !this.countProperties.containsKey(_$k)) {
+              throw EncodingException(
+                r'Keys of Resource.xProperties that match ^count_ must also be in Resource.countProperties',
+              );
+            }
           }
-          _$map.addAll(this.xProperties);
+          mergeJsonObject(_$map, this.xProperties);
           for (final _$k in this.countProperties.keys) {
             if (_$knownKeys.contains(_$k) ||
-                _$xPropertiesPattern.hasMatch(_$k) ||
                 !_$countPropertiesPattern.hasMatch(_$k)) {
               throw EncodingException(
                 r'Keys of Resource.countProperties must match ^count_ and must not belong to another field',
               );
             }
+            if (_$xPropertiesPattern.hasMatch(_$k) &&
+                !this.xProperties.containsKey(_$k)) {
+              throw EncodingException(
+                r'Keys of Resource.countProperties that match ^x- must also be in Resource.xProperties',
+              );
+            }
           }
-          _$map.addAll(this.countProperties);
+          mergeJsonObject(_$map, this.countProperties);
           for (final _$k in this.additionalProperties.keys) {
             if (_$knownKeys.contains(_$k) ||
                 _$xPropertiesPattern.hasMatch(_$k) ||
@@ -709,10 +724,13 @@ void main() {
               if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
                 _$xPropertiesValues[_$entry.key] = _$entry.value
                     .decodeSimpleString(context: r'Resource.xProperties');
-              } else if (_$countPropertiesPattern.hasMatch(_$entry.key)) {
+              }
+              if (_$countPropertiesPattern.hasMatch(_$entry.key)) {
                 _$countPropertiesValues[_$entry.key] = _$entry.value
                     .decodeSimpleInt(context: r'Resource.countProperties');
-              } else {
+              }
+              if (!_$xPropertiesPattern.hasMatch(_$entry.key) &&
+                  !_$countPropertiesPattern.hasMatch(_$entry.key)) {
                 _$additional[_$entry.key] = _$entry.value.decodeSimpleBool(
                   context: r'Resource.additionalProperties',
                 );
@@ -834,7 +852,8 @@ void main() {
                 throw SimpleDecodingException(
                   r'ClassModel values cannot be decoded from a flat value at Resource.tagProperties',
                 );
-              } else if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
+              }
+              if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
                 _$xPropertiesValues[_$entry.key] = _$entry.value
                     .decodeSimpleString(context: r'Resource.xProperties');
               }
@@ -1000,10 +1019,13 @@ void main() {
               if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
                 _$xPropertiesValues[_$entry.key] = _$entry.value
                     .decodeFormString(context: r'Resource.xProperties');
-              } else if (_$countPropertiesPattern.hasMatch(_$entry.key)) {
+              }
+              if (_$countPropertiesPattern.hasMatch(_$entry.key)) {
                 _$countPropertiesValues[_$entry.key] = _$entry.value
                     .decodeFormInt(context: r'Resource.countProperties');
-              } else {
+              }
+              if (!_$xPropertiesPattern.hasMatch(_$entry.key) &&
+                  !_$countPropertiesPattern.hasMatch(_$entry.key)) {
                 _$additional[_$entry.key] = _$entry.value.decodeFormBool(
                   context: r'Resource.additionalProperties',
                 );
@@ -1106,7 +1128,8 @@ void main() {
                 throw FormDecodingException(
                   r'ClassModel values cannot be decoded from a flat value at Resource.tagProperties',
                 );
-              } else if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
+              }
+              if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
                 _$xPropertiesValues[_$entry.key] = _$entry.value
                     .decodeFormString(context: r'Resource.xProperties');
               }
@@ -1253,14 +1276,25 @@ void main() {
                 r'Keys of Resource.xProperties must match ^x- and must not belong to another field',
               );
             }
+            if (_$countPropertiesPattern.hasMatch(_$e.key) &&
+                !this.countProperties.containsKey(_$e.key)) {
+              throw EncodingException(
+                r'Keys of Resource.xProperties that match ^count_ must also be in Resource.countProperties',
+              );
+            }
             _$result[_$e.key] = PropertyValue.scalar(_$e.value);
           }
           for (final _$e in this.countProperties.entries) {
             if (_$knownKeys.contains(_$e.key) ||
-                _$xPropertiesPattern.hasMatch(_$e.key) ||
                 !_$countPropertiesPattern.hasMatch(_$e.key)) {
               throw EncodingException(
                 r'Keys of Resource.countProperties must match ^count_ and must not belong to another field',
+              );
+            }
+            if (_$xPropertiesPattern.hasMatch(_$e.key) &&
+                !this.xProperties.containsKey(_$e.key)) {
+              throw EncodingException(
+                r'Keys of Resource.countProperties that match ^x- must also be in Resource.xProperties',
               );
             }
             _$result[_$e.key] = PropertyValue.scalar(_$e.value.toString());
@@ -1429,10 +1463,15 @@ void main() {
           const _$knownKeys = {r'id'};
           for (final _$e in this.xProperties.entries) {
             if (_$knownKeys.contains(_$e.key) ||
-                _$tagPropertiesPattern.hasMatch(_$e.key) ||
                 !_$xPropertiesPattern.hasMatch(_$e.key)) {
               throw EncodingException(
                 r'Keys of Resource.xProperties must match ^x- and must not belong to another field',
+              );
+            }
+            if (_$tagPropertiesPattern.hasMatch(_$e.key) &&
+                !this.tagProperties.containsKey(_$e.key)) {
+              throw EncodingException(
+                r'Keys of Resource.xProperties that match ^tag_ must also be in Resource.tagProperties',
               );
             }
             _$result[_$e.key] = PropertyValue.scalar(_$e.value);

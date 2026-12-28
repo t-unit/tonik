@@ -19,7 +19,10 @@ final class const AdditionalPropertiesPlan({
 
   /// Patterns of allOf members, which hold the matching entries themselves.
   final List<PatternField> memberPatterns = const [],
-});
+}) {
+  /// Whether a key can match more than one pattern.
+  bool get _canOverlap => patterns.length > 1;
+}
 
 /// The generated map field for one [PatternProperty].
 final class const PatternField({
@@ -202,31 +205,22 @@ ApBuilderResult buildApJsonCaptureLoop(
         ),
     if (valueModel != null) declareTarget(r'_$additional', valueModel),
     Code('for (final _\$entry in $sourceMapVar.entries) {'),
-    ..._exclusionOpen(plan),
-    for (final (index, pattern) in plan.patterns.indexed) ...[
-      Code(index == 0 ? 'if (' : '} else if ('),
-      pattern.matches(refer(r'_$entry').property('key')).code,
-      const Code(') {'),
-      if (pattern.property.isWriteOnly)
-        const Code('continue;')
-      else
-        ...capture(
-          pattern.valuesVar,
-          pattern.property.model,
-          contextProperty: pattern.fieldName,
-          isValueNullable: pattern.property.isValueNullable,
-        ),
-    ],
-    if (valueModel != null) ...[
-      if (plan.patterns.isNotEmpty) const Code('} else {'),
-      ...capture(
-        r'_$additional',
-        valueModel,
-        contextProperty: 'additionalProperties',
+    ..._captureEntry(
+      plan,
+      capturePattern: (pattern) => capture(
+        pattern.valuesVar,
+        pattern.property.model,
+        contextProperty: pattern.fieldName,
+        isValueNullable: pattern.property.isValueNullable,
       ),
-    ],
-    if (plan.patterns.isNotEmpty) const Code('}'),
-    ..._exclusionClose(plan),
+      captureAdditional: valueModel == null
+          ? null
+          : capture(
+              r'_$additional',
+              valueModel,
+              contextProperty: 'additionalProperties',
+            ),
+    ),
     const Code('}'),
   ];
   return ApBuilderResult(codes: codes, inlineHelpers: helpers);
@@ -249,6 +243,7 @@ ApBuilderResult buildApJsonEncode(
     Model valueModel, {
     required String contextProperty,
     bool isValueNullable = false,
+    bool isPattern = false,
   }) {
     final encoded = buildToJsonAdditionalPropertiesExpression(
       field,
@@ -262,6 +257,15 @@ ApBuilderResult buildApJsonEncode(
       useImmutableCollections: useImmutableCollections,
     );
     helpers.addAll(encoded.inlineFunctions);
+    if (isPattern && plan._canOverlap) {
+      return refer(
+        'mergeJsonObject',
+        'package:tonik_util/tonik_util.dart',
+      ).call([
+        refer(targetMapVar),
+        _withoutReadOnlyKeys(plan, encoded.unsafeRawBody),
+      ]).statement;
+    }
     return refer(targetMapVar)
         .property('addAll')
         .call([encoded.unsafeRawBody])
@@ -287,6 +291,7 @@ ApBuilderResult buildApJsonEncode(
           pattern.property.model,
           contextProperty: pattern.fieldName,
           isValueNullable: pattern.property.isValueNullable,
+          isPattern: true,
         ),
       ],
     if (valueModel != null) ...[
@@ -377,19 +382,17 @@ ApFlatCaptureResult buildApFlatCaptureLoop(
   final additionalPlan = valueModel == null
       ? null
       : decodePlan(valueModel, contextProperty: 'additionalProperties');
-  final patternPlans = [
+  final patternPlans = {
     for (final pattern in plan.patterns)
-      (
-        pattern: pattern,
-        decodePlan: decodePlan(
-          pattern.property.model,
-          contextProperty: pattern.fieldName,
-          isValueNullable: pattern.property.isValueNullable,
-        ),
+      pattern: decodePlan(
+        pattern.property.model,
+        contextProperty: pattern.fieldName,
+        isValueNullable: pattern.property.isValueNullable,
       ),
-  ];
+  };
   final capturedPatterns = [
-    for (final (:pattern, :decodePlan) in patternPlans)
+    for (final MapEntry(key: pattern, value: decodePlan)
+        in patternPlans.entries)
       if (decodePlan is FlatScalarDecodePlan && !pattern.property.isWriteOnly)
         pattern,
   ];
@@ -413,30 +416,21 @@ ApFlatCaptureResult buildApFlatCaptureLoop(
       'for (final ${usesEntry ? r'_$entry' : '_'} '
       'in $sourceMapVar.entries) {',
     ),
-    ..._exclusionOpen(plan),
-    for (final (index, (:pattern, :decodePlan)) in patternPlans.indexed) ...[
-      Code(index == 0 ? 'if (' : '} else if ('),
-      pattern.matches(refer(r'_$entry').property('key')).code,
-      const Code(') {'),
-      if (pattern.property.isWriteOnly)
-        const Code('continue;')
-      else
-        ...capture(
-          pattern.valuesVar,
-          decodePlan,
-          contextProperty: pattern.fieldName,
-        ),
-    ],
-    if (additionalPlan != null) ...[
-      if (plan.patterns.isNotEmpty) const Code('} else {'),
-      ...capture(
-        r'_$additional',
-        additionalPlan,
-        contextProperty: 'additionalProperties',
+    ..._captureEntry(
+      plan,
+      capturePattern: (pattern) => capture(
+        pattern.valuesVar,
+        patternPlans[pattern]!,
+        contextProperty: pattern.fieldName,
       ),
-    ],
-    if (plan.patterns.isNotEmpty) const Code('}'),
-    ..._exclusionClose(plan),
+      captureAdditional: additionalPlan == null
+          ? null
+          : capture(
+              r'_$additional',
+              additionalPlan,
+              contextProperty: 'additionalProperties',
+            ),
+    ),
     const Code('}'),
   ];
 
@@ -463,6 +457,7 @@ ApBuilderResult buildApPropertyValueEntries(
     Model valueModel, {
     required _KeyCheck keyCheck,
     required String contextProperty,
+    Iterable<PatternField> skippedPatterns = const [],
     bool isValueNullable = false,
   }) {
     final context = '$contextClass.$contextProperty';
@@ -506,6 +501,7 @@ ApBuilderResult buildApPropertyValueEntries(
       field.property('entries').code,
       const Code(') {'),
       ..._throwOnWrongKey(keyCheck),
+      for (final skipped in skippedPatterns) skipKeyOf(skipped, key),
       if (omitsNull) ...[
         declareFinal(r'_$v').assign(refer(r'_$e').property('value')).statement,
         const Code(r'if (_$v == null) continue;'),
@@ -530,6 +526,7 @@ ApBuilderResult buildApPropertyValueEntries(
               contextClass: contextClass,
             ),
             contextProperty: pattern.fieldName,
+            skippedPatterns: plan.patterns.where((p) => p.property.isReadOnly),
             isValueNullable: pattern.property.isValueNullable,
           ),
       if (valueModel != null)
@@ -553,6 +550,68 @@ List<Code> _knownKeysConst(AdditionalPropertiesPlan plan) {
   return [Code('const _\$knownKeys = {$keys};')];
 }
 
+/// The loop body that puts `_$entry` into the maps its key belongs to.
+List<Code> _captureEntry(
+  AdditionalPropertiesPlan plan, {
+  required List<Code> Function(PatternField pattern) capturePattern,
+  required List<Code>? captureAdditional,
+}) {
+  final key = refer(r'_$entry').property('key');
+  if (!plan._canOverlap) {
+    final pattern = plan.patterns.firstOrNull;
+    return [
+      ..._exclusionOpen(plan),
+      if (pattern != null) ...[
+        const Code('if ('),
+        pattern.matches(key).code,
+        const Code(') {'),
+        if (pattern.property.isWriteOnly)
+          const Code('continue;')
+        else
+          ...capturePattern(pattern),
+        if (captureAdditional != null) const Code('} else {'),
+      ],
+      ...?captureAdditional,
+      if (pattern != null) const Code('}'),
+      ..._exclusionClose(plan),
+    ];
+  }
+
+  final readPatterns = plan.patterns.where((p) => !p.property.isWriteOnly);
+  return [
+    for (final pattern in plan.patterns)
+      if (pattern.property.isWriteOnly) skipKeyOf(pattern, key),
+    ..._exclusionOpen(plan),
+    for (final pattern in readPatterns) ...[
+      const Code('if ('),
+      pattern.matches(key).code,
+      const Code(') {'),
+      ...capturePattern(pattern),
+      const Code('}'),
+    ],
+    if (captureAdditional != null) ...[
+      if (readPatterns.isNotEmpty) ...[
+        const Code('if ('),
+        readPatterns
+            .map((pattern) => pattern.matches(key).negate())
+            .reduce((a, b) => a.and(b))
+            .code,
+        const Code(') {'),
+      ],
+      ...captureAdditional,
+      if (readPatterns.isNotEmpty) const Code('}'),
+    ],
+    ..._exclusionClose(plan),
+  ];
+}
+
+/// Skips the current loop entry when [key] matches [pattern].
+Code skipKeyOf(PatternField pattern, Expression key) => Block.of([
+  const Code('if ('),
+  pattern.matches(key).code,
+  const Code(') continue;'),
+]);
+
 List<Code> _exclusionOpen(AdditionalPropertiesPlan plan) {
   final exclusions = _foreignKeyCheck(plan, refer(r'_$entry').property('key'));
   if (exclusions.isEmpty) return const [];
@@ -571,22 +630,47 @@ List<Code> _exclusionClose(AdditionalPropertiesPlan plan) => [
     const Code('}'),
 ];
 
-/// The conditions under which a key must not be sent, and the error message.
-typedef _KeyCheck = ({List<Expression> rejectWhen, String message});
+/// Leaves out the entries of [map] whose keys match a read-only pattern.
+Expression _withoutReadOnlyKeys(AdditionalPropertiesPlan plan, Expression map) {
+  final readOnly = plan.patterns.where((p) => p.property.isReadOnly);
+  if (readOnly.isEmpty) return map;
+  final key = refer(r'_$e').property('key');
+  return CodeExpression(
+    Block.of([
+      const Code(r'{for (final _$e in '),
+      map.property('entries').code,
+      const Code(') if ('),
+      readOnly
+          .map((pattern) => pattern.matches(key).negate())
+          .reduce((a, b) => a.and(b))
+          .code,
+      const Code(r') _$e.key: _$e.value,}'),
+    ]),
+  );
+}
+
+/// When a key must not be sent, and the error message for each case.
+typedef _KeyCheck = List<({Expression rejectWhen, String message})>;
 
 _KeyCheck _additionalKeyCheck(
   AdditionalPropertiesPlan plan, {
   required Expression key,
   required String contextClass,
-}) => (
-  rejectWhen: [
+}) {
+  final belongsElsewhere = [
     ..._foreignKeyCheck(plan, key),
     for (final pattern in plan.patterns) pattern.matches(key),
-  ],
-  message: plan.patterns.isEmpty && plan.memberPatterns.isEmpty
-      ? _collisionMessage(contextClass)
-      : wrongAdditionalKeyMessage(contextClass),
-);
+  ];
+  return [
+    if (belongsElsewhere.isNotEmpty)
+      (
+        rejectWhen: belongsElsewhere.reduce((a, b) => a.or(b)),
+        message: plan.patterns.isEmpty && plan.memberPatterns.isEmpty
+            ? _collisionMessage(contextClass)
+            : wrongAdditionalKeyMessage(contextClass),
+      ),
+  ];
+}
 
 _KeyCheck _patternKeyCheck(
   AdditionalPropertiesPlan plan,
@@ -595,14 +679,29 @@ _KeyCheck _patternKeyCheck(
   required String contextClass,
 }) {
   final pattern = plan.patterns[index];
-  return (
-    rejectWhen: [
-      ..._foreignKeyCheck(plan, key),
-      for (final earlier in plan.patterns.take(index)) earlier.matches(key),
-      pattern.matches(key).negate(),
-    ],
-    message: wrongPatternKeyMessage(contextClass, pattern),
-  );
+  return [
+    (
+      rejectWhen: [
+        ..._foreignKeyCheck(plan, key),
+        pattern.matches(key).negate(),
+      ].reduce((a, b) => a.or(b)),
+      message: wrongPatternKeyMessage(contextClass, pattern),
+    ),
+    for (final other in plan.patterns)
+      if (other != pattern && !other.property.isReadOnly)
+        (
+          rejectWhen: other
+              .matches(key)
+              .and(
+                refer('this')
+                    .property(other.fieldName)
+                    .property('containsKey')
+                    .call([key])
+                    .negate(),
+              ),
+          message: missingPatternKeyMessage(contextClass, pattern, other),
+        ),
+  ];
 }
 
 /// Whether [key] belongs to a named property or to a pattern of a member.
@@ -616,7 +715,7 @@ List<Expression> _foreignKeyCheck(
 ];
 
 List<Code> _keyGuard(Expression field, _KeyCheck keyCheck) {
-  if (keyCheck.rejectWhen.isEmpty) return const [];
+  if (keyCheck.isEmpty) return const [];
   return [
     const Code(r'for (final _$k in '),
     field.property('keys').code,
@@ -626,20 +725,28 @@ List<Code> _keyGuard(Expression field, _KeyCheck keyCheck) {
   ];
 }
 
-List<Code> _throwOnWrongKey(_KeyCheck keyCheck) {
-  if (keyCheck.rejectWhen.isEmpty) return const [];
-  return [
+List<Code> _throwOnWrongKey(_KeyCheck keyCheck) => [
+  for (final (:rejectWhen, :message) in keyCheck) ...[
     const Code('if ('),
-    keyCheck.rejectWhen.reduce((a, b) => a.or(b)).code,
+    rejectWhen.code,
     const Code(') {'),
-    generateEncodingExceptionExpression(keyCheck.message, raw: true).statement,
+    generateEncodingExceptionExpression(message, raw: true).statement,
     const Code('}'),
-  ];
-}
+  ],
+];
 
 String wrongPatternKeyMessage(String contextClass, PatternField pattern) =>
     'Keys of $contextClass.${pattern.fieldName} must match '
     '${pattern.property.pattern} and must not belong to another field';
+
+String missingPatternKeyMessage(
+  String contextClass,
+  PatternField pattern,
+  PatternField other,
+) =>
+    'Keys of $contextClass.${pattern.fieldName} that match '
+    '${other.property.pattern} must also be in '
+    '$contextClass.${other.fieldName}';
 
 String wrongAdditionalKeyMessage(String contextClass) =>
     'Keys of $contextClass.additionalProperties must not belong to '

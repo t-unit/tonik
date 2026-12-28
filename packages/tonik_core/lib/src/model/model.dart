@@ -354,7 +354,7 @@ class TupleElement({
 class ClassModel({
   required var List<Property> properties,
 
-  /// In document order: a key belongs to the first pattern it matches.
+  /// In document order. A key belongs to every pattern it matches.
   required var List<PatternProperty> patternProperties,
   required super.context,
   required var bool isDeprecated,

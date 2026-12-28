@@ -101,16 +101,6 @@ void main() {
     });
   });
 
-  test('a key that matches two patterns belongs to the first', () {
-    const json = {'env_total': 'all', 'grand_total': 3};
-
-    final value = Overlap.fromJson(json);
-
-    expect(value.envProperties, {'env_total': 'all'});
-    expect(value.totalProperties, {'grand_total': 3});
-    expect(value.toJson(), json);
-  });
-
   test('patterns match anywhere, without unicode mode and without a name', () {
     const json = {
       'homepage_url_en': 'https://example.com',

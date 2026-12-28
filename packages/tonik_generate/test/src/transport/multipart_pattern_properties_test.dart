@@ -120,6 +120,12 @@ Object? encode() {
           r'Keys of Upload.xProperties must match ^x- and must not belong to another field',
         );
       }
+      if (_$countPropertiesPattern.hasMatch(_$multipartEntry.key) &&
+          !body.countProperties.containsKey(_$multipartEntry.key)) {
+        throw EncodingException(
+          r'Keys of Upload.xProperties that match ^count\_ must also be in Upload.countProperties',
+        );
+      }
       final _$multipartValue = _$multipartEntry.value;
       if (_$multipartValue == null) continue;
       _$formData.files.add(
@@ -137,12 +143,18 @@ Object? encode() {
     final _$multipartMap = body.countProperties;
     for (final _$multipartEntry in _$multipartMap.entries) {
       if (_$multipartReservedNames.contains(_$multipartEntry.key) ||
-          _$xPropertiesPattern.hasMatch(_$multipartEntry.key) ||
           !_$countPropertiesPattern.hasMatch(_$multipartEntry.key)) {
         throw EncodingException(
           r'Keys of Upload.countProperties must match ^count\_ and must not belong to another field',
         );
       }
+      if (_$xPropertiesPattern.hasMatch(_$multipartEntry.key) &&
+          !body.xProperties.containsKey(_$multipartEntry.key)) {
+        throw EncodingException(
+          r'Keys of Upload.countProperties that match ^x- must also be in Upload.xProperties',
+        );
+      }
+      if (_$xPropertiesPattern.hasMatch(_$multipartEntry.key)) continue;
       final _$multipartValue = _$multipartEntry.value;
       for (final item in _$multipartValue) {
         _$formData.files.add(
@@ -213,6 +225,12 @@ Object? encode() {
           r'Keys of Upload.xProperties must match ^x- and must not belong to another field',
         );
       }
+      if (_$countPropertiesPattern.hasMatch(_$multipartEntry.key) &&
+          !body.countProperties.containsKey(_$multipartEntry.key)) {
+        throw EncodingException(
+          r'Keys of Upload.xProperties that match ^count\_ must also be in Upload.countProperties',
+        );
+      }
       final _$multipartValue = _$multipartEntry.value;
       if (_$multipartValue == null) continue;
       _$multipartFiles.add(
@@ -228,12 +246,18 @@ Object? encode() {
     final _$multipartMap = body.countProperties;
     for (final _$multipartEntry in _$multipartMap.entries) {
       if (_$multipartReservedNames.contains(_$multipartEntry.key) ||
-          _$xPropertiesPattern.hasMatch(_$multipartEntry.key) ||
           !_$countPropertiesPattern.hasMatch(_$multipartEntry.key)) {
         throw EncodingException(
           r'Keys of Upload.countProperties must match ^count\_ and must not belong to another field',
         );
       }
+      if (_$xPropertiesPattern.hasMatch(_$multipartEntry.key) &&
+          !body.xProperties.containsKey(_$multipartEntry.key)) {
+        throw EncodingException(
+          r'Keys of Upload.countProperties that match ^x- must also be in Upload.xProperties',
+        );
+      }
+      if (_$xPropertiesPattern.hasMatch(_$multipartEntry.key)) continue;
       final _$multipartValue = _$multipartEntry.value;
       for (final item in _$multipartValue) {
         _$multipartFiles.add(
@@ -315,6 +339,85 @@ Object? encode() {
 ''');
   });
 
+  test('rejects a key that has objects from two patterns', () {
+    final content = _content(
+      upload(
+        patternProperties: [
+          pattern('^x-', _part('PartA', context)),
+          pattern(r'end$', _part('PartB', context)),
+        ],
+        additionalPropertiesPolicy: const ForbiddenAdditionalProperties(),
+      ),
+    );
+
+    _expectMethod(content, TransportBackend.http, r'''
+Object? encode() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$xPropertiesPattern = RegExp(r'^x-', unicode: true);
+  final _$endPropertiesPattern = RegExp(r'end$', unicode: true);
+  {
+    final _$multipartMap = body.xProperties;
+    for (final _$multipartEntry in _$multipartMap.entries) {
+      if (!_$xPropertiesPattern.hasMatch(_$multipartEntry.key)) {
+        throw EncodingException(
+          r'Keys of Upload.xProperties must match ^x- and must not belong to another field',
+        );
+      }
+      if (_$endPropertiesPattern.hasMatch(_$multipartEntry.key) &&
+          !body.endProperties.containsKey(_$multipartEntry.key)) {
+        throw EncodingException(
+          r'Keys of Upload.xProperties that match end$ must also be in Upload.endProperties',
+        );
+      }
+      final _$multipartValue = _$multipartEntry.value;
+      _$multipartFiles.add(
+        MultipartFile.fromBytes(
+          (_$multipartEntry.key).replaceAll(r'\', r'\\'),
+          utf8.encode(jsonEncode(_$multipartValue.toJson())),
+          contentType: MediaType.parse(r'application/json'),
+        ),
+      );
+    }
+  }
+  {
+    final _$multipartMap = body.endProperties;
+    for (final _$multipartEntry in _$multipartMap.entries) {
+      if (!_$endPropertiesPattern.hasMatch(_$multipartEntry.key)) {
+        throw EncodingException(
+          r'Keys of Upload.endProperties must match end$ and must not belong to another field',
+        );
+      }
+      if (_$xPropertiesPattern.hasMatch(_$multipartEntry.key) &&
+          !body.xProperties.containsKey(_$multipartEntry.key)) {
+        throw EncodingException(
+          r'Keys of Upload.endProperties that match ^x- must also be in Upload.xProperties',
+        );
+      }
+      if (_$xPropertiesPattern.hasMatch(_$multipartEntry.key)) {
+        throw EncodingException(
+          r'Objects with the same key in Upload.xProperties and Upload.endProperties cannot be sent as multipart',
+        );
+      }
+      final _$multipartValue = _$multipartEntry.value;
+      _$multipartFiles.add(
+        MultipartFile.fromBytes(
+          (_$multipartEntry.key).replaceAll(r'\', r'\\'),
+          utf8.encode(jsonEncode(_$multipartValue.toJson())),
+          contentType: MediaType.parse(r'application/json'),
+        ),
+      );
+    }
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''');
+  });
+
   test('rejects untyped additional properties only when they have entries', () {
     final content = _content(
       upload(
@@ -381,10 +484,15 @@ Object? encode() {
   }
   final _$multipartMap = body.xProperties;
   for (final _$multipartEntry in _$multipartMap.entries) {
-    if (_$yPropertiesPattern.hasMatch(_$multipartEntry.key) ||
-        !_$xPropertiesPattern.hasMatch(_$multipartEntry.key)) {
+    if (!_$xPropertiesPattern.hasMatch(_$multipartEntry.key)) {
       throw EncodingException(
         r'Keys of Upload.xProperties must match ^x- and must not belong to another field',
+      );
+    }
+    if (_$yPropertiesPattern.hasMatch(_$multipartEntry.key) &&
+        !body.yProperties.containsKey(_$multipartEntry.key)) {
+      throw EncodingException(
+        r'Keys of Upload.xProperties that match ^y- must also be in Upload.yProperties',
       );
     }
     final _$multipartValue = _$multipartEntry.value;
@@ -442,10 +550,15 @@ Object? encode() {
     throw EncodingException(r'Required multipart body is null.');
   }
   for (final _$multipartEntry in _$multipartMap.entries) {
-    if (_$yPropertiesPattern.hasMatch(_$multipartEntry.key) ||
-        !_$xPropertiesPattern.hasMatch(_$multipartEntry.key)) {
+    if (!_$xPropertiesPattern.hasMatch(_$multipartEntry.key)) {
       throw EncodingException(
         r'Keys of Upload.xProperties must match ^x- and must not belong to another field',
+      );
+    }
+    if (_$yPropertiesPattern.hasMatch(_$multipartEntry.key) &&
+        !(body?.yProperties.containsKey(_$multipartEntry.key) ?? false)) {
+      throw EncodingException(
+        r'Keys of Upload.xProperties that match ^y- must also be in Upload.yProperties',
       );
     }
     final _$multipartValue = _$multipartEntry.value;
@@ -467,6 +580,21 @@ Object? encode() {
 ''');
   });
 }
+
+ClassModel _part(String name, Context context) => ClassModel(
+  name: name,
+  context: context,
+  properties: const [],
+  patternProperties: const [],
+  additionalPropertiesPolicy: null,
+  isDeprecated: false,
+  examples: const [],
+  nameOverride: null,
+  description: null,
+  isNullable: false,
+  isReadOnly: false,
+  isWriteOnly: false,
+);
 
 MultipartRequestContent _content(Model model) => multipartRequestContentFixture(
   model: model,

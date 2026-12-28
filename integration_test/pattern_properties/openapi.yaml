@@ -326,6 +326,49 @@ components:
           type: integer
       additionalProperties: false
 
+    PartA:
+      type: object
+      required: [a]
+      properties:
+        a:
+          type: string
+
+    PartB:
+      type: object
+      required: [b]
+      properties:
+        b:
+          type: integer
+
+    Layered:
+      type: object
+      patternProperties:
+        '^x-':
+          $ref: '#/components/schemas/PartA'
+        'end$':
+          $ref: '#/components/schemas/PartB'
+      additionalProperties: false
+
+    Audited:
+      type: object
+      patternProperties:
+        '^x-':
+          type: string
+        'created$':
+          type: string
+          readOnly: true
+      additionalProperties: false
+
+    Protected:
+      type: object
+      patternProperties:
+        '^x-':
+          type: string
+        'secret$':
+          type: string
+          writeOnly: true
+      additionalProperties: false
+
     Loose:
       type: object
       patternProperties:
