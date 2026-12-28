@@ -136,6 +136,26 @@ paths:
               schema:
                 $ref: '#/components/schemas/Choice'
 
+  /list-or-labels:
+    post:
+      operationId: echoListOrLabels
+      tags:
+        - patterns
+      summary: Returns the list or object that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListOrLabels'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListOrLabels'
+
   /form:
     post:
       operationId: echoForm
@@ -261,6 +281,25 @@ components:
       patternProperties:
         '^x-':
           type: string
+
+    ListOrLabels:
+      items:
+        type: string
+      patternProperties:
+        '^x-':
+          type: string
+
+    ListOrLabelsHolder:
+      type: object
+      required:
+        - value
+      properties:
+        value:
+          items:
+            type: string
+          patternProperties:
+            '^x-':
+              type: string
 
     StrictLabels:
       type: object
