@@ -346,13 +346,13 @@ void main() {
         ),
       );
 
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
       expect(
-        response,
-        isTonikError,
-        reason: 'nested data not supported in deepObject encoding',
+        recordedRequest.uri.query,
+        '''classNested%5Bname%5D=test&classNested%5Bage%5D=1&classNested%5Bnested%5D%5Bname%5D=test&classNested%5Bnested%5D%5Bage%5D=1''',
       );
-      final error = requireError(response);
-      expect(error.type, TonikErrorType.encoding);
     });
 
     test('enum', () async {
@@ -481,6 +481,111 @@ void main() {
     });
   });
 
+  group('nested - explode true', () {
+    test('object with a nested object and an array', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectNestedExplode(
+        filter: const NestedFilter(
+          status: 'open',
+          tags: ['a', 'b'],
+          owner: FilterOwner(team: 'x'),
+        ),
+      );
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        '''filter%5Bstatus%5D=open&filter%5Btags%5D%5B0%5D=a&filter%5Btags%5D%5B1%5D=b&filter%5Bowner%5D%5Bteam%5D=x''',
+      );
+    });
+
+    test('array of objects', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectNestedExplode(
+        filter: const NestedFilter(
+          lines: [
+            FilterLine(sku: 'a', quantity: 1),
+            FilterLine(sku: 'b', quantity: 2),
+          ],
+        ),
+      );
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        '''filter%5Blines%5D%5B0%5D%5Bsku%5D=a&filter%5Blines%5D%5B0%5D%5Bquantity%5D=1&filter%5Blines%5D%5B1%5D%5Bsku%5D=b&filter%5Blines%5D%5B1%5D%5Bquantity%5D=2''',
+      );
+    });
+
+    test('empty array is rejected', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectNestedExplode(
+        filter: const NestedFilter(status: 'open', tags: []),
+      );
+
+      expect(response, isTonikError);
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(error.error, isA<EmptyValueException>());
+    });
+
+    test('empty array is left out with allowEmptyValue', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectNestedExplode(
+        emptyFilter: const NestedFilter(status: 'open', tags: []),
+      );
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.uri.query, '''emptyFilter%5Bstatus%5D=open''');
+    });
+
+    test('flat object with every scalar type', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectNestedExplode(
+        scalars: ScalarTypesFilter(
+          state: Enum.value1,
+          priority: PriorityEnum.two,
+          day: Date(2026, 1, 2),
+          at: DateTime.utc(2026, 1, 2, 3, 4, 5),
+          price: BigDecimal.parse('1.50'),
+          link: Uri.parse('https://example.com/a'),
+          signature: const TonikFileBytes([0xDE, 0xAD, 0xBE, 0xEF]),
+          ratio: 2,
+          active: true,
+        ),
+      );
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        '''scalars%5Bstate%5D=value1&scalars%5Bpriority%5D=2&scalars%5Bday%5D=2026-01-02&scalars%5Bat%5D=2026-01-02T03%3A04%3A05.000Z&scalars%5Bprice%5D=1.50&scalars%5Blink%5D=https%3A%2F%2Fexample.com%2Fa&scalars%5Bsignature%5D=3q2%2B7w%3D%3D&scalars%5Bratio%5D=2.0&scalars%5Bactive%5D=true''',
+      );
+    });
+
+    test('flat oneOf with a discriminator', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectNestedExplode(
+        animal: const AnimalFilterCatFilter(CatFilter(kind: 'cat', lives: 9)),
+      );
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        '''animal%5Bkind%5D=cat&animal%5Blives%5D=9''',
+      );
+    });
+  });
+
   group('list', () {
     test('string', () async {
       final api = buildQueryApi(responseStatus: '204');
@@ -575,12 +680,12 @@ void main() {
         listString: ['test', 'test2'],
       );
 
-      expect(response, isTonikError);
-      final error = requireError(response);
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
       expect(
-        error.type,
-        TonikErrorType.encoding,
-        reason: 'list data not supported in deepObject encoding',
+        recordedRequest.uri.query,
+        '''listString%5B0%5D=test&listString%5B1%5D=test2''',
       );
     });
 
@@ -590,13 +695,10 @@ void main() {
         listOneOfPrimitive: [const OneOfPrimitiveString('test')],
       );
 
-      expect(response, isTonikError);
-      final error = requireError(response);
-      expect(
-        error.type,
-        TonikErrorType.encoding,
-        reason: 'list data not supported in deepObject encoding',
-      );
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.uri.query, '''listOneOfPrimitive%5B0%5D=test''');
     });
 
     test('listOneOfComplex', () async {
@@ -609,13 +711,136 @@ void main() {
         ],
       );
 
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        '''listOneOfComplex%5B0%5D%5Bvalue%5D=test&listOneOfComplex%5B0%5D%5Bamount%5D=1''',
+      );
+    });
+  });
+
+  group('collections - explode true', () {
+    test('list of dates', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(
+        days: [Date(2026, 1, 2), Date(2026, 1, 3)],
+      );
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        '''days%5B0%5D=2026-01-02&days%5B1%5D=2026-01-03''',
+      );
+    });
+
+    test('list of enums', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(
+        states: [Enum.value1, Enum.value2],
+      );
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        '''states%5B0%5D=value1&states%5B1%5D=value2''',
+      );
+    });
+
+    test('list of objects', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(
+        lines: const [FilterLine(sku: 'a', quantity: 1)],
+      );
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        '''lines%5B0%5D%5Bsku%5D=a&lines%5B0%5D%5Bquantity%5D=1''',
+      );
+    });
+
+    test('empty list is rejected', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(days: const []);
+
       expect(response, isTonikError);
       final error = requireError(response);
-      expect(
-        error.type,
-        TonikErrorType.encoding,
-        reason: 'list data not supported in deepObject encoding',
+      expect(error.type, TonikErrorType.encoding);
+      expect(error.error, isA<EmptyValueException>());
+    });
+
+    test('empty list is left out with allowEmptyValue', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(emptyTags: const []);
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.uri.query, '''''');
+    });
+
+    test('map with list values', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(
+        tagsByGroup: const {
+          'first': ['a', 'b'],
+        },
       );
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        '''tagsByGroup%5Bfirst%5D%5B0%5D=a&tagsByGroup%5Bfirst%5D%5B1%5D=b''',
+      );
+    });
+
+    test('map with object values', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(
+        owners: const {'main': FilterOwner(team: 'x')},
+      );
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.uri.query, '''owners%5Bmain%5D%5Bteam%5D=x''');
+    });
+
+    test('tuple', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(
+        pair: (1, Date(2026, 1, 2)),
+      );
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        '''pair%5B0%5D=1&pair%5B1%5D=2026-01-02''',
+      );
+    });
+
+    test('recursive map without values is rejected', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(
+        tree: const {'child': <String, Object?>{}},
+      );
+
+      expect(response, isTonikError);
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(error.error, isA<EmptyValueException>());
     });
   });
 
@@ -801,13 +1026,13 @@ void main() {
         ),
       );
 
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
       expect(
-        response,
-        isTonikError,
-        reason: 'nested data not supported in deepObject encoding',
+        recordedRequest.uri.query,
+        '''deeplyNestedClass%5Bname%5D=outer&deeplyNestedClass%5Bnested%5D%5Bname%5D=middle&deeplyNestedClass%5Bnested%5D%5Bage%5D=1&deeplyNestedClass%5Bnested%5D%5Bnested%5D%5Bname%5D=inner&deeplyNestedClass%5Bnested%5D%5Bnested%5D%5Bage%5D=2''',
       );
-      final error = requireError(response);
-      expect(error.type, TonikErrorType.encoding);
     });
   });
 }

@@ -2531,6 +2531,87 @@ void main() {
       });
     });
 
+    group('nested values', () {
+      test('encodes nested maps and lists', () {
+        final result = encodeAnyToDeepObject(
+          <String, Object?>{
+            'status': 'open',
+            'owner': {'team': 'x'},
+            'tags': ['a', 'b'],
+          },
+          'filter',
+          explode: true,
+          allowEmpty: false,
+        );
+
+        expect(result, [
+          (name: 'filter[status]', value: 'open'),
+          (name: 'filter[owner][team]', value: 'x'),
+          (name: 'filter[tags][0]', value: 'a'),
+          (name: 'filter[tags][1]', value: 'b'),
+        ]);
+      });
+
+      test('encodes a list as the parameter itself', () {
+        final result = encodeAnyToDeepObject(
+          ['owner', 'balance'],
+          'expand',
+          explode: true,
+          allowEmpty: false,
+        );
+
+        expect(result, [
+          (name: 'expand[0]', value: 'owner'),
+          (name: 'expand[1]', value: 'balance'),
+        ]);
+      });
+
+      test('encodes dates inside a map', () {
+        final result = encodeAnyToDeepObject(
+          <String, Object?>{'at': DateTime.utc(2026, 1, 2)},
+          'filter',
+          explode: true,
+          allowEmpty: false,
+        );
+
+        expect(result, [
+          (name: 'filter[at]', value: '2026-01-02T00%3A00%3A00.000Z'),
+        ]);
+      });
+
+      test('throws for an empty list when allowEmpty=false', () {
+        expect(
+          () => encodeAnyToDeepObject(
+            <Object?>[],
+            'expand',
+            explode: true,
+            allowEmpty: false,
+          ),
+          throwsA(isA<EmptyValueException>()),
+        );
+      });
+
+      test('throws for a nested map when explode=false', () {
+        expect(
+          () => encodeAnyToDeepObject(
+            <String, Object?>{
+              'owner': {'team': 'x'},
+            },
+            'filter',
+            explode: false,
+            allowEmpty: false,
+          ),
+          throwsA(
+            isA<EncodingException>().having(
+              (error) => error.message,
+              'message',
+              'deepObject style requires explode=true',
+            ),
+          ),
+        );
+      });
+    });
+
     group('null handling', () {
       test('encodes null with allowEmpty=true', () {
         expect(

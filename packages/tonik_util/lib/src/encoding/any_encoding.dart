@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:big_decimal/big_decimal.dart';
-import 'package:tonik_util/src/encoding/deep_object_encoder_extensions.dart';
 import 'package:tonik_util/src/encoding/encodable.dart';
 import 'package:tonik_util/src/encoding/encoding_exception.dart';
 import 'package:tonik_util/src/encoding/form_encoder_extensions.dart';
+import 'package:tonik_util/src/encoding/json_deep_object_encoder.dart';
 import 'package:tonik_util/src/encoding/label_encoder_extensions.dart';
 import 'package:tonik_util/src/encoding/matrix_encoder_extensions.dart';
 import 'package:tonik_util/src/encoding/parameter_entry.dart';
@@ -499,14 +499,14 @@ String _formEntriesToString(
 ///
 /// Handles runtime type detection for values of unknown type.
 /// Generated models implementing [ParameterEncodable] encode themselves.
-/// `Map<String, String>` values use extension methods.
+/// Maps and lists may contain nested values.
 ///
-/// When [allowReserved] is true, most reserved characters in the map
+/// When [allowReserved] is true, most reserved characters in the
 /// VALUES are kept literal (keys stay `encodeUriComponent`-encoded); the flag
 /// is forwarded to the [ParameterEncodable] branch so those models honor it in
 /// their own value encoding.
 ///
-/// Note: DeepObject style only makes sense for objects, not primitives.
+/// Throws an [EncodingException] for primitives.
 List<ParameterEntry> encodeAnyToDeepObject(
   Object? value,
   String paramName, {
@@ -528,17 +528,12 @@ List<ParameterEntry> encodeAnyToDeepObject(
       allowReserved: allowReserved,
     );
   }
-  if (value is Map<String, String>) {
-    return value.toDeepObject(
-      paramName,
-      explode: explode,
-      allowEmpty: allowEmpty,
-      allowReserved: allowReserved,
-    );
-  }
-  throw EncodingException(
-    'Cannot encode ${value.runtimeType} to deepObject style. '
-    'DeepObject only supports objects and Map<String, String>.',
+  return encodeJsonToDeepObject(
+    encodeUnknownJson(value, context: paramName),
+    paramName,
+    explode: explode,
+    allowEmpty: allowEmpty,
+    allowReserved: allowReserved,
   );
 }
 

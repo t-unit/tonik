@@ -76,6 +76,7 @@ List<Parameter> generateParameters({
       nameManager,
       package,
       isNullableOverride: !pathParam.parameter.isRequired && !wiresDefaultTo,
+      useImmutableCollections: useImmutableCollections,
     );
 
     parameters.add(
@@ -107,6 +108,7 @@ List<Parameter> generateParameters({
       nameManager,
       package,
       isNullableOverride: !queryParam.parameter.isRequired && !wiresDefaultTo,
+      useImmutableCollections: useImmutableCollections,
     );
 
     parameters.add(
@@ -138,6 +140,7 @@ List<Parameter> generateParameters({
       nameManager,
       package,
       isNullableOverride: !headerParam.parameter.isRequired && !wiresDefaultTo,
+      useImmutableCollections: useImmutableCollections,
     );
 
     parameters.add(
@@ -169,6 +172,7 @@ List<Parameter> generateParameters({
       nameManager,
       package,
       isNullableOverride: !cookieParam.parameter.isRequired && !wiresDefaultTo,
+      useImmutableCollections: useImmutableCollections,
     );
 
     parameters.add(

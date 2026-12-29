@@ -1,47 +1,56 @@
 import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
+import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
-import 'package:tonik_generate/src/util/map_property_value_expression_builder.dart';
+import 'package:tonik_generate/src/util/inline_helper_context.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
+import 'package:tonik_generate/src/util/to_json_value_expression_generator.dart';
 
-/// Produces `paramName[key1]=value1&paramName[key2]=value2`. Per OpenAPI,
-/// deepObject style is query-only and object-only; primitives / lists /
-/// enums emit code that throws at runtime.
+/// Produces `paramName[key1]=value1&paramName[key2]=value2`, with nested
+/// objects and arrays as further brackets. Per OpenAPI, deepObject style is
+/// query-only; primitives and enums emit code that throws at runtime.
 BuiltExpression buildToDeepObjectQueryParameterCode(
   String parameterName,
   QueryParameterObject parameter, {
   required bool explode,
+  required NameManager nameManager,
+  required String package,
+  required InlineHelperContext helperContext,
   bool allowReserved = false,
+  bool useImmutableCollections = false,
 }) {
   final model = parameter.model;
   final rawName = parameter.rawName;
-  final allowEmpty = parameter.allowEmptyValue;
+  final namedArguments = {
+    'explode': literalBool(explode),
+    'allowEmpty': literalBool(parameter.allowEmptyValue),
+    if (allowReserved) 'allowReserved': literalBool(true),
+  };
+
+  BuiltExpression encodeAny(BuiltExpression value) => BuiltExpression(
+    body: refer(
+      'encodeAnyToDeepObject',
+      'package:tonik_util/tonik_util.dart',
+    ).call([value.unsafeRawBody, specLiteralString(rawName)], namedArguments),
+    inlineFunctions: value.inlineFunctions,
+  );
 
   if (model is AnyModel) {
-    return BuiltExpression.simple(
-      refer('encodeAnyToDeepObject', 'package:tonik_util/tonik_util.dart').call(
-        [refer(parameterName), specLiteralString(rawName)],
-        {
-          'explode': literalBool(explode),
-          'allowEmpty': literalBool(allowEmpty),
-          if (allowReserved) 'allowReserved': literalBool(true),
-        },
-      ),
-    );
+    return encodeAny(BuiltExpression.simple(refer(parameterName)));
   }
 
-  // Maps go before the general object path because typedefs do not implement
-  // ParameterEncodable.
-  final resolvedModel = model.resolved;
-  if (resolvedModel is MapModel) {
-    return BuiltExpression.simple(
-      _buildMapDeepObjectExpression(
+  // Collections are plain Dart values without a toDeepObject method.
+  if (model.resolved case ListModel() || MapModel() || TupleModel()) {
+    return encodeAny(
+      buildToJsonQueryParameterExpression(
         parameterName,
-        rawName,
-        resolvedModel,
-        explode: explode,
-        allowEmpty: allowEmpty,
-        allowReserved: allowReserved,
+        parameter,
+        nameManager: nameManager,
+        package: package,
+        helperContext: helperContext,
+        contextProperty: rawName,
+        receiverIsPromotedNonNull: true,
+        useImmutableCollections: useImmutableCollections,
       ),
     );
   }
@@ -50,14 +59,7 @@ BuiltExpression buildToDeepObjectQueryParameterCode(
     return BuiltExpression.simple(
       refer(parameterName)
           .property('toDeepObject')
-          .call(
-            [specLiteralString(rawName)],
-            {
-              'explode': literalBool(explode),
-              'allowEmpty': literalBool(allowEmpty),
-              if (allowReserved) 'allowReserved': literalBool(true),
-            },
-          ),
+          .call([specLiteralString(rawName)], namedArguments),
     );
   }
 
@@ -69,42 +71,6 @@ BuiltExpression buildToDeepObjectQueryParameterCode(
       ),
     ]).thrown,
   );
-}
-
-Expression _buildMapDeepObjectExpression(
-  String parameterName,
-  String rawName,
-  MapModel model, {
-  required bool explode,
-  required bool allowEmpty,
-  required bool allowReserved,
-}) {
-  final conversion = buildMapPropertyValueConversion(
-    refer(parameterName),
-    model,
-    isNullable: false,
-    context: rawName,
-  );
-  return switch (conversion) {
-    SupportedMapPropertyValueConversion(:final expression) =>
-      expression
-          .property('toDeepObject')
-          .call(
-            [specLiteralString(rawName)],
-            {
-              'explode': literalBool(explode),
-              'allowEmpty': literalBool(allowEmpty),
-              if (allowReserved) 'allowReserved': literalBool(true),
-            },
-          ),
-    UnsupportedMapPropertyValueConversion() =>
-      refer('EncodingException', 'package:tonik_util/tonik_util.dart').call([
-        specLiteralString(
-          'deepObject encoding is not supported for Map types with '
-          'complex values. Parameter "$rawName" cannot be encoded.',
-        ),
-      ]).thrown,
-  };
 }
 
 bool _isValidDeepObjectModel(Model model) => switch (model) {

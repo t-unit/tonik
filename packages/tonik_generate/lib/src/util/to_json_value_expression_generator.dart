@@ -98,6 +98,9 @@ BuiltExpression buildToJsonQueryParameterExpression(
   required NameManager nameManager,
   String? package,
   InlineHelperContext? helperContext,
+  String? contextProperty,
+  bool receiverIsPromotedNonNull = false,
+  bool useImmutableCollections = false,
 }) {
   final model = parameter.model;
   return _buildSerializationExpression(
@@ -108,6 +111,9 @@ BuiltExpression buildToJsonQueryParameterExpression(
     package: package,
     helperContext:
         helperContext ?? InlineHelperContext(nameManager: nameManager),
+    contextProperty: contextProperty,
+    receiverIsPromotedNonNull: receiverIsPromotedNonNull,
+    useImmutableCollections: useImmutableCollections,
   );
 }
 
