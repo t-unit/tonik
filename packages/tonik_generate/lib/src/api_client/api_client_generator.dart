@@ -24,6 +24,8 @@ class ApiClientGenerator({
   required final TransportBackendGenerator backendGenerator,
   final bool useImmutableCollections = false,
 }) {
+  static const _serverFieldName = r'_$server';
+
   ({String code, String filename}) generate(
     Set<Operation> operations,
     Tag tag,
@@ -60,6 +62,11 @@ class ApiClientGenerator({
   ) {
     final serverNames = nameManager.serverNames(servers);
     final serverBaseClassName = serverNames.baseName;
+    final serverType = refer(
+      serverBaseClassName,
+      sourceFileUrl(package, 'server', serverBaseClassName),
+    );
+    final storesServer = operations.any((o) => o.servers.isNotEmpty);
 
     final operationFields = operations.map((operation) {
       final operationName = nameManager.operationName(operation);
@@ -98,7 +105,16 @@ class ApiClientGenerator({
     return Class(
       (b) => b
         ..name = nameManager.tagName(tag)
-        ..fields.addAll(operationFields)
+        ..fields.addAll([
+          if (storesServer)
+            Field(
+              (b) => b
+                ..name = _serverFieldName
+                ..modifier = FieldModifier.final$
+                ..type = serverType,
+            ),
+          ...operationFields,
+        ])
         ..docs.addAll(formatDocComments([tag.summary, tag.description]))
         ..constructors.add(
           Constructor(
@@ -107,13 +123,14 @@ class ApiClientGenerator({
                 Parameter(
                   (b) => b
                     ..name = 'server'
-                    ..type = refer(
-                      serverBaseClassName,
-                      sourceFileUrl(package, 'server', serverBaseClassName),
-                    ),
+                    ..type = serverType,
                 ),
               )
-              ..initializers.addAll(constructorInitializers),
+              ..initializers.addAll([
+                if (storesServer)
+                  refer(_serverFieldName).assign(refer('server')).code,
+                ...constructorInitializers,
+              ]),
           ),
         )
         ..methods.addAll(operations.map(_generateMethod)),
@@ -320,7 +337,14 @@ class ApiClientGenerator({
     final operationField = refer('this').property(operationFieldName);
     final operationWithServerUrl = refer(operationClassName, operationUrl).call(
       [
-        refer('serverUrl'),
+        refer('resolveServerUrl', 'package:tonik_util/tonik_util.dart').call(
+          [refer('serverUrl')],
+          {
+            'baseUrl': refer('this')
+                .property(_serverFieldName)
+                .property('baseUrl'),
+          },
+        ),
         operationField.property(
           backendGenerator
               .operationBaseGenerator

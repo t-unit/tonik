@@ -41,6 +41,7 @@ export 'src/encoding/uri_encoder_extensions.dart';
 export 'src/encoding_shape.dart';
 export 'src/multipart/tonik_multipart_body.dart';
 export 'src/offset_date_time.dart';
+export 'src/resolve_server_url.dart';
 export 'src/server_config.dart';
 export 'src/tonik_cancellation.dart';
 export 'src/tonik_file/tonik_file.dart';
