@@ -330,18 +330,57 @@ void main() {
   });
 
   group('equality and hashCode', () {
-    test('should be equal when representing same UTC moment', () {
-      // Both inputs represent the same UTC moment.
-      final offsetDateTime1 = OffsetDateTime.from(
-        DateTime.utc(2023, 1, 15, 12),
-        offset: Duration.zero,
-      );
-      final offsetDateTime2 = OffsetDateTime.from(
-        DateTime.utc(2023, 1, 15, 12),
-        offset: const Duration(hours: 5),
-      );
-      expect(offsetDateTime1 == offsetDateTime2, isTrue);
-      expect(offsetDateTime1.hashCode, offsetDateTime2.hashCode);
+    test('should be equal at same moment with different non-zero offsets', () {
+      final plusTwo = OffsetDateTime.parse('2026-03-01T12:00:00+02:00');
+      final plusFive = OffsetDateTime.parse('2026-03-01T15:00:00+05:00');
+
+      expect(plusTwo == plusFive, isTrue);
+      expect(plusFive == plusTwo, isTrue);
+      expect(plusTwo.hashCode, plusFive.hashCode);
+    });
+
+    test('should not be equal at same moment when only one is UTC', () {
+      final utc = OffsetDateTime.parse('2026-03-01T10:00:00Z');
+      final plusTwo = OffsetDateTime.parse('2026-03-01T12:00:00+02:00');
+
+      expect(utc == plusTwo, isFalse);
+      expect(plusTwo == utc, isFalse);
+    });
+
+    test('should not equal a UTC DateTime at same moment '
+        'with a non-zero offset', () {
+      final offset = OffsetDateTime.parse('2026-03-01T12:00:00+02:00');
+      final utc = DateTime.utc(2026, 3, 1, 10);
+
+      expect(offset == utc, isFalse);
+      expect(utc == offset, isFalse);
+    });
+
+    test('should equal a local DateTime at same moment '
+        'with a non-zero offset', () {
+      final offset = OffsetDateTime.parse('2026-03-01T12:00:00+02:00');
+      final local = DateTime.utc(2026, 3, 1, 10).toLocal();
+
+      expect(offset == local, isTrue);
+      expect(local == offset, isTrue);
+      expect(offset.hashCode, local.hashCode);
+    });
+
+    test('should not equal a local DateTime at same moment '
+        'with a zero offset', () {
+      final zeroOffset = OffsetDateTime.parse('2026-03-01T10:00:00Z');
+      final local = DateTime.utc(2026, 3, 1, 10).toLocal();
+
+      expect(zeroOffset == local, isFalse);
+      expect(local == zeroOffset, isFalse);
+    });
+
+    test('should give the same set size in any insertion order', () {
+      final offset = OffsetDateTime.parse('2026-03-01T12:00:00+02:00');
+      final utc = DateTime.utc(2026, 3, 1, 10);
+
+      expect(<DateTime>{offset, utc}, hasLength(2));
+      expect(<DateTime>{utc, offset}, hasLength(2));
     });
 
     test('should not be equal when representing different UTC moments', () {

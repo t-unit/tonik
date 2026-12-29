@@ -303,10 +303,14 @@ class const OffsetDateTime._fromUtc(
   @override
   int compareTo(DateTime other) => _utcDateTime.compareTo(_toNative(other));
 
+  /// Whether [other] is the same instant and has the same [isUtc] value.
+  ///
+  /// Use [isAtSameMomentAs] to compare only the instant.
+  // Native DateTime also compares isUtc; ignoring it makes == asymmetric.
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is DateTime && _utcDateTime.isAtSameMomentAs(_toNative(other));
+      other is DateTime && isUtc == other.isUtc && isAtSameMomentAs(other);
 
   @override
   int get hashCode => _utcDateTime.hashCode;
