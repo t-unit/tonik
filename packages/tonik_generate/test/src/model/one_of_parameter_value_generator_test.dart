@@ -279,4 +279,46 @@ void main() {
         ParameterValue? toParameterValue({bool allowEmpty = true}) => throw EncodingException(r'Pet has no variants and cannot be encoded.');
       ''');
   });
+
+  test('sends nothing for a null nested composite', () {
+    final animal = anyOf('Animal', {StringModel(context: context): null})
+      ..isNullable = true;
+
+    expectToParameterValue(oneOf('Pet', {animal: null}), '''
+        @override
+        ParameterValue? toParameterValue({bool allowEmpty = true}) =>
+          switch (this) {
+            PetAnimal(:final value) =>
+              value?.toParameterValue(allowEmpty: allowEmpty),
+          };
+      ''');
+  });
+
+  test('throws for a tuple with an object position', () {
+    final pair = TupleModel(
+      name: 'Pair',
+      elements: [
+        TupleElement(model: object('Cat'), isNullable: false, isRequired: true),
+      ],
+      rest: null,
+      isRestNullable: false,
+      rejectsExtraItems: false,
+      context: context,
+      examples: const [],
+      nameOverride: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    expectToParameterValue(oneOf('Pet', {pair: null}), '''
+        @override
+        ParameterValue? toParameterValue({bool allowEmpty = true}) =>
+          switch (this) {
+            PetPair() => throw EncodingException(
+              r'Cannot encode Pet: tuples with complex positions cannot be sent as a parameter.',
+            ),
+          };
+      ''');
+  });
 }

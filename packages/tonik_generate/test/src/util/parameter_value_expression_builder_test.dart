@@ -131,4 +131,14 @@ void main() {
   test('cannot send a map of objects', () {
     expect(build(map(object())), isNull);
   });
+
+  test('has no error for a value that can be sent', () {
+    expect(
+      () => buildUnsupportedParameterValueExpression(
+        StringModel(context: context),
+        className: 'Pet',
+      ),
+      throwsArgumentError,
+    );
+  });
 }
