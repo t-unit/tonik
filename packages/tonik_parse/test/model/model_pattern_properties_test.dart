@@ -583,10 +583,8 @@ void main() {
       expect(member.patternProperties.single.pattern, '^x-');
       final memberPolicy =
           member.additionalPropertiesPolicy as AllowedAdditionalProperties;
-      expect(memberPolicy.origin, AdditionalPropertiesOrigin.implicitDefault);
-      final policy =
-          model.additionalPropertiesPolicy as AllowedAdditionalProperties;
-      expect(policy.valueModel, isA<IntegerModel>());
+      expect(memberPolicy.valueModel, isA<IntegerModel>());
+      expect(memberPolicy.origin, AdditionalPropertiesOrigin.explicit);
     });
 
     test('become a member next to an allOf without a type', () {
@@ -648,7 +646,7 @@ void main() {
       expect(memberPolicy.origin, AdditionalPropertiesOrigin.implicitDefault);
     });
 
-    test(r'leave the keys of an invalid regex to the $ref', () {
+    test(r'keep the keys of an invalid regex next to $ref', () {
       final model = importNextToBase({
         'type': 'object',
         r'$ref': '#/components/schemas/Base',
@@ -662,17 +660,16 @@ void main() {
       final member = model.models.last as ClassModel;
       expect(member.properties, isEmpty);
       expect(member.patternProperties.single.pattern, '^x-');
-      expect(
-        member.additionalPropertiesPolicy,
-        const ForbiddenAdditionalProperties(),
-      );
+      final memberPolicy =
+          member.additionalPropertiesPolicy as AllowedAdditionalProperties;
+      expect(memberPolicy.valueModel, isA<AnyModel>());
+      expect(memberPolicy.origin, AdditionalPropertiesOrigin.explicit);
       final policy =
           model.additionalPropertiesPolicy as AllowedAdditionalProperties;
-      expect(policy.valueModel, isA<AnyModel>());
-      expect(policy.origin, AdditionalPropertiesOrigin.explicit);
+      expect(policy.origin, AdditionalPropertiesOrigin.implicitDefault);
     });
 
-    test('leave the keys of an invalid regex to the allOf', () {
+    test('keep the keys of an invalid regex next to allOf', () {
       final model = importNextToBase({
         'type': 'object',
         'allOf': [
@@ -690,14 +687,14 @@ void main() {
       expect(member.patternProperties.single.pattern, '^x-');
       final memberPolicy =
           member.additionalPropertiesPolicy as AllowedAdditionalProperties;
-      expect(memberPolicy.origin, AdditionalPropertiesOrigin.implicitDefault);
+      expect(memberPolicy.valueModel, isA<AnyModel>());
+      expect(memberPolicy.origin, AdditionalPropertiesOrigin.explicit);
       final policy =
           model.additionalPropertiesPolicy as AllowedAdditionalProperties;
-      expect(policy.valueModel, isA<AnyModel>());
-      expect(policy.origin, AdditionalPropertiesOrigin.explicit);
+      expect(policy.origin, AdditionalPropertiesOrigin.implicitDefault);
     });
 
-    test('leave the keys of an invalid regex to the oneOf', () {
+    test('keep the keys of an invalid regex next to oneOf', () {
       final model = importNextToBase({
         'type': 'object',
         'oneOf': [
@@ -713,17 +710,16 @@ void main() {
       final member = model.models.whereType<ClassModel>().single;
       expect(member.properties, isEmpty);
       expect(member.patternProperties.single.pattern, '^x-');
-      expect(
-        member.additionalPropertiesPolicy,
-        const ForbiddenAdditionalProperties(),
-      );
+      final memberPolicy =
+          member.additionalPropertiesPolicy as AllowedAdditionalProperties;
+      expect(memberPolicy.valueModel, isA<AnyModel>());
+      expect(memberPolicy.origin, AdditionalPropertiesOrigin.explicit);
       final policy =
           model.additionalPropertiesPolicy as AllowedAdditionalProperties;
-      expect(policy.valueModel, isA<AnyModel>());
-      expect(policy.origin, AdditionalPropertiesOrigin.explicit);
+      expect(policy.origin, AdditionalPropertiesOrigin.implicitDefault);
     });
 
-    test('leave the keys of an invalid regex to the anyOf', () {
+    test('keep the keys of an invalid regex next to anyOf', () {
       final model = importNextToBase({
         'type': 'object',
         'anyOf': [
@@ -739,14 +735,13 @@ void main() {
       final member = model.models.whereType<ClassModel>().single;
       expect(member.properties, isEmpty);
       expect(member.patternProperties.single.pattern, '^x-');
-      expect(
-        member.additionalPropertiesPolicy,
-        const ForbiddenAdditionalProperties(),
-      );
+      final memberPolicy =
+          member.additionalPropertiesPolicy as AllowedAdditionalProperties;
+      expect(memberPolicy.valueModel, isA<AnyModel>());
+      expect(memberPolicy.origin, AdditionalPropertiesOrigin.explicit);
       final policy =
           model.additionalPropertiesPolicy as AllowedAdditionalProperties;
-      expect(policy.valueModel, isA<AnyModel>());
-      expect(policy.origin, AdditionalPropertiesOrigin.explicit);
+      expect(policy.origin, AdditionalPropertiesOrigin.implicitDefault);
     });
   });
 }

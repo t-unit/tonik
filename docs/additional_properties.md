@@ -109,21 +109,41 @@ Map names come from the regex. You can also [choose them yourself](configuration
 
 ## allOf with Additional Properties
 
-`additionalProperties` on an `allOf` schema captures keys beyond those contributed by all member schemas:
+Everything you write next to `allOf` gets a class of its own, including `additionalProperties`:
 
 ```yaml
+Pet:
+  type: object
+  properties:
+    name:
+      type: string
+
 ExtendedPet:
+  type: object
   allOf:
     - $ref: '#/components/schemas/Pet'
-    - type: object
-      properties:
-        vaccinated:
-          type: boolean
+  properties:
+    vaccinated:
+      type: boolean
   additionalProperties:
     type: string
 ```
 
-The generated class includes fields from all members plus the additional properties map.
+```dart
+final extended = ExtendedPet.fromJson({
+  'name': 'Rex',
+  'vaccinated': true,
+  'color': 'brown',
+});
+
+extended.pet.name; // Rex
+extended.extendedPetModel.vaccinated; // true
+extended.extendedPetModel.additionalProperties; // {name: Rex, color: brown}
+```
+
+The map also contains `name`, because it is not defined next to `additionalProperties`. To change or clear it, use `pet`. The value in `pet` is the one that is sent.
+
+If `Pet` has a list, read `ExtendedPet` from JSON only. Reading it from a header or form value does not work when the list has more than one item.
 
 ---
 

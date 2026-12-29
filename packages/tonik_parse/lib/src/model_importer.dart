@@ -830,9 +830,6 @@ class ModelImporter._(
       ..models = hasOneOf ? [union, siblings] : [siblings, union]
       ..isNullable =
           siblings.isEffectivelyNullable && union.isEffectivelyNullable;
-    if (_unsupportedPatternsPolicy(schema, modelContext) case final policy?) {
-      shell.additionalPropertiesPolicy = policy;
-    }
   }
 
   /// Populates an allOf shell's models.
@@ -844,11 +841,6 @@ class ModelImporter._(
     }
 
     final modelContext = shell.context;
-    shell.additionalPropertiesPolicy = importAdditionalProperties(
-      schema,
-      modelContext,
-    );
-
     final resolvedModels = <Model>[];
     for (final allOfSchema in alternatives) {
       final model = _resolveCompositeSubModel(allOfSchema, modelContext, shell);
@@ -857,9 +849,20 @@ class ModelImporter._(
       }
     }
 
-    if (((schema.properties?.isNotEmpty ?? false) || _hasPatterns(schema)) &&
+    final policy = importAdditionalProperties(schema, modelContext);
+    final hasSiblingMap =
+        policy is AllowedAdditionalProperties &&
+        policy.origin == AdditionalPropertiesOrigin.explicit &&
+        !alternatives.every(_isEmptySchema) &&
+        _allowsObject(schema, <Schema>{});
+    if (!hasSiblingMap) shell.additionalPropertiesPolicy = policy;
+
+    final hasSiblingFields =
+        ((schema.properties?.isNotEmpty ?? false) || _hasPatterns(schema)) &&
         (schema.nonNullTypes.singleOrNull == 'object' ||
-            (schema.type.isEmpty && _requiresObject(schema, <Schema>{})))) {
+            (schema.type.isEmpty && _requiresObject(schema, <Schema>{})));
+
+    if (hasSiblingMap || hasSiblingFields) {
       final siblings = ClassModel(
         name: null,
         properties: _importProperties(null, schema, modelContext),
@@ -872,7 +875,7 @@ class ModelImporter._(
         examples: const [],
         nameOverride: null,
         patternProperties: _importPatternProperties(null, schema, modelContext),
-        additionalPropertiesPolicy: null,
+        additionalPropertiesPolicy: hasSiblingMap ? policy : null,
       );
       _addModelToSet(siblings);
       resolvedModels.add(siblings);
@@ -895,6 +898,19 @@ class ModelImporter._(
     // Every allOf member must match, so one object constraint is sufficient.
     return schema.allOf?.any((member) => _requiresObject(member, visited)) ??
         false;
+  }
+
+  bool _allowsObject(Schema schema, Set<Schema> visited) {
+    if (!visited.add(_canonicalSchema(schema))) return true;
+    if (schema.type.isNotEmpty && !schema.type.contains('object')) return false;
+
+    if (schema.ref != null) {
+      final target = resolveSchemaReference(schema);
+      if (target != null && !_allowsObject(target, visited)) return false;
+    }
+
+    return schema.allOf?.every((member) => _allowsObject(member, visited)) ??
+        true;
   }
 
   /// Returns whether a schema accepts JSON null, or null if undetermined.
@@ -1216,10 +1232,6 @@ class ModelImporter._(
     bool isCompositionMember = false,
   }) {
     shell.additionalPropertiesPolicy = switch (schema) {
-      // The composition holds these keys. A member would also catch the keys
-      // of all other members.
-      _ when isCompositionMember && _hasUnsupportedPattern(schema) =>
-        const ForbiddenAdditionalProperties(),
       // Without properties, unknown keys are kept like in a bare object.
       Schema(additionalProperties: null)
           when !isCompositionMember &&
@@ -1705,10 +1717,7 @@ class ModelImporter._(
       isWriteOnly: schema.isWriteOnly ?? false,
       examples: exampleImporter.fromSchema(schema),
       nameOverride: null,
-      additionalPropertiesPolicy: _unsupportedPatternsPolicy(
-        schema,
-        modelContext,
-      ),
+      additionalPropertiesPolicy: null,
     );
     _addModelToSet(model, schema);
 

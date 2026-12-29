@@ -209,13 +209,25 @@ void main() {
     });
 
     test('round-trip next to allOf', () async {
-      const json = {'id': '1', 'x-id': '2', 'x-team': 'backend', 'size': 3};
+      const json = {
+        'id': '1',
+        'x-id': '2',
+        'x-team': 'backend',
+        'size': 'large',
+      };
 
       final result = await api.echoExtended(body: Extended.fromJson(json));
 
       expect(await sentJson(), json);
       final echoed = requireSuccess(result).value;
-      expect(echoed.additionalProperties, {'size': 3});
+      expect(echoed.extendedModel.xProperties, {
+        'x-id': '2',
+        'x-team': 'backend',
+      });
+      expect(echoed.extendedModel.additionalProperties, {
+        'id': '1',
+        'size': 'large',
+      });
       expect(echoed.toJson(), json);
     });
 
@@ -225,6 +237,22 @@ void main() {
       final cleared = value.copyWith(item: value.item.copyWith(xId: null));
 
       expect(cleared.toJson(), {'id': '1'});
+    });
+
+    test('keep the fields that additionalProperties adds to their objects', () {
+      const json = {
+        'part_1': {'a': 'x', 'b': 3},
+        'other': {'b': 4},
+      };
+
+      final value = ExtendedParts.fromJson(json);
+
+      expect(value.partsByKey.partProperties, {'part_1': const PartA(a: 'x')});
+      expect(value.extendedPartsModel.additionalProperties, {
+        'part_1': const PartB(b: 3),
+        'other': const PartB(b: 4),
+      });
+      expect(value.toJson(), json);
     });
 
     test('round-trip next to oneOf', () async {

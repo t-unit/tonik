@@ -16,9 +16,6 @@ final class const AdditionalPropertiesPlan({
   required final Model? valueModel,
   required final Set<String> knownWireKeys,
   final List<PatternField> patterns = const [],
-
-  /// Patterns of allOf members, which hold the matching entries themselves.
-  final List<PatternField> memberPatterns = const [],
 }) {
   /// Whether a key can match more than one pattern.
   bool get _canOverlap => patterns.length > 1;
@@ -399,7 +396,6 @@ ApFlatCaptureResult buildApFlatCaptureLoop(
   final usesEntry =
       plan.knownWireKeys.isNotEmpty ||
       plan.patterns.isNotEmpty ||
-      plan.memberPatterns.isNotEmpty ||
       additionalPlan is FlatScalarDecodePlan;
 
   final codes = <Code>[
@@ -626,8 +622,7 @@ List<Code> _exclusionOpen(AdditionalPropertiesPlan plan) {
 }
 
 List<Code> _exclusionClose(AdditionalPropertiesPlan plan) => [
-  if (plan.knownWireKeys.isNotEmpty || plan.memberPatterns.isNotEmpty)
-    const Code('}'),
+  if (plan.knownWireKeys.isNotEmpty) const Code('}'),
 ];
 
 /// Leaves out the entries of [map] whose keys match a read-only pattern.
@@ -665,7 +660,7 @@ _KeyCheck _additionalKeyCheck(
     if (belongsElsewhere.isNotEmpty)
       (
         rejectWhen: belongsElsewhere.reduce((a, b) => a.or(b)),
-        message: plan.patterns.isEmpty && plan.memberPatterns.isEmpty
+        message: plan.patterns.isEmpty
             ? _collisionMessage(contextClass)
             : wrongAdditionalKeyMessage(contextClass),
       ),
@@ -704,14 +699,13 @@ _KeyCheck _patternKeyCheck(
   ];
 }
 
-/// Whether [key] belongs to a named property or to a pattern of a member.
+/// Whether [key] belongs to a named property.
 List<Expression> _foreignKeyCheck(
   AdditionalPropertiesPlan plan,
   Expression key,
 ) => [
   if (plan.knownWireKeys.isNotEmpty)
     refer(r'_$knownKeys').property('contains').call([key]),
-  for (final pattern in plan.memberPatterns) pattern.matches(key),
 ];
 
 List<Code> _keyGuard(Expression field, _KeyCheck keyCheck) {

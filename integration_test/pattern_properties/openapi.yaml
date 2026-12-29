@@ -486,7 +486,20 @@ components:
         '^x-':
           type: string
       additionalProperties:
-        type: integer
+        type: string
+
+    PartsByKey:
+      type: object
+      patternProperties:
+        '^part_':
+          $ref: '#/components/schemas/PartA'
+
+    ExtendedParts:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/PartsByKey'
+      additionalProperties:
+        $ref: '#/components/schemas/PartB'
 
     Card:
       type: object

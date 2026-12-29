@@ -379,14 +379,19 @@ void main() {
   // -------------------------------------------------------------------
 
   group('ExtendedPerson (allOf + AP)', () {
-    test('fromJson collects additional keys beyond all members', () {
+    test('fromJson collects the keys of all members and unknown keys', () {
       final obj = ExtendedPerson.fromJson({
         'firstName': 'John',
         'lastName': 'Doe',
         'email': 'john@example.com',
         'nickname': 'JD',
       });
-      expect(obj.additionalProperties, {'nickname': 'JD'});
+      expect(obj.extendedPersonModel.additionalProperties, {
+        'firstName': 'John',
+        'lastName': 'Doe',
+        'email': 'john@example.com',
+        'nickname': 'JD',
+      });
     });
 
     test('toJson includes additional properties', () {
@@ -399,6 +404,92 @@ void main() {
       final json = obj.toJson()! as Map<String, Object?>;
       expect(json['nickname'], 'JD');
       expect(json['firstName'], 'John');
+    });
+
+    test('toJson sends a changed value from the member', () {
+      final obj = ExtendedPerson.fromJson({
+        'firstName': 'John',
+        'lastName': 'Doe',
+      });
+
+      final changed = obj.copyWith(
+        person: const Person(firstName: 'Jane', lastName: 'Doe'),
+      );
+
+      expect(changed.toJson(), {'firstName': 'Jane', 'lastName': 'Doe'});
+    });
+
+    test('toSimple sends a changed value from the member', () {
+      final obj = ExtendedPerson.fromJson({
+        'firstName': 'John',
+        'lastName': 'Doe',
+      });
+
+      final changed = obj.copyWith(
+        person: const Person(firstName: 'Jane', lastName: 'Doe'),
+      );
+
+      expect(
+        changed.toSimple(explode: true, allowEmpty: true),
+        'firstName=Jane,lastName=Doe',
+      );
+    });
+  });
+
+  group('ExtendedProfile (object in a member and AP)', () {
+    const json = {
+      'label': 'main',
+      'details': {'name': 'Ada', 'note': 'old', 'level': 3},
+      'other': {'level': 4},
+    };
+
+    test('fromJson keeps the fields that only additionalProperties has', () {
+      final profile = ExtendedProfile.fromJson(json);
+
+      expect(profile.profile.details, const Details(name: 'Ada', note: 'old'));
+      expect(profile.extendedProfileModel.label, 'main');
+      expect(profile.extendedProfileModel.additionalProperties, {
+        'details': const ExtraDetails(level: 3, note: 'old'),
+        'other': const ExtraDetails(level: 4),
+      });
+    });
+
+    test('toJson sends the fields of both objects', () {
+      expect(ExtendedProfile.fromJson(json).toJson(), json);
+    });
+
+    test('toJson prefers the value of the member', () {
+      final profile = ExtendedProfile.fromJson(json);
+
+      final changed = profile.copyWith(
+        profile: const Profile(
+          details: Details(name: 'Bob', note: 'new'),
+        ),
+      );
+
+      expect(changed.toJson(), {
+        'label': 'main',
+        'details': {'name': 'Bob', 'note': 'new', 'level': 3},
+        'other': {'level': 4},
+      });
+    });
+
+    test('toJson does not send a property that was cleared in the member', () {
+      final profile = ExtendedProfile.fromJson(json);
+
+      final cleared = profile.copyWith(profile: const Profile());
+
+      expect(cleared.toJson(), {
+        'label': 'main',
+        'other': {'level': 4},
+      });
+    });
+
+    test('fromJson accepts a missing property of the member', () {
+      final profile = ExtendedProfile.fromJson(const {'label': 'main'});
+
+      expect(profile.profile.details, isNull);
+      expect(profile.extendedProfileModel.additionalProperties, isEmpty);
     });
   });
 

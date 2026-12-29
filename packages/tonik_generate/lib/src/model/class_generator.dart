@@ -563,7 +563,9 @@ class const ClassGenerator({
     ObjectDeclaration classModel,
     Map<String, DefaultBinding> defaultsByName,
   ) {
-    if (properties.isEmpty && classModel.patternProperties.isEmpty) {
+    if (properties.isEmpty &&
+        classModel.patternProperties.isEmpty &&
+        activeApPolicy(classModel.additionalPropertiesPolicy) == null) {
       if (hasAnyProperties) {
         final constructorArgs = <String, Expression>{
           for (final prop in allProperties) prop.normalizedName: literalNull,
@@ -1768,7 +1770,9 @@ class const ClassGenerator({
     ObjectDeclaration classModel,
     Map<String, DefaultBinding> defaultsByName,
   ) {
-    if (properties.isEmpty && classModel.patternProperties.isEmpty) {
+    if (properties.isEmpty &&
+        classModel.patternProperties.isEmpty &&
+        activeApPolicy(classModel.additionalPropertiesPolicy) == null) {
       if (hasAnyProperties) {
         final constructorArgs = <String, Expression>{
           for (final prop in allProperties) prop.normalizedName: literalNull,

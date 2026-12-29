@@ -26,6 +26,7 @@ export 'src/encoding/form_field_encoding.dart';
 export 'src/encoding/json_header_value_encoder.dart';
 export 'src/encoding/label_encoder_extensions.dart';
 export 'src/encoding/matrix_encoder_extensions.dart';
+export 'src/encoding/merge_additional_json.dart';
 export 'src/encoding/merge_json_object.dart';
 export 'src/encoding/object_parameter_encodable.dart';
 export 'src/encoding/parameter_entry.dart';

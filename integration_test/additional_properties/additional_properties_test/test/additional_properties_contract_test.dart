@@ -556,36 +556,47 @@ void main() {
   });
 
   group('ExtendedPerson (allOf with string-valued AP)', () {
-    test('fromSimple captures string AP beyond all member keys', () {
+    test('fromSimple captures the keys of all members and unknown keys', () {
       final obj = ExtendedPerson.fromSimple(
         'firstName=Ada,lastName=L,email=a@b.c,nick=JD',
         explode: true,
       );
 
-      expect(obj.additionalProperties, {'nick': 'JD'});
+      expect(obj.extendedPersonModel.additionalProperties, {
+        'firstName': 'Ada',
+        'lastName': 'L',
+        'email': 'a@b.c',
+        'nick': 'JD',
+      });
     });
   });
 
   group('ExtendedScores (allOf with integer-valued AP)', () {
-    test('fromSimple decodes integer AP beyond all member keys', () {
+    test('fromSimple decodes the keys of all members and unknown keys', () {
       final obj = ExtendedScores.fromSimple(
-        'firstName=Ada,lastName=L,grade=A,math=90',
+        'total=95,bonus=5,math=90',
         explode: true,
       );
 
-      expect(obj.additionalProperties, {'math': 90});
+      expect(obj.extendedScoresModel.additionalProperties, {
+        'total': 95,
+        'bonus': 5,
+        'math': 90,
+      });
     });
 
     test('toSimple encodes integer AP entries', () {
       const obj = ExtendedScores(
-        person: Person(firstName: 'Ada', lastName: 'L'),
-        extendedScoresModel: ExtendedScoresModel(grade: 'A'),
-        additionalProperties: {'math': 90},
+        scoreSummary: ScoreSummary(total: 95),
+        extendedScoresModel: ExtendedScoresModel(
+          additionalProperties: {'math': 90},
+        ),
+        extendedScoresModel2: ExtendedScoresModel2(bonus: 5),
       );
 
       expect(
         obj.toSimple(explode: true, allowEmpty: true),
-        'firstName=Ada,lastName=L,grade=A,math=90',
+        'math=90,total=95,bonus=5',
       );
     });
   });
