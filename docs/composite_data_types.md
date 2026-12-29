@@ -235,6 +235,55 @@ final parsed = Entity.fromJson(json);
 
 ---
 
+## if / then / else: Conditional Properties
+
+Use `if`, `then` and `else` when some properties **depend on a condition**.
+
+**What Tonik generates:** One class. Properties that are only declared in `then` or `else` become optional fields:
+
+```dart
+class Payment {
+  const Payment({required this.method, this.cardNumber, this.iban});
+  final String method;
+  final String? cardNumber;
+  final String? iban;
+}
+```
+
+OAS input (example):
+```yaml
+components:
+  schemas:
+    Payment:
+      type: object
+      required: [method]
+      properties:
+        method: { type: string }
+      if:
+        properties:
+          method: { const: card }
+      then:
+        required: [cardNumber]
+        properties:
+          cardNumber: { type: string }
+      else:
+        properties:
+          iban: { type: string }
+```
+
+**Example usage:**
+```dart
+final p = Payment(method: 'card', cardNumber: '4242');
+final json = p.toJson();
+final parsed = Payment.fromJson(json);
+```
+
+**Limitations:**
+- The condition is not checked. `Payment(method: 'card')` is accepted, even though `then` requires `cardNumber`
+- A field must have its declared type, even when the condition does not hold
+
+---
+
 ## Arrays and Nesting
 
 Compositions can appear inside arrays and other models. For example, an array of a `oneOf` generates a list of the union type; you create elements using the generated variant subclasses.

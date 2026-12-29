@@ -666,3 +666,22 @@ class Property({
       'description: $description, defaultValue: $defaultValue, '
       'examples: $examples}';
 }
+
+/// A property that a schema only declares in `then` or `else`.
+class BranchProperty({
+  required super.name,
+  required super.model,
+  required super.isRequired,
+  required super.isNullable,
+  required super.isDeprecated,
+  required super.examples,
+  required super.defaultValue,
+  required super.isReadOnly,
+  required super.isWriteOnly,
+  required super.nameOverride,
+  required super.description,
+}) extends Property {
+  /// Always null, because the branch may not apply.
+  @override
+  Object? get effectiveDefaultValue => null;
+}
