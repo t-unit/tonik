@@ -714,6 +714,112 @@ void main() {
 
         expect(result, {'numbers': '1,2,unknown,4,5'});
       });
+
+      test('decodes a list whose only item is its own property name', () {
+        final result = 'tags,tags'.decodeObject(
+          explode: false,
+          explodeSeparator: ',',
+          expectedKeys: {'tags'},
+          listKeys: {'tags'},
+        );
+
+        expect(result, {'tags': 'tags'});
+      });
+
+      test('decodes a list whose only item is another property name', () {
+        final result = 'tags,name'.decodeObject(
+          explode: false,
+          explodeSeparator: ',',
+          expectedKeys: {'tags', 'name'},
+          listKeys: {'tags'},
+        );
+
+        expect(result, {'tags': 'name'});
+      });
+
+      test('decodes a list whose first item is its own property name', () {
+        final result = 'tags,tags,blue'.decodeObject(
+          explode: false,
+          explodeSeparator: ',',
+          expectedKeys: {'tags'},
+          listKeys: {'tags'},
+        );
+
+        expect(result, {'tags': 'tags,blue'});
+      });
+
+      test('decodes a list whose last item is its own property name', () {
+        final result = 'tags,blue,tags'.decodeObject(
+          explode: false,
+          explodeSeparator: ',',
+          expectedKeys: {'tags'},
+          listKeys: {'tags'},
+        );
+
+        expect(result, {'tags': 'blue,tags'});
+      });
+
+      test('decodes a list containing the name of an earlier property', () {
+        final result = 'name,Ada,tags,blue,name,red'.decodeObject(
+          explode: false,
+          explodeSeparator: ',',
+          expectedKeys: {'tags', 'name'},
+          listKeys: {'tags'},
+        );
+
+        expect(result, {'name': 'Ada', 'tags': 'blue,name,red'});
+      });
+
+      test(
+        'ends a list at the next property after an item with the same name',
+        () {
+          final result = 'tags,name,name,Ada'.decodeObject(
+            explode: false,
+            explodeSeparator: ',',
+            expectedKeys: {'tags', 'name'},
+            listKeys: {'tags'},
+          );
+
+          expect(result, {'tags': 'name', 'name': 'Ada'});
+        },
+      );
+
+      test(
+        'decodes a list whose only item is its own percent-encoded name',
+        () {
+          final result = 'my%20tags,my%20tags'.decodeObject(
+            explode: false,
+            explodeSeparator: ',',
+            expectedKeys: {'my tags'},
+            listKeys: {'my tags'},
+          );
+
+          expect(result, {'my tags': 'my%20tags'});
+        },
+      );
+
+      test('reads the token after a list key as an item', () {
+        final result = 'tags,name,Ada'.decodeObject(
+          explode: false,
+          explodeSeparator: ',',
+          expectedKeys: {'tags', 'name'},
+          listKeys: {'tags'},
+        );
+
+        expect(result, {'tags': 'name,Ada'});
+      });
+
+      test('throws when a property name after a list item has no value', () {
+        expect(
+          () => 'tags,blue,name'.decodeObject(
+            explode: false,
+            explodeSeparator: ',',
+            expectedKeys: {'tags', 'name'},
+            listKeys: {'tags'},
+          ),
+          throwsA(isA<InvalidFormatException>()),
+        );
+      });
     });
 
     group('decodeObject with null or empty input', () {

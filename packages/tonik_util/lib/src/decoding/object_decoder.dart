@@ -59,9 +59,12 @@ extension ObjectDecoder on String? {
   /// key-value format separated by commas:
   /// - `name,John,age,30`
   ///
-  /// For list properties in non-exploded format, the decoder consumes
-  /// values until the next expected key is found:
+  /// For list properties in non-exploded format, the decoder takes at least
+  /// one value, then continues until it finds an expected key that has not
+  /// been used yet:
   /// - `tags,foo,bar,baz,name,John` (tags gets `foo,bar,baz`)
+  /// - `tags,tags` (tags gets `tags`)
+  /// - `tags,,name,John` (tags is empty)
   ///
   /// ## Parameters
   ///
@@ -272,8 +275,8 @@ extension ObjectDecoder on String? {
   ///
   /// Splits the input by comma and processes pairs in sequence:
   /// key,value,key,value.
-  /// For list properties, continues consuming values until an expected
-  /// key is found.
+  /// For list properties, takes at least one value, then continues until an
+  /// expected key that has not been used yet is found.
   /// This handles the ambiguity where comma could be a separator or part
   /// of a list.
   void _parseNonExploded(
@@ -329,7 +332,12 @@ extension ObjectDecoder on String? {
               ? Uri.decodeQueryComponent(potentialValue)
               : potentialValue;
 
-          if (expectedKeys.contains(decodedPotentialValue)) {
+          // Encoders write an empty list as an empty value, and object keys are
+          // unique. A first item or an already used name is never a new key.
+          if (listValues.isNotEmpty &&
+              decodedPotentialValue != key &&
+              !result.containsKey(decodedPotentialValue) &&
+              expectedKeys.contains(decodedPotentialValue)) {
             break;
           }
 
