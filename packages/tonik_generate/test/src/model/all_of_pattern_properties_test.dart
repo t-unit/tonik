@@ -138,22 +138,19 @@ void main() {
     });
 
     test('does not send properties of another member as parameters', () {
-      expectMethod(generate(accountWithLabels()), 'parameterProperties', r'''
+      expectMethod(generate(accountWithLabels()), 'toParameterValue', '''
         @override
-        Map<String, PropertyValue> parameterProperties({
-          bool allowEmpty = true,
-        }) {
-          final _$mergedProperties = <String, PropertyValue>{};
-          _$mergedProperties.addAll(
-            this.labels.parameterProperties(allowEmpty: allowEmpty)
-              ..remove(r'id')
-              ..remove(r'name'),
-          );
-          _$mergedProperties.addAll(
-            this.account.parameterProperties(allowEmpty: allowEmpty),
-          );
-          return _$mergedProperties;
-        }
+        ParameterValue? toParameterValue({bool allowEmpty = true}) =>
+          mergeAllOfValues([
+            ObjectParameterValue(
+              this.labels.parameterProperties(allowEmpty: allowEmpty)
+                ..remove(r'id')
+                ..remove(r'name'),
+            ),
+            ObjectParameterValue(
+              this.account.parameterProperties(allowEmpty: allowEmpty),
+            ),
+          ], typeName: r'Combined');
       ''');
     });
   });
@@ -195,21 +192,18 @@ void main() {
     });
 
     test('does not send properties of another member as parameters', () {
-      expectMethod(generate(accountWithExtras()), 'parameterProperties', r'''
+      expectMethod(generate(accountWithExtras()), 'toParameterValue', '''
         @override
-        Map<String, PropertyValue> parameterProperties({
-          bool allowEmpty = true,
-        }) {
-          final _$mergedProperties = <String, PropertyValue>{};
-          _$mergedProperties.addAll(
-            this.extras.parameterProperties(allowEmpty: allowEmpty)
-              ..remove(r'id'),
-          );
-          _$mergedProperties.addAll(
-            this.account.parameterProperties(allowEmpty: allowEmpty),
-          );
-          return _$mergedProperties;
-        }
+        ParameterValue? toParameterValue({bool allowEmpty = true}) =>
+          mergeAllOfValues([
+            ObjectParameterValue(
+              this.extras.parameterProperties(allowEmpty: allowEmpty)
+                ..remove(r'id'),
+            ),
+            ObjectParameterValue(
+              this.account.parameterProperties(allowEmpty: allowEmpty),
+            ),
+          ], typeName: r'Combined');
       ''');
     });
   });
@@ -248,22 +242,19 @@ void main() {
       ''');
     });
 
-    test('is sent from the property in parameterProperties', () {
-      expectMethod(generate(resourceWithLabels()), 'parameterProperties', r'''
+    test('is sent from the property as a parameter', () {
+      expectMethod(generate(resourceWithLabels()), 'toParameterValue', '''
         @override
-        Map<String, PropertyValue> parameterProperties({
-          bool allowEmpty = true,
-        }) {
-          final _$mergedProperties = <String, PropertyValue>{};
-          _$mergedProperties.addAll(
-            this.labels.parameterProperties(allowEmpty: allowEmpty)
-              ..remove(r'x-id'),
-          );
-          _$mergedProperties.addAll(
-            this.resource.parameterProperties(allowEmpty: allowEmpty),
-          );
-          return _$mergedProperties;
-        }
+        ParameterValue? toParameterValue({bool allowEmpty = true}) =>
+          mergeAllOfValues([
+            ObjectParameterValue(
+              this.labels.parameterProperties(allowEmpty: allowEmpty)
+                ..remove(r'x-id'),
+            ),
+            ObjectParameterValue(
+              this.resource.parameterProperties(allowEmpty: allowEmpty),
+            ),
+          ], typeName: r'Combined');
       ''');
     });
 

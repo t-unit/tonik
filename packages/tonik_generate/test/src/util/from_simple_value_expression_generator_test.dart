@@ -402,6 +402,60 @@ void main() {
       );
     });
 
+    test('wraps a required list for immutable collections', () {
+      expect(
+        buildSimpleValueExpression(
+          refer('value'),
+          model: ListModel(
+            content: IntegerModel(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          isRequired: true,
+          nameManager: nameManager,
+          package: 'tonik_core',
+          explode: literalBool(false),
+          useImmutableCollections: true,
+        ).accept(emitter).toString(),
+        'IList(value.decodeSimpleStringList()'
+        '.map((e) => e.decodeSimpleInt()).toList())',
+      );
+    });
+
+    test('keeps an optional list null for immutable collections', () {
+      expect(
+        collapseWhitespace(
+          buildSimpleValueExpression(
+            refer('value'),
+            model: ListModel(
+              content: StringModel(context: context),
+              context: context,
+              examples: const [],
+              name: null,
+              nameOverride: null,
+              isNullable: false,
+              isContentNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+            isRequired: false,
+            nameManager: nameManager,
+            package: 'tonik_core',
+            explode: literalBool(false),
+            useImmutableCollections: true,
+          ).accept(emitter).toString(),
+        ),
+        'switch ( value.decodeSimpleNullableStringList() ) '
+        '{ null => null, final list => IList(list) , }',
+      );
+    });
+
     test('generates empty-to-null decoder for nullable-item string lists', () {
       final value = refer('value');
       final nullableItemStringListModel = ListModel(

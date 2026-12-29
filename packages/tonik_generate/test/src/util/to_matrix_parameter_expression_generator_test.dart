@@ -456,7 +456,7 @@ void main() {
 
       final generated = format('final result = ${expression.accept(emitter)};');
       const expected = '''
-        final result = value.map<String>((e) => e?.toBase64String() ?? '').toList().toMatrix(paramName, explode: explode, allowEmpty: allowEmpty, alreadyEncoded: true);
+        final result = value.map<String>((e) => e?.toBase64String() ?? '').toList().toMatrix(paramName, explode: explode, allowEmpty: allowEmpty);
       ''';
 
       expect(
@@ -1021,7 +1021,6 @@ void main() {
                 paramName,
                 explode: explode,
                 allowEmpty: allowEmpty,
-                alreadyEncoded: true,
               );
         }
       ''');

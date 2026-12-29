@@ -1,0 +1,184 @@
+import 'dart:convert';
+
+import 'package:test/test.dart';
+import 'package:tonik_util/tonik_util.dart';
+
+class const _Composite(final ParameterValue? value)
+    extends CompositeParameterEncodable {
+  this : super('Pet');
+
+  @override
+  ParameterValue? toParameterValue({bool allowEmpty = true}) => value;
+
+  @override
+  Object? toJson() => null;
+}
+
+void main() {
+  group('text', () {
+    const composite = _Composite(PropertyValue.scalar('a/b'));
+
+    test('is escaped in every style', () {
+      expect(composite.toSimple(explode: false, allowEmpty: false), 'a%2Fb');
+      expect(
+        composite.toForm(
+          'p',
+          explode: false,
+          allowEmpty: false,
+          textEncoding: utf8,
+        ),
+        [(name: 'p', value: 'a%2Fb')],
+      );
+      expect(composite.toLabel(explode: false, allowEmpty: false), '.a%2Fb');
+      expect(
+        composite.toMatrix('p', explode: false, allowEmpty: false),
+        ';p=a%2Fb',
+      );
+      expect(
+        composite.uriEncode(allowEmpty: false, textEncoding: utf8),
+        'a%2Fb',
+      );
+    });
+
+    test('stays literal in headers', () {
+      expect(
+        composite.toSimple(explode: false, allowEmpty: false, literal: true),
+        'a/b',
+      );
+    });
+
+    test('keeps reserved characters in forms when allowed', () {
+      expect(
+        composite.toForm(
+          'p',
+          explode: false,
+          allowEmpty: false,
+          textEncoding: utf8,
+          allowReserved: true,
+        ),
+        [(name: 'p', value: 'a/b')],
+      );
+    });
+
+    test('has no properties', () {
+      expect(
+        composite.parameterProperties,
+        throwsA(
+          isA<EncodingException>().having(
+            (e) => e.message,
+            'message',
+            'parameterProperties not supported for Pet',
+          ),
+        ),
+      );
+    });
+  });
+
+  group('list', () {
+    const composite = _Composite(PropertyValue.array(['a,b', 'c']));
+
+    test('escapes each element in every style', () {
+      expect(composite.toSimple(explode: false, allowEmpty: false), 'a%2Cb,c');
+      expect(
+        composite.toForm(
+          'p',
+          explode: true,
+          allowEmpty: false,
+          textEncoding: utf8,
+        ),
+        [(name: 'p', value: 'a%2Cb'), (name: 'p', value: 'c')],
+      );
+      expect(composite.toLabel(explode: true, allowEmpty: false), '.a%2Cb.c');
+      expect(
+        composite.toMatrix('p', explode: true, allowEmpty: false),
+        ';p=a%2Cb;p=c',
+      );
+    });
+
+    test('keeps reserved characters in forms when allowed', () {
+      expect(
+        const _Composite(PropertyValue.array(['a/b', 'c'])).toForm(
+          'p',
+          explode: false,
+          allowEmpty: false,
+          textEncoding: utf8,
+          allowReserved: true,
+        ),
+        [(name: 'p', value: 'a/b,c')],
+      );
+    });
+
+    test('cannot be URI encoded', () {
+      expect(
+        () => composite.uriEncode(allowEmpty: false, textEncoding: utf8),
+        throwsA(
+          isA<EncodingException>().having(
+            (e) => e.message,
+            'message',
+            'Cannot uriEncode Pet: complex types cannot be URI-encoded',
+          ),
+        ),
+      );
+    });
+  });
+
+  group('object', () {
+    const composite = _Composite(
+      ObjectParameterValue({
+        'name': PropertyValue.scalar('a/b'),
+        'tags': PropertyValue.array(['x', 'y']),
+      }),
+    );
+
+    test('sends its properties in every style', () {
+      expect(
+        composite.toSimple(explode: true, allowEmpty: false),
+        'name=a%2Fb,tags=x,y',
+      );
+      expect(
+        composite.toLabel(explode: true, allowEmpty: false),
+        '.name=a%2Fb.tags=x,y',
+      );
+      expect(
+        composite.toMatrix('p', explode: true, allowEmpty: false),
+        ';name=a%2Fb;tags=x,y',
+      );
+    });
+
+    test('applies field encodings in forms', () {
+      expect(
+        composite.toForm(
+          'p',
+          explode: true,
+          allowEmpty: false,
+          textEncoding: utf8,
+          fieldEncodings: const {'tags': FormFieldEncoding(explode: true)},
+        ),
+        [
+          (name: 'name', value: 'a%2Fb'),
+          (name: 'tags', value: 'x'),
+          (name: 'tags', value: 'y'),
+        ],
+      );
+    });
+  });
+
+  test('null sends nothing in every style', () {
+    const composite = _Composite(null);
+
+    expect(composite.toSimple(explode: false, allowEmpty: false), '');
+    expect(
+      composite.toForm(
+        'p',
+        explode: false,
+        allowEmpty: false,
+        textEncoding: utf8,
+      ),
+      isEmpty,
+    );
+    expect(composite.toLabel(explode: false, allowEmpty: false), '');
+    expect(composite.toMatrix('p', explode: false, allowEmpty: false), '');
+    expect(composite.uriEncode(allowEmpty: false, textEncoding: utf8), '');
+    expect(composite.parameterProperties(), isEmpty);
+  });
+}

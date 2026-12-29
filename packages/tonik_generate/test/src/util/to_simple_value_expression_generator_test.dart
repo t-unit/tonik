@@ -1381,7 +1381,6 @@ void main() {
                   .toSimple(
                     explode: false,
                     allowEmpty: true,
-                    alreadyEncoded: true,
                   );
             }
           ''');
@@ -1426,7 +1425,6 @@ void main() {
                   .toSimple(
                     explode: false,
                     allowEmpty: true,
-                    alreadyEncoded: true,
                   );
             }
           ''');
@@ -1814,7 +1812,7 @@ void main() {
             final result = value
                 .map((e) => e?.toBase64String() ?? '')
                 .toList()
-                .toSimple(explode: false, allowEmpty: true, alreadyEncoded: true);
+                .toSimple(explode: false, allowEmpty: true);
           }
         ''');
 

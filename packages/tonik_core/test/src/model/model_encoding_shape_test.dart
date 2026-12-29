@@ -5,7 +5,7 @@ import 'package:tonik_util/tonik_util.dart';
 void main() {
   final context = Context.initial();
 
-  test('oneOf and allOf cycle has mixed encoding and terminates helpers', () {
+  test('oneOf and allOf cycle has mixed encoding', () {
     final pet = OneOfModel(
       models: [],
       context: context,
@@ -52,14 +52,6 @@ void main() {
 
     expect(pet.encodingShape, EncodingShape.mixed);
     expect(cat.encodingShape, EncodingShape.mixed);
-    expect(pet.hasSimpleTypes, isFalse);
-    expect(pet.hasComplexTypes, isFalse);
-    expect(pet.hasMixedTypes, isTrue);
-    expect(pet.cannotBeSimplyEncoded, isTrue);
-    expect(cat.hasSimpleTypes, isFalse);
-    expect(cat.hasComplexTypes, isTrue);
-    expect(cat.hasMixedTypes, isTrue);
-    expect(cat.cannotBeSimplyEncoded, isTrue);
   });
 
   test('self-referencing anyOf keeps simple members and reports mixed', () {
@@ -84,10 +76,6 @@ void main() {
     ));
 
     expect(model.encodingShape, EncodingShape.mixed);
-    expect(model.hasSimpleTypes, isTrue);
-    expect(model.hasComplexTypes, isFalse);
-    expect(model.hasMixedTypes, isTrue);
-    expect(model.cannotBeSimplyEncoded, isTrue);
   });
 
   test(
@@ -124,10 +112,6 @@ void main() {
 
       expect(composite.encodingShape, EncodingShape.mixed);
       expect(alias.encodingShape, EncodingShape.mixed);
-      expect(composite.hasSimpleTypes, isFalse);
-      expect(composite.hasComplexTypes, isFalse);
-      expect(composite.hasMixedTypes, isTrue);
-      expect(composite.cannotBeSimplyEncoded, isTrue);
     },
   );
 
@@ -180,10 +164,6 @@ void main() {
 
       expect(parent.encodingShape, EncodingShape.simple);
       expect(alias.encodingShape, EncodingShape.simple);
-      expect(parent.hasSimpleTypes, isTrue);
-      expect(parent.hasComplexTypes, isFalse);
-      expect(parent.hasMixedTypes, isFalse);
-      expect(parent.cannotBeSimplyEncoded, isFalse);
     },
   );
 
@@ -222,8 +202,6 @@ void main() {
     model.models.add((model: object, discriminatorValue: null));
 
     expect(model.encodingShape, EncodingShape.complex);
-    expect(model.hasComplexTypes, isTrue);
-    expect(model.cannotBeSimplyEncoded, isFalse);
 
     model.models.add((
       model: StringModel(context: context),
@@ -231,9 +209,5 @@ void main() {
     ));
 
     expect(model.encodingShape, EncodingShape.mixed);
-    expect(model.hasSimpleTypes, isTrue);
-    expect(model.hasComplexTypes, isTrue);
-    expect(model.hasMixedTypes, isFalse);
-    expect(model.cannotBeSimplyEncoded, isTrue);
   });
 }

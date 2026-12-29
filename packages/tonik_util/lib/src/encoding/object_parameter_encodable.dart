@@ -2,11 +2,16 @@ import 'dart:convert';
 
 import 'package:tonik_util/src/encoding/encodable.dart';
 import 'package:tonik_util/src/encoding/encoding_exception.dart';
+import 'package:tonik_util/src/encoding/form_encoder_extensions.dart';
 import 'package:tonik_util/src/encoding/form_field_encoding.dart';
+import 'package:tonik_util/src/encoding/label_encoder_extensions.dart';
+import 'package:tonik_util/src/encoding/matrix_encoder_extensions.dart';
 import 'package:tonik_util/src/encoding/parameter_entry.dart';
 import 'package:tonik_util/src/encoding/property_value.dart';
 import 'package:tonik_util/src/encoding/property_value_form_encoder.dart';
 import 'package:tonik_util/src/encoding/property_value_style_encoders.dart';
+import 'package:tonik_util/src/encoding/simple_encoder_extensions.dart';
+import 'package:tonik_util/src/encoding/uri_encoder_extensions.dart';
 
 /// Shared parameter encoding for object models with typed property values.
 ///
@@ -113,4 +118,148 @@ abstract class const ObjectParameterEncodable(final String _typeName)
     allowEmpty: allowEmpty,
     allowReserved: allowReserved,
   );
+}
+
+/// Shared parameter encoding for `oneOf`, `anyOf`, and `allOf` models.
+///
+/// Subclasses only supply [toParameterValue]. Every style encodes that value.
+abstract class const CompositeParameterEncodable(super._typeName)
+    extends ObjectParameterEncodable {
+  /// Creates the base for a model whose type name appears in error messages.
+  this;
+
+  /// The raw value to send, or `null` when there is nothing to send.
+  ParameterValue? toParameterValue({bool allowEmpty = true});
+
+  @override
+  Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) =>
+      switch (toParameterValue(allowEmpty: allowEmpty)) {
+        null => {},
+        ObjectParameterValue(:final properties) => properties,
+        PropertyValue() => super.parameterProperties(allowEmpty: allowEmpty),
+      };
+
+  @override
+  String uriEncode({
+    required bool allowEmpty,
+    required Encoding textEncoding,
+    bool useQueryComponent = false,
+    bool allowReserved = false,
+  }) => switch (toParameterValue(allowEmpty: allowEmpty)) {
+    null => '',
+    ScalarPropertyValue(:final value) => value.uriEncode(
+      allowEmpty: allowEmpty,
+      textEncoding: textEncoding,
+      useQueryComponent: useQueryComponent,
+      allowReserved: allowReserved,
+    ),
+    ArrayPropertyValue() || ObjectParameterValue() => super.uriEncode(
+      allowEmpty: allowEmpty,
+      textEncoding: textEncoding,
+    ),
+  };
+
+  @override
+  String toSimple({
+    required bool explode,
+    required bool allowEmpty,
+    bool literal = false,
+  }) => switch (toParameterValue(allowEmpty: allowEmpty)) {
+    null => '',
+    ScalarPropertyValue(:final value) => value.toSimple(
+      explode: explode,
+      allowEmpty: allowEmpty,
+      literal: literal,
+    ),
+    ArrayPropertyValue(:final values) => values.toSimple(
+      explode: explode,
+      allowEmpty: allowEmpty,
+      literal: literal,
+    ),
+    ObjectParameterValue(:final properties) => properties.toSimple(
+      explode: explode,
+      allowEmpty: allowEmpty,
+      literal: literal,
+    ),
+  };
+
+  @override
+  List<ParameterEntry> toForm(
+    String paramName, {
+    required bool explode,
+    required bool allowEmpty,
+    required Encoding textEncoding,
+    bool useQueryComponent = false,
+    bool allowReserved = false,
+    Map<String, FormFieldEncoding> fieldEncodings = const {},
+  }) => switch (toParameterValue(allowEmpty: allowEmpty)) {
+    null => const [],
+    ScalarPropertyValue(:final value) => value.toForm(
+      paramName,
+      explode: explode,
+      allowEmpty: allowEmpty,
+      textEncoding: textEncoding,
+      useQueryComponent: useQueryComponent,
+      allowReserved: allowReserved,
+    ),
+    ArrayPropertyValue(:final values) => values.toForm(
+      paramName,
+      explode: explode,
+      allowEmpty: allowEmpty,
+      textEncoding: textEncoding,
+      useQueryComponent: useQueryComponent,
+      allowReserved: allowReserved,
+    ),
+    ObjectParameterValue(:final properties) => properties.toForm(
+      paramName,
+      explode: explode,
+      allowEmpty: allowEmpty,
+      textEncoding: textEncoding,
+      useQueryComponent: useQueryComponent,
+      allowReserved: allowReserved,
+      fieldEncodings: fieldEncodings,
+    ),
+  };
+
+  @override
+  String toLabel({required bool explode, required bool allowEmpty}) =>
+      switch (toParameterValue(allowEmpty: allowEmpty)) {
+        null => '',
+        ScalarPropertyValue(:final value) => value.toLabel(
+          explode: explode,
+          allowEmpty: allowEmpty,
+        ),
+        ArrayPropertyValue(:final values) => values.toLabel(
+          explode: explode,
+          allowEmpty: allowEmpty,
+        ),
+        ObjectParameterValue(:final properties) => properties.toLabel(
+          explode: explode,
+          allowEmpty: allowEmpty,
+        ),
+      };
+
+  @override
+  String toMatrix(
+    String paramName, {
+    required bool explode,
+    required bool allowEmpty,
+  }) => switch (toParameterValue(allowEmpty: allowEmpty)) {
+    null => '',
+    ScalarPropertyValue(:final value) => value.toMatrix(
+      paramName,
+      explode: explode,
+      allowEmpty: allowEmpty,
+    ),
+    ArrayPropertyValue(:final values) => values.toMatrix(
+      paramName,
+      explode: explode,
+      allowEmpty: allowEmpty,
+    ),
+    ObjectParameterValue(:final properties) => properties.toMatrix(
+      paramName,
+      explode: explode,
+      allowEmpty: allowEmpty,
+    ),
+  };
 }

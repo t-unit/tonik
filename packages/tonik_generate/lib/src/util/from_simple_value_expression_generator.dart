@@ -202,6 +202,7 @@ Expression _buildSimpleValueExpression(
       contextClass: contextClass,
       contextProperty: contextProperty,
       explode: explode,
+      useImmutableCollections: useImmutableCollections,
       isHeader: isHeader,
     ),
     TupleModel() => _buildTupleFromSimpleExpression(
@@ -424,12 +425,42 @@ Expression _buildListFromSimpleExpression(
   bool isRequired,
   NameManager nameManager, {
   required Expression explode,
+  required bool useImmutableCollections,
   String? package,
   String? contextClass,
   String? contextProperty,
   Expression? isHeader,
 }) {
   final content = model.content;
+  if (useImmutableCollections &&
+      getSimpleDecodingUnsupportedReason(model) == null) {
+    final list = _buildListFromSimpleExpression(
+      value,
+      model,
+      isRequired,
+      nameManager,
+      explode: explode,
+      useImmutableCollections: false,
+      package: package,
+      contextClass: contextClass,
+      contextProperty: contextProperty,
+      isHeader: isHeader,
+    );
+    final immutableList = refer(
+      'IList',
+      'package:fast_immutable_collections/fast_immutable_collections.dart',
+    );
+    if (isRequired) return immutableList.call([list]);
+    return CodeExpression(
+      Block.of([
+        const Code('switch ('),
+        list.code,
+        const Code(') { null => null, final list => '),
+        immutableList.call([refer('list')]).code,
+        const Code(', }'),
+      ]),
+    );
+  }
   final contextParam = (contextClass != null || contextProperty != null)
       ? {
           'context': specLiteralString(
@@ -553,6 +584,7 @@ Expression _buildListFromSimpleExpression(
       contextClass: contextClass,
       contextProperty: contextProperty,
       explode: explode,
+      useImmutableCollections: useImmutableCollections,
       isHeader: isHeader,
     ),
     NeverModel() => _buildNeverList(listDecode, isRequired),

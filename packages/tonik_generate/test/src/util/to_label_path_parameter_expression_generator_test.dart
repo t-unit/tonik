@@ -1596,7 +1596,7 @@ void main() {
           [
             'files.map((e) => e.toBase64String()).toList()',
             '.toLabel(explode: false, ',
-            'allowEmpty: false, alreadyEncoded: true, )',
+            'allowEmpty: false, )',
           ].join(),
         ),
       );
@@ -1639,7 +1639,7 @@ void main() {
           [
             "files.map((e) => e?.toBase64String() ?? '').toList()",
             '.toLabel(explode: false, ',
-            'allowEmpty: false, alreadyEncoded: true, )',
+            'allowEmpty: false, )',
           ].join(),
         ),
       );

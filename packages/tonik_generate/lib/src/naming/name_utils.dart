@@ -109,6 +109,7 @@ const generatedClassTokens = {
   'toDeepObject',
   'currentEncodingShape',
   'parameterProperties',
+  'toParameterValue',
   'uriEncode',
 };
 
