@@ -1097,6 +1097,66 @@ void main() {
         expect(result.containsKey('extra'), isFalse);
       });
 
+      test('decodes a bare expected key as an empty value', () {
+        final result = 'tag,size=large'.decodeObject(
+          explode: true,
+          explodeSeparator: ',',
+          expectedKeys: {'tag'},
+          listKeys: {},
+          captureAdditionalKeys: true,
+          isHeader: true,
+        );
+
+        expect(result, {'tag': '', 'size': 'large'});
+      });
+
+      test('decodes a bare expected key as an empty value when '
+          'captureAdditionalKeys is false', () {
+        final result = 'tag,size=large'.decodeObject(
+          explode: true,
+          explodeSeparator: ',',
+          expectedKeys: {'tag', 'size'},
+          listKeys: {},
+        );
+
+        expect(result, {'tag': '', 'size': 'large'});
+      });
+
+      test('decodes a bare list key as an empty value', () {
+        final result = 'tags,name=John'.decodeObject(
+          explode: true,
+          explodeSeparator: ',',
+          expectedKeys: {'tags', 'name'},
+          listKeys: {'tags'},
+          captureAdditionalKeys: true,
+        );
+
+        expect(result, {'tags': '', 'name': 'John'});
+      });
+
+      test('keeps a decoded value when its key follows as a bare token', () {
+        final result = 'name=John,extra=a,name'.decodeObject(
+          explode: true,
+          explodeSeparator: ',',
+          expectedKeys: {'name'},
+          listKeys: {},
+        );
+
+        expect(result, {'name': 'John'});
+      });
+
+      test('skips a malformed bare token when captureAdditionalKeys '
+          'is false', () {
+        final result = 'name=John&100%'.decodeObject(
+          explode: true,
+          explodeSeparator: '&',
+          expectedKeys: {'name'},
+          listKeys: {},
+        );
+
+        expect(result, {'name': 'John'});
+      });
+
       test('throws for an orphaned token without = in exploded input', () {
         expect(
           () => 'name=John,extra=1,2'.decodeObject(
