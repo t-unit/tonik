@@ -29,6 +29,14 @@ class const _HookObject(
   Object? toJson() => null;
 }
 
+class const _JsonObject(final Object? Function() onToJson)
+    extends ObjectParameterEncodable {
+  this : super('JsonObject');
+
+  @override
+  Object? toJson() => onToJson();
+}
+
 class const _Unsupported() extends ObjectParameterEncodable {
   this : super(r'$RawPet');
 
@@ -55,8 +63,6 @@ void main() {
             value.toLabel(explode: true, allowEmpty: allowEmpty),
         'matrix': (value, {required bool allowEmpty}) =>
             value.toMatrix('filter', explode: true, allowEmpty: allowEmpty),
-        'deepObject': (value, {required bool allowEmpty}) =>
-            value.toDeepObject('filter', explode: true, allowEmpty: allowEmpty),
         'pipeDelimited': (value, {required bool allowEmpty}) =>
             value.toPipeDelimited('filter', allowEmpty: allowEmpty),
         'spaceDelimited': (value, {required bool allowEmpty}) =>
@@ -222,7 +228,7 @@ void main() {
   });
 
   group('deepObject', () {
-    const value = _Object({'a/b': PropertyValue.scalar('/path?x=1&y=+')});
+    final value = _JsonObject(() => {'a/b': '/path?x=1&y=+'});
 
     test(
       'escapes keys even when reserved characters are allowed in values',
@@ -255,16 +261,134 @@ void main() {
       );
     });
 
-    test('rejects array properties instead of treating them as scalars', () {
+    test('encodes flat scalars of every JSON type', () {
+      final value = _JsonObject(
+        () => {'text': 'a b', 'count': 7, 'ratio': 1.5, 'active': true},
+      );
+      expect(value.toDeepObject('filter', explode: true, allowEmpty: false), [
+        (name: 'filter[text]', value: 'a%20b'),
+        (name: 'filter[count]', value: '7'),
+        (name: 'filter[ratio]', value: '1.5'),
+        (name: 'filter[active]', value: 'true'),
+      ]);
+    });
+
+    test('encodes objects three levels deep', () {
+      final value = _JsonObject(
+        () => {
+          'owner': {
+            'team': {'name': 'x'},
+          },
+        },
+      );
+      expect(value.toDeepObject('filter', explode: true, allowEmpty: false), [
+        (name: 'filter[owner][team][name]', value: 'x'),
+      ]);
+    });
+
+    test('encodes array items with their index', () {
+      final value = _JsonObject(
+        () => {
+          'tags': ['a', 'b'],
+        },
+      );
+      expect(value.toDeepObject('filter', explode: true, allowEmpty: false), [
+        (name: 'filter[tags][0]', value: 'a'),
+        (name: 'filter[tags][1]', value: 'b'),
+      ]);
+    });
+
+    test('encodes arrays of objects', () {
+      final value = _JsonObject(
+        () => {
+          'lines': [
+            {'sku': 'a', 'quantity': 1},
+            {'sku': 'b', 'quantity': 2},
+          ],
+        },
+      );
+      expect(value.toDeepObject('filter', explode: true, allowEmpty: false), [
+        (name: 'filter[lines][0][sku]', value: 'a'),
+        (name: 'filter[lines][0][quantity]', value: '1'),
+        (name: 'filter[lines][1][sku]', value: 'b'),
+        (name: 'filter[lines][1][quantity]', value: '2'),
+      ]);
+    });
+
+    test('encodes arrays of arrays', () {
+      final value = _JsonObject(
+        () => {
+          'grid': [
+            [1, 2],
+            [3],
+          ],
+        },
+      );
+      expect(value.toDeepObject('filter', explode: true, allowEmpty: false), [
+        (name: 'filter[grid][0][0]', value: '1'),
+        (name: 'filter[grid][0][1]', value: '2'),
+        (name: 'filter[grid][1][0]', value: '3'),
+      ]);
+    });
+
+    test('omits null properties at every depth', () {
+      final value = _JsonObject(
+        () => {
+          'gone': null,
+          'owner': {'team': 'x', 'gone': null},
+        },
+      );
+      expect(value.toDeepObject('filter', explode: true, allowEmpty: false), [
+        (name: 'filter[owner][team]', value: 'x'),
+      ]);
+    });
+
+    test('encodes null array items as empty strings', () {
+      final value = _JsonObject(
+        () => {
+          'tags': ['a', null, 'b'],
+        },
+      );
+      expect(value.toDeepObject('filter', explode: true, allowEmpty: false), [
+        (name: 'filter[tags][0]', value: 'a'),
+        (name: 'filter[tags][1]', value: ''),
+        (name: 'filter[tags][2]', value: 'b'),
+      ]);
+    });
+
+    test('applies allowReserved to nested values but not to nested keys', () {
+      final value = _JsonObject(
+        () => {
+          'owner': {
+            'a/b': ['/path?x=1'],
+          },
+        },
+      );
       expect(
-        () => object.toDeepObject('filter', explode: true, allowEmpty: true),
-        throwsA(
-          isA<EncodingException>().having(
-            (error) => error.message,
-            'message',
-            'Lists are not supported in this encoding style',
-          ),
+        value.toDeepObject(
+          'filter',
+          explode: true,
+          allowEmpty: false,
+          allowReserved: true,
         ),
+        [(name: 'filter[owner][a%2Fb][0]', value: '/path?x%3D1')],
+      );
+    });
+
+    test('rejects a model that encodes to a scalar', () {
+      final value = _JsonObject(() => 'text');
+      expect(
+        () => value.toDeepObject('filter', explode: true, allowEmpty: true),
+        throwsA(isA<EncodingException>()),
+      );
+    });
+
+    test('propagates the toJson exception', () {
+      const error = EncodingException('Read-only model');
+      final value = _JsonObject(() => throw error);
+      expect(
+        () => value.toDeepObject('filter', explode: true, allowEmpty: false),
+        throwsA(same(error)),
       );
     });
   });
@@ -456,30 +580,53 @@ void main() {
       },
     );
 
-    test(
-      'deepObject accepts an empty scalar but rejects even an empty array',
-      () {
-        const scalar = _Object({'scalar': PropertyValue.scalar('')});
-        expect(
-          scalar.toDeepObject('filter', explode: true, allowEmpty: false),
-          [(name: 'filter[scalar]', value: '')],
-        );
-        expect(
-          () => emptyValues.toDeepObject(
-            'filter',
-            explode: true,
-            allowEmpty: true,
-          ),
-          throwsA(
-            isA<EncodingException>().having(
-              (error) => error.message,
-              'message',
-              'Lists are not supported in this encoding style',
-            ),
-          ),
-        );
-      },
-    );
+    test('deepObject preserves empty scalars', () {
+      final value = _JsonObject(() => {'scalar': ''});
+      expect(value.toDeepObject('filter', explode: true, allowEmpty: false), [
+        (name: 'filter[scalar]', value: ''),
+      ]);
+    });
+
+    test('deepObject rejects an empty nested array when disallowed', () {
+      final value = _JsonObject(() => {'status': 'open', 'tags': <Object?>[]});
+      expect(
+        () => value.toDeepObject('filter', explode: true, allowEmpty: false),
+        throwsA(isA<EmptyValueException>()),
+      );
+    });
+
+    test('deepObject omits an empty nested array when allowed', () {
+      final value = _JsonObject(() => {'status': 'open', 'tags': <Object?>[]});
+      expect(value.toDeepObject('filter', explode: true, allowEmpty: true), [
+        (name: 'filter[status]', value: 'open'),
+      ]);
+    });
+
+    test('deepObject rejects a nested object with only null properties', () {
+      final value = _JsonObject(
+        () => {
+          'status': 'open',
+          'owner': {'team': null},
+        },
+      );
+      expect(
+        () => value.toDeepObject('filter', explode: true, allowEmpty: false),
+        throwsA(isA<EmptyValueException>()),
+      );
+    });
+
+    test('deepObject omits a nested object with only null properties when '
+        'allowed', () {
+      final value = _JsonObject(
+        () => {
+          'status': 'open',
+          'owner': {'team': null},
+        },
+      );
+      expect(value.toDeepObject('filter', explode: true, allowEmpty: true), [
+        (name: 'filter[status]', value: 'open'),
+      ]);
+    });
   });
 
   group('subclass without overrides', () {
@@ -561,9 +708,9 @@ void main() {
       expect(value.toSimple(explode: true, allowEmpty: false), 'count=2');
     });
 
-    test('hook runs before deepObject validates explode', () {
+    test('toJson runs before deepObject validates explode', () {
       const error = EncodingException('Read-only model');
-      final value = _HookObject(({required allowEmpty}) => throw error);
+      final value = _JsonObject(() => throw error);
       expect(
         () => value.toDeepObject('filter', explode: false, allowEmpty: false),
         throwsA(same(error)),

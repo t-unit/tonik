@@ -4,6 +4,7 @@ import 'package:tonik_util/src/encoding/encodable.dart';
 import 'package:tonik_util/src/encoding/encoding_exception.dart';
 import 'package:tonik_util/src/encoding/form_encoder_extensions.dart';
 import 'package:tonik_util/src/encoding/form_field_encoding.dart';
+import 'package:tonik_util/src/encoding/json_deep_object_encoder.dart';
 import 'package:tonik_util/src/encoding/label_encoder_extensions.dart';
 import 'package:tonik_util/src/encoding/matrix_encoder_extensions.dart';
 import 'package:tonik_util/src/encoding/parameter_entry.dart';
@@ -16,7 +17,8 @@ import 'package:tonik_util/src/encoding/uri_encoder_extensions.dart';
 /// Shared parameter encoding for object models with typed property values.
 ///
 /// Subclasses supply their property values and JSON representation. Each
-/// encoding call obtains its property map through [parameterProperties].
+/// encoding call obtains its property map through [parameterProperties],
+/// except [toDeepObject], which encodes [toJson] to support nested values.
 ///
 /// [parameterProperties] and [uriEncode] throw an [EncodingException] unless
 /// the subclass overrides them. The message uses the type name the subclass
@@ -90,7 +92,8 @@ abstract class const ObjectParameterEncodable(final String _typeName)
     required bool explode,
     required bool allowEmpty,
     bool allowReserved = false,
-  }) => parameterProperties(allowEmpty: allowEmpty).toDeepObject(
+  }) => encodeJsonToDeepObject(
+    toJson(),
     paramName,
     explode: explode,
     allowEmpty: allowEmpty,

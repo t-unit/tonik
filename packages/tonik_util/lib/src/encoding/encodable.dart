@@ -97,9 +97,10 @@ abstract interface class DeepObjectEncodable() {
   /// When [allowReserved] is true, reserved characters in values are kept
   /// literal except the form delimiters `& = +`; keys stay encoded.
   ///
-  /// Returns a list of parameter entries where each entry has:
-  /// - name: `paramName[key]`
-  /// - value: the encoded value
+  /// Returns one entry per scalar:
+  /// - object properties are named `paramName[key]`
+  /// - array items are named `paramName[key][0]`
+  /// - deeper values add one bracket per level
   List<ParameterEntry> toDeepObject(
     String paramName, {
     required bool explode,

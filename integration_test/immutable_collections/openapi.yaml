@@ -34,6 +34,30 @@ paths:
       responses:
         '204':
           description: Accepted
+  /deep-object-tags:
+    get:
+      operationId: getDeepObjectTags
+      tags: [items]
+      parameters:
+        - name: tags
+          in: query
+          required: true
+          style: deepObject
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+        - name: groups
+          in: query
+          required: true
+          style: deepObject
+          explode: true
+          schema:
+            $ref: '#/components/schemas/TagGroups'
+      responses:
+        '204':
+          description: Accepted
   /collection-bodies:
     get:
       operationId: getCollectionBodies

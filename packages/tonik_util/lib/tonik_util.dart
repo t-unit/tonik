@@ -17,7 +17,6 @@ export 'src/decoding/sse_decoder.dart';
 export 'src/encoding/any_encoding.dart';
 export 'src/encoding/binary_extensions.dart';
 export 'src/encoding/datetime_extension.dart';
-export 'src/encoding/deep_object_encoder_extensions.dart';
 export 'src/encoding/encodable.dart';
 export 'src/encoding/encoding_exception.dart';
 export 'src/encoding/enum_encodable.dart';

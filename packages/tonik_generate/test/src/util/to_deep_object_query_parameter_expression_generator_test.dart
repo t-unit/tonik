@@ -2,13 +2,17 @@ import 'package:code_builder/code_builder.dart';
 import 'package:dart_style/dart_style.dart';
 import 'package:test/test.dart';
 import 'package:tonik_core/tonik_core.dart';
+import 'package:tonik_generate/src/naming/name_generator.dart';
+import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/core_prefixed_allocator.dart';
+import 'package:tonik_generate/src/util/inline_helper_context.dart';
 import 'package:tonik_generate/src/util/to_deep_object_query_parameter_expression_generator.dart';
 
 void main() {
   group('buildToDeepObjectQueryParameterCode', () {
     late Context context;
+    late NameManager nameManager;
     late DartEmitter emitter;
     late DartEmitter scopedEmitter;
     final format = DartFormatter(
@@ -17,6 +21,10 @@ void main() {
 
     setUp(() {
       context = Context.initial();
+      nameManager = NameManager(
+        generator: NameGenerator(),
+        stableModelSorter: StableModelSorter(),
+      );
       emitter = DartEmitter(useNullSafetySyntax: true);
       scopedEmitter = DartEmitter(
         useNullSafetySyntax: true,
@@ -32,6 +40,21 @@ void main() {
       );
       return format(method.accept(emitter).toString());
     }
+
+    BuiltExpression build(
+      String parameterName,
+      QueryParameterObject parameter, {
+      required bool explode,
+      bool allowReserved = false,
+    }) => buildToDeepObjectQueryParameterCode(
+      parameterName,
+      parameter,
+      explode: explode,
+      nameManager: nameManager,
+      package: 'api',
+      helperContext: InlineHelperContext(nameManager: nameManager),
+      allowReserved: allowReserved,
+    );
 
     QueryParameterObject createParameter({
       required String name,
@@ -81,11 +104,7 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode(
-        'user',
-        parameter,
-        explode: true,
-      );
+      final result = build('user', parameter, explode: true);
 
       final code = result.accept(emitter).toString();
       expect(
@@ -118,11 +137,7 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode(
-        'user',
-        parameter,
-        explode: false,
-      );
+      final result = build('user', parameter, explode: false);
 
       final code = result.accept(emitter).toString();
       expect(
@@ -155,11 +170,7 @@ void main() {
         allowEmpty: true,
       );
 
-      final result = buildToDeepObjectQueryParameterCode(
-        'user',
-        parameter,
-        explode: true,
-      );
+      final result = build('user', parameter, explode: true);
 
       final code = result.accept(emitter).toString();
       expect(
@@ -192,11 +203,7 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode(
-        'combined',
-        parameter,
-        explode: true,
-      );
+      final result = build('combined', parameter, explode: true);
 
       final code = result.accept(emitter).toString();
       expect(
@@ -230,11 +237,7 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode(
-        'variant',
-        parameter,
-        explode: true,
-      );
+      final result = build('variant', parameter, explode: true);
 
       final code = result.accept(emitter).toString();
       expect(
@@ -268,11 +271,7 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode(
-        'flexible',
-        parameter,
-        explode: true,
-      );
+      final result = build('flexible', parameter, explode: true);
 
       final code = result.accept(emitter).toString();
       expect(
@@ -318,11 +317,7 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode(
-        'aliased',
-        parameter,
-        explode: true,
-      );
+      final result = build('aliased', parameter, explode: true);
 
       final code = result.accept(emitter).toString();
       expect(
@@ -343,48 +338,12 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode(
-        'count',
-        parameter,
-        explode: true,
-      );
+      final result = build('count', parameter, explode: true);
       final code = result.accept(scopedEmitter).toString();
 
       expect(
         code,
         '''throw  _i1.EncodingException(r'deepObject encoding only supports object types. Parameter "count" is not supported.')''',
-      );
-    });
-
-    test('generates runtime throw for list model', () {
-      final parameter = createParameter(
-        name: 'items',
-        rawName: 'items',
-        model: ListModel(
-          content: StringModel(context: context),
-          context: context,
-          examples: const [],
-          name: null,
-          nameOverride: null,
-          isNullable: false,
-          isContentNullable: false,
-          isReadOnly: false,
-          isWriteOnly: false,
-        ),
-        explode: true,
-        allowEmpty: false,
-      );
-
-      final result = buildToDeepObjectQueryParameterCode(
-        'items',
-        parameter,
-        explode: true,
-      );
-      final code = result.accept(scopedEmitter).toString();
-
-      expect(
-        code,
-        '''throw  _i1.EncodingException(r'deepObject encoding only supports object types. Parameter "items" is not supported.')''',
       );
     });
 
@@ -413,11 +372,7 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode(
-        'status',
-        parameter,
-        explode: true,
-      );
+      final result = build('status', parameter, explode: true);
       final code = result.accept(scopedEmitter).toString();
 
       expect(
@@ -448,11 +403,7 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode(
-        'userData',
-        parameter,
-        explode: true,
-      );
+      final result = build('userData', parameter, explode: true);
 
       final code = result.accept(emitter).toString();
       expect(
@@ -473,11 +424,7 @@ void main() {
         allowEmpty: false,
       );
 
-      final result = buildToDeepObjectQueryParameterCode(
-        'data',
-        parameter,
-        explode: true,
-      );
+      final result = build('data', parameter, explode: true);
 
       final code = result.accept(emitter).toString();
       expect(
@@ -489,8 +436,276 @@ void main() {
       );
     });
 
+    group('ListModel', () {
+      test('encodes a list of strings', () {
+        final parameter = createParameter(
+          name: 'items',
+          rawName: 'items',
+          model: ListModel(
+            content: StringModel(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: true,
+          allowEmpty: false,
+        );
+
+        final result = build('items', parameter, explode: true);
+
+        final code = methodBody(result);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format('''
+            test() {
+              final result = encodeAnyToDeepObject(
+                items,
+                r'items',
+                explode: true,
+                allowEmpty: false,
+              );
+            }
+          '''),
+          ),
+        );
+      });
+
+      test('encodes a list of strings with allowEmpty', () {
+        final parameter = createParameter(
+          name: 'items',
+          rawName: 'items',
+          model: ListModel(
+            content: StringModel(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: true,
+          allowEmpty: true,
+        );
+
+        final result = build('items', parameter, explode: true);
+
+        final code = methodBody(result);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format('''
+            test() {
+              final result = encodeAnyToDeepObject(
+                items,
+                r'items',
+                explode: true,
+                allowEmpty: true,
+              );
+            }
+          '''),
+          ),
+        );
+      });
+
+      test('encodes a list of dates as JSON', () {
+        final parameter = createParameter(
+          name: 'days',
+          rawName: 'days',
+          model: ListModel(
+            content: DateModel(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: true,
+          allowEmpty: false,
+        );
+
+        final result = build('days', parameter, explode: true);
+
+        final code = methodBody(result);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format('''
+            test() {
+              final result = encodeAnyToDeepObject(
+                days.map((e) => e.toJson()).toList(),
+                r'days',
+                explode: true,
+                allowEmpty: false,
+              );
+            }
+          '''),
+          ),
+        );
+      });
+
+      test('encodes a list of objects as JSON', () {
+        final parameter = createParameter(
+          name: 'users',
+          rawName: 'users',
+          model: ListModel(
+            content: ClassModel(
+              isDeprecated: false,
+              name: 'User',
+              properties: const [],
+              context: context,
+              examples: const [],
+              nameOverride: null,
+              description: null,
+              patternProperties: const [],
+              additionalPropertiesPolicy: null,
+              isNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: true,
+          allowEmpty: false,
+        );
+
+        final result = build('users', parameter, explode: true);
+
+        final code = methodBody(result);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format('''
+            test() {
+              final result = encodeAnyToDeepObject(
+                users.map((e) => e.toJson()).toList(),
+                r'users',
+                explode: true,
+                allowEmpty: false,
+              );
+            }
+          '''),
+          ),
+        );
+      });
+
+      test('encodes an alias of a list', () {
+        final parameter = createParameter(
+          name: 'tags',
+          rawName: 'tag_list',
+          model: AliasModel(
+            name: 'TagList',
+            model: ListModel(
+              content: StringModel(context: context),
+              context: context,
+              examples: const [],
+              name: null,
+              nameOverride: null,
+              isNullable: false,
+              isContentNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+            context: context,
+            examples: const [],
+            defaultValue: null,
+            nameOverride: null,
+            description: null,
+            isDeprecated: false,
+            isNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: true,
+          allowEmpty: false,
+        );
+
+        final result = build('tags', parameter, explode: true);
+
+        final code = methodBody(result);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format('''
+            test() {
+              final result = encodeAnyToDeepObject(
+                tags,
+                r'tag_list',
+                explode: true,
+                allowEmpty: false,
+              );
+            }
+          '''),
+          ),
+        );
+      });
+
+      test('carries allowReserved when set', () {
+        final parameter = createParameter(
+          name: 'items',
+          rawName: 'items',
+          model: ListModel(
+            content: StringModel(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: true,
+          allowEmpty: false,
+          allowReserved: true,
+        );
+
+        final result = build(
+          'items',
+          parameter,
+          explode: true,
+          allowReserved: true,
+        );
+
+        final code = methodBody(result);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format('''
+            test() {
+              final result = encodeAnyToDeepObject(
+                items,
+                r'items',
+                explode: true,
+                allowEmpty: false,
+                allowReserved: true,
+              );
+            }
+          '''),
+          ),
+        );
+      });
+    });
+
     group('MapModel', () {
-      test('generates direct toDeepObject for Map<String, String>', () {
+      test('encodes Map<String, String>', () {
         final parameter = createParameter(
           name: 'filter',
           rawName: 'filter',
@@ -509,11 +724,7 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode(
-          'filter',
-          parameter,
-          explode: true,
-        );
+        final result = build('filter', parameter, explode: true);
 
         final code = methodBody(result);
         expect(
@@ -521,20 +732,19 @@ void main() {
           collapseWhitespace(
             format('''
             test() {
-              final result = filter
-                  .map((k, v) => MapEntry(k, PropertyValue.scalar(v)))
-                  .toDeepObject(
-                    r'filter',
-                    explode: true,
-                    allowEmpty: false,
-                  );
+              final result = encodeAnyToDeepObject(
+                filter,
+                r'filter',
+                explode: true,
+                allowEmpty: false,
+              );
             }
           '''),
           ),
         );
       });
 
-      test('generates direct toDeepObject for Map<String, String> '
+      test('encodes Map<String, String> '
           'with allowEmpty', () {
         final parameter = createParameter(
           name: 'filter',
@@ -554,11 +764,7 @@ void main() {
           allowEmpty: true,
         );
 
-        final result = buildToDeepObjectQueryParameterCode(
-          'filter',
-          parameter,
-          explode: true,
-        );
+        final result = build('filter', parameter, explode: true);
 
         final code = methodBody(result);
         expect(
@@ -566,20 +772,19 @@ void main() {
           collapseWhitespace(
             format('''
             test() {
-              final result = filter
-                  .map((k, v) => MapEntry(k, PropertyValue.scalar(v)))
-                  .toDeepObject(
-                    r'filter',
-                    explode: true,
-                    allowEmpty: true,
-                  );
+              final result = encodeAnyToDeepObject(
+                filter,
+                r'filter',
+                explode: true,
+                allowEmpty: true,
+              );
             }
           '''),
           ),
         );
       });
 
-      test('generates map + toDeepObject for Map<String, int>', () {
+      test('encodes Map<String, int>', () {
         final parameter = createParameter(
           name: 'counts',
           rawName: 'counts',
@@ -598,11 +803,7 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode(
-          'counts',
-          parameter,
-          explode: true,
-        );
+        final result = build('counts', parameter, explode: true);
 
         final code = methodBody(result);
         expect(
@@ -610,22 +811,19 @@ void main() {
           collapseWhitespace(
             format('''
             test() {
-              final result = counts
-                  .map(
-                    (k, v) => MapEntry(k, PropertyValue.scalar(v.toString())),
-                  )
-                  .toDeepObject(
-                    r'counts',
-                    explode: true,
-                    allowEmpty: false,
-                  );
+              final result = encodeAnyToDeepObject(
+                counts,
+                r'counts',
+                explode: true,
+                allowEmpty: false,
+              );
             }
           '''),
           ),
         );
       });
 
-      test('generates map + toDeepObject for Map<String, bool>', () {
+      test('encodes Map<String, bool>', () {
         final parameter = createParameter(
           name: 'flags',
           rawName: 'flags',
@@ -644,11 +842,7 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode(
-          'flags',
-          parameter,
-          explode: true,
-        );
+        final result = build('flags', parameter, explode: true);
 
         final code = methodBody(result);
         expect(
@@ -656,22 +850,19 @@ void main() {
           collapseWhitespace(
             format('''
             test() {
-              final result = flags
-                  .map(
-                    (k, v) => MapEntry(k, PropertyValue.scalar(v.toString())),
-                  )
-                  .toDeepObject(
-                    r'flags',
-                    explode: true,
-                    allowEmpty: false,
-                  );
+              final result = encodeAnyToDeepObject(
+                flags,
+                r'flags',
+                explode: true,
+                allowEmpty: false,
+              );
             }
           '''),
           ),
         );
       });
 
-      test('generates map + toDeepObject for Map<String, Enum>', () {
+      test('encodes Map<String, Enum> values as JSON', () {
         final parameter = createParameter(
           name: 'statuses',
           rawName: 'statuses',
@@ -706,11 +897,7 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode(
-          'statuses',
-          parameter,
-          explode: true,
-        );
+        final result = build('statuses', parameter, explode: true);
 
         final code = methodBody(result);
         expect(
@@ -718,22 +905,19 @@ void main() {
           collapseWhitespace(
             format('''
             test() {
-              final result = statuses
-                  .map(
-                    (k, v) => MapEntry(k, PropertyValue.scalar(v.toJson())),
-                  )
-                  .toDeepObject(
-                    r'statuses',
-                    explode: true,
-                    allowEmpty: false,
-                  );
+              final result = encodeAnyToDeepObject(
+                statuses.map((k, v) => MapEntry(k, v.toJson())),
+                r'statuses',
+                explode: true,
+                allowEmpty: false,
+              );
             }
           '''),
           ),
         );
       });
 
-      test('generates map + toDeepObject for Map<String, AnyModel>', () {
+      test('encodes Map<String, AnyModel> values as JSON', () {
         final parameter = createParameter(
           name: 'meta',
           rawName: 'meta',
@@ -752,11 +936,7 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode(
-          'meta',
-          parameter,
-          explode: true,
-        );
+        final result = build('meta', parameter, explode: true);
 
         final code = methodBody(result);
         expect(
@@ -764,21 +944,8 @@ void main() {
           collapseWhitespace(
             format('''
             test() {
-              final result = Map.fromEntries(
-                meta.entries
-                    .where((e) => e.value != null)
-                    .map(
-                      (e) => MapEntry(
-                        e.key,
-                        PropertyValue.scalar(
-                          encodeUnknownFlatScalar(
-                            e.value!,
-                            context: r'meta',
-                          ),
-                        ),
-                      ),
-                    ),
-              ).toDeepObject(
+              final result = encodeAnyToDeepObject(
+                meta.map((k, v) => MapEntry(k, encodeUnknownJson(v, context: r'meta'))),
                 r'meta',
                 explode: true,
                 allowEmpty: false,
@@ -789,7 +956,7 @@ void main() {
         );
       });
 
-      test('generates throw for Map with complex value type', () {
+      test('encodes Map with object values as JSON', () {
         final parameter = createParameter(
           name: 'nested',
           rawName: 'nested',
@@ -821,11 +988,7 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode(
-          'nested',
-          parameter,
-          explode: true,
-        );
+        final result = build('nested', parameter, explode: true);
 
         final code = methodBody(result);
         expect(
@@ -833,8 +996,11 @@ void main() {
           collapseWhitespace(
             format('''
             test() {
-              final result = throw EncodingException(
-                r'deepObject encoding is not supported for Map types with complex values. Parameter "nested" cannot be encoded.',
+              final result = encodeAnyToDeepObject(
+                nested.map((k, v) => MapEntry(k, v.toJson())),
+                r'nested',
+                explode: true,
+                allowEmpty: false,
               );
             }
           '''),
@@ -842,7 +1008,7 @@ void main() {
         );
       });
 
-      test('generates throw for Map with list value type', () {
+      test('encodes Map with list values', () {
         final parameter = createParameter(
           name: 'tags',
           rawName: 'tags',
@@ -871,11 +1037,7 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode(
-          'tags',
-          parameter,
-          explode: true,
-        );
+        final result = build('tags', parameter, explode: true);
 
         final code = methodBody(result);
         expect(
@@ -883,8 +1045,11 @@ void main() {
           collapseWhitespace(
             format('''
             test() {
-              final result = throw EncodingException(
-                r'deepObject encoding is not supported for Map types with complex values. Parameter "tags" cannot be encoded.',
+              final result = encodeAnyToDeepObject(
+                tags,
+                r'tags',
+                explode: true,
+                allowEmpty: false,
               );
             }
           '''),
@@ -923,11 +1088,7 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode(
-          'aliasedMap',
-          parameter,
-          explode: true,
-        );
+        final result = build('aliasedMap', parameter, explode: true);
 
         final code = methodBody(result);
         expect(
@@ -935,13 +1096,12 @@ void main() {
           collapseWhitespace(
             format('''
             test() {
-              final result = aliasedMap
-                  .map((k, v) => MapEntry(k, PropertyValue.scalar(v)))
-                  .toDeepObject(
-                    r'aliased_map',
-                    explode: true,
-                    allowEmpty: false,
-                  );
+              final result = encodeAnyToDeepObject(
+                aliasedMap,
+                r'aliased_map',
+                explode: true,
+                allowEmpty: false,
+              );
             }
           '''),
           ),
@@ -979,11 +1139,7 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode(
-          'aliasedCounts',
-          parameter,
-          explode: true,
-        );
+        final result = build('aliasedCounts', parameter, explode: true);
 
         final code = methodBody(result);
         expect(
@@ -991,15 +1147,12 @@ void main() {
           collapseWhitespace(
             format('''
             test() {
-              final result = aliasedCounts
-                  .map(
-                    (k, v) => MapEntry(k, PropertyValue.scalar(v.toString())),
-                  )
-                  .toDeepObject(
-                    r'aliased_counts',
-                    explode: true,
-                    allowEmpty: false,
-                  );
+              final result = encodeAnyToDeepObject(
+                aliasedCounts,
+                r'aliased_counts',
+                explode: true,
+                allowEmpty: false,
+              );
             }
           '''),
           ),
@@ -1028,7 +1181,7 @@ void main() {
           allowReserved: true,
         );
 
-        final result = buildToDeepObjectQueryParameterCode(
+        final result = build(
           'filter',
           parameter,
           allowReserved: true,
@@ -1041,14 +1194,13 @@ void main() {
           collapseWhitespace(
             format('''
             test() {
-              final result = filter
-                  .map((k, v) => MapEntry(k, PropertyValue.scalar(v)))
-                  .toDeepObject(
-                    r'filter',
-                    explode: true,
-                    allowEmpty: false,
-                    allowReserved: true,
-                  );
+              final result = encodeAnyToDeepObject(
+                filter,
+                r'filter',
+                explode: true,
+                allowEmpty: false,
+                allowReserved: true,
+              );
             }
           '''),
           ),
@@ -1074,11 +1226,7 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode(
-          'filter',
-          parameter,
-          explode: true,
-        );
+        final result = build('filter', parameter, explode: true);
 
         final code = methodBody(result);
         expect(
@@ -1086,20 +1234,19 @@ void main() {
           collapseWhitespace(
             format('''
             test() {
-              final result = filter
-                  .map((k, v) => MapEntry(k, PropertyValue.scalar(v)))
-                  .toDeepObject(
-                    r'filter',
-                    explode: true,
-                    allowEmpty: false,
-                  );
+              final result = encodeAnyToDeepObject(
+                filter,
+                r'filter',
+                explode: true,
+                allowEmpty: false,
+              );
             }
           '''),
           ),
         );
       });
 
-      test('Map<String, int> threads allowReserved into value encode', () {
+      test('Map<String, int> carries allowReserved when set', () {
         final parameter = createParameter(
           name: 'counts',
           rawName: 'counts',
@@ -1119,7 +1266,7 @@ void main() {
           allowReserved: true,
         );
 
-        final result = buildToDeepObjectQueryParameterCode(
+        final result = build(
           'counts',
           parameter,
           allowReserved: true,
@@ -1132,16 +1279,13 @@ void main() {
           collapseWhitespace(
             format('''
             test() {
-              final result = counts
-                  .map(
-                    (k, v) => MapEntry(k, PropertyValue.scalar(v.toString())),
-                  )
-                  .toDeepObject(
-                    r'counts',
-                    explode: true,
-                    allowEmpty: false,
-                    allowReserved: true,
-                  );
+              final result = encodeAnyToDeepObject(
+                counts,
+                r'counts',
+                explode: true,
+                allowEmpty: false,
+                allowReserved: true,
+              );
             }
           '''),
           ),
@@ -1158,7 +1302,7 @@ void main() {
           allowReserved: true,
         );
 
-        final result = buildToDeepObjectQueryParameterCode(
+        final result = build(
           'data',
           parameter,
           allowReserved: true,
@@ -1184,11 +1328,7 @@ void main() {
           allowEmpty: false,
         );
 
-        final result = buildToDeepObjectQueryParameterCode(
-          'data',
-          parameter,
-          explode: true,
-        );
+        final result = build('data', parameter, explode: true);
 
         final code = result.accept(emitter).toString();
         expect(
@@ -1224,7 +1364,7 @@ void main() {
           allowReserved: true,
         );
 
-        final result = buildToDeepObjectQueryParameterCode(
+        final result = build(
           'user',
           parameter,
           allowReserved: true,

@@ -1656,6 +1656,42 @@ paths:
         '204':
           description: OK
 
+  /deepObject-nested-explode:
+    get:
+      operationId: testDeepObjectNestedExplode
+      tags:
+        - query
+      summary: Test deepObject query parameters with nested values
+      parameters:
+        - name: filter
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            $ref: '#/components/schemas/NestedFilter'
+        - name: emptyFilter
+          in: query
+          style: deepObject
+          explode: true
+          allowEmptyValue: true
+          schema:
+            $ref: '#/components/schemas/NestedFilter'
+        - name: scalars
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            $ref: '#/components/schemas/ScalarTypesFilter'
+        - name: animal
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            $ref: '#/components/schemas/AnimalFilter'
+      responses:
+        '204':
+          description: OK
+
   /deepObject-list:
     get:
       operationId: testDeepObjectList
@@ -1734,6 +1770,87 @@ paths:
             type: array
             items:
               $ref: '#/components/schemas/OneOfComplex'
+      responses:
+        '204':
+          description: OK
+
+  /deepObject-collections:
+    get:
+      operationId: testDeepObjectCollections
+      tags:
+        - query
+      summary: Test deepObject query parameters that are collections
+      parameters:
+        - name: days
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+              format: date
+        - name: states
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Enum'
+        - name: lines
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/FilterLine'
+        - name: emptyTags
+          in: query
+          style: deepObject
+          explode: true
+          allowEmptyValue: true
+          schema:
+            type: array
+            items:
+              type: string
+        - name: tagsByGroup
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            type: object
+            additionalProperties:
+              type: array
+              items:
+                type: string
+        - name: owners
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            type: object
+            additionalProperties:
+              $ref: '#/components/schemas/FilterOwner'
+        - name: pair
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            type: array
+            prefixItems:
+              - type: integer
+              - type: string
+                format: date
+            minItems: 2
+            maxItems: 2
+        - name: tree
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            $ref: '#/components/schemas/FilterTree'
       responses:
         '204':
           description: OK
@@ -2104,6 +2221,96 @@ components:
           format: byte
         label:
           type: string
+    NestedFilter:
+      type: object
+      properties:
+        status:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        owner:
+          $ref: '#/components/schemas/FilterOwner'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/FilterLine'
+    FilterOwner:
+      type: object
+      properties:
+        team:
+          type: string
+    FilterTree:
+      type: object
+      additionalProperties:
+        $ref: '#/components/schemas/FilterTree'
+    FilterLine:
+      type: object
+      required:
+        - sku
+        - quantity
+      properties:
+        sku:
+          type: string
+        quantity:
+          type: integer
+    ScalarTypesFilter:
+      type: object
+      properties:
+        state:
+          $ref: '#/components/schemas/Enum'
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        day:
+          type: string
+          format: date
+        at:
+          type: string
+          format: date-time
+        price:
+          type: string
+          format: decimal
+        link:
+          type: string
+          format: uri
+        signature:
+          type: string
+          format: byte
+        ratio:
+          type: number
+          format: double
+        active:
+          type: boolean
+    AnimalFilter:
+      oneOf:
+        - $ref: '#/components/schemas/CatFilter'
+        - $ref: '#/components/schemas/DogFilter'
+      discriminator:
+        propertyName: kind
+        mapping:
+          cat: '#/components/schemas/CatFilter'
+          dog: '#/components/schemas/DogFilter'
+    CatFilter:
+      type: object
+      required:
+        - kind
+        - lives
+      properties:
+        kind:
+          type: string
+        lives:
+          type: integer
+    DogFilter:
+      type: object
+      required:
+        - kind
+        - tricks
+      properties:
+        kind:
+          type: string
+        tricks:
+          type: integer
     AnyOfByte:
       anyOf:
         - type: string
