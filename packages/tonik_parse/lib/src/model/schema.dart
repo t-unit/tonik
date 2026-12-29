@@ -29,6 +29,9 @@ class Schema({
   final int? minItems,
   final Map<String, Schema>? patternProperties,
   final Object? additionalProperties,
+  final Schema? ifSchema,
+  final Schema? thenSchema,
+  final Schema? elseSchema,
   final bool? isReadOnly,
   final bool? isWriteOnly,
   final Object? rawConst,
@@ -151,6 +154,9 @@ class Schema({
       additionalProperties: const _AdditionalPropertiesConverter().fromJson(
         map['additionalProperties'],
       ),
+      ifSchema: const SchemaConverter().fromJson(map['if']),
+      thenSchema: const SchemaConverter().fromJson(map['then']),
+      elseSchema: const SchemaConverter().fromJson(map['else']),
       isReadOnly: map['readOnly'] as bool?,
       isWriteOnly: map['writeOnly'] as bool?,
       rawDefault: map['default'],
@@ -190,6 +196,7 @@ class Schema({
       'contentEncoding: $contentEncoding, contentMediaType: $contentMediaType, '
       'contentSchema: $contentSchema, '
       'additionalProperties: $additionalProperties, '
+      'ifSchema: $ifSchema, thenSchema: $thenSchema, elseSchema: $elseSchema, '
       'isReadOnly: $isReadOnly, '
       'isWriteOnly: $isWriteOnly, isBooleanSchema: $isBooleanSchema, '
       'rawDefault: $rawDefault, '

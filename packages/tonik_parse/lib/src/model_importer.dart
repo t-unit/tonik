@@ -46,6 +46,8 @@ class ModelImporter._(
   final _additionalProperties =
       <(Schema, Context), AdditionalPropertiesPolicy>{};
 
+  final _branchPropertiesBySchema = <Schema, Map<String, Schema>>{};
+
   final _unpopulatedAliases = Set<AliasModel>.identity();
 
   late Set<Model> models;
@@ -126,6 +128,7 @@ class ModelImporter._(
     _placeholders.clear();
     _propertyModels.clear();
     _additionalProperties.clear();
+    _branchPropertiesBySchema.clear();
     _unpopulatedAliases.clear();
     _schemaReferences.clear();
     _schemaAliases.clear();
@@ -239,7 +242,7 @@ class ModelImporter._(
       return;
     }
 
-    if (schema.allOf != null || _hasObjectUnionSiblings(schema)) {
+    if (_allOfMembers(schema) != null || _hasObjectUnionSiblings(schema)) {
       final modelContext = context.push(name);
       final allOfModel = AllOfModel(
         defaultValue: schema.rawDefault,
@@ -454,7 +457,7 @@ class ModelImporter._(
   bool _isUnsupportedTypelessSchema(Schema schema) {
     if (schema.type.isNotEmpty ||
         schema.ref != null ||
-        schema.allOf != null ||
+        _allOfMembers(schema) != null ||
         schema.oneOf != null ||
         schema.anyOf != null) {
       return false;
@@ -466,9 +469,162 @@ class ModelImporter._(
   }
 
   bool _hasObjectKeywords(Schema schema) =>
-      (schema.properties?.isNotEmpty ?? false) ||
+      (_propertiesOf(schema)?.isNotEmpty ?? false) ||
       _hasPatterns(schema) ||
       schema.additionalProperties != null;
+
+  /// The properties of [schema], followed by those that only a branch of its
+  /// condition declares.
+  Map<String, Schema>? _propertiesOf(Schema schema) {
+    final branchProperties = _branchProperties(schema);
+    if (branchProperties.isEmpty) return schema.properties;
+    return {...?schema.properties, ...branchProperties};
+  }
+
+  Map<String, Schema> _branchProperties(Schema schema) {
+    final cached = _branchPropertiesBySchema[schema];
+    if (cached != null) return cached;
+    final branches = _branchesOf(schema);
+    if (branches.isEmpty) return const {};
+
+    // Stored before it is filled, because a branch can lead back to [schema].
+    final result = _branchPropertiesBySchema[schema] = {};
+    final declarations = <String, List<Schema>>{};
+    final visited = {_canonicalSchema(schema)};
+
+    void collect(Schema branch, {required bool isReferenced}) {
+      if (!visited.add(_canonicalSchema(branch))) return;
+
+      for (final MapEntry(key: name, value: property)
+          in (branch.properties ?? const <String, Schema>{}).entries) {
+        if (schema.properties?.containsKey(name) ?? false) continue;
+        (declarations[name] ??= []).add(property);
+        // One shared model, because the property can lead back to [schema].
+        if (isReferenced) _markReferenced(_canonicalSchema(property));
+      }
+
+      final ref = branch.ref;
+      if (ref != null && !isExternalReference(ref)) {
+        collect(
+          _schemaForPointer(LocalJsonPointer.parse(ref)),
+          isReferenced: true,
+        );
+      }
+      for (final member in [...?branch.allOf, ..._branchesOf(branch)]) {
+        collect(member, isReferenced: isReferenced);
+      }
+    }
+
+    for (final branch in branches) {
+      collect(branch, isReferenced: false);
+    }
+
+    for (final MapEntry(key: name, value: schemas) in declarations.entries) {
+      final property = _mergeDeclarations(schemas);
+      if (property != null) result[name] = property;
+    }
+    return result;
+  }
+
+  List<Schema> _branchesOf(Schema schema) => [
+    if (schema.ifSchema != null) ...[?schema.thenSchema, ?schema.elseSchema],
+    for (final condition in _allOfConditions(schema)) ..._branchesOf(condition),
+  ];
+
+  Iterable<Schema> _allOfConditions(Schema schema) =>
+      schema.allOf?.where(_isOnlyCondition) ?? const [];
+
+  bool _isOnlyCondition(Schema schema) =>
+      schema.ifSchema != null &&
+      schema.ref == null &&
+      schema.type.every((type) => type == 'object') &&
+      schema.format == null &&
+      schema.enumValues == null &&
+      schema.items == null &&
+      schema.prefixItems == null &&
+      schema.additionalProperties == null &&
+      schema.allOf == null &&
+      schema.oneOf == null &&
+      schema.anyOf == null &&
+      schema.not == null &&
+      (schema.properties?.isEmpty ?? true) &&
+      !_hasPatterns(schema);
+
+  /// The allOf members that become models of their own, or null if there are
+  /// none. Members that are only a condition add their fields to [schema].
+  List<Schema>? _allOfMembers(Schema schema) {
+    final allOf = schema.allOf;
+    if (allOf == null || allOf.isEmpty) return allOf;
+    final members = allOf.whereNot(_isOnlyCondition).toList();
+    if (members.isNotEmpty) return members;
+
+    // Without fields, only the type of the conditions says it is an object.
+    final isObjectByConditions =
+        schema.type.isEmpty &&
+        !_hasObjectKeywords(schema) &&
+        allOf.any((condition) => condition.type.isNotEmpty);
+    return isObjectByConditions ? allOf : null;
+  }
+
+  /// Returns null when every branch forbids the property.
+  Schema? _mergeDeclarations(List<Schema> declarations) {
+    final allowed = declarations.where((s) => s.isBooleanSchema != false);
+    final typed = <Schema>[];
+    for (final schema in allowed) {
+      if (schema.isBooleanSchema == null &&
+          !_isEmptySchema(schema) &&
+          !typed.any((other) => _hasSamePlainType(schema, other))) {
+        typed.add(schema);
+      }
+    }
+    return switch (typed) {
+      [] => allowed.firstOrNull,
+      [final single] => single,
+      _ => Schema(
+        ref: null,
+        type: const [],
+        format: null,
+        required: null,
+        enumerated: null,
+        allOf: null,
+        anyOf: typed,
+        oneOf: null,
+        not: null,
+        items: null,
+        properties: null,
+        description: null,
+        isNullable: null,
+        discriminator: null,
+        isDeprecated: null,
+        uniqueItems: null,
+        xDartName: null,
+        xDartEnum: null,
+        defs: null,
+        contentEncoding: null,
+        contentMediaType: null,
+        contentSchema: null,
+        rawDefault: null,
+      ),
+    };
+  }
+
+  bool _hasSamePlainType(Schema a, Schema b) =>
+      a.ref == b.ref &&
+      const ListEquality<String?>().equals(a.type, b.type) &&
+      a.format == b.format &&
+      a.isNullable == b.isNullable &&
+      a.contentEncoding == b.contentEncoding &&
+      a.contentMediaType == b.contentMediaType &&
+      _isPlain(a) &&
+      _isPlain(b);
+
+  bool _isPlain(Schema schema) =>
+      schema.enumValues == null &&
+      schema.items == null &&
+      schema.prefixItems == null &&
+      schema.contentSchema == null &&
+      schema.additionalProperties == null &&
+      !_hasStructuralSiblings(schema);
 
   /// Returns true if the type string represents a primitive type.
   bool _isPrimitiveType(String? type, Schema schema) => switch (type) {
@@ -579,7 +735,7 @@ class ModelImporter._(
       return;
     }
 
-    if (schema.allOf != null || _hasObjectUnionSiblings(schema)) {
+    if (_allOfMembers(schema) != null || _hasObjectUnionSiblings(schema)) {
       _populateAllOfShell(schema, existingModel as AllOfModel);
       applyExamples(existingModel, examples);
       return;
@@ -781,7 +937,7 @@ class ModelImporter._(
 
   bool _hasObjectUnionSiblings(Schema schema) {
     final isUnion = schema.oneOf != null || schema.anyOf != null;
-    if (!isUnion || schema.allOf != null) {
+    if (!isUnion || _allOfMembers(schema) != null) {
       return false;
     }
 
@@ -796,9 +952,9 @@ class ModelImporter._(
 
     // Empty `properties` count next to anyOf, but not next to oneOf.
     if (schema.oneOf != null) {
-      return schema.properties?.isNotEmpty ?? false;
+      return _propertiesOf(schema)?.isNotEmpty ?? false;
     }
-    return schema.properties != null;
+    return _propertiesOf(schema) != null;
   }
 
   void _populateObjectUnionSiblings(Schema schema, AllOfModel shell) {
@@ -834,7 +990,7 @@ class ModelImporter._(
 
   /// Populates an allOf shell's models.
   void _populateAllOfShell(Schema schema, AllOfModel shell) {
-    final alternatives = schema.allOf;
+    final alternatives = _allOfMembers(schema);
     if (alternatives == null) {
       _populateObjectUnionSiblings(schema, shell);
       return;
@@ -858,9 +1014,12 @@ class ModelImporter._(
     if (!hasSiblingMap) shell.additionalPropertiesPolicy = policy;
 
     final hasSiblingFields =
-        ((schema.properties?.isNotEmpty ?? false) || _hasPatterns(schema)) &&
+        ((_propertiesOf(schema)?.isNotEmpty ?? false) ||
+            _hasPatterns(schema)) &&
         (schema.nonNullTypes.singleOrNull == 'object' ||
-            (schema.type.isEmpty && _requiresObject(schema, <Schema>{})));
+            (schema.type.isEmpty && _requiresObject(schema, <Schema>{})) ||
+            (_branchProperties(schema).isNotEmpty &&
+                _allowsObject(schema, <Schema>{})));
 
     if (hasSiblingMap || hasSiblingFields) {
       final siblings = ClassModel(
@@ -1135,6 +1294,9 @@ class ModelImporter._(
         contentMediaType: schema.contentMediaType,
         contentSchema: schema.contentSchema,
         additionalProperties: schema.additionalProperties,
+        ifSchema: schema.ifSchema,
+        thenSchema: schema.thenSchema,
+        elseSchema: schema.elseSchema,
         isReadOnly: schema.isReadOnly,
         isWriteOnly: schema.isWriteOnly,
         rawDefault: schema.rawDefault,
@@ -1184,9 +1346,7 @@ class ModelImporter._(
   bool isOpenMapSchema(Schema schema, List<String> types) {
     if (schema.type.isEmpty && schema.enumValues != null) return false;
     if (types.isNotEmpty && !types.contains('object')) return false;
-    if (schema.properties != null && schema.properties!.isNotEmpty) {
-      return false;
-    }
+    if (_propertiesOf(schema)?.isNotEmpty ?? false) return false;
     final ap = schema.additionalProperties;
     if (_hasPatterns(schema)) {
       final (:isReadOnly, :isWriteOnly) = _propertyAccessFlags(
@@ -1236,7 +1396,7 @@ class ModelImporter._(
       Schema(additionalProperties: null)
           when !isCompositionMember &&
               _hasPatterns(schema) &&
-              (schema.properties?.isEmpty ?? true) =>
+              (_propertiesOf(schema)?.isEmpty ?? true) =>
         _untypedAdditionalProperties(context),
       _ => importAdditionalProperties(schema, context),
     };
@@ -1322,7 +1482,12 @@ class ModelImporter._(
     Schema schema,
     Context context,
   ) {
-    final schemaProperties = schema.properties ?? {};
+    final schemaProperties = _propertiesOf(schema) ?? {};
+    final branchProperties = _branchProperties(schema);
+    final requiredNames = {
+      ...?schema.required,
+      for (final condition in _allOfConditions(schema)) ...?condition.required,
+    };
     final properties = <Property>[];
 
     for (final MapEntry(key: propertyName, value: propertySchema)
@@ -1340,13 +1505,16 @@ class ModelImporter._(
           ? 'property'
           : propertyName;
 
-      final property = Property(
+      final create = branchProperties.containsKey(propertyName)
+          ? BranchProperty.new
+          : Property.new;
+      final property = create(
         name: propertyName,
         model: importPropertySchema(
           propertySchema,
           context.pushAll([name, contextPropertyName].whereType<String>()),
         ),
-        isRequired: schema.required?.contains(propertyName) ?? false,
+        isRequired: requiredNames.contains(propertyName),
         isNullable: isNullable,
         isDeprecated: isDeprecated,
         isReadOnly: isReadOnly,
@@ -1650,9 +1818,9 @@ class ModelImporter._(
       schema.rawDefault != null;
 
   bool _hasStructuralSiblings(Schema schema) =>
-      schema.properties != null ||
+      _propertiesOf(schema) != null ||
       _hasPatterns(schema) ||
-      schema.allOf != null ||
+      _allOfMembers(schema) != null ||
       schema.oneOf != null ||
       schema.anyOf != null;
 
@@ -1727,13 +1895,11 @@ class ModelImporter._(
       name: identical(_schemas[name], schema) ? name : null,
     );
     if (!_compositeContains(base, model, <Model>{})) members.add(base);
-    if (schema.allOf != null) {
-      for (final member in schema.allOf!) {
-        final resolved = _resolveCompositeSubModel(member, modelContext, model);
-        if (resolved != null) members.add(resolved);
-      }
+    for (final member in _allOfMembers(schema) ?? const <Schema>[]) {
+      final resolved = _resolveCompositeSubModel(member, modelContext, model);
+      if (resolved != null) members.add(resolved);
     }
-    if (schema.properties != null || _hasPatterns(schema)) {
+    if (_propertiesOf(schema) != null || _hasPatterns(schema)) {
       members.add(
         _parseClassModel(null, schema, modelContext, isCompositionMember: true),
       );
@@ -1775,7 +1941,7 @@ class ModelImporter._(
       return _annotateSchemaValue(name, model, schema, context);
     }
 
-    if (schema.allOf != null || _hasObjectUnionSiblings(schema)) {
+    if (_allOfMembers(schema) != null || _hasObjectUnionSiblings(schema)) {
       return _parseAllOf(name, schema, context);
     }
 
@@ -2500,7 +2666,7 @@ class ModelImporter._(
       schema.type.isEmpty &&
       schema.format == null &&
       schema.enumValues == null &&
-      schema.allOf == null &&
+      _allOfMembers(schema) == null &&
       schema.anyOf == null &&
       schema.oneOf == null &&
       schema.not == null &&
@@ -2702,6 +2868,12 @@ class ModelImporter._(
     LocalJsonPointer pointer,
   ) => _indexSchemas(mediaType, pointer.tokens, referenced: true);
 
+  void _markReferenced(Schema canonical) {
+    _nestedReferenceSchemas.add(canonical);
+    final existing = _existingSchemaModel(canonical);
+    if (existing != null) _nestedReferenceModels[canonical] = existing;
+  }
+
   void _indexSchemas(
     Object? value,
     List<String> path, {
@@ -2713,11 +2885,7 @@ class ModelImporter._(
         () => value,
       );
       if (!identical(canonical, value)) _schemaAliases[value] = canonical;
-      if (referenced) {
-        _nestedReferenceSchemas.add(canonical);
-        final existing = _existingSchemaModel(canonical);
-        if (existing != null) _nestedReferenceModels[canonical] = existing;
-      }
+      if (referenced) _markReferenced(canonical);
     } else if (value is InlinedObject<Object?>) {
       _indexSchemas(value.object, path, referenced: referenced);
       return;
@@ -2801,6 +2969,9 @@ class ModelImporter._(
         'anyOf': value.anyOf,
         'not': value.not,
         'additionalProperties': value.additionalProperties,
+        'if': value.ifSchema,
+        'then': value.thenSchema,
+        'else': value.elseSchema,
         'contentSchema': value.contentSchema,
       },
       _ => const <String, Object?>{},

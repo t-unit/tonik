@@ -1,0 +1,152 @@
+openapi: 3.1.0
+info:
+  title: Conditional Schemas API
+  description: Objects with properties that depend on a condition.
+  version: 1.0.0
+  contact:
+    name: Example
+    url: https://example.com
+    email: example@example.com
+
+servers:
+  - url: https://api.example.com/v1
+
+tags:
+  - name: payments
+    description: Operations that send and return conditional objects.
+
+paths:
+  /payment:
+    post:
+      operationId: echoPayment
+      tags:
+        - payments
+      summary: Returns the object that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Payment'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+
+components:
+  schemas:
+    Payment:
+      type: object
+      required:
+        - method
+      properties:
+        method:
+          type: string
+      if:
+        properties:
+          method:
+            const: card
+      then:
+        required:
+          - cardNumber
+        properties:
+          cardNumber:
+            type: string
+      else:
+        properties:
+          iban:
+            type: string
+
+    Refund:
+      type: object
+      properties:
+        method:
+          type: string
+      if:
+        properties:
+          method:
+            const: card
+      then:
+        properties:
+          reference:
+            type: string
+      else:
+        properties:
+          reference:
+            type: integer
+
+    Shipping:
+      type: object
+      properties:
+        country:
+          type: string
+      if:
+        properties:
+          country:
+            const: DE
+      then:
+        properties:
+          speed:
+            type: string
+            default: fast
+          carrier:
+            $ref: '#/components/schemas/Carrier'
+
+    Checkout:
+      type: object
+      required:
+        - method
+      properties:
+        method:
+          type: string
+      allOf:
+        - if:
+            properties:
+              method:
+                const: card
+          then:
+            properties:
+              cardNumber:
+                type: string
+              reference:
+                type: string
+        - if:
+            properties:
+              method:
+                const: bank
+          then:
+            properties:
+              iban:
+                type: string
+              reference:
+                type: integer
+
+    Document:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+
+    Invoice:
+      allOf:
+        - $ref: '#/components/schemas/Document'
+        - if:
+            properties:
+              id:
+                const: draft
+          then:
+            properties:
+              note:
+                type: string
+
+    Carrier:
+      type: string
+      enum:
+        - post
+        - courier
+      default: post
