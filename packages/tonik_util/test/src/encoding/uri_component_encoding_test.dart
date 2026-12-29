@@ -82,7 +82,8 @@ void main() {
 
   test('escapes deep-object names and keys even with reserved values', () {
     expect(
-      {"!'": '()*'}.toDeepObject(
+      encodeAnyToDeepObject(
+        {"!'": '()*'},
         'p!',
         explode: true,
         allowEmpty: true,
@@ -109,8 +110,9 @@ void main() {
       properties.toMatrix('p', explode: true, allowEmpty: true),
       ';%21=%2A',
     );
-    expect(properties.toDeepObject('p!', explode: true, allowEmpty: true), [
-      (name: 'p%21[%21]', value: '%2A'),
-    ]);
+    expect(
+      encodeAnyToDeepObject({'!': '*'}, 'p!', explode: true, allowEmpty: true),
+      [(name: 'p%21[%21]', value: '%2A')],
+    );
   });
 }

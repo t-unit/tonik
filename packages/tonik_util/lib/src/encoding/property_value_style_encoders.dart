@@ -261,42 +261,4 @@ extension PropertyValueStyleEncoders on Map<String, PropertyValue> {
     allowEmpty: allowEmpty,
     allowReserved: allowReserved,
   );
-
-  /// Keeps keys component-encoded when [allowReserved] preserves value bytes.
-  /// Throws [EncodingException] for a non-explode call or an array value, and
-  /// [EmptyValueException] on an empty map under `allowEmpty: false`.
-  List<ParameterEntry> toDeepObject(
-    String paramName, {
-    required bool explode,
-    required bool allowEmpty,
-    bool allowReserved = false,
-  }) {
-    if (!explode) {
-      throw const EncodingException('deepObject style requires explode=true');
-    }
-    if (isEmpty && !allowEmpty) {
-      throw const EmptyValueException();
-    }
-    final encodedName = encodeUriComponent(paramName);
-    final result = <ParameterEntry>[];
-    for (final entry in entries) {
-      switch (entry.value) {
-        case ArrayPropertyValue():
-          throw const EncodingException(
-            'Lists are not supported in this encoding style',
-          );
-        case ScalarPropertyValue(:final value):
-          result.add((
-            name: '$encodedName[${encodeUriComponent(entry.key)}]',
-            value: encodeUriValue(
-              value,
-              allowReserved: allowReserved,
-              useQueryComponent: false,
-              textEncoding: utf8,
-            ),
-          ));
-      }
-    }
-    return result;
-  }
 }

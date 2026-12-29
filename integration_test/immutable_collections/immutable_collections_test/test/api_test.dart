@@ -23,6 +23,25 @@ void main() {
     );
   }
 
+  group('GetDeepObjectTags', () {
+    test('encodes immutable lists and maps', () async {
+      final api = buildApi(responseStatus: '204');
+      final result = await api.getDeepObjectTags(
+        tags: const IListConst(['a', 'b']),
+        groups: {
+          'first': ['c'].lock,
+        }.lock,
+      );
+
+      requireSuccess(result);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        'tags%5B0%5D=a&tags%5B1%5D=b&groups%5Bfirst%5D%5B0%5D=c',
+      );
+    });
+  });
+
   group('GetItem', () {
     test('getItem 200', () async {
       final api = buildApi(responseStatus: '200');

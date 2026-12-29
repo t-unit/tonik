@@ -1774,6 +1774,87 @@ paths:
         '204':
           description: OK
 
+  /deepObject-collections:
+    get:
+      operationId: testDeepObjectCollections
+      tags:
+        - query
+      summary: Test deepObject query parameters that are collections
+      parameters:
+        - name: days
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+              format: date
+        - name: states
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Enum'
+        - name: lines
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/FilterLine'
+        - name: emptyTags
+          in: query
+          style: deepObject
+          explode: true
+          allowEmptyValue: true
+          schema:
+            type: array
+            items:
+              type: string
+        - name: tagsByGroup
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            type: object
+            additionalProperties:
+              type: array
+              items:
+                type: string
+        - name: owners
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            type: object
+            additionalProperties:
+              $ref: '#/components/schemas/FilterOwner'
+        - name: pair
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            type: array
+            prefixItems:
+              - type: integer
+              - type: string
+                format: date
+            minItems: 2
+            maxItems: 2
+        - name: tree
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            $ref: '#/components/schemas/FilterTree'
+      responses:
+        '204':
+          description: OK
+
   # =============================================================================
   # FORM STYLE - MAP PARAMETERS
   # =============================================================================
@@ -2160,6 +2241,10 @@ components:
       properties:
         team:
           type: string
+    FilterTree:
+      type: object
+      additionalProperties:
+        $ref: '#/components/schemas/FilterTree'
     FilterLine:
       type: object
       required:

@@ -680,12 +680,12 @@ void main() {
         listString: ['test', 'test2'],
       );
 
-      expect(response, isTonikError);
-      final error = requireError(response);
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
       expect(
-        error.type,
-        TonikErrorType.encoding,
-        reason: 'list data not supported in deepObject encoding',
+        recordedRequest.uri.query,
+        '''listString%5B0%5D=test&listString%5B1%5D=test2''',
       );
     });
 
@@ -695,13 +695,10 @@ void main() {
         listOneOfPrimitive: [const OneOfPrimitiveString('test')],
       );
 
-      expect(response, isTonikError);
-      final error = requireError(response);
-      expect(
-        error.type,
-        TonikErrorType.encoding,
-        reason: 'list data not supported in deepObject encoding',
-      );
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.uri.query, '''listOneOfPrimitive%5B0%5D=test''');
     });
 
     test('listOneOfComplex', () async {
@@ -714,13 +711,136 @@ void main() {
         ],
       );
 
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        '''listOneOfComplex%5B0%5D%5Bvalue%5D=test&listOneOfComplex%5B0%5D%5Bamount%5D=1''',
+      );
+    });
+  });
+
+  group('collections - explode true', () {
+    test('list of dates', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(
+        days: [Date(2026, 1, 2), Date(2026, 1, 3)],
+      );
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        '''days%5B0%5D=2026-01-02&days%5B1%5D=2026-01-03''',
+      );
+    });
+
+    test('list of enums', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(
+        states: [Enum.value1, Enum.value2],
+      );
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        '''states%5B0%5D=value1&states%5B1%5D=value2''',
+      );
+    });
+
+    test('list of objects', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(
+        lines: const [FilterLine(sku: 'a', quantity: 1)],
+      );
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        '''lines%5B0%5D%5Bsku%5D=a&lines%5B0%5D%5Bquantity%5D=1''',
+      );
+    });
+
+    test('empty list is rejected', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(days: const []);
+
       expect(response, isTonikError);
       final error = requireError(response);
-      expect(
-        error.type,
-        TonikErrorType.encoding,
-        reason: 'list data not supported in deepObject encoding',
+      expect(error.type, TonikErrorType.encoding);
+      expect(error.error, isA<EmptyValueException>());
+    });
+
+    test('empty list is left out with allowEmptyValue', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(emptyTags: const []);
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.uri.query, '''''');
+    });
+
+    test('map with list values', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(
+        tagsByGroup: const {
+          'first': ['a', 'b'],
+        },
       );
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        '''tagsByGroup%5Bfirst%5D%5B0%5D=a&tagsByGroup%5Bfirst%5D%5B1%5D=b''',
+      );
+    });
+
+    test('map with object values', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(
+        owners: const {'main': FilterOwner(team: 'x')},
+      );
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.uri.query, '''owners%5Bmain%5D%5Bteam%5D=x''');
+    });
+
+    test('tuple', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(
+        pair: (1, Date(2026, 1, 2)),
+      );
+
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        '''pair%5B0%5D=1&pair%5B1%5D=2026-01-02''',
+      );
+    });
+
+    test('recursive map without values is rejected', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testDeepObjectCollections(
+        tree: const {'child': <String, Object?>{}},
+      );
+
+      expect(response, isTonikError);
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(error.error, isA<EmptyValueException>());
     });
   });
 

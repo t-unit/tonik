@@ -3,7 +3,8 @@ import 'package:tonik_util/tonik_util.dart';
 
 void main() {
   test('deepObject string maps encode the declared name before brackets', () {
-    final entries = {'k': 'a/b'}.toDeepObject(
+    final entries = encodeAnyToDeepObject(
+      {'k': 'a/b'},
       'a&b=c+d',
       explode: true,
       allowEmpty: true,
@@ -34,8 +35,9 @@ void main() {
     expect(entries, [(name: 'a%26b%3Dc%2Bd', value: 'k%20a/b')]);
   });
 
-  test('deepObject typed properties encode name and member separately', () {
-    final entries = {'k&x': const PropertyValue.scalar('a/b')}.toDeepObject(
+  test('deepObject dynamic maps encode name and member separately', () {
+    final entries = encodeAnyToDeepObject(
+      {'k&x': 'a/b'},
       'a&b=c+d%20',
       explode: true,
       allowEmpty: true,

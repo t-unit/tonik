@@ -3665,9 +3665,8 @@ String? _queryParameters({required String? q}) {
           final _$entries = <ParameterEntry>[];
           if (filter != null) {
             _$entries.addAll(
-              filter
-                  .map((k, v) => MapEntry(k, PropertyValue.scalar(v)))
-                  .toDeepObject(
+              encodeAnyToDeepObject(
+                filter,
                 r'filter',
                 explode: true,
                 allowEmpty: false,
@@ -3701,9 +3700,12 @@ String? _queryParameters({required String? q}) {
           final _$entries = <ParameterEntry>[];
           if (filter != null) {
             _$entries.addAll(
-              filter
-                  .map((k, v) => MapEntry(k, PropertyValue.scalar(v)))
-                  .toDeepObject(r'filter', explode: true, allowEmpty: false),
+              encodeAnyToDeepObject(
+                filter,
+                r'filter',
+                explode: true,
+                allowEmpty: false,
+              ),
             );
           }
           if (_$entries.isEmpty) {
@@ -3716,6 +3718,242 @@ String? _queryParameters({required String? q}) {
       final method = generator.generateQueryParametersMethod(
         buildOperation(queryParam),
         [(normalizedName: 'filter', parameter: queryParam)],
+      );
+
+      expect(
+        collapseWhitespace(format(method.accept(emitter).toString())),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
+    QueryParameterObject deepObjectParam({
+      required String name,
+      required Model model,
+      bool isRequired = true,
+    }) => QueryParameterObject(
+      name: name,
+      rawName: name,
+      description: null,
+      isRequired: isRequired,
+      isDeprecated: false,
+      allowEmptyValue: false,
+      serialization: const QueryParameterStyle(
+        encoding: QueryParameterEncoding.deepObject,
+        explode: true,
+        allowReserved: false,
+      ),
+      model: model,
+      context: context,
+      examples: const [],
+      defaultValue: null,
+      nameOverride: null,
+    );
+
+    test('encodes an optional deepObject list of dates', () {
+      final queryParam = deepObjectParam(
+        name: 'days',
+        isRequired: false,
+        model: ListModel(
+          content: DateModel(context: context),
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+      );
+
+      const expectedMethod = r'''
+        String? _queryParameters({List<Date>? days}) {
+          final _$entries = <ParameterEntry>[];
+          if (days != null) {
+            _$entries.addAll(
+              encodeAnyToDeepObject(
+                days.map((e) => e.toJson()).toList(),
+                r'days',
+                explode: true,
+                allowEmpty: false,
+              ),
+            );
+          }
+          if (_$entries.isEmpty) {
+            return null;
+          }
+          return _$entries.map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}').join('&');
+        }
+      ''';
+
+      final method = generator.generateQueryParametersMethod(
+        buildOperation(queryParam),
+        [(normalizedName: 'days', parameter: queryParam)],
+      );
+
+      expect(
+        collapseWhitespace(format(method.accept(emitter).toString())),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
+    test('encodes a deepObject tuple', () {
+      final queryParam = deepObjectParam(
+        name: 'pair',
+        model: TupleModel(
+          name: 'Pair',
+          elements: [
+            TupleElement(
+              model: IntegerModel(context: context),
+              isNullable: false,
+              isRequired: true,
+            ),
+            TupleElement(
+              model: DateModel(context: context),
+              isNullable: false,
+              isRequired: true,
+            ),
+          ],
+          rest: null,
+          isRestNullable: false,
+          rejectsExtraItems: false,
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+      );
+
+      const expectedMethod = r'''
+        String? _queryParameters({required Pair pair}) {
+          final _$entries = <ParameterEntry>[];
+          _$entries.addAll(
+            encodeAnyToDeepObject(
+              switch (pair) {
+                (final e0, final e1) => [e0, e1.toJson()],
+              },
+              r'pair',
+              explode: true,
+              allowEmpty: false,
+            ),
+          );
+          if (_$entries.isEmpty) {
+            return null;
+          }
+          return _$entries.map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}').join('&');
+        }
+      ''';
+
+      final method = generator.generateQueryParametersMethod(
+        buildOperation(queryParam),
+        [(normalizedName: 'pair', parameter: queryParam)],
+      );
+
+      expect(
+        collapseWhitespace(format(method.accept(emitter).toString())),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
+    test('unlocks an immutable deepObject list', () {
+      final immutableGenerator = QueryGenerator(
+        nameManager: nameManager,
+        package: 'api',
+        useImmutableCollections: true,
+      );
+      final queryParam = deepObjectParam(
+        name: 'tags',
+        model: ListModel(
+          content: StringModel(context: context),
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+      );
+
+      const expectedMethod = r'''
+        String? _queryParameters({required IList<String> tags}) {
+          final _$entries = <ParameterEntry>[];
+          _$entries.addAll(
+            encodeAnyToDeepObject(
+              tags.unlock,
+              r'tags',
+              explode: true,
+              allowEmpty: false,
+            ),
+          );
+          if (_$entries.isEmpty) {
+            return null;
+          }
+          return _$entries.map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}').join('&');
+        }
+      ''';
+
+      final method = immutableGenerator.generateQueryParametersMethod(
+        buildOperation(queryParam),
+        [(normalizedName: 'tags', parameter: queryParam)],
+      );
+
+      expect(
+        collapseWhitespace(format(method.accept(emitter).toString())),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
+    test('declares the encode helper of a recursive deepObject map', () {
+      final tree = MapModel(
+        name: 'Tree',
+        valueModel: AnyModel(context: context),
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isValueNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      tree.valueModel = tree;
+      final queryParam = deepObjectParam(name: 'tree', model: tree);
+
+      const expectedMethod = r'''
+        String? _queryParameters({required Tree tree}) {
+          late final Object? Function(Object?) _$encodeTree;
+          _$encodeTree = (Object? raw) {
+            if (raw is! Tree) {
+              throw EncodingException(
+                'Cannot encode value as Tree (at \'tree\'); got: '
+                '${raw.runtimeType}',
+              );
+            }
+            final v = raw;
+            return v.map((k, v) => MapEntry(k, _$encodeTree(v)));
+          };
+          final _$entries = <ParameterEntry>[];
+          _$entries.addAll(
+            encodeAnyToDeepObject(
+              _$encodeTree(tree),
+              r'tree',
+              explode: true,
+              allowEmpty: false,
+            ),
+          );
+          if (_$entries.isEmpty) {
+            return null;
+          }
+          return _$entries.map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}').join('&');
+        }
+      ''';
+
+      final method = generator.generateQueryParametersMethod(
+        buildOperation(queryParam),
+        [(normalizedName: 'tree', parameter: queryParam)],
       );
 
       expect(

@@ -73,6 +73,21 @@ void main() {
       expect(uri.queryParameters['limit'], '10');
     });
 
+    test('getCustomers encodes expand by index', () async {
+      final api = buildDefaultApi(responseStatus: '200');
+
+      final result = await api.getCustomers(
+        expand: ['data.sources', 'data.subscriptions'],
+      );
+
+      requireSuccess(result);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.uri.queryParameters, {
+        'expand[0]': 'data.sources',
+        'expand[1]': 'data.subscriptions',
+      });
+    });
+
     test('getCustomers default error', () async {
       final api = buildDefaultApi(responseStatus: '400');
 

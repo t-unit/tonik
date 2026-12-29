@@ -69,7 +69,13 @@ class const QueryGenerator({
           guardNull =
               !resolvedParam.isRequired ||
               isNullableParameterType(resolvedParam.model);
-          encodingCode = _generateEncodingCode(paramName, resolvedParam, style);
+          encodingCode = _generateEncodingCode(
+            paramName,
+            resolvedParam,
+            style,
+            helperContext: helperContext,
+            inlineHelpers: inlineHelpers,
+          );
         case final ContentSerialization content ||
             QuerystringContent(:final content):
           final isEntireQuery =
@@ -147,8 +153,10 @@ class const QueryGenerator({
   List<Code> _generateEncodingCode(
     String paramName,
     QueryParameterObject resolvedParam,
-    QueryParameterStyle style,
-  ) {
+    QueryParameterStyle style, {
+    required InlineHelperContext helperContext,
+    required List<InlineHelper> inlineHelpers,
+  }) {
     final QueryParameterStyle(:encoding, :explode, :allowReserved) = style;
     switch (encoding) {
       case QueryParameterEncoding.form:
@@ -170,15 +178,21 @@ class const QueryGenerator({
           allowReserved: allowReserved,
         ).statements;
       case QueryParameterEncoding.deepObject:
+        final entries = buildToDeepObjectQueryParameterCode(
+          paramName,
+          resolvedParam,
+          explode: explode,
+          nameManager: nameManager,
+          package: package,
+          helperContext: helperContext,
+          allowReserved: allowReserved,
+          useImmutableCollections: useImmutableCollections,
+        );
+        inlineHelpers.addAll(entries.inlineFunctions);
         return [
           Block.of([
             const Code(r'_$entries.addAll('),
-            buildToDeepObjectQueryParameterCode(
-              paramName,
-              resolvedParam,
-              explode: explode,
-              allowReserved: allowReserved,
-            ).code,
+            entries.unsafeRawBody.code,
             const Code(');'),
           ]),
         ];
