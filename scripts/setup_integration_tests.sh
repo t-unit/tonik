@@ -114,6 +114,7 @@ GENERATED_DIRS=(
   recursive_map/recursive_map_api
   tuples/tuples_api
   pattern_properties/pattern_properties_api
+  conditional_schemas/conditional_schemas_api
   const_schemas/const_schemas_api
 )
 
@@ -173,11 +174,12 @@ GENERATION_COMMANDS=(
   "$TONIK_BINARY -p recursive_map_api -s recursive_map/openapi.yaml -o recursive_map --backend $BACKEND"
   "$TONIK_BINARY -p tuples_api -s tuples/openapi.yaml -o tuples --backend $BACKEND"
   "$TONIK_BINARY -p pattern_properties_api -s pattern_properties/openapi.yaml -o pattern_properties --backend $BACKEND"
+  "$TONIK_BINARY -p conditional_schemas_api -s conditional_schemas/openapi.yaml -o conditional_schemas --backend $BACKEND"
   "$TONIK_BINARY -p const_schemas_api -s const_schemas/openapi.yaml -o const_schemas --backend $BACKEND"
 )
 
-if [ "${#GENERATED_DIRS[@]}" -ne 56 ] || [ "${#GENERATION_COMMANDS[@]}" -ne 56 ]; then
-  echo "Error: integration fixture inventory must contain exactly 56 entries." >&2
+if [ "${#GENERATED_DIRS[@]}" -ne 57 ] || [ "${#GENERATION_COMMANDS[@]}" -ne 57 ]; then
+  echo "Error: integration fixture inventory must contain exactly 57 entries." >&2
   exit 1
 fi
 
@@ -186,12 +188,12 @@ echo "Compiling Tonik..."
 dart compile exe "$REPO_ROOT/packages/tonik/bin/tonik.dart" -o "$TONIK_BINARY"
 
 cd "$INTEGRATION_TEST_DIR"
-echo "Cleaning 56 generated API packages..."
+echo "Cleaning 57 generated API packages..."
 for directory in "${GENERATED_DIRS[@]}"; do
   rm -rf "$directory"
 done
 
-echo "Generating 56 API packages for $BACKEND (max $SETUP_JOBS jobs, TONIK_WORKERS=$TONIK_WORKERS)..."
+echo "Generating 57 API packages for $BACKEND (max $SETUP_JOBS jobs, TONIK_WORKERS=$TONIK_WORKERS)..."
 run_commands "$SETUP_JOBS" "${GENERATION_COMMANDS[@]}"
 
 generated_count=0
@@ -208,8 +210,8 @@ while IFS= read -r directory; do
   TEST_DIRS+=("$directory")
 done < <(find . -mindepth 2 -maxdepth 2 -type d -name '*_test' -print | sort)
 
-if [ "${#TEST_DIRS[@]}" -ne 50 ]; then
-  echo "Error: expected 50 checked-in test packages, found ${#TEST_DIRS[@]}." >&2
+if [ "${#TEST_DIRS[@]}" -ne 51 ]; then
+  echo "Error: expected 51 checked-in test packages, found ${#TEST_DIRS[@]}." >&2
   exit 1
 fi
 
@@ -224,7 +226,7 @@ for directory in "${TEST_DIRS[@]}"; do
 done
 PUB_GET_COMMANDS+=("cd 'test_helpers' && dart pub get")
 
-echo "Resolving dependencies for 56 generated, 50 test, and 1 helper package..."
+echo "Resolving dependencies for 57 generated, 51 test, and 1 helper package..."
 run_commands "$SETUP_JOBS" "${PUB_GET_COMMANDS[@]}"
 
 if [ "$SKIP_IMPOSTER" = false ]; then

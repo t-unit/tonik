@@ -7,8 +7,6 @@
   - Nested Encoding Objects using named `encoding`
   - `defaultMapping` on Discriminator for missing or unknown discriminator values
   - `$self` document identity for same-document reference resolution
-- Advanced OpenAPI 3.1 features (core 3.1 support is shipped — see [Features](features.md#supported-oas-31-features)):
-  - Support for `if/then/else` schemas (via custom encoding/decoding checks)
 - Supporting the `not` keyword
 - Support for comma-separated media type alternatives in multipart `encoding.contentType`, selecting a supported media type for each part
 - Telling unset from `null` for optional nullable properties

@@ -78,4 +78,36 @@ void main() {
       expect(property.effectiveDefaultValue, isNull);
     });
   });
+
+  group('BranchProperty.effectiveDefaultValue', () {
+    test('ignores the local and the alias-carried default', () {
+      final alias = AliasModel(
+        name: 'A',
+        model: StringModel(context: context),
+        context: context,
+        examples: const [],
+        defaultValue: 'from-alias',
+        nameOverride: null,
+        description: null,
+        isDeprecated: false,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final property = BranchProperty(
+        name: 'p',
+        model: alias,
+        isRequired: false,
+        isNullable: false,
+        isDeprecated: false,
+        examples: const [],
+        defaultValue: 'local',
+        isReadOnly: false,
+        isWriteOnly: false,
+        nameOverride: null,
+        description: null,
+      );
+      expect(property.effectiveDefaultValue, isNull);
+    });
+  });
 }
