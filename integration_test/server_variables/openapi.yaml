@@ -184,6 +184,20 @@ paths:
         '204':
           description: Reported
 
+  /archives:
+    get:
+      tags:
+        - files
+      operationId: listArchives
+      servers:
+        - url: /a
+          description: First archive
+        - url: /b
+          description: Second archive
+      responses:
+        '204':
+          description: Listed
+
 components:
   schemas:
     HealthStatus:
