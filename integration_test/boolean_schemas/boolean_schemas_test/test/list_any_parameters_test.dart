@@ -283,13 +283,16 @@ void main() {
       },
     );
 
-    test('getQueryDeepObjectWithListAny returns EncodingException', () async {
+    test('getQueryDeepObjectWithListAny encodes items by index', () async {
       final api = buildApi();
       const filter = ObjectWithListAny(name: 'deep-test', anyItems: ['a', 'b']);
       final result = await api.getQueryDeepObjectWithListAny(filter: filter);
-      expect(result, isTonikError);
-      final error = requireError(result);
-      expect(error.error, isA<EncodingException>());
+      requireSuccess(result);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        '''filter%5Bname%5D=deep-test&filter%5BanyItems%5D%5B0%5D=a&filter%5BanyItems%5D%5B1%5D=b''',
+      );
     });
   });
 

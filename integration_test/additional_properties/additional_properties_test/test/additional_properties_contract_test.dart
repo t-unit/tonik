@@ -486,7 +486,7 @@ void main() {
   });
 
   group('MixedUntyped deepObject encoding', () {
-    test('toDeepObject throws EncodingException for map AP values', () {
+    test('toDeepObject encodes map AP values as nested keys', () {
       const obj = MixedUntyped(
         id: 1,
         name: 'n',
@@ -495,10 +495,11 @@ void main() {
         },
       );
 
-      expect(
-        () => obj.toDeepObject('filter', explode: true, allowEmpty: true),
-        throwsA(isA<EncodingException>()),
-      );
+      expect(obj.toDeepObject('filter', explode: true, allowEmpty: true), [
+        (name: 'filter[id]', value: '1'),
+        (name: 'filter[name]', value: 'n'),
+        (name: 'filter[meta][level]', value: '1'),
+      ]);
     });
   });
 
