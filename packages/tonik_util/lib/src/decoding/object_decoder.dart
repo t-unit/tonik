@@ -53,6 +53,9 @@ extension ObjectDecoder on String? {
   /// For list properties in exploded format:
   /// - `tags=foo,bar,baz` (comma-separated values for a single property)
   ///
+  /// An expected key without `=` has an empty value:
+  /// - `name,age=30` (name gets an empty string)
+  ///
   /// ## Non-Explode Format
   ///
   /// When [explode] is `false`, properties are encoded in alternating
@@ -91,9 +94,9 @@ extension ObjectDecoder on String? {
   /// ## Throws
   ///
   /// - [InvalidFormatException] if the input is null or empty.
-  /// - [InvalidFormatException] if the format is invalid (e.g., missing `=` in
-  ///   exploded format, odd number of parts in non-exploded format without
-  ///   lists, or missing value after a key).
+  /// - [InvalidFormatException] if the format is invalid (e.g., missing `=`
+  ///   after an additional key in exploded format, odd number of parts in
+  ///   non-exploded format without lists, or missing value after a key).
   ///
   /// ## Examples
   ///
@@ -169,8 +172,8 @@ extension ObjectDecoder on String? {
   /// Splits the input by [separator] and processes each key=value pair.
   /// For list properties, supports both repeated keys (e.g., `a=1&a=2&a=3`)
   /// and comma-separated values (e.g., `a=1,2,3`).
-  /// Tokens that don't contain `=` are treated as continuation of the previous
-  /// list value.
+  /// After a list property, tokens without `=` continue the list. Elsewhere, an
+  /// expected key without `=` has an empty value.
   void _parseExploded(
     String value,
     String separator,
@@ -197,8 +200,29 @@ extension ObjectDecoder on String? {
             ).first.length
           : pair.indexOf('=');
 
-      if (separator < 0 || separator == pair.length) {
-        if (captureAdditionalKeys) {
+      final isBareKey = separator < 0 || separator == pair.length;
+      final rawKey = isBareKey ? pair : pair.substring(0, separator);
+      final String key;
+      try {
+        key = percentDecodeKeys ? Uri.decodeQueryComponent(rawKey) : rawKey;
+      } on Object {
+        if (isBareKey && !captureAdditionalKeys) {
+          i++;
+          continue;
+        }
+        throw InvalidFormatException(
+          value: rawKey,
+          format:
+              'URI-encoded object key${context != null ? ' in $context' : ''}',
+        );
+      }
+
+      if (isBareKey) {
+        if (expectedKeys.contains(key)) {
+          // The token may be a stray item of an undeclared list, so it must not
+          // replace a value that was already decoded.
+          result.putIfAbsent(key, () => '');
+        } else if (captureAdditionalKeys) {
           throw InvalidFormatException(
             value: pair,
             format: 'key=value pair${context != null ? ' in $context' : ''}',
@@ -208,17 +232,6 @@ extension ObjectDecoder on String? {
         continue;
       }
 
-      final rawKey = pair.substring(0, separator);
-      final String key;
-      try {
-        key = percentDecodeKeys ? Uri.decodeQueryComponent(rawKey) : rawKey;
-      } on Object {
-        throw InvalidFormatException(
-          value: rawKey,
-          format:
-              'URI-encoded object key${context != null ? ' in $context' : ''}',
-        );
-      }
       final rawValue = pair.substring(separator + 1);
 
       if (!expectedKeys.contains(key)) {

@@ -412,5 +412,18 @@ void main() {
         ),
       );
     });
+
+    test('a header with an empty property round-trips', () {
+      const value = Host(id: '', xProperties: {'x-team': 'backend'});
+
+      final header = value.toSimple(
+        explode: true,
+        allowEmpty: true,
+        literal: true,
+      );
+
+      expect(header, 'id,x-team=backend');
+      expect(Host.fromSimple(header, explode: true, isHeader: true), value);
+    });
   });
 }
