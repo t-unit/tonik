@@ -336,6 +336,22 @@ components:
             count:
               type: integer
 
+    TextValues:
+      type: array
+      items:
+        type: string
+
+    NullableBinaryValues:
+      type: [array, 'null']
+      items:
+        type: string
+        format: binary
+
+    AllOfTextAndNullableBinary:
+      allOf:
+        - $ref: '#/components/schemas/TextValues'
+        - $ref: '#/components/schemas/NullableBinaryValues'
+
     AllOfComplex: 
       allOf:
         - $ref: '#/components/schemas/Class1'

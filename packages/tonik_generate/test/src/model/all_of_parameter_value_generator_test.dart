@@ -308,6 +308,27 @@ void main() {
     );
   });
 
+  test('throws for a nullable member that cannot be sent only when it '
+      'is set', () {
+    final files = list('Files', BinaryModel(context: context))
+      ..isNullable = true;
+
+    expectToParameterValue(
+      allOf('Pet', [list('Names', StringModel(context: context)), files]),
+      '''
+        @override
+        ParameterValue? toParameterValue({bool allowEmpty = true}) =>
+          mergeAllOfValues([
+            if (this.files != null)
+              throw EncodingException(
+                r'Cannot encode Pet: lists with complex content cannot be sent as a parameter.',
+              ),
+            PropertyValue.array(this.names),
+          ], typeName: r'Pet');
+      ''',
+    );
+  });
+
   test('sends nothing without members', () {
     expectToParameterValue(allOf('Pet', []), '''
         @override

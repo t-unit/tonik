@@ -1053,12 +1053,20 @@ class const AllOfGenerator({
               ),
             );
       if (value == null) {
-        return buildToParameterValueMethod(
-          buildUnsupportedParameterValueExpression(
-            memberModel,
-            className: className,
-          ).code,
+        final unsupported = buildUnsupportedParameterValueExpression(
+          memberModel,
+          className: className,
         );
+        if (!isNullable) return buildToParameterValueMethod(unsupported.code);
+        members.add(
+          CodeExpression(
+            Block.of([
+              Code('if (this.${member.normalizedName} != null) '),
+              unsupported.code,
+            ]),
+          ),
+        );
+        continue;
       }
       members.add(
         isNullable

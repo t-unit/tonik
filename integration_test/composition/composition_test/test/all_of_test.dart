@@ -7,6 +7,45 @@ import 'package:tonik_util/tonik_util.dart';
 import 'form_value_helper.dart';
 
 void main() {
+  group('AllOfTextAndNullableBinary', () {
+    test('sends the list when the nullable binary list is null', () {
+      const value = AllOfTextAndNullableBinary(
+        textValues: ['abc'],
+        nullableBinaryValues: null,
+      );
+
+      expect(value.toSimple(explode: false, allowEmpty: true), 'abc');
+      expect(
+        formValue(
+          value.toForm(
+            'p',
+            explode: false,
+            allowEmpty: true,
+            textEncoding: utf8,
+          ),
+          'p',
+        ),
+        'abc',
+      );
+      expect(value.toLabel(explode: false, allowEmpty: true), '.abc');
+      expect(value.toMatrix('p', explode: false, allowEmpty: true), ';p=abc');
+    });
+
+    test('throws when the binary list is set', () {
+      const value = AllOfTextAndNullableBinary(
+        textValues: ['abc'],
+        nullableBinaryValues: [
+          TonikFileBytes([1]),
+        ],
+      );
+
+      expect(
+        () => value.toSimple(explode: false, allowEmpty: true),
+        throwsA(isA<EncodingException>()),
+      );
+    });
+  });
+
   group('AllOfPrimitive', () {
     late AllOfPrimitive allOf;
 
