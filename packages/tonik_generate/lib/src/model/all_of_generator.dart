@@ -5,7 +5,6 @@ import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/naming/name_utils.dart';
 import 'package:tonik_generate/src/util/additional_properties_builders.dart';
-import 'package:tonik_generate/src/util/additional_properties_helpers.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/composite_guard_builders.dart';
 import 'package:tonik_generate/src/util/composite_library_builder.dart';
@@ -122,6 +121,10 @@ class const AllOfGenerator({
     final normalizedProperties = _normalizeModelProperties(pseudoProperties);
     final semanticProperties = _semanticProperties(normalizedProperties);
     final properties = _buildPropertiesFromNormalized(normalizedProperties);
+    final tuples = deepEqualityTuples(
+      models,
+      useImmutableCollections: useImmutableCollections,
+    );
 
     final effectiveCopyWithGetter =
         copyWithGetter ??
@@ -203,8 +206,9 @@ class const AllOfGenerator({
           generateEqualsMethod(
             className: actualClassName,
             properties: properties,
+            tuples: tuples,
           ),
-          generateHashCodeMethod(properties: properties),
+          generateHashCodeMethod(properties: properties, tuples: tuples),
           ?effectiveCopyWithGetter,
         ])
         ..fields.addAll(_buildFields(normalizedProperties, model));
@@ -350,9 +354,10 @@ class const AllOfGenerator({
       .map(
         (normalized) => (
           normalizedName: normalized.normalizedName,
-          hasCollectionValue:
-              !useImmutableCollections &&
-              isCollectionModel(normalized.property.model),
+          hasCollectionValue: usesDeepCollectionEquality(
+            normalized.property.model,
+            useImmutableCollections: useImmutableCollections,
+          ),
         ),
       )
       .toList();

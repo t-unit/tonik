@@ -211,6 +211,10 @@ class const AnyOfGenerator({
           ),
         )
         .toList();
+    final tuples = deepEqualityTuples(
+      normalized.map((n) => n.property.model),
+      useImmutableCollections: useImmutableCollections,
+    );
 
     return Class((b) {
       b
@@ -274,8 +278,9 @@ class const AnyOfGenerator({
           generateEqualsMethod(
             className: actualClassName,
             properties: propsForEquality,
+            tuples: tuples,
           ),
-          generateHashCodeMethod(properties: propsForEquality),
+          generateHashCodeMethod(properties: propsForEquality, tuples: tuples),
           ?effectiveCopyWithGetter,
         ])
         ..fields.addAll(fields);
