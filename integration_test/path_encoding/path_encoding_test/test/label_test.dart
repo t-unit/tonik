@@ -377,6 +377,69 @@ void main() {
       );
     });
 
+    test('nullable-one-of array empties null', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelArrayNullableOneOf(
+        values: const [
+          $RawNullableOneOfPrimitiveString('a b'),
+          null,
+          $RawNullableOneOfPrimitiveInt(3),
+        ],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/label/array/nullable-one-of/.a%20b,,3',
+      );
+    });
+
+    test('nullable-any-of array empties null', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelArrayNullableAnyOf(
+        values: const [
+          $RawNullableAnyOfPrimitive(string: 'a b'),
+          null,
+          $RawNullableAnyOfPrimitive(int: 3),
+        ],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/label/array/nullable-any-of/.a%20b,,3',
+      );
+    });
+
+    test('nullable-all-of array empties null', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelArrayNullableAllOf(
+        values: const [
+          $RawNullableAllOfPrimitive(string: 'a b', string2: 'a b'),
+          null,
+          $RawNullableAllOfPrimitive(string: 'c', string2: 'c'),
+        ],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/label/array/nullable-all-of/.a%20b,,c',
+      );
+    });
+
     test('integer array (explode=false) encodes as .val1,val2,val3', () async {
       final api = buildLabelApi();
       final response = await api.testLabelArrayInteger(values: [1, 2, 3]);

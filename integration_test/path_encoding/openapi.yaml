@@ -709,6 +709,75 @@ paths:
               schema:
                 $ref: '#/components/schemas/EchoResponse'
 
+  /label/array/nullable-one-of/{values}:
+    get:
+      operationId: testLabelArrayNullableOneOf
+      tags: [label]
+      summary: Label-style nullable-one-of array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableOneOfPrimitive'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/array/nullable-any-of/{values}:
+    get:
+      operationId: testLabelArrayNullableAnyOf
+      tags: [label]
+      summary: Label-style nullable-any-of array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableAnyOfPrimitive'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/array/nullable-all-of/{values}:
+    get:
+      operationId: testLabelArrayNullableAllOf
+      tags: [label]
+      summary: Label-style nullable-all-of array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableAllOfPrimitive'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
   /label/array/integer/{values}:
     get:
       operationId: testLabelArrayInteger
@@ -1159,6 +1228,101 @@ paths:
             items:
               type: string
               nullable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /matrix/array/nullable-map/{values}:
+    get:
+      operationId: testMatrixArrayNullableMap
+      tags: [matrix]
+      summary: Matrix-style nullable-map array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: matrix
+          explode: false
+          schema:
+            type: array
+            items:
+              type: object
+              nullable: true
+              additionalProperties:
+                type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /matrix/array/nullable-one-of/{values}:
+    get:
+      operationId: testMatrixArrayNullableOneOf
+      tags: [matrix]
+      summary: Matrix-style nullable-one-of array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: matrix
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableOneOfPrimitive'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /matrix/array/nullable-any-of/{values}:
+    get:
+      operationId: testMatrixArrayNullableAnyOf
+      tags: [matrix]
+      summary: Matrix-style nullable-any-of array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: matrix
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableAnyOfPrimitive'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /matrix/array/nullable-all-of/{values}:
+    get:
+      operationId: testMatrixArrayNullableAllOf
+      tags: [matrix]
+      summary: Matrix-style nullable-all-of array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: matrix
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableAllOfPrimitive'
       responses:
         '200':
           description: OK
@@ -1929,6 +2093,32 @@ paths:
               schema:
                 $ref: '#/components/schemas/EchoResponse'
 
+  /simple/array/nullable-map/{values}:
+    get:
+      operationId: testSimpleArrayNullableMap
+      tags: [simple]
+      summary: Simple-style nullable-map array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: array
+            items:
+              type: object
+              nullable: true
+              additionalProperties:
+                type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
   /simple/array/nullable-base64/{values}:
     get:
       operationId: testSimpleArrayNullableBase64
@@ -2425,6 +2615,25 @@ components:
         - type: string
         - type: integer
         - type: boolean
+
+    NullableOneOfPrimitive:
+      nullable: true
+      oneOf:
+        - type: string
+        - type: integer
+
+    NullableAnyOfPrimitive:
+      nullable: true
+      anyOf:
+        - type: string
+        - type: integer
+
+    NullableAllOfPrimitive:
+      nullable: true
+      allOf:
+        - type: string
+        - type: string
+          maxLength: 10
 
     OneOfComplex:
       oneOf:

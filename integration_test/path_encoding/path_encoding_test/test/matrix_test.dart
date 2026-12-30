@@ -199,6 +199,90 @@ void main() {
       },
     );
 
+    test('nullable-map array empties null', () async {
+      final api = buildMatrixApi();
+      final response = await api.testMatrixArrayNullableMap(
+        values: [
+          {'a': 1},
+          null,
+          {'b': 2},
+        ],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/matrix/array/nullable-map/;values=;values=a,1,,;values=b,2',
+      );
+    });
+
+    test('nullable-one-of array empties null', () async {
+      final api = buildMatrixApi();
+      final response = await api.testMatrixArrayNullableOneOf(
+        values: const [
+          $RawNullableOneOfPrimitiveString('a b'),
+          null,
+          $RawNullableOneOfPrimitiveInt(3),
+        ],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/matrix/array/nullable-one-of/;values=a%20b,,3',
+      );
+    });
+
+    test('nullable-any-of array empties null', () async {
+      final api = buildMatrixApi();
+      final response = await api.testMatrixArrayNullableAnyOf(
+        values: const [
+          $RawNullableAnyOfPrimitive(string: 'a b'),
+          null,
+          $RawNullableAnyOfPrimitive(int: 3),
+        ],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/matrix/array/nullable-any-of/;values=a%20b,,3',
+      );
+    });
+
+    test('nullable-all-of array empties null', () async {
+      final api = buildMatrixApi();
+      final response = await api.testMatrixArrayNullableAllOf(
+        values: const [
+          $RawNullableAllOfPrimitive(string: 'a b', string2: 'a b'),
+          null,
+          $RawNullableAllOfPrimitive(string: 'c', string2: 'c'),
+        ],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/matrix/array/nullable-all-of/;values=a%20b,,c',
+      );
+    });
+
     test('integer array (explode=false) encodes as ;param=v1,v2,v3', () async {
       final api = buildMatrixApi();
       final response = await api.testMatrixArrayInteger(values: [1, 2, 3]);

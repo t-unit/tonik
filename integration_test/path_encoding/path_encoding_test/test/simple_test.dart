@@ -53,6 +53,27 @@ void main() {
   });
 
   group('Simple style - Arrays', () {
+    test('nullable-map array empties null', () async {
+      final api = buildSimpleApi();
+      final response = await api.testSimpleArrayNullableMap(
+        values: [
+          {'a': 1},
+          null,
+          {'b': 2},
+        ],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/simple/array/nullable-map/a,1,,b,2',
+      );
+    });
+
     test('base64 array percent-encodes reserved characters', () async {
       final api = buildSimpleApi();
       final response = await api.testSimpleArrayNullableBase64(

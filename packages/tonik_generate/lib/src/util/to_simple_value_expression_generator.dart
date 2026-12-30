@@ -398,6 +398,7 @@ Expression _handleListExpression(
     MapModel() => _buildListMapContentSimpleExpression(
       receiver,
       contentModel,
+      nullGuard: nullGuard,
       isNullable: isNullable,
       explode: explode,
       allowEmpty: allowEmpty,
@@ -444,6 +445,7 @@ Expression _buildMapSimpleExpression(
 Expression _buildListMapContentSimpleExpression(
   Expression receiver,
   MapModel contentModel, {
+  required Expression Function(Expression) nullGuard,
   required bool isNullable,
   required bool explode,
   required bool allowEmpty,
@@ -472,11 +474,13 @@ Expression _buildListMapContentSimpleExpression(
         Method(
           (b) => b
             ..requiredParameters.add(Parameter((b) => b..name = 'e'))
-            ..body = converted.property('toSimple').call([], {
-              'explode': literalBool(explode),
-              'allowEmpty': literalBool(allowEmpty),
-              if (literal) 'literal': literalBool(true),
-            }).code,
+            ..body = nullGuard(
+              converted.property('toSimple').call([], {
+                'explode': literalBool(explode),
+                'allowEmpty': literalBool(allowEmpty),
+                if (literal) 'literal': literalBool(true),
+              }),
+            ).code,
         ).closure,
       ])
       .property('toList')
