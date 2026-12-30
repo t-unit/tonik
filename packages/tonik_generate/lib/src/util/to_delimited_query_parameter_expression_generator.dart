@@ -333,6 +333,7 @@ List<Code> _buildDelimitedCode(
       allowEmpty,
       encodingName,
       allowReserved: allowReserved,
+      isContentNullable: isContentNullable,
     ),
 
     AliasModel() => _buildDelimitedCode(
@@ -411,16 +412,24 @@ List<Code> _buildForLoopWithRuntimeCheck(
   bool allowEmpty,
   String encodingName, {
   required bool allowReserved,
+  required bool isContentNullable,
 }) {
   final encodedName = rawName.uriEncode(allowEmpty: true, textEncoding: utf8);
-  final encodedItem = refer('item').property('uriEncode').call([], {
+  final nonNullEncodedItem = refer('item').property('uriEncode').call([], {
     'allowEmpty': literalBool(allowEmpty),
     'textEncoding': refer('utf8', 'dart:convert'),
     if (allowReserved) 'allowReserved': literalTrue,
   });
+  final encodedItem = isContentNullable
+      ? refer('item')
+            .equalTo(literalNull)
+            .conditional(literalString(''), nonNullEncodedItem)
+      : nonNullEncodedItem;
 
   Code validateItem() => Block.of([
-    const Code('if (item.currentEncodingShape != '),
+    const Code('if ('),
+    if (isContentNullable) const Code('item != null && '),
+    const Code('item.currentEncodingShape != '),
     refer(
       'EncodingShape',
       'package:tonik_util/tonik_util.dart',
