@@ -64,6 +64,11 @@ BuiltExpression buildContentUriValueExpression(
       );
       // A form string is already a valid query string.
       if (isEntireQuery) return BuiltExpression.simple(form);
+      // Unsupported models yield a `throw`, the only binary expression here.
+      // Without parentheses it would swallow whatever the caller appends.
+      if (form is BinaryExpression) {
+        return BuiltExpression.simple(form.parenthesized);
+      }
       // The form string is already in its charset, so its bytes are utf8.
       return BuiltExpression.simple(
         form.property('uriEncode').call([], {

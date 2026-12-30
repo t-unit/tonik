@@ -5373,6 +5373,121 @@ void main() {
           collapseWhitespace(format(expected)),
         );
       });
+
+      MapModel stringMap() => MapModel(
+        name: null,
+        valueModel: StringModel(context: context),
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isValueNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      test('throws for a map', () {
+        final param = contentParam(
+          rawName: 'filter',
+          model: stringMap(),
+          content: formContent,
+        );
+
+        final method = generator.generatePathMethod(
+          operationFor('/items/{filter}', {param}),
+          [(normalizedName: 'filter', parameter: param)],
+        );
+
+        const expected = '''
+          class Temp {
+            List<String> _path({required Map<String, String> filter}) {
+              return [r'items', (throw EncodingException('Form encoding not supported for map types.'))];
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(method)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('throws for a map between literal text', () {
+        final param = contentParam(
+          rawName: 'filter',
+          model: stringMap(),
+          content: formContent,
+        );
+
+        final method = generator.generatePathMethod(
+          operationFor('/items/a{filter}.json', {param}),
+          [(normalizedName: 'filter', parameter: param)],
+        );
+
+        const expected = '''
+          class Temp {
+            List<String> _path({required Map<String, String> filter}) {
+              return [r'items', r'a' + (throw EncodingException('Form encoding not supported for map types.')) + r'.json'];
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(method)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('throws for a nullable map only when it is set', () {
+        final param = contentParam(
+          rawName: 'filter',
+          model: nullable(stringMap()),
+          content: formContent,
+        );
+
+        final method = generator.generatePathMethod(
+          operationFor('/items/{filter}', {param}),
+          [(normalizedName: 'filter', parameter: param)],
+        );
+
+        const expected = '''
+          class Temp {
+            List<String> _path({required Map<String, String>? filter}) {
+              return [r'items', (filter == null ? r'' : (throw EncodingException('Form encoding not supported for map types.')))];
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(method)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test(
+        'throws for a nullable map between literal text only when it is set',
+        () {
+          final param = contentParam(
+            rawName: 'filter',
+            model: nullable(stringMap()),
+            content: formContent,
+          );
+
+          final method = generator.generatePathMethod(
+            operationFor('/items/a{filter}.json', {param}),
+            [(normalizedName: 'filter', parameter: param)],
+          );
+
+          const expected = '''
+          class Temp {
+            List<String> _path({required Map<String, String>? filter}) {
+              return [r'items', r'a' + (filter == null ? r'' : (throw EncodingException('Form encoding not supported for map types.'))) + r'.json'];
+            }
+          }
+        ''';
+          expect(
+            collapseWhitespace(emitInClass(method)),
+            collapseWhitespace(format(expected)),
+          );
+        },
+      );
     });
 
     test('declares a recursive encode helper before the returned segments', () {
