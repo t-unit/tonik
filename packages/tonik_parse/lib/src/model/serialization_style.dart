@@ -5,7 +5,8 @@ enum SerializationStyle() {
   simple,
   spaceDelimited,
   pipeDelimited,
-  deepObject;
+  deepObject,
+  cookie;
 
   static SerializationStyle fromJson(Object? value) => switch (value) {
     'matrix' => SerializationStyle.matrix,
@@ -15,6 +16,7 @@ enum SerializationStyle() {
     'spaceDelimited' => SerializationStyle.spaceDelimited,
     'pipeDelimited' => SerializationStyle.pipeDelimited,
     'deepObject' => SerializationStyle.deepObject,
+    'cookie' => SerializationStyle.cookie,
     _ => throw FormatException('Invalid SerializationStyle: $value'),
   };
 }

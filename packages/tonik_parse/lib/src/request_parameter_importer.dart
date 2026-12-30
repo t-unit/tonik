@@ -438,6 +438,7 @@ class RequestParameterImporter({
       case SerializationStyle.simple:
       case SerializationStyle.label:
       case SerializationStyle.matrix:
+      case SerializationStyle.cookie:
         throw ArgumentError(
           'Invalid encoding style for query parameter: $style. '
           'Supported styles are: form, spaceDelimited, '
@@ -461,6 +462,7 @@ class RequestParameterImporter({
       case SerializationStyle.spaceDelimited:
       case SerializationStyle.pipeDelimited:
       case SerializationStyle.deepObject:
+      case SerializationStyle.cookie:
         throw ArgumentError(
           'Invalid encoding style for path parameter: $style. '
           'Supported styles are: simple, label, matrix.',
@@ -469,12 +471,21 @@ class RequestParameterImporter({
   }
 
   core.CookieParameterEncoding _cookieEncoding(SerializationStyle? style) {
-    if (style != null && style != SerializationStyle.form) {
-      throw ArgumentError(
-        'Invalid encoding style for cookie parameter: $style. '
-        'Cookie parameters only support "form" style.',
-      );
+    switch (style) {
+      case SerializationStyle.form || null:
+        return core.CookieParameterEncoding.form;
+      case SerializationStyle.cookie:
+        return core.CookieParameterEncoding.cookie;
+      case SerializationStyle.simple:
+      case SerializationStyle.label:
+      case SerializationStyle.matrix:
+      case SerializationStyle.spaceDelimited:
+      case SerializationStyle.pipeDelimited:
+      case SerializationStyle.deepObject:
+        throw ArgumentError(
+          'Invalid encoding style for cookie parameter: $style. '
+          'Supported styles are: form, cookie.',
+        );
     }
-    return core.CookieParameterEncoding.form;
   }
 }

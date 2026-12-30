@@ -953,6 +953,144 @@ paths:
         '204':
           description: No content
 
+  # Cookie style: values are sent without percent-encoding
+  /cookie-style/string:
+    get:
+      operationId: testCookieStyleString
+      tags:
+        - cookies
+      summary: Test string with cookie style
+      parameters:
+        - name: greeting
+          in: cookie
+          required: true
+          style: cookie
+          schema:
+            type: string
+      responses:
+        '204':
+          description: No content
+
+  /cookie-style/list:
+    get:
+      operationId: testCookieStyleList
+      tags:
+        - cookies
+      summary: Test exploded list with cookie style
+      parameters:
+        - name: colors
+          in: cookie
+          required: true
+          style: cookie
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        '204':
+          description: No content
+
+  /cookie-style/joined-list:
+    get:
+      operationId: testCookieStyleJoinedList
+      tags:
+        - cookies
+      summary: Test non-exploded list with cookie style
+      parameters:
+        - name: colors
+          in: cookie
+          required: true
+          style: cookie
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        '204':
+          description: No content
+
+  /cookie-style/object:
+    get:
+      operationId: testCookieStyleObject
+      tags:
+        - cookies
+      summary: Test exploded object with cookie style
+      parameters:
+        - name: session
+          in: cookie
+          required: true
+          style: cookie
+          schema:
+            $ref: '#/components/schemas/PartialSession'
+      responses:
+        '204':
+          description: No content
+
+  /cookie-style/joined-object:
+    get:
+      operationId: testCookieStyleJoinedObject
+      tags:
+        - cookies
+      summary: Test non-exploded object with cookie style
+      parameters:
+        - name: session
+          in: cookie
+          required: true
+          style: cookie
+          explode: false
+          schema:
+            $ref: '#/components/schemas/PartialSession'
+      responses:
+        '204':
+          description: No content
+
+  /cookie-style/any:
+    get:
+      operationId: testCookieStyleAny
+      tags:
+        - cookies
+      summary: Test untyped value with cookie style
+      parameters:
+        - name: data
+          in: cookie
+          required: true
+          style: cookie
+          schema:
+            $ref: '#/components/schemas/AnyData'
+      responses:
+        '204':
+          description: No content
+
+  /cookie-style/mixed:
+    get:
+      operationId: testCookieStyleMixed
+      tags:
+        - cookies
+      summary: Test form and cookie styles in one request
+      parameters:
+        - name: formToken
+          in: cookie
+          required: true
+          style: form
+          schema:
+            type: string
+        - name: rawToken
+          in: cookie
+          required: true
+          style: cookie
+          schema:
+            type: string
+        - name: optionalToken
+          in: cookie
+          required: false
+          style: cookie
+          schema:
+            type: string
+      responses:
+        '204':
+          description: No content
+
 components:
   schemas:
     ThemeEnum:

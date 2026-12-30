@@ -2,7 +2,6 @@
 
 - Proper OpenAPI 3.2 support
   - Sequential media beyond [typed NDJSON, JSONL, JSON-seq, and SSE responses](streaming_responses.md): non-streaming array decoding without `itemSchema` using normal `schema` handling, and streamed requests and multipart streams
-  - `style: "cookie"` serialization with semicolon separators and no automatic percent-encoding
   - `allowReserved` for applicable parameter styles beyond query parameters, preserving path restrictions
   - Nested Encoding Objects using named `encoding`
   - `defaultMapping` on Discriminator for missing or unknown discriminator values
@@ -16,7 +15,6 @@
 - `$ref` between security schemes
 - Generating despite unsupported or slightly invalid parts:
   - External and `$anchor` references
-  - `style: cookie`
   - Parameters and headers without a schema
 - Parsing errors that name the actual cause
 

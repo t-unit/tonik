@@ -316,7 +316,7 @@ Examples render on every class, enum, typedef, composite, and property, and on a
 | `in: path` | ✅ |
 | `in: query` | ✅ |
 | `in: header` | ✅ |
-| `in: cookie` | ✅ (`form` style or `content`) |
+| `in: cookie` | ✅ |
 
 ### Encoding Styles
 
@@ -336,6 +336,15 @@ Examples render on every class, enum, typedef, composite, and property, and on a
 | `spaceDelimited` | `?color=blue%20black` |
 | `pipeDelimited` | `?color=blue%7Cblack` |
 | `deepObject` | `?filter%5Bcolor%5D=red` |
+
+**Cookie parameters:**
+
+| Style | Example |
+|-------|---------|
+| `form` (default) | `'a b'` → `Cookie: greeting=a%20b` |
+| `cookie` | `'a b'` → `Cookie: greeting=a b` |
+
+With `style: cookie`, values are sent unchanged. Escape characters that cookies don't allow, such as `;`, before passing the value.
 
 **Note:** `allowReserved: true` is supported for query parameters and form-body properties, subject to delimiter escaping. See [URI Encoding](uri_encoding.md).
 

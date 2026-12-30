@@ -849,4 +849,95 @@ void main() {
       );
     });
   });
+
+  group('cookie style', () {
+    test('string is sent unchanged', () async {
+      final api = buildCookiesApi(responseStatus: '204');
+      final response = await api.testCookieStyleString(
+        greeting: 'Hello%2C world!',
+      );
+
+      expect(response, isTonikSuccess);
+      expect(await getCookieHeader(), 'greeting=Hello%2C world!');
+    });
+
+    test('exploded list is sent as separate pairs', () async {
+      final api = buildCookiesApi(responseStatus: '204');
+      final response = await api.testCookieStyleList(
+        colors: ['light blue', 'a%2Cb'],
+      );
+
+      expect(response, isTonikSuccess);
+      expect(await getCookieHeader(), 'colors=light blue; colors=a%2Cb');
+    });
+
+    test('non-exploded list is joined with commas', () async {
+      final api = buildCookiesApi(responseStatus: '204');
+      final response = await api.testCookieStyleJoinedList(
+        colors: ['light blue', 'a%2Cb'],
+      );
+
+      expect(response, isTonikSuccess);
+      expect(await getCookieHeader(), 'colors=light blue,a%2Cb');
+    });
+
+    test('exploded object is sent as separate pairs', () async {
+      final api = buildCookiesApi(responseStatus: '204');
+      final response = await api.testCookieStyleObject(
+        session: const PartialSession(id: 'Hello%2C world!', theme: 'dark'),
+      );
+
+      expect(response, isTonikSuccess);
+      expect(await getCookieHeader(), 'id=Hello%2C world!; theme=dark');
+    });
+
+    test('non-exploded object is joined with commas', () async {
+      final api = buildCookiesApi(responseStatus: '204');
+      final response = await api.testCookieStyleJoinedObject(
+        session: const PartialSession(id: 'Hello%2C world!', theme: 'dark'),
+      );
+
+      expect(response, isTonikSuccess);
+      expect(await getCookieHeader(), 'session=id,Hello%2C world!,theme,dark');
+    });
+
+    test('untyped map is sent as separate pairs', () async {
+      final api = buildCookiesApi(responseStatus: '204');
+      final response = await api.testCookieStyleAny(
+        data: {'R': 100, 'G': 'a b'},
+      );
+
+      expect(response, isTonikSuccess);
+      expect(await getCookieHeader(), 'R=100; G=a b');
+    });
+
+    test(
+      'form and cookie styles keep their own encoding in one request',
+      () async {
+        final api = buildCookiesApi(responseStatus: '204');
+        final response = await api.testCookieStyleMixed(
+          formToken: 'a b',
+          rawToken: 'a b',
+          optionalToken: 'c/d',
+        );
+
+        expect(response, isTonikSuccess);
+        expect(
+          await getCookieHeader(),
+          'formToken=a%20b; rawToken=a b; optionalToken=c/d',
+        );
+      },
+    );
+
+    test('optional cookie passed null is omitted', () async {
+      final api = buildCookiesApi(responseStatus: '204');
+      final response = await api.testCookieStyleMixed(
+        formToken: 'a b',
+        rawToken: 'a b',
+      );
+
+      expect(response, isTonikSuccess);
+      expect(await getCookieHeader(), 'formToken=a%20b; rawToken=a b');
+    });
+  });
 }
