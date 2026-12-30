@@ -807,7 +807,7 @@ Map<String, String> _options({
             _$encodeTree = (Object? raw) {
               if (raw is! Tree) {
                 throw EncodingException(
-                  'Cannot encode value as Tree (at \'sendPayload.X-Tree\'); got: '
+                  r"Cannot encode value as Tree (at 'sendPayload.X-Tree'); got: "
                   '${raw.runtimeType}',
                 );
               }

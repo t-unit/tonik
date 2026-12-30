@@ -84,7 +84,7 @@ void main() {
           late final Object? Function(Object?) _$encodeTree;
           _$encodeTree = (Object? raw) {
             if (raw is! Tree) {
-              throw EncodingException('Cannot encode value as Tree; got: '
+              throw EncodingException(r'Cannot encode value as Tree; got: '
                   '${raw.runtimeType}');
             }
             final v = raw;
@@ -144,7 +144,7 @@ void main() {
             _$encodeTree = (Object? raw) {
               if (raw is! Tree) {
                 throw EncodingException(
-                  'Cannot encode value as Tree (at \'Node.subtree\'); got: '
+                  r"Cannot encode value as Tree (at 'Node.subtree'); got: "
                   '${raw.runtimeType}',
                 );
               }
@@ -203,7 +203,7 @@ void main() {
           late final Object? Function(Object?) _$encodeTree;
           _$encodeTree = (Object? raw) {
             if (raw is! Tree) {
-              throw EncodingException('Cannot encode value as Tree; got: '
+              throw EncodingException(r'Cannot encode value as Tree; got: '
                   '${raw.runtimeType}');
             }
             final v = raw;
@@ -326,7 +326,7 @@ void main() {
           late final Object? Function(Object?) _$encodeTree;
           _$encodeTree = (Object? raw) {
             if (raw is! Tree) {
-              throw EncodingException('Cannot encode value as Tree; got: '
+              throw EncodingException(r'Cannot encode value as Tree; got: '
                   '${raw.runtimeType}');
             }
             final v = raw;
@@ -415,7 +415,7 @@ void main() {
           late final Object? Function(Object?) _$encodeA;
           _$encodeC = (Object? raw) {
             if (raw is! C) {
-              throw EncodingException('Cannot encode value as C; got: '
+              throw EncodingException(r'Cannot encode value as C; got: '
                   '${raw.runtimeType}');
             }
             final v = raw;
@@ -423,7 +423,7 @@ void main() {
           };
           _$encodeB = (Object? raw) {
             if (raw is! B) {
-              throw EncodingException('Cannot encode value as B; got: '
+              throw EncodingException(r'Cannot encode value as B; got: '
                   '${raw.runtimeType}');
             }
             final v = raw;
@@ -431,7 +431,7 @@ void main() {
           };
           _$encodeA = (Object? raw) {
             if (raw is! A) {
-              throw EncodingException('Cannot encode value as A; got: '
+              throw EncodingException(r'Cannot encode value as A; got: '
                   '${raw.runtimeType}');
             }
             final v = raw;
@@ -501,7 +501,7 @@ void main() {
           late final Object? Function(Object?) _$encodeA;
           _$encodeB = (Object? raw) {
             if (raw is! B) {
-              throw EncodingException('Cannot encode value as B; got: '
+              throw EncodingException(r'Cannot encode value as B; got: '
                   '${raw.runtimeType}');
             }
             final v = raw;
@@ -509,7 +509,7 @@ void main() {
           };
           _$encodeA = (Object? raw) {
             if (raw is! A) {
-              throw EncodingException('Cannot encode value as A; got: '
+              throw EncodingException(r'Cannot encode value as A; got: '
                   '${raw.runtimeType}');
             }
             final v = raw;

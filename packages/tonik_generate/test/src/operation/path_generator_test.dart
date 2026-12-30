@@ -5406,7 +5406,7 @@ void main() {
             _$encodeTree = (Object? raw) {
               if (raw is! Tree) {
                 throw EncodingException(
-                  'Cannot encode value as Tree (at \'getR.tree\'); got: '
+                  r"Cannot encode value as Tree (at 'getR.tree'); got: "
                   '${raw.runtimeType}',
                 );
               }

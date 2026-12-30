@@ -31,6 +31,21 @@ void main() {
     );
   });
 
+  test('recursive query error preserves the dollar sign', () async {
+    final result = await api.rejectRecursiveQuery($ab: const {'child': 1});
+
+    final error = requireError(result);
+    expect(error.type, TonikErrorType.encoding);
+    expect(
+      error.error,
+      isA<EncodingException>().having(
+        (e) => e.message,
+        'message',
+        r"Cannot encode value as RecursiveMap (at 'a$b'); got: int",
+      ),
+    );
+  });
+
   test('required header error does not interpolate hashCode', () async {
     final result = await api.rejectComplexHeader($foohashCode: const []);
 

@@ -3928,7 +3928,7 @@ String? _queryParameters({required String? q}) {
           _$encodeTree = (Object? raw) {
             if (raw is! Tree) {
               throw EncodingException(
-                'Cannot encode value as Tree (at \'tree\'); got: '
+                r"Cannot encode value as Tree (at 'tree'); got: "
                 '${raw.runtimeType}',
               );
             }
@@ -3940,6 +3940,62 @@ String? _queryParameters({required String? q}) {
             encodeAnyToDeepObject(
               _$encodeTree(tree),
               r'tree',
+              explode: true,
+              allowEmpty: false,
+            ),
+          );
+          if (_$entries.isEmpty) {
+            return null;
+          }
+          return _$entries.map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}').join('&');
+        }
+      ''';
+
+      final method = generator.generateQueryParametersMethod(
+        buildOperation(queryParam),
+        [(normalizedName: 'tree', parameter: queryParam)],
+      );
+
+      expect(
+        collapseWhitespace(format(method.accept(emitter).toString())),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
+    test('does not interpolate a dollar sign in the name of a recursive '
+        'deepObject map', () {
+      final tree = MapModel(
+        name: 'Tree',
+        valueModel: AnyModel(context: context),
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isValueNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      tree.valueModel = tree;
+      final queryParam = deepObjectParam(name: r'$tree', model: tree);
+
+      const expectedMethod = r'''
+        String? _queryParameters({required Tree tree}) {
+          late final Object? Function(Object?) _$encodeTree;
+          _$encodeTree = (Object? raw) {
+            if (raw is! Tree) {
+              throw EncodingException(
+                r"Cannot encode value as Tree (at '$tree'); got: "
+                '${raw.runtimeType}',
+              );
+            }
+            final v = raw;
+            return v.map((k, v) => MapEntry(k, _$encodeTree(v)));
+          };
+          final _$entries = <ParameterEntry>[];
+          _$entries.addAll(
+            encodeAnyToDeepObject(
+              _$encodeTree(tree),
+              r'$tree',
               explode: true,
               allowEmpty: false,
             ),
@@ -4782,7 +4838,7 @@ String? _queryParameters({required String? q}) {
               _$encodeTree = (Object? raw) {
                 if (raw is! Tree) {
                   throw EncodingException(
-                    'Cannot encode value as Tree (at \'op.left\'); got: '
+                    r"Cannot encode value as Tree (at 'op.left'); got: "
                     '${raw.runtimeType}',
                   );
                 }

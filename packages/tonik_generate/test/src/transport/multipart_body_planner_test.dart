@@ -969,7 +969,7 @@ Object? test() {
                 _$encodeTree = (Object? raw) {
                   if (raw is! Tree) {
                     throw EncodingException(
-                      'Cannot encode value as Tree (at \'X-Tree\'); got: '
+                      r"Cannot encode value as Tree (at 'X-Tree'); got: "
                       '${raw.runtimeType}',
                     );
                   }
