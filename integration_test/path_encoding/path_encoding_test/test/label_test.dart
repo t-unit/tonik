@@ -1,3 +1,4 @@
+import 'package:big_decimal/big_decimal.dart';
 import 'package:path_encoding_api/path_encoding_api.dart';
 import 'package:test/test.dart';
 import 'package:test_helpers/test_helpers.dart';
@@ -178,6 +179,201 @@ void main() {
       expect(
         recordedRequest.uri.path,
         '/v1/label/array/string/explode/.blue.black.brown',
+      );
+    });
+
+    test('nullable-integer array empties null', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelArrayNullableInteger(
+        values: [1, null, 3],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/label/array/nullable-integer/.1,,3',
+      );
+    });
+
+    test('exploded nullable-integer array empties null', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelArrayNullableIntegerExplode(
+        values: [1, null, 3],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/label/array/nullable-integer/explode/.1..3',
+      );
+    });
+
+    test('nullable-double array empties null', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelArrayNullableDouble(
+        values: [1.5, null, 2.5],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/label/array/nullable-double/.1.5,,2.5',
+      );
+    });
+
+    test('nullable-number array empties null', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelArrayNullableNumber(
+        values: [1, null, 2.5],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/label/array/nullable-number/.1,,2.5',
+      );
+    });
+
+    test('nullable-boolean array empties null', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelArrayNullableBoolean(
+        values: [true, null, false],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/label/array/nullable-boolean/.true,,false',
+      );
+    });
+
+    test('nullable-date array empties null', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelArrayNullableDate(
+        values: [Date(2024, 1, 15), null, Date(2024, 2, 20)],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/label/array/nullable-date/.2024-01-15,,2024-02-20',
+      );
+    });
+
+    test('nullable-datetime array empties null', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelArrayNullableDateTime(
+        values: [
+          DateTime.utc(2024, 1, 15, 10, 30),
+          null,
+          DateTime.utc(2024, 2, 20),
+        ],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/label/array/nullable-datetime/.2024-01-15T10%3A30%3A00.000Z,,2024-02-20T00%3A00%3A00.000Z',
+      );
+    });
+
+    test('nullable-decimal array empties null', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelArrayNullableDecimal(
+        values: [BigDecimal.parse('1.25'), null, BigDecimal.parse('3.5')],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/label/array/nullable-decimal/.1.25,,3.5',
+      );
+    });
+
+    test('nullable-uri array empties null', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelArrayNullableUri(
+        values: [Uri.parse('https://example.com/a'), null, Uri.parse('urn:b')],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/label/array/nullable-uri/.https%3A%2F%2Fexample.com%2Fa,,urn%3Ab',
+      );
+    });
+
+    test('nullable-enum array empties null', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelArrayNullableEnum(
+        values: [NullableStatusEnum.active, null, NullableStatusEnum.inactive],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/label/array/nullable-enum/.active,,inactive',
+      );
+    });
+
+    test('nullable-map array empties null', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelArrayNullableMap(
+        values: [
+          {'a': 1},
+          null,
+          {'b': 2},
+        ],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/label/array/nullable-map/..a,1,,.b,2',
       );
     });
 
