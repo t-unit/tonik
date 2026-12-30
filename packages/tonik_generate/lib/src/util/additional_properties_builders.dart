@@ -323,7 +323,13 @@ ApFlatCaptureResult buildApFlatCaptureLoop(
     refer(r'_$entry').property('value'),
     valueModel,
     format: format,
-    isRequired: !isValueNullable,
+    // Entry values are never null; only the other types map empty to null.
+    isRequired:
+        !isValueNullable ||
+        switch (valueModel.resolved) {
+          EnumModel() || BinaryModel() || Base64Model() => true,
+          _ => false,
+        },
     nameManager: nameManager,
     explode: refer('explode'),
     package: package,
