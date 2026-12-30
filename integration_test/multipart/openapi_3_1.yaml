@@ -58,6 +58,40 @@ paths:
       responses:
         '204':
           description: Accepted
+  /multipart31/part-header-names:
+    post:
+      operationId: postPartHeaderNames
+      tags: [multipart31]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PartHeaderNamesForm'
+            encoding:
+              metadata:
+                contentType: application/x-www-form-urlencoded
+                headers:
+                  X-Parts:
+                    schema:
+                      type: integer
+              address:
+                contentType: application/x-www-form-urlencoded
+                headers:
+                  X-Entries:
+                    schema:
+                      type: integer
+              contact:
+                style: form
+                headers:
+                  X-Raw-Parts:
+                    schema:
+                      type: integer
+              contactRaw:
+                contentType: application/x-www-form-urlencoded
+      responses:
+        '204':
+          description: Accepted
   /multipart31/timestamps/{timestamps}:
     get:
       operationId: getTimestampArray
@@ -780,6 +814,28 @@ components:
         attrs:
           type: object
           additionalProperties: true
+    PartHeaderNamesForm:
+      type: object
+      required: [metadata, address, contact, contactRaw]
+      properties:
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+        address:
+          $ref: '#/components/schemas/PartHeaderNamesAddress'
+        contact:
+          $ref: '#/components/schemas/PartHeaderNamesAddress'
+        contactRaw:
+          type: object
+          additionalProperties:
+            type: string
+    PartHeaderNamesAddress:
+      type: object
+      required: [city]
+      properties:
+        city:
+          type: string
     NestedArrayForm:
       type: object
       required: [labels]
