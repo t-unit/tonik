@@ -107,6 +107,8 @@ const generatedClassTokens = {
   'toLabel',
   'toMatrix',
   'toDeepObject',
+  'toPipeDelimited',
+  'toSpaceDelimited',
   'currentEncodingShape',
   'parameterProperties',
   'toParameterValue',
