@@ -766,7 +766,7 @@ BuiltExpression _buildNamedTypedefEncodeHelperCall({
           contextClass,
           contextProperty,
         );
-        final castFailureMessage = literalString(
+        final castFailureMessage = specLiteralString(
           'Cannot encode value as $typedefName$contextSuffix; got: ',
         );
 

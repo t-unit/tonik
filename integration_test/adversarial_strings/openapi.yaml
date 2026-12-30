@@ -293,6 +293,22 @@ paths:
         '204':
           description: Empty
 
+  /error-recursive-query:
+    get:
+      operationId: rejectRecursiveQuery
+      tags: [adversarial]
+      parameters:
+        - name: 'a$b'
+          in: query
+          required: true
+          style: deepObject
+          explode: true
+          schema:
+            $ref: '#/components/schemas/RecursiveMap'
+      responses:
+        '204':
+          description: Empty
+
   /error-header:
     get:
       operationId: rejectComplexHeader
@@ -433,6 +449,10 @@ components:
           type: string
       additionalProperties:
         type: string
+    RecursiveMap:
+      type: object
+      additionalProperties:
+        $ref: '#/components/schemas/RecursiveMap'
     RootStringAlias:
       type: string
 

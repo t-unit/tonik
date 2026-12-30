@@ -4426,7 +4426,7 @@ factory TaggedItem.fromJson(Object? json) {
               _$encodeTree = (Object? raw) {
                 if (raw is! Tree) {
                   throw EncodingException(
-                    'Cannot encode value as Tree (at \'TwoTrees.left\'); got: '
+                    r"Cannot encode value as Tree (at 'TwoTrees.left'); got: "
                     '${raw.runtimeType}',
                   );
                 }

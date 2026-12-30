@@ -2522,7 +2522,7 @@ bool operator ==(Object other) {
             _$encodeTree = (Object? raw) {
               if (raw is! Tree) {
                 throw EncodingException(
-                  'Cannot encode value as Tree (at \'TreeOrClassA.value\'); got: '
+                  r"Cannot encode value as Tree (at 'TreeOrClassA.value'); got: "
                   '${raw.runtimeType}',
                 );
               }
@@ -2679,7 +2679,7 @@ bool operator ==(Object other) {
             _$encodeB = (Object? raw) {
               if (raw is! B) {
                 throw EncodingException(
-                  'Cannot encode value as B (at \'AOrB.value\'); got: '
+                  r"Cannot encode value as B (at 'AOrB.value'); got: "
                   '${raw.runtimeType}',
                 );
               }
@@ -2689,7 +2689,7 @@ bool operator ==(Object other) {
             _$encodeA = (Object? raw) {
               if (raw is! A) {
                 throw EncodingException(
-                  'Cannot encode value as A (at \'AOrB.value\'); got: '
+                  r"Cannot encode value as A (at 'AOrB.value'); got: "
                   '${raw.runtimeType}',
                 );
               }

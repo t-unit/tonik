@@ -2422,7 +2422,7 @@ Object? toJson() {
             _$encodeTree = (Object? raw) {
               if (raw is! Tree) {
                 throw EncodingException(
-                  'Cannot encode value as Tree (at \'TreeAndClassA.Tree\'); got: '
+                  r"Cannot encode value as Tree (at 'TreeAndClassA.Tree'); got: "
                   '${raw.runtimeType}',
                 );
               }

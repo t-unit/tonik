@@ -418,7 +418,7 @@ void main() {
           _$encodeNode = (Object? raw) {
             if (raw is! Node) {
               throw EncodingException(
-                'Cannot encode value as Node; got: ' '${raw.runtimeType}',
+                r'Cannot encode value as Node; got: ' '${raw.runtimeType}',
               );
             }
             final v = raw;
@@ -444,7 +444,7 @@ void main() {
           _$encodeAnonymousModel = (Object? raw) {
             if (raw is! AnonymousModel) {
               throw EncodingException(
-                'Cannot encode value as AnonymousModel; got: '
+                r'Cannot encode value as AnonymousModel; got: '
                 '${raw.runtimeType}',
               );
             }
