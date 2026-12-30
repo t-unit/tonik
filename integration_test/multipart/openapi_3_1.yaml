@@ -517,6 +517,66 @@ paths:
               schema:
                 $ref: '#/components/schemas/GenericResponse'
 
+  /multipart31/deep-object-nested:
+    post:
+      operationId: postDeepObjectNested
+      tags:
+        - multipart31
+      summary: Post nested objects and collections using deepObject encoding
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeepObjectNestedForm'
+            encoding:
+              order:
+                style: deepObject
+                explode: true
+              days:
+                style: deepObject
+                explode: true
+              labels:
+                style: deepObject
+                explode: true
+              pair:
+                style: deepObject
+                explode: true
+              tree:
+                style: deepObject
+                explode: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+
+  /multipart31/deep-object-merged:
+    post:
+      operationId: postDeepObjectMerged
+      tags:
+        - multipart31
+      summary: Post a deepObject property declared by two allOf members
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeepObjectMergedForm'
+            encoding:
+              metadata:
+                style: deepObject
+                explode: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+
   /multipart31/style-primitives:
     post:
       operationId: postStylePrimitives
@@ -870,6 +930,102 @@ components:
           $ref: '#/components/schemas/DeepObjectAddress'
         billing:
           $ref: '#/components/schemas/DeepObjectAddress'
+
+    DeepObjectNestedForm:
+      type: object
+      required:
+        - order
+      properties:
+        order:
+          $ref: '#/components/schemas/DeepObjectOrder'
+        days:
+          type: array
+          items:
+            type: string
+            format: date
+        labels:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+        pair:
+          type: array
+          prefixItems:
+            - type: integer
+            - type: string
+              format: date
+          minItems: 2
+          maxItems: 2
+        tree:
+          $ref: '#/components/schemas/DeepObjectTree'
+
+    DeepObjectOrder:
+      type: object
+      required:
+        - address
+        - notes
+      properties:
+        address:
+          $ref: '#/components/schemas/DeepObjectAddress'
+        notes:
+          type: array
+          items:
+            type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeepObjectItem'
+
+    DeepObjectItem:
+      type: object
+      required:
+        - sku
+      properties:
+        sku:
+          type: string
+
+    DeepObjectTree:
+      type: object
+      additionalProperties:
+        $ref: '#/components/schemas/DeepObjectTree'
+
+    DeepObjectMergedForm:
+      allOf:
+        - $ref: '#/components/schemas/DeepObjectMergedLeft'
+        - $ref: '#/components/schemas/DeepObjectMergedRight'
+
+    DeepObjectMergedLeft:
+      type: object
+      required:
+        - metadata
+      properties:
+        metadata:
+          $ref: '#/components/schemas/DeepObjectMetadataLeft'
+
+    DeepObjectMergedRight:
+      type: object
+      required:
+        - metadata
+      properties:
+        metadata:
+          $ref: '#/components/schemas/DeepObjectMetadataRight'
+
+    DeepObjectMetadataLeft:
+      type: object
+      required:
+        - address
+      properties:
+        address:
+          $ref: '#/components/schemas/DeepObjectAddress'
+
+    DeepObjectMetadataRight:
+      type: object
+      required:
+        - item
+      properties:
+        item:
+          $ref: '#/components/schemas/DeepObjectItem'
 
     DeepObjectForm:
       type: object

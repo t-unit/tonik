@@ -2372,6 +2372,96 @@ void main() {
     });
   });
 
+  group('encodeAnyToDeepObjectParts', () {
+    test('returns one entry per nested scalar', () {
+      const value = {
+        'city': 'Berlin',
+        'owner': {'name': 'Alice'},
+        'lines': [
+          {'street': 'Street 1'},
+          {'street': 'Street 2'},
+        ],
+      };
+
+      expect(encodeAnyToDeepObjectParts(value, 'address'), [
+        (name: 'address[city]', value: 'Berlin'),
+        (name: 'address[owner][name]', value: 'Alice'),
+        (name: 'address[lines][0][street]', value: 'Street 1'),
+        (name: 'address[lines][1][street]', value: 'Street 2'),
+      ]);
+    });
+
+    test('uses the index for the items of a list', () {
+      expect(encodeAnyToDeepObjectParts(const ['a', 'b'], 'tags'), [
+        (name: 'tags[0]', value: 'a'),
+        (name: 'tags[1]', value: 'b'),
+      ]);
+    });
+
+    test('converts numbers, booleans and dates to text', () {
+      final value = {'age': 30, 'active': true, 'day': Date(2026, 1, 2)};
+
+      expect(encodeAnyToDeepObjectParts(value, 'profile'), [
+        (name: 'profile[age]', value: '30'),
+        (name: 'profile[active]', value: 'true'),
+        (name: 'profile[day]', value: '2026-01-02'),
+      ]);
+    });
+
+    test('keeps special characters in names and values', () {
+      const value = {
+        'k&x': {'ü/%20': 'Grüße a/b%20'},
+      };
+
+      expect(encodeAnyToDeepObjectParts(value, 'a&b'), [
+        (name: 'a&b[k&x][ü/%20]', value: 'Grüße a/b%20'),
+      ]);
+    });
+
+    test('leaves out null properties', () {
+      const value = {'city': null, 'zip': '10115'};
+
+      expect(encodeAnyToDeepObjectParts(value, 'address'), [
+        (name: 'address[zip]', value: '10115'),
+      ]);
+    });
+
+    test('sends a null list item as an empty string', () {
+      expect(encodeAnyToDeepObjectParts(const ['a', null, 'c'], 'tags'), [
+        (name: 'tags[0]', value: 'a'),
+        (name: 'tags[1]', value: ''),
+        (name: 'tags[2]', value: 'c'),
+      ]);
+    });
+
+    test('leaves out empty nested lists and objects', () {
+      const value = {
+        'city': 'Berlin',
+        'lines': <String>[],
+        'owner': <String, Object?>{},
+      };
+
+      expect(encodeAnyToDeepObjectParts(value, 'address'), [
+        (name: 'address[city]', value: 'Berlin'),
+      ]);
+    });
+
+    test('returns no entries for an empty list', () {
+      expect(encodeAnyToDeepObjectParts(const <String>[], 'tags'), isEmpty);
+    });
+
+    test('returns no entries for null', () {
+      expect(encodeAnyToDeepObjectParts(null, 'tags'), isEmpty);
+    });
+
+    test('rejects a scalar', () {
+      expect(
+        () => encodeAnyToDeepObjectParts('a', 'tags'),
+        throwsA(isA<EncodingException>()),
+      );
+    });
+  });
+
   group('encodeAnyToDeepObject', () {
     group('ParameterEncodable', () {
       test('encodes ParameterEncodable instance', () {

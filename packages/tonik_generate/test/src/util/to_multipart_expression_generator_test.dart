@@ -2960,9 +2960,7 @@ $expectedPartCode
             format(r'''
             void test() {
               final _$formData = FormData();
-              for (final entry in body.address
-                  .parameterProperties(allowEmpty: true)
-                  .toRawStyleParts(r'address', explode: true, deepObject: true)) {
+              for (final entry in encodeAnyToDeepObjectParts(body.address.toJson(), r'address')) {
                 _$formData.fields.add(MapEntry((entry.name).replaceAll(r'\', r'\\'), entry.value));
               }
               if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
@@ -3028,9 +3026,7 @@ $expectedPartCode
             void test() {
               final _$formData = FormData();
               if (body.address != null) {
-                for (final entry in body.address!
-                    .parameterProperties(allowEmpty: true)
-                  .toRawStyleParts(r'address', explode: true, deepObject: true)) {
+                for (final entry in encodeAnyToDeepObjectParts(body.address!.toJson(), r'address')) {
                   _$formData.fields.add(MapEntry((entry.name).replaceAll(r'\', r'\\'), entry.value));
                 }
               }
@@ -3093,9 +3089,7 @@ $expectedPartCode
           format(r'''
             void test() {
               final _$formData = FormData();
-              for (final entry in body.address
-                  .parameterProperties(allowEmpty: true)
-                  .toRawStyleParts(r'address', explode: true, deepObject: true)) {
+              for (final entry in encodeAnyToDeepObjectParts(body.address.toJson(), r'address')) {
                 _$formData.fields.add(MapEntry((entry.name).replaceAll(r'\', r'\\'), entry.value));
               }
               if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
@@ -3158,9 +3152,7 @@ $expectedPartCode
           format(r'''
             void test() {
               final _$formData = FormData();
-              for (final entry in body.address
-                  .parameterProperties(allowEmpty: true)
-                  .toRawStyleParts(r'address', explode: true, deepObject: true)) {
+              for (final entry in encodeAnyToDeepObjectParts(body.address.toJson(), r'address')) {
                 _$formData.fields.add(MapEntry((entry.name).replaceAll(r'\', r'\\'), entry.value));
               }
               if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
@@ -3223,9 +3215,7 @@ $expectedPartCode
           format(r'''
             void test() {
               final _$formData = FormData();
-              for (final entry in body.address
-                  .parameterProperties(allowEmpty: true)
-                  .toRawStyleParts(r'address', explode: true, deepObject: true)) {
+              for (final entry in encodeAnyToDeepObjectParts(body.address.toJson(), r'address')) {
                 _$formData.fields.add(MapEntry((entry.name).replaceAll(r'\', r'\\'), entry.value));
               }
               if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
@@ -4400,7 +4390,7 @@ $expectedPartCode
       },
     );
 
-    test('generates deepObject error for MapModel property', () {
+    test('sends a deepObject map as one part per entry', () {
       final mapModel = MapModel(
         valueModel: StringModel(context: testContext),
         context: testContext,
@@ -4445,9 +4435,9 @@ $expectedPartCode
           format(r'''
             void test() {
               final _$formData = FormData();
-              throw EncodingException(
-                r'deepObject style is not supported for map multipart properties (property: metadata). Maps do not implement ParameterEncodable.toDeepObject().',
-              );
+              for (final entry in encodeAnyToDeepObjectParts(body.metadata, r'metadata')) {
+                _$formData.fields.add(MapEntry((entry.name).replaceAll(r'\', r'\\'), entry.value));
+              }
               if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
                 throw EncodingException(r'Multipart request body must contain at least one part.');
               }
@@ -4458,8 +4448,7 @@ $expectedPartCode
       );
     });
 
-    test('deepObject error for MapModel uses raw literal when property name '
-        'has special characters', () {
+    test('keeps a quote in the name of a deepObject map', () {
       final mapModel = MapModel(
         valueModel: StringModel(context: testContext),
         context: testContext,
@@ -4504,9 +4493,9 @@ $expectedPartCode
           format(r'''
               void test() {
                 final _$formData = FormData();
-                throw EncodingException(
-                  r"deepObject style is not supported for map multipart properties (property: it's-meta). Maps do not implement ParameterEncodable.toDeepObject().",
-                );
+                for (final entry in encodeAnyToDeepObjectParts(body.itsMeta, r"it's-meta")) {
+                  _$formData.fields.add(MapEntry((entry.name).replaceAll(r'\', r'\\'), entry.value));
+                }
                 if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
                   throw EncodingException(r'Multipart request body must contain at least one part.');
                 }
@@ -5342,8 +5331,8 @@ $expectedPartCode
       );
     });
 
-    test('list of strings, explode: false, style: deepObject '
-        'generates runtime error', () {
+    test('sends a deepObject list as one part per item, even with '
+        'explode: false', () {
       final content = multipartContentFixture(testContext, [
         multipartPartFixture(
           name: 'tags',
@@ -5386,9 +5375,9 @@ $expectedPartCode
           format(r'''
           void test() {
             final _$formData = FormData();
-            throw EncodingException(
-              r'deepObject style is not supported for array multipart properties (property: tags).',
-            );
+            for (final entry in encodeAnyToDeepObjectParts(body.tags, r'tags')) {
+              _$formData.fields.add(MapEntry((entry.name).replaceAll(r'\', r'\\'), entry.value));
+            }
             if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
               throw EncodingException(r'Multipart request body must contain at least one part.');
             }
@@ -5399,8 +5388,7 @@ $expectedPartCode
       );
     });
 
-    test('deepObject error for list uses raw literal when property name '
-        'has special characters', () {
+    test('keeps a quote in the name of a deepObject list', () {
       final content = multipartContentFixture(testContext, [
         multipartPartFixture(
           name: "it's-tags",
@@ -5443,9 +5431,9 @@ $expectedPartCode
           format(r'''
             void test() {
               final _$formData = FormData();
-              throw EncodingException(
-                r"deepObject style is not supported for array multipart properties (property: it's-tags).",
-              );
+              for (final entry in encodeAnyToDeepObjectParts(body.itsTags, r"it's-tags")) {
+                _$formData.fields.add(MapEntry((entry.name).replaceAll(r'\', r'\\'), entry.value));
+              }
               if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
                 throw EncodingException(r'Multipart request body must contain at least one part.');
               }

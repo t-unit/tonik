@@ -1211,11 +1211,7 @@ Object? test() {
       expectPropertyCode(
         _classModel(context, 'Nested'),
         r'''
-  for (final entry in body.value.parameterProperties(allowEmpty: true).toRawStyleParts(
-    r'value',
-    explode: true,
-    deepObject: true,
-  )) {
+  for (final entry in encodeAnyToDeepObjectParts(body.value.toJson(), r'value')) {
     _$multipartFiles.add(
       MultipartFile.fromBytes(
         (entry.name).replaceAll(r'\', r'\\'),
@@ -1229,6 +1225,140 @@ Object? test() {
           explode: true,
           allowReserved: false,
         ),
+      );
+    });
+
+    test('emits one part per item of a deepObject list of dates', () {
+      expectPropertyCode(_list(context, DateModel(context: context)), r'''
+  for (final entry in encodeAnyToDeepObjectParts(
+    body.value.map((e) => e.toJson()).toList(),
+    r'value',
+  )) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''', encoding: _encoding(style: EncodingStyle.deepObject, explode: true));
+    });
+
+    test('emits the nested parts of a deepObject list of objects', () {
+      expectPropertyCode(_list(context, _classModel(context, 'Nested')), r'''
+  for (final entry in encodeAnyToDeepObjectParts(
+    body.value.map((e) => e.toJson()).toList(),
+    r'value',
+  )) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''', encoding: _encoding(style: EncodingStyle.deepObject, explode: true));
+    });
+
+    test('emits the nested parts of a deepObject map of objects', () {
+      expectPropertyCode(
+        MapModel(
+          valueModel: _classModel(context, 'Nested'),
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isValueNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        r'''
+  for (final entry in encodeAnyToDeepObjectParts(
+    body.value.map((k, v) => MapEntry(k, v.toJson())),
+    r'value',
+  )) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''',
+        encoding: _encoding(style: EncodingStyle.deepObject, explode: true),
+      );
+    });
+
+    test('emits one part per position of a deepObject tuple', () {
+      expectPropertyCode(
+        _tuple(context, [
+          IntegerModel(context: context),
+          DateModel(context: context),
+        ]),
+        r'''
+  for (final entry in encodeAnyToDeepObjectParts(
+    switch (body.value) {
+      (final e0, final e1) => [e0, e1.toJson()],
+    },
+    r'value',
+  )) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''',
+        encoding: _encoding(style: EncodingStyle.deepObject, explode: true),
+      );
+    });
+
+    test('unlocks an immutable deepObject list', () {
+      final content = multipartContentFixture(context, [
+        multipartPartFixture(
+          name: 'value',
+          model: _list(context, StringModel(context: context)),
+          encoding: _encoding(style: EncodingStyle.deepObject, explode: true),
+        ),
+      ]);
+      final plan = MultipartBodyPlanner(
+        backend: TransportBackend.http,
+        useImmutableCollections: true,
+        nameManager: _nameManager(),
+        package: 'api',
+      ).plan(content, bodyAccessor: 'body', isRequired: true);
+      final method = Method(
+        (builder) => builder
+          ..name = 'test'
+          ..returns = refer('Object?', 'dart:core')
+          ..body = Block.of(buildHttpMultipartBodyStatements(plan)),
+      );
+
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  for (final entry in encodeAnyToDeepObjectParts(body.value.unlock, r'value')) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+      expect(
+        collapseWhitespace(format('${method.accept(emitter)}')),
+        collapseWhitespace(format(expected)),
       );
     });
 
@@ -2760,12 +2890,6 @@ Object? test() {
         );
         expectPropertyCode(
           _tuple(context, [integer]),
-          "  throw EncodingException(r'deepObject style is not supported for "
-          "tuple multipart properties (property: value).');",
-          encoding: _encoding(style: EncodingStyle.deepObject, explode: true),
-        );
-        expectPropertyCode(
-          _tuple(context, [integer]),
           "  throw EncodingException(r'Unsupported contentType "
           '"application/x-www-form-urlencoded" for tuple multipart property '
           "\"value\".');",
@@ -3004,20 +3128,6 @@ Object? test() {
       expect(styleCode, contains('toRawStyleParts'));
       expect(styleCode, isNot(contains('jsonEncode')));
 
-      final deepObjectCode = emit(
-        _content(
-          root,
-          encoding: {
-            'metadata': _encoding(
-              style: EncodingStyle.deepObject,
-              explode: true,
-            ),
-          },
-        ),
-      );
-      expect(deepObjectCode, contains('mergeMultipartPropertyValues'));
-      expect(deepObjectCode, contains('deepObject: true'));
-
       final formCode = emit(
         _content(
           root,
@@ -3031,6 +3141,47 @@ Object? test() {
       );
       expect(formCode, contains('mergeMultipartPropertyValues'));
       expect(formCode, contains('toForm'));
+    });
+
+    test('merges the JSON of duplicate deepObject properties', () {
+      final content = _content(
+        _duplicateMetadataRoot(context),
+        encoding: {
+          'metadata': _encoding(style: EncodingStyle.deepObject, explode: true),
+        },
+      );
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$metadataMultipartValue = _mergeMultipartValues(
+    [body.left.metadata.toJson(), body.right.metadata.toJson()],
+    propertyName: r'metadata',
+    mergeObjects: true,
+  );
+  for (final entry in encodeAnyToDeepObjectParts(
+    _$metadataMultipartValue,
+    r'metadata',
+  )) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(format(expected)),
+      );
     });
 
     test('merges repeated mutable and immutable lists and maps in order', () {

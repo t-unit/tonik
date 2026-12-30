@@ -11,12 +11,14 @@ import 'package:tonik_util/src/encoding/uri_value_encoder.dart';
 /// `filter[owner][team]=x` and `filter[tags][0]=a`.
 ///
 /// Null properties are omitted. Null array items become empty strings.
+/// With [raw], names and values are not percent-encoded.
 List<ParameterEntry> encodeJsonToDeepObject(
   Object? json,
   String paramName, {
   required bool explode,
   required bool allowEmpty,
   required bool allowReserved,
+  bool raw = false,
 }) {
   if (!explode) {
     throw const EncodingException('deepObject style requires explode=true');
@@ -29,16 +31,23 @@ List<ParameterEntry> encodeJsonToDeepObject(
   }
   final entries = <ParameterEntry>[];
 
+  String encodeName(String name) => raw ? name : encodeUriComponent(name);
+
   void addValue(String name, Object? value) {
     if (value is! Map<String, Object?> && value is! List<Object?>) {
+      final text = value == null
+          ? ''
+          : encodeUnknownFlatScalar(value, context: name);
       entries.add((
         name: name,
-        value: encodeUriValue(
-          value == null ? '' : encodeUnknownFlatScalar(value, context: name),
-          allowReserved: allowReserved,
-          useQueryComponent: false,
-          textEncoding: utf8,
-        ),
+        value: raw
+            ? text
+            : encodeUriValue(
+                text,
+                allowReserved: allowReserved,
+                useQueryComponent: false,
+                textEncoding: utf8,
+              ),
       ));
       return;
     }
@@ -46,7 +55,7 @@ List<ParameterEntry> encodeJsonToDeepObject(
     final countBefore = entries.length;
     if (value is Map<String, Object?>) {
       for (final MapEntry(:key, :value) in value.entries) {
-        if (value != null) addValue('$name[${encodeUriComponent(key)}]', value);
+        if (value != null) addValue('$name[${encodeName(key)}]', value);
       }
     } else if (value is List<Object?>) {
       for (final (index, item) in value.indexed) {
@@ -58,6 +67,6 @@ List<ParameterEntry> encodeJsonToDeepObject(
     }
   }
 
-  addValue(encodeUriComponent(paramName), json ?? const <String, Object?>{});
+  addValue(encodeName(paramName), json ?? const <String, Object?>{});
   return entries;
 }

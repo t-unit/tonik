@@ -280,6 +280,114 @@ void main() {
       expect(wire.single('billing[city]').bodyText, 'Paris');
       expect(wire.single('billing[zip]').bodyText, '75001');
     });
+
+    test('sends one part per scalar of a nested object', () async {
+      final server = await _jsonServer();
+
+      final response = await _api(server).postDeepObjectNested(
+        body: const DeepObjectNestedForm(
+          order: DeepObjectOrder(
+            address: DeepObjectAddress(city: 'Berlin', zip: '10115'),
+            notes: ['ring twice', 'a&b'],
+            items: [
+              DeepObjectItem(sku: 'x'),
+              DeepObjectItem(sku: 'y'),
+            ],
+          ),
+        ),
+      );
+
+      expect(response, isTonikSuccess);
+      final wire = MultipartWire(await server.takeRequest());
+      expect(wire.parts.map((part) => (part.name, part.bodyText)), [
+        ('order[address][city]', 'Berlin'),
+        ('order[address][zip]', '10115'),
+        ('order[notes][0]', 'ring twice'),
+        ('order[notes][1]', 'a&b'),
+        ('order[items][0][sku]', 'x'),
+        ('order[items][1][sku]', 'y'),
+      ]);
+    });
+
+    test('sends one part per scalar of a list, map and tuple', () async {
+      final server = await _jsonServer();
+
+      final response = await _api(server).postDeepObjectNested(
+        body: DeepObjectNestedForm(
+          order: const DeepObjectOrder(
+            address: DeepObjectAddress(city: 'Berlin', zip: '10115'),
+            notes: ['a'],
+          ),
+          days: [Date(2026, 1, 2), Date(2026, 1, 3)],
+          labels: const {
+            'first': ['b', 'c'],
+          },
+          pair: (1, Date(2026, 1, 4)),
+        ),
+      );
+
+      expect(response, isTonikSuccess);
+      final wire = MultipartWire(await server.takeRequest());
+      expect(wire.parts.map((part) => (part.name, part.bodyText)), [
+        ('order[address][city]', 'Berlin'),
+        ('order[address][zip]', '10115'),
+        ('order[notes][0]', 'a'),
+        ('days[0]', '2026-01-02'),
+        ('days[1]', '2026-01-03'),
+        ('labels[first][0]', 'b'),
+        ('labels[first][1]', 'c'),
+        ('pair[0]', '1'),
+        ('pair[1]', '2026-01-04'),
+      ]);
+    });
+
+    test('sends no part for empty lists and maps', () async {
+      final server = await _jsonServer();
+
+      final response = await _api(server).postDeepObjectNested(
+        body: const DeepObjectNestedForm(
+          order: DeepObjectOrder(
+            address: DeepObjectAddress(city: 'Berlin', zip: '10115'),
+            notes: [],
+          ),
+          days: [],
+          labels: {'first': []},
+          tree: {'child': <String, Object?>{}},
+        ),
+      );
+
+      expect(response, isTonikSuccess);
+      final wire = MultipartWire(await server.takeRequest());
+      expect(wire.parts.map((part) => part.name), [
+        'order[address][city]',
+        'order[address][zip]',
+      ]);
+    });
+
+    test('merges nested objects of a property in two allOf members', () async {
+      final server = await _jsonServer();
+
+      final response = await _api(server).postDeepObjectMerged(
+        body: const DeepObjectMergedForm(
+          deepObjectMergedLeft: DeepObjectMergedLeft(
+            metadata: DeepObjectMetadataLeft(
+              address: DeepObjectAddress(city: 'Berlin', zip: '10115'),
+            ),
+          ),
+          deepObjectMergedRight: DeepObjectMergedRight(
+            metadata: DeepObjectMetadataRight(item: DeepObjectItem(sku: 'x')),
+          ),
+        ),
+      );
+
+      expect(response, isTonikSuccess);
+      final wire = MultipartWire(await server.takeRequest());
+      expect(wire.parts.map((part) => (part.name, part.bodyText)), [
+        ('metadata[address][city]', 'Berlin'),
+        ('metadata[address][zip]', '10115'),
+        ('metadata[item][sku]', 'x'),
+      ]);
+    });
   });
 
   group('OAS 3.1 URL-encoded object (content-based mode)', () {

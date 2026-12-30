@@ -149,6 +149,7 @@ NamedMultipartPart _part(
   final mergePolicy = sources.length == 1
       ? MultipartMergePolicy.single
       : objects &&
+            effective.style != EncodingStyle.deepObject &&
             (effective.isStyleBased ||
                 effective.contentType == ContentType.form)
       ? MultipartMergePolicy.objectProperties

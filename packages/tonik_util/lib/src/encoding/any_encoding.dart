@@ -537,6 +537,22 @@ List<ParameterEntry> encodeAnyToDeepObject(
   );
 }
 
+/// Encodes an object or array as deepObject entries for multipart parts.
+///
+/// Names and values are not percent-encoded. Empty objects and arrays have no
+/// entries.
+///
+/// Throws an [EncodingException] for primitives.
+List<ParameterEntry> encodeAnyToDeepObjectParts(Object? value, String name) =>
+    encodeJsonToDeepObject(
+      encodeUnknownJson(value, context: name),
+      name,
+      explode: true,
+      allowEmpty: true,
+      allowReserved: false,
+      raw: true,
+    );
+
 /// Encodes any value to pipeDelimited style. Used for AnyModel fields.
 ///
 /// When [allowReserved] is true, reserved characters in keys and values are
