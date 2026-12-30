@@ -522,6 +522,12 @@ class const MultipartBodyPlanner({
   List<MultipartEmission> _part(_Part part, Model model) => switch (model) {
     BinaryModel() => _file(part),
     Base64Model() => [_base64(part)],
+    ListModel() ||
+    TupleModel() ||
+    MapModel() ||
+    ClassModel() ||
+    CompositeModel() when part.encoding.style == EncodingStyle.deepObject =>
+      _deepObject(part, model),
     ListModel() => _list(part, model),
     TupleModel() => _tuple(part, model),
     NeverModel() => _error(
@@ -607,12 +613,6 @@ class const MultipartBodyPlanner({
         !encoding.isStyleBased &&
         encoding.contentType != null &&
         encoding.contentType != ContentType.text;
-    if (_dio && encoding.style == EncodingStyle.deepObject) {
-      return _error(
-        'deepObject style is not supported for array multipart '
-        'properties (property: ${part.name}).',
-      );
-    }
     if (item is ListModel) {
       return _error(
         'Arrays of arrays are not supported for multipart encoding '
@@ -698,12 +698,6 @@ class const MultipartBodyPlanner({
   /// One part per position, each with its own default content type.
   List<MultipartEmission> _tuple(_Part part, TupleModel model) {
     final encoding = part.encoding;
-    if (encoding.style == EncodingStyle.deepObject) {
-      return _error(
-        'deepObject style is not supported for tuple multipart '
-        'properties (property: ${part.name}).',
-      );
-    }
     for (final item in model.itemModels) {
       if (item.resolved is NeverModel) return _part(part, item.resolved);
     }
@@ -940,13 +934,6 @@ class const MultipartBodyPlanner({
   }
 
   List<MultipartEmission> _map(_Part part, MapModel model) {
-    if (_dio && part.encoding.style == EncodingStyle.deepObject) {
-      return _error(
-        'deepObject style is not supported for map multipart '
-        'properties (property: ${part.name}). '
-        'Maps do not implement ParameterEncodable.toDeepObject().',
-      );
-    }
     if (!part.encoding.isStyleBased &&
         part.encoding.contentType == ContentType.form) {
       return _urlEncodedMap(part);
@@ -982,21 +969,27 @@ class const MultipartBodyPlanner({
     ];
   }
 
-  List<MultipartEmission> _object(_Part part) {
-    final encoding = part.encoding;
-    if (encoding.style == EncodingStyle.deepObject) {
-      final entries =
-          (part.isMergedObjectProperties
-                  ? part.value
-                  : part.value.property('parameterProperties').call([], {
-                      'allowEmpty': literalTrue,
-                    }))
-              .property('toRawStyleParts')
-              .call(
-                [part.wireName],
-                {'explode': literalTrue, 'deepObject': literalTrue},
-              );
-      return _loop('entry', entries, [
+  /// One text part per scalar, such as `address[lines][0]`.
+  List<MultipartEmission> _deepObject(_Part part, Model model) {
+    final json = part.isMergedObject || part.isMergedMap
+        ? BuiltExpression.simple(part.value)
+        : buildToJsonModelExpression(
+            part.value,
+            model,
+            nameManager: nameManager,
+            package: package,
+            useImmutableCollections:
+                useImmutableCollections && !part.isMergedList,
+          );
+    final entries = refer(
+      'encodeAnyToDeepObjectParts',
+      'package:tonik_util/tonik_util.dart',
+    ).call([json.unsafeRawBody, part.wireName]);
+    return [
+      if (json.inlineFunctions.isNotEmpty) const MultipartCode(Code('{')),
+      for (final code in spliceInlineHelpers(json.inlineFunctions))
+        MultipartCode(code),
+      ..._loop('entry', entries, [
         _text(
           part,
           refer('entry').property('value'),
@@ -1005,8 +998,13 @@ class const MultipartBodyPlanner({
           omitContentType: _dio,
           contentType: 'text/plain',
         ),
-      ]);
-    }
+      ]),
+      if (json.inlineFunctions.isNotEmpty) const MultipartCode(Code('}')),
+    ];
+  }
+
+  List<MultipartEmission> _object(_Part part) {
+    final encoding = part.encoding;
     if (encoding.isStyleBased) {
       if (encoding.style != EncodingStyle.form &&
           (!_dio || encoding.style != null)) {

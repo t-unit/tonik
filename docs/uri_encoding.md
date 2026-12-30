@@ -77,6 +77,31 @@ Under `allowReserved: true`, reserved characters **within** each item or value a
 literally, but these structural delimiters are unaffected. Servers decode `%7C`, `%20`,
 `%5B`, and `%5D` back to `|`, space, `[`, and `]`, so the data is received correctly.
 
+## Nested `deepObject` values
+
+A `deepObject` parameter can contain nested objects and arrays. Nested properties add another
+pair of brackets. Array items use their index, starting at 0:
+
+```dart
+await api.search(
+  filter: Filter(status: 'open', tags: ['a', 'b'], owner: Owner(team: 'x')),
+);
+```
+
+The server receives these values, shown here before percent-encoding:
+
+```
+filter[status]=open
+filter[tags][0]=a
+filter[tags][1]=b
+filter[owner][team]=x
+```
+
+The parameter itself can also be an array, a map or a tuple. For example, `tags: ['a', 'b']` is sent
+as `tags[0]=a` and `tags[1]=b`.
+
+OpenAPI does not define a format for nested values or arrays. Check that your server accepts indexes.
+
 ## Percent signs are always encoded
 
 RFC 6570 says an already-percent-encoded triple in the input should pass through unchanged.
