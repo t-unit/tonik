@@ -47,6 +47,13 @@ void main() {
     expect(equality.equals(first, different), isFalse);
   });
 
+  test('a set with this equality finds a record with an equal list', () {
+    final records = EqualitySet<Object?>(equality)..add(('a', rest: [1, 2]));
+
+    expect(records.contains(('a', rest: [1, 2])), isTrue);
+    expect(records.contains(('a', rest: [2, 1])), isFalse);
+  });
+
   test('null equals only null', () {
     expect(equality.equals(null, null), isTrue);
     expect(equality.equals(null, ('a', rest: [1])), isFalse);
