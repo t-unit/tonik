@@ -345,6 +345,45 @@ paths:
       responses:
         '204':
           description: Accepted
+  /default-collections:
+    get:
+      operationId: getDefaultCollections
+      tags: [items]
+      parameters:
+        - name: tags
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+            default: [red, dark blue]
+        - name: counts
+          in: query
+          schema:
+            type: object
+            additionalProperties:
+              type: integer
+            default:
+              x: 1
+              y: 2
+        - name: X-Labels
+          in: header
+          schema:
+            type: array
+            items:
+              type: string
+            default: [a, b]
+        - name: X-Limits
+          in: header
+          schema:
+            type: object
+            additionalProperties:
+              type: integer
+            default:
+              z: 3
+      responses:
+        '204':
+          description: Accepted
   /cookie-collections:
     get:
       operationId: getCookieCollections

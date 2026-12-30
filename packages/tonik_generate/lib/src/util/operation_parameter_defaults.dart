@@ -64,6 +64,7 @@ OperationDefaultsResult resolveOperationParameterDefaults({
   required NameManager nameManager,
   required String package,
   required Set<String> initialReservedNames,
+  bool useImmutableCollections = false,
 }) {
   final reserved = {...initialReservedNames};
   final byName = <String, OperationParameterDefault>{};
@@ -88,6 +89,7 @@ OperationDefaultsResult resolveOperationParameterDefaults({
       reservedNames: reserved,
       nameManager: nameManager,
       package: package,
+      useImmutableCollections: useImmutableCollections,
       onDroppedDefault: (message) {
         dropped = true;
         _log.warning(message);
@@ -111,6 +113,7 @@ OperationDefaultsResult resolveOperationParameterDefaults({
       reservedNames: reserved,
       nameManager: nameManager,
       package: package,
+      useImmutableCollections: useImmutableCollections,
     );
     if (runtime == null) return;
 
@@ -183,6 +186,7 @@ Set<String> initialOperationDefaultReservedNames({
 class OperationDefaultsCache({
   required final NameManager _nameManager,
   required final String _package,
+  final bool _useImmutableCollections = false,
 }) {
   final Map<Operation, OperationDefaultsResult> _byOperation = {};
 
@@ -199,6 +203,7 @@ class OperationDefaultsCache({
       nameManager: _nameManager,
       package: _package,
       initialReservedNames: initialReservedNames,
+      useImmutableCollections: _useImmutableCollections,
     ),
   );
 }

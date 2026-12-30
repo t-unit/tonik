@@ -126,6 +126,7 @@ class const Generator() {
     final defaultsCache = OperationDefaultsCache(
       nameManager: nameManager,
       package: package,
+      useImmutableCollections: useImmutableCollections,
     );
 
     final parseGenerator = ParseGenerator(
