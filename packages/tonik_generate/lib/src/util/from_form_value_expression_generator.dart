@@ -359,6 +359,9 @@ Expression _buildListFromFormExpression(
   bool useImmutableCollections = false,
 }) {
   final content = model.content;
+  final isItemNullable =
+      model.isContentNullable || content.isEffectivelyNullable;
+  final itemDecoder = isItemNullable ? 'decodeFormNullable' : 'decodeForm';
   final contextParam = _buildContextParam(contextClass, contextProperty);
 
   // Other item types percent-decode through their own form decoder.
@@ -373,66 +376,83 @@ Expression _buildListFromFormExpression(
       })
       .call([], contextParam);
 
+  final nullableItemListDecode = isItemNullable
+      ? value
+            .property(switch (content) {
+              StringModel() =>
+                isRequired
+                    ? 'decodeFormStringNullableList'
+                    : 'decodeFormNullableStringNullableList',
+              _ =>
+                isRequired
+                    ? 'decodeSimpleStringNullableList'
+                    : 'decodeSimpleNullableStringNullableList',
+            })
+            .call([], contextParam)
+      : listDecode;
+
   var result = switch (content) {
-    StringModel() => listDecode,
+    StringModel() => nullableItemListDecode,
     IntegerModel() => _buildPrimitiveList(
       listDecode,
-      'decodeFormInt',
+      '${itemDecoder}Int',
       isRequired,
       contextParam: contextParam,
     ),
     NumberModel() => _buildPrimitiveList(
       listDecode,
-      'decodeFormDouble',
+      '${itemDecoder}Double',
       isRequired,
       contextParam: contextParam,
     ),
     DoubleModel() => _buildPrimitiveList(
       listDecode,
-      'decodeFormDouble',
+      '${itemDecoder}Double',
       isRequired,
       contextParam: contextParam,
     ),
     DecimalModel() => _buildPrimitiveList(
       listDecode,
-      'decodeFormBigDecimal',
+      '${itemDecoder}BigDecimal',
       isRequired,
       contextParam: contextParam,
     ),
     BooleanModel() => _buildPrimitiveList(
       listDecode,
-      'decodeFormBool',
+      '${itemDecoder}Bool',
       isRequired,
       contextParam: contextParam,
     ),
     DateTimeModel() => _buildPrimitiveList(
       listDecode,
-      'decodeFormDateTime',
+      '${itemDecoder}DateTime',
       isRequired,
       contextParam: contextParam,
     ),
     DateModel() => _buildPrimitiveList(
       listDecode,
-      'decodeFormDate',
+      '${itemDecoder}Date',
       isRequired,
       contextParam: contextParam,
     ),
     UriModel() => _buildPrimitiveList(
       listDecode,
-      'decodeFormUri',
+      '${itemDecoder}Uri',
       isRequired,
       contextParam: contextParam,
     ),
     BinaryModel() => _buildTonikFilePrimitiveList(
-      listDecode,
+      nullableItemListDecode,
       'decodeFormBinary',
       isRequired,
+      isItemNullable: isItemNullable,
       contextParam: contextParam,
     ),
     Base64Model() => _buildTonikFilePrimitiveList(
-      listDecode,
+      nullableItemListDecode,
       'decodeFormBase64',
       isRequired,
+      isItemNullable: isItemNullable,
       contextParam: contextParam,
     ),
     ClassModel() => generateFormDecodingExceptionExpression(
@@ -442,10 +462,11 @@ Expression _buildListFromFormExpression(
     AllOfModel() ||
     OneOfModel() ||
     AnyOfModel() => _buildClassList(
-      listDecode,
+      nullableItemListDecode,
       content,
       isRequired,
       nameManager,
+      isItemNullable: isItemNullable,
       package: package,
       contextClass: contextClass,
       contextProperty: contextProperty,
@@ -463,7 +484,7 @@ Expression _buildListFromFormExpression(
         examples: const [],
         name: null,
         nameOverride: null,
-        isContentNullable: false,
+        isContentNullable: isItemNullable,
         isReadOnly: false,
         isWriteOnly: false,
       ),
@@ -527,6 +548,7 @@ Expression _buildClassList(
   Model content,
   bool isRequired,
   NameManager nameManager, {
+  required bool isItemNullable,
   String? package,
   String? contextClass,
   String? contextProperty,
@@ -536,13 +558,20 @@ Expression _buildClassList(
   final explodeParam = {'explode': explode ?? literalBool(true)};
   final url = package != null ? sourceFileUrl(package, 'model', name) : null;
 
+  final decodedItem = refer(
+    name,
+    url,
+  ).property('fromForm').call([refer('e')], explodeParam);
   final mapFunction = Method(
     (b) => b
       ..requiredParameters.add(Parameter((b) => b..name = 'e'))
-      ..body = refer(
-        name,
-        url,
-      ).property('fromForm').call([refer('e')], explodeParam).code,
+      ..body =
+          (isItemNullable
+                  ? refer('e')
+                        .equalTo(literalNull)
+                        .conditional(literalNull, decodedItem)
+                  : decodedItem)
+              .code,
   ).closure;
 
   if (isRequired) {
@@ -612,16 +641,23 @@ Expression _buildTonikFilePrimitiveList(
   Expression listDecode,
   String decodeFunctionName,
   bool isRequired, {
+  required bool isItemNullable,
   Map<String, Expression> contextParam = const {},
 }) {
+  final decodedItem = refer(
+    'TonikFileBytes',
+    'package:tonik_util/tonik_util.dart',
+  ).call([refer('e').property(decodeFunctionName).call([], contextParam)]);
   final mapFunction = Method(
     (b) => b
       ..requiredParameters.add(Parameter((b) => b..name = 'e'))
-      ..body = refer('TonikFileBytes', 'package:tonik_util/tonik_util.dart')
-          .call([
-            refer('e').property(decodeFunctionName).call([], contextParam),
-          ])
-          .code,
+      ..body =
+          (isItemNullable
+                  ? refer('e')
+                        .equalTo(literalNull)
+                        .conditional(literalNull, decodedItem)
+                  : decodedItem)
+              .code,
   ).closure;
 
   if (isRequired) {
