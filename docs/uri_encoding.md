@@ -205,25 +205,20 @@ prefer non-nullable array items for parameters.
 
 ## Dot segments (`.` and `..`) in path parameters
 
-Tonik builds request URLs with Dart's `Uri`, which applies RFC 3986
-[`remove_dot_segments`](https://www.rfc-editor.org/rfc/rfc3986#section-5.2.4)
-unconditionally: a `.` segment is dropped, and a `..` segment also removes the
-segment before it. This matters when a path-parameter value **is** a dot
-segment — a `simple` value of `.` or `..`, or a `label` value that expands to one
-(an empty `label` value becomes `.`). The segment is stripped before the request
-is sent, so the client targets a **different resource** than the value describes:
+A path segment that is exactly `.` or `..` has a special meaning in URLs: it is removed, and `..`
+also removes the segment before it. The request would then reach a **different resource**.
+
+Tonik does not send such a request. The call returns a `TonikError` with type
+`TonikErrorType.encoding` instead:
 
 ```
-/files/..   ->   /
-/files/.    ->   /files/
-/l/{shade}  with shade="" (label)  ->  /l/
+/files/{name}  with name=".."           ->  encoding error
+/l/{shade}     with shade="" (label)    ->  encoding error, the segment would be "."
+/files/{name}  with name="..."          ->  /files/...
 ```
 
-Percent-encoding does not help: `Uri` decodes `%2E` back to `.` before
-normalizing, and a literal dot segment cannot survive a conformant proxy or
-server either — they normalize it the same way. If a real resource name could be
-`.` or `..`, model it in the query string or request body instead, where dots are
-ordinary data.
+Percent-encoding does not help, because `%2E` means the same as `.` in a URL. If a real resource
+name could be `.` or `..`, send it in the query string or request body instead.
 
 ## Testing considerations
 

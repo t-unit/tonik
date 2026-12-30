@@ -355,6 +355,22 @@ void main() {
         '/v1/path/text/a%26b%3Dc%2Bd%23e%2Ff%3Fg%20h%20%C3%A9',
       );
     });
+
+    test('text of two dots returns an encoding error', () async {
+      final response = await buildApi().textPath(value: '..');
+
+      expect(response, isTonikError);
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (e) => e.message,
+          'message',
+          'The path segment ".." would send the request to a different path.',
+        ),
+      );
+    });
   });
 
   group('header', () {
