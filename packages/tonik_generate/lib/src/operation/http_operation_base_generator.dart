@@ -210,11 +210,12 @@ final class const HttpOperationBaseGenerator({final bool streaming = false})
             'dart:core',
           ).property('parse').call([refer('this').property('baseUrl')]).code,
           const Code(';'),
-          const Code('  final pathResult = request.path;'),
-          const Code(r"""
-  final newPath = baseUri.path.endsWith('/')
-      ? '${baseUri.path.substring(0, baseUri.path.length - 1)}/${pathResult.join('/')}'
-      : '${baseUri.path}/${pathResult.join('/')}';"""),
+          const Code('  final newPath = '),
+          refer(
+            'appendPathSegments',
+            'package:tonik_util/tonik_util.dart',
+          ).code,
+          const Code('(baseUri.path, request.path);'),
           const Code('  final uri = baseUri.replace('),
           const Code('    path: newPath,'),
           const Code('    query: request.query,'),
