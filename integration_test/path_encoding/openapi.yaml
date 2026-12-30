@@ -1919,9 +1919,145 @@ paths:
               schema:
                 $ref: '#/components/schemas/EchoResponse'
 
+  # =============================================================================
+  # LABEL STYLE - ALIASED SCHEMAS
+  # =============================================================================
+
+  /label/alias/array/integer/{values}:
+    get:
+      operationId: testLabelAliasIntegerArray
+      tags: [label]
+      summary: Label-style integer array reached through a reference chain
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          schema:
+            $ref: '#/components/schemas/IntegersAlias'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/alias/array/enum/{values}:
+    get:
+      operationId: testLabelAliasEnumArray
+      tags: [label]
+      summary: Label-style enum array reached through a reference chain
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          schema:
+            $ref: '#/components/schemas/StatusesAlias'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/alias/map/integer/{values}:
+    get:
+      operationId: testLabelAliasIntegerMap
+      tags: [label]
+      summary: Label-style integer map reached through a reference chain
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          schema:
+            $ref: '#/components/schemas/IntegerMapAlias'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/alias/base64/{fileData}:
+    get:
+      operationId: testLabelAliasBase64
+      tags: [label]
+      summary: Label-style reference to a base64 string
+      parameters:
+        - name: fileData
+          in: path
+          required: true
+          style: label
+          schema:
+            $ref: '#/components/schemas/Base64Data'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/alias/binary/{fileData}:
+    get:
+      operationId: testLabelAliasBinary
+      tags: [label]
+      summary: Label-style reference to a binary string
+      parameters:
+        - name: fileData
+          in: path
+          required: true
+          style: label
+          schema:
+            $ref: '#/components/schemas/BinaryData'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
 components:
   schemas:
     AnyData: true
+
+    Integers:
+      type: array
+      items:
+        type: integer
+
+    IntegersAlias:
+      $ref: '#/components/schemas/Integers'
+
+    Statuses:
+      type: array
+      items:
+        $ref: '#/components/schemas/StatusEnum'
+
+    StatusesAlias:
+      $ref: '#/components/schemas/Statuses'
+
+    IntegerMap:
+      type: object
+      additionalProperties:
+        type: integer
+
+    IntegerMapAlias:
+      $ref: '#/components/schemas/IntegerMap'
+
+    Base64Data:
+      type: string
+      format: byte
+
+    BinaryData:
+      type: string
+      format: binary
 
     StatusEnum:
       type: string
