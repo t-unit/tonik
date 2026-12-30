@@ -1056,6 +1056,219 @@ void main() {
       );
     });
 
+    test('encodes null as an empty item for array of a nullable oneOf', () {
+      final parameter = PathParameterObject(
+        name: 'values',
+        rawName: 'values',
+        description: null,
+        model: ListModel(
+          content: OneOfModel(
+            isDeprecated: false,
+            context: context,
+            name: 'Value',
+            models: [
+              (discriminatorValue: null, model: StringModel(context: context)),
+              (discriminatorValue: null, model: IntegerModel(context: context)),
+            ],
+            examples: const [],
+            nameOverride: null,
+            description: null,
+            discriminator: null,
+            isNullable: true,
+            isReadOnly: false,
+            isWriteOnly: false,
+            defaultValue: null,
+          ),
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
+        allowEmptyValue: false,
+        isRequired: true,
+        isDeprecated: false,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+
+      final result = methodBody(
+        buildToLabelPathParameterExpression(
+          'values',
+          parameter,
+          explode: false,
+        ),
+      );
+
+      expect(
+        collapseWhitespace(result),
+        collapseWhitespace(
+          format('''
+            test() {
+              final result = values
+                  .map((e) => e == null ? '' : encodeAnyToUri(e, allowEmpty: false, textEncoding: utf8))
+                  .toList()
+                  .toLabel(
+                    explode: false,
+                    allowEmpty: false,
+                    alreadyEncoded: true,
+                  );
+            }
+          '''),
+        ),
+      );
+    });
+
+    test('encodes null as an empty item for array of a nullable anyOf', () {
+      final parameter = PathParameterObject(
+        name: 'values',
+        rawName: 'values',
+        description: null,
+        model: ListModel(
+          content: AnyOfModel(
+            isDeprecated: false,
+            context: context,
+            name: 'Value',
+            models: [
+              (discriminatorValue: null, model: StringModel(context: context)),
+              (discriminatorValue: null, model: IntegerModel(context: context)),
+            ],
+            examples: const [],
+            nameOverride: null,
+            description: null,
+            discriminator: null,
+            isNullable: true,
+            isReadOnly: false,
+            isWriteOnly: false,
+            defaultValue: null,
+          ),
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
+        allowEmptyValue: false,
+        isRequired: true,
+        isDeprecated: false,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+
+      final result = methodBody(
+        buildToLabelPathParameterExpression(
+          'values',
+          parameter,
+          explode: false,
+        ),
+      );
+
+      expect(
+        collapseWhitespace(result),
+        collapseWhitespace(
+          format('''
+            test() {
+              final result = values
+                  .map((e) => e == null ? '' : encodeAnyToUri(e, allowEmpty: false, textEncoding: utf8))
+                  .toList()
+                  .toLabel(
+                    explode: false,
+                    allowEmpty: false,
+                    alreadyEncoded: true,
+                  );
+            }
+          '''),
+        ),
+      );
+    });
+
+    test('encodes null as an empty item for array of a nullable allOf', () {
+      final parameter = PathParameterObject(
+        name: 'values',
+        rawName: 'values',
+        description: null,
+        model: ListModel(
+          content: AllOfModel(
+            isDeprecated: false,
+            context: context,
+            name: 'Value',
+            models: [StringModel(context: context)],
+            examples: const [],
+            nameOverride: null,
+            description: null,
+            additionalPropertiesPolicy: null,
+            isNullable: true,
+            isReadOnly: false,
+            isWriteOnly: false,
+            defaultValue: null,
+          ),
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
+        allowEmptyValue: false,
+        isRequired: true,
+        isDeprecated: false,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+
+      final result = methodBody(
+        buildToLabelPathParameterExpression(
+          'values',
+          parameter,
+          explode: false,
+        ),
+      );
+
+      expect(
+        collapseWhitespace(result),
+        collapseWhitespace(
+          format('''
+            test() {
+              final result = values
+                  .map((e) => e == null ? '' : encodeAnyToUri(e, allowEmpty: false, textEncoding: utf8))
+                  .toList()
+                  .toLabel(
+                    explode: false,
+                    allowEmpty: false,
+                    alreadyEncoded: true,
+                  );
+            }
+          '''),
+        ),
+      );
+    });
+
     test('generates toLabel expression for array of OneOf '
         '(maps to encodeAnyToUri)', () {
       final parameter = PathParameterObject(

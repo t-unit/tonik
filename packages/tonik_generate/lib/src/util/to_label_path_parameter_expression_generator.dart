@@ -164,19 +164,18 @@ Expression _buildToLabelPathParameterExpression(
             Method(
               (b) => b
                 ..requiredParameters.add(Parameter((b) => b..name = 'e'))
-                ..body =
-                    refer(
-                          'encodeAnyToUri',
-                          'package:tonik_util/tonik_util.dart',
-                        )
-                        .call(
-                          [refer('e')],
-                          {
-                            'allowEmpty': allowEmpty,
-                            'textEncoding': refer('utf8', 'dart:convert'),
-                          },
-                        )
-                        .code,
+                ..body = nullGuard(
+                  refer(
+                    'encodeAnyToUri',
+                    'package:tonik_util/tonik_util.dart',
+                  ).call(
+                    [refer('e')],
+                    {
+                      'allowEmpty': allowEmpty,
+                      'textEncoding': refer('utf8', 'dart:convert'),
+                    },
+                  ),
+                ).code,
             ).closure,
           ])
           .property('toList')

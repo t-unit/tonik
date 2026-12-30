@@ -205,19 +205,18 @@ Expression _buildListMatrixExpression(
               Method(
                 (b) => b
                   ..requiredParameters.add(Parameter((b) => b..name = 'e'))
-                  ..body =
-                      refer(
-                            'encodeAnyToUri',
-                            'package:tonik_util/tonik_util.dart',
-                          )
-                          .call(
-                            [refer('e')],
-                            {
-                              'allowEmpty': allowEmpty,
-                              'textEncoding': refer('utf8', 'dart:convert'),
-                            },
-                          )
-                          .code,
+                  ..body = nullGuard(
+                    refer(
+                      'encodeAnyToUri',
+                      'package:tonik_util/tonik_util.dart',
+                    ).call(
+                      [refer('e')],
+                      {
+                        'allowEmpty': allowEmpty,
+                        'textEncoding': refer('utf8', 'dart:convert'),
+                      },
+                    ),
+                  ).code,
               ).closure,
             ],
             {},
@@ -260,6 +259,7 @@ Expression _buildListMatrixExpression(
     MapModel() => _buildListMapContentMatrixExpression(
       valueExpression,
       contentModel,
+      nullGuard: nullGuard,
       paramName: paramName,
       explode: explode,
       allowEmpty: allowEmpty,
@@ -307,6 +307,7 @@ Expression _buildMapMatrixExpression(
 Expression _buildListMapContentMatrixExpression(
   Expression valueExpression,
   MapModel contentModel, {
+  required Expression Function(Expression) nullGuard,
   required Expression paramName,
   required Expression explode,
   required Expression allowEmpty,
@@ -336,13 +337,14 @@ Expression _buildListMapContentMatrixExpression(
           Method(
             (b) => b
               ..requiredParameters.add(Parameter((b) => b..name = 'e'))
-              ..body = converted
-                  .property('toMatrix')
-                  .call(
-                    [paramName],
-                    {'explode': explode, 'allowEmpty': allowEmpty},
-                  )
-                  .code,
+              ..body = nullGuard(
+                converted
+                    .property('toMatrix')
+                    .call(
+                      [paramName],
+                      {'explode': explode, 'allowEmpty': allowEmpty},
+                    ),
+              ).code,
           ).closure,
         ],
         {},

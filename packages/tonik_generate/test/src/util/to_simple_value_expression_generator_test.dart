@@ -1492,6 +1492,52 @@ void main() {
         expect(collapseWhitespace(generated), collapseWhitespace(expected));
       });
 
+      test('encodes null as an empty item for array of a nullable map', () {
+        final model = ListModel(
+          content: MapModel(
+            valueModel: IntegerModel(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: true,
+            isValueNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        final expression = buildSimpleValueExpression(
+          refer('value'),
+          model,
+          explode: false,
+          allowEmpty: true,
+        );
+
+        final generated = methodBody(expression);
+        final expected = format('''
+            test() {
+              final result = value
+                  .map((e) => e == null ? '' : e.map((k, v) => MapEntry(k, PropertyValue.scalar(v.toString()))).toSimple(explode: false, allowEmpty: true))
+                  .toList()
+                  .toSimple(
+                    explode: false,
+                    allowEmpty: true,
+                    alreadyEncoded: true,
+                  );
+            }
+          ''');
+
+        expect(collapseWhitespace(generated), collapseWhitespace(expected));
+      });
+
       test('generates list-of-map encoding for List<Map<String, int>>', () {
         final model = ListModel(
           content: MapModel(

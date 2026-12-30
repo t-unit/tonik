@@ -1094,6 +1094,245 @@ void main() {
       expect(collapseWhitespace(generated), collapseWhitespace(expected));
     });
 
+    test('encodes null as an empty item for array of a nullable map', () {
+      final model = ListModel(
+        content: MapModel(
+          valueModel: IntegerModel(context: context),
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: true,
+          isValueNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        context: context,
+        examples: const [],
+        name: null,
+        nameOverride: null,
+        isNullable: false,
+        isContentNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final expression = buildMatrixParameterExpression(
+        refer('value'),
+        model,
+        paramName: refer('paramName'),
+        explode: refer('explode'),
+        allowEmpty: refer('allowEmpty'),
+      );
+
+      final method = Method(
+        (b) => b
+          ..name = 'test'
+          ..body = declareFinal('result')
+              .assign(expression.expression)
+              .statement,
+      );
+
+      final generated = format(method.accept(emitter).toString());
+      final expected = format('''
+        test() {
+          final result = value
+              .map<String>((e) => e == null ? '' : e.map((k, v) => MapEntry(k, PropertyValue.scalar(v.toString()))).toMatrix(paramName, explode: explode, allowEmpty: allowEmpty))
+              .toList()
+              .toMatrix(
+                paramName,
+                explode: explode,
+                allowEmpty: allowEmpty,
+                alreadyEncoded: true,
+              );
+        }
+      ''');
+
+      expect(collapseWhitespace(generated), collapseWhitespace(expected));
+    });
+
+    test('encodes null as an empty item for array of a nullable oneOf', () {
+      final model = ListModel(
+        content: OneOfModel(
+          isDeprecated: false,
+          context: context,
+          name: 'Value',
+          models: [
+            (discriminatorValue: null, model: StringModel(context: context)),
+            (discriminatorValue: null, model: IntegerModel(context: context)),
+          ],
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          discriminator: null,
+          isNullable: true,
+          isReadOnly: false,
+          isWriteOnly: false,
+          defaultValue: null,
+        ),
+        context: context,
+        examples: const [],
+        name: null,
+        nameOverride: null,
+        isNullable: false,
+        isContentNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final expression = buildMatrixParameterExpression(
+        refer('value'),
+        model,
+        paramName: refer('paramName'),
+        explode: refer('explode'),
+        allowEmpty: refer('allowEmpty'),
+      );
+
+      final method = Method(
+        (b) => b
+          ..name = 'test'
+          ..body = declareFinal('result')
+              .assign(expression.expression)
+              .statement,
+      );
+
+      final generated = format(method.accept(emitter).toString());
+      final expected = format('''
+        test() {
+          final result = value
+              .map<String>((e) => e == null ? '' : encodeAnyToUri(e, allowEmpty: allowEmpty, textEncoding: utf8))
+              .toList()
+              .toMatrix(
+                paramName,
+                explode: explode,
+                allowEmpty: allowEmpty,
+                alreadyEncoded: true,
+              );
+        }
+      ''');
+
+      expect(collapseWhitespace(generated), collapseWhitespace(expected));
+    });
+
+    test('encodes null as an empty item for array of a nullable anyOf', () {
+      final model = ListModel(
+        content: AnyOfModel(
+          isDeprecated: false,
+          context: context,
+          name: 'Value',
+          models: [
+            (discriminatorValue: null, model: StringModel(context: context)),
+            (discriminatorValue: null, model: IntegerModel(context: context)),
+          ],
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          discriminator: null,
+          isNullable: true,
+          isReadOnly: false,
+          isWriteOnly: false,
+          defaultValue: null,
+        ),
+        context: context,
+        examples: const [],
+        name: null,
+        nameOverride: null,
+        isNullable: false,
+        isContentNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final expression = buildMatrixParameterExpression(
+        refer('value'),
+        model,
+        paramName: refer('paramName'),
+        explode: refer('explode'),
+        allowEmpty: refer('allowEmpty'),
+      );
+
+      final method = Method(
+        (b) => b
+          ..name = 'test'
+          ..body = declareFinal('result')
+              .assign(expression.expression)
+              .statement,
+      );
+
+      final generated = format(method.accept(emitter).toString());
+      final expected = format('''
+        test() {
+          final result = value
+              .map<String>((e) => e == null ? '' : encodeAnyToUri(e, allowEmpty: allowEmpty, textEncoding: utf8))
+              .toList()
+              .toMatrix(
+                paramName,
+                explode: explode,
+                allowEmpty: allowEmpty,
+                alreadyEncoded: true,
+              );
+        }
+      ''');
+
+      expect(collapseWhitespace(generated), collapseWhitespace(expected));
+    });
+
+    test('encodes null as an empty item for array of a nullable allOf', () {
+      final model = ListModel(
+        content: AllOfModel(
+          isDeprecated: false,
+          context: context,
+          name: 'Value',
+          models: [StringModel(context: context)],
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          additionalPropertiesPolicy: null,
+          isNullable: true,
+          isReadOnly: false,
+          isWriteOnly: false,
+          defaultValue: null,
+        ),
+        context: context,
+        examples: const [],
+        name: null,
+        nameOverride: null,
+        isNullable: false,
+        isContentNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final expression = buildMatrixParameterExpression(
+        refer('value'),
+        model,
+        paramName: refer('paramName'),
+        explode: refer('explode'),
+        allowEmpty: refer('allowEmpty'),
+      );
+
+      final method = Method(
+        (b) => b
+          ..name = 'test'
+          ..body = declareFinal('result')
+              .assign(expression.expression)
+              .statement,
+      );
+
+      final generated = format(method.accept(emitter).toString());
+      final expected = format('''
+        test() {
+          final result = value
+              .map<String>((e) => e == null ? '' : encodeAnyToUri(e, allowEmpty: allowEmpty, textEncoding: utf8))
+              .toList()
+              .toMatrix(
+                paramName,
+                explode: explode,
+                allowEmpty: allowEmpty,
+                alreadyEncoded: true,
+              );
+        }
+      ''');
+
+      expect(collapseWhitespace(generated), collapseWhitespace(expected));
+    });
+
     test('generates runtime throw for List<Map<String, ClassModel>> '
         '(unsupported)', () {
       final model = ListModel(
