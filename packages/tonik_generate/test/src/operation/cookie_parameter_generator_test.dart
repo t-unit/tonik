@@ -1640,6 +1640,129 @@ void main() {
       );
     });
 
+    group('form content of a map', () {
+      const formContent = ContentSerialization(
+        contentType: ContentType.form,
+        textEncoding: TextEncoding.utf8,
+        formEncoding: null,
+      );
+
+      MapModel stringMap() => MapModel(
+        name: null,
+        valueModel: StringModel(context: context),
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: false,
+        isValueNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      test('throws for a required cookie', () {
+        final filter = contentCookie(
+          rawName: 'filter',
+          model: stringMap(),
+          content: formContent,
+        );
+
+        const expected = r'''
+        class Temp {
+          Options _options({required Map<String, String> filter}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            _$cookieParts.add(r'filter=' + (throw EncodingException('Form encoding not supported for map types.')));
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+        expect(
+          collapseWhitespace(
+            generate([(normalizedName: 'filter', parameter: filter)]),
+          ),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('throws for an optional cookie only when it is set', () {
+        final filter = contentCookie(
+          rawName: 'filter',
+          model: stringMap(),
+          content: formContent,
+          isRequired: false,
+        );
+
+        const expected = r'''
+        class Temp {
+          Options _options({Map<String, String>? filter}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            if (filter != null) { _$cookieParts.add(r'filter=' + (throw EncodingException('Form encoding not supported for map types.'))); }
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+        expect(
+          collapseWhitespace(
+            generate([(normalizedName: 'filter', parameter: filter)]),
+          ),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('throws for a required nullable cookie only when it is set', () {
+        final filter = contentCookie(
+          rawName: 'filter',
+          model: nullable(stringMap()),
+          content: formContent,
+        );
+
+        const expected = r'''
+        class Temp {
+          Options _options({required Map<String, String>? filter}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            if (filter != null) { _$cookieParts.add(r'filter=' + (throw EncodingException('Form encoding not supported for map types.'))); }
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+        expect(
+          collapseWhitespace(
+            generate([(normalizedName: 'filter', parameter: filter)]),
+          ),
+          collapseWhitespace(format(expected)),
+        );
+      });
+    });
+
     test('encodes json content of models the style path rejects', () {
       final pet = classModel('Pet');
       final choice = contentCookie(

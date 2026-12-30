@@ -347,5 +347,121 @@ void main() {
       ''';
       expect(collapseWhitespace(actual), collapseWhitespace(format(expected)));
     });
+
+    MapModel stringMap() => MapModel(
+      name: null,
+      valueModel: StringModel(context: context),
+      context: context,
+      examples: const [],
+      nameOverride: null,
+      isNullable: false,
+      isValueNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    ListModel listOf(Model content) => ListModel(
+      content: content,
+      context: context,
+      name: null,
+      examples: const [],
+      nameOverride: null,
+      isNullable: false,
+      isContentNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    test('throws for a map', () {
+      final actual = emitEncodeMethod(
+        build(
+          stringMap(),
+          const ContentSerialization(
+            contentType: ContentType.form,
+            textEncoding: TextEncoding.utf8,
+            formEncoding: null,
+          ),
+          allowEmpty: true,
+        ),
+      );
+
+      const expected = '''
+        class Temp {
+          String encode() {
+            return (throw EncodingException('Form encoding not supported for map types.'));
+          }
+        }
+      ''';
+      expect(collapseWhitespace(actual), collapseWhitespace(format(expected)));
+    });
+
+    test('throws for a list of maps', () {
+      final actual = emitEncodeMethod(
+        build(
+          listOf(stringMap()),
+          const ContentSerialization(
+            contentType: ContentType.form,
+            textEncoding: TextEncoding.utf8,
+            formEncoding: null,
+          ),
+          allowEmpty: true,
+        ),
+      );
+
+      const expected = '''
+        class Temp {
+          String encode() {
+            return (throw EncodingException('Unsupported model type for form encoding.'));
+          }
+        }
+      ''';
+      expect(collapseWhitespace(actual), collapseWhitespace(format(expected)));
+    });
+
+    test('throws for a list of lists', () {
+      final actual = emitEncodeMethod(
+        build(
+          listOf(listOf(StringModel(context: context))),
+          const ContentSerialization(
+            contentType: ContentType.form,
+            textEncoding: TextEncoding.utf8,
+            formEncoding: null,
+          ),
+          allowEmpty: true,
+        ),
+      );
+
+      const expected = '''
+        class Temp {
+          String encode() {
+            return (throw EncodingException('Unsupported model type for form encoding.'));
+          }
+        }
+      ''';
+      expect(collapseWhitespace(actual), collapseWhitespace(format(expected)));
+    });
+
+    test('throws for a list of objects', () {
+      final actual = emitEncodeMethod(
+        build(
+          listOf(filterModel(const [])),
+          const ContentSerialization(
+            contentType: ContentType.form,
+            textEncoding: TextEncoding.utf8,
+            formEncoding: null,
+          ),
+          allowEmpty: true,
+        ),
+      );
+
+      const expected = '''
+        class Temp {
+          String encode() {
+            return (throw EncodingException('Unsupported model type for form encoding.'));
+          }
+        }
+      ''';
+      expect(collapseWhitespace(actual), collapseWhitespace(format(expected)));
+    });
   });
 }

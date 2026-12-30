@@ -5024,6 +5024,115 @@ String? _queryParameters({required String? q}) {
             );
           },
         );
+
+        MapModel stringMap() => MapModel(
+          name: null,
+          valueModel: StringModel(context: context),
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          isNullable: false,
+          isValueNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+
+        test('throws for a required map', () {
+          final param = contentParam(
+            rawName: 'filter',
+            model: stringMap(),
+            content: formContent,
+          );
+
+          final method = generator.generateQueryParametersMethod(
+            buildOperation(param),
+            [(normalizedName: 'filter', parameter: param)],
+          );
+
+          const expected = r'''
+            class Temp {
+              String? _queryParameters({required Map<String, String> filter}) {
+                final _$entries = <ParameterEntry>[];
+                _$entries.add((name: r'filter', value: (throw EncodingException('Form encoding not supported for map types.'))));
+                if (_$entries.isEmpty) {
+                  return null;
+                }
+                return _$entries
+                    .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                    .join('&');
+              }
+            }
+          ''';
+          expect(
+            collapseWhitespace(emitInClass(method)),
+            collapseWhitespace(format(expected)),
+          );
+        });
+
+        test('throws for an optional map only when it is set', () {
+          final param = contentParam(
+            rawName: 'filter',
+            model: stringMap(),
+            content: formContent,
+            isRequired: false,
+          );
+
+          final method = generator.generateQueryParametersMethod(
+            buildOperation(param),
+            [(normalizedName: 'filter', parameter: param)],
+          );
+
+          const expected = r'''
+            class Temp {
+              String? _queryParameters({Map<String, String>? filter}) {
+                final _$entries = <ParameterEntry>[];
+                if (filter != null) { _$entries.add((name: r'filter', value: (throw EncodingException('Form encoding not supported for map types.')))); }
+                if (_$entries.isEmpty) {
+                  return null;
+                }
+                return _$entries
+                    .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                    .join('&');
+              }
+            }
+          ''';
+          expect(
+            collapseWhitespace(emitInClass(method)),
+            collapseWhitespace(format(expected)),
+          );
+        });
+
+        test('throws for a required nullable map only when it is set', () {
+          final param = contentParam(
+            rawName: 'filter',
+            model: nullable(stringMap()),
+            content: formContent,
+          );
+
+          final method = generator.generateQueryParametersMethod(
+            buildOperation(param),
+            [(normalizedName: 'filter', parameter: param)],
+          );
+
+          const expected = r'''
+            class Temp {
+              String? _queryParameters({required Map<String, String>? filter}) {
+                final _$entries = <ParameterEntry>[];
+                if (filter != null) { _$entries.add((name: r'filter', value: (throw EncodingException('Form encoding not supported for map types.')))); }
+                if (_$entries.isEmpty) {
+                  return null;
+                }
+                return _$entries
+                    .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                    .join('&');
+              }
+            }
+          ''';
+          expect(
+            collapseWhitespace(emitInClass(method)),
+            collapseWhitespace(format(expected)),
+          );
+        });
       });
     });
   });

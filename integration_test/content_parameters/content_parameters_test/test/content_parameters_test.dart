@@ -534,6 +534,310 @@ void main() {
     });
   });
 
+  group('form content that cannot be encoded', () {
+    test('required map in the path is an encoding error', () async {
+      final response = await buildApi().formMapPath(segment: const {'a': 'b'});
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (exception) => exception.message,
+          'message',
+          'Form encoding not supported for map types.',
+        ),
+      );
+    });
+
+    test(
+      'required map between literal path text is an encoding error',
+      () async {
+        final response = await buildApi().formMapLiteralPath(
+          segment: const {'a': 'b'},
+        );
+
+        final error = requireError(response);
+        expect(error.type, TonikErrorType.encoding);
+        expect(
+          error.error,
+          isA<EncodingException>().having(
+            (exception) => exception.message,
+            'message',
+            'Form encoding not supported for map types.',
+          ),
+        );
+      },
+    );
+
+    test('required map in the query is an encoding error', () async {
+      final response = await buildApi().formMapQuery(labels: const {'a': 'b'});
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (exception) => exception.message,
+          'message',
+          'Form encoding not supported for map types.',
+        ),
+      );
+    });
+
+    test('required map in a header is an encoding error', () async {
+      final response = await buildApi().formMapHeader(meta: const {'a': 'b'});
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (exception) => exception.message,
+          'message',
+          'Form encoding not supported for map types.',
+        ),
+      );
+    });
+
+    test('required map in a cookie is an encoding error', () async {
+      final response = await buildApi().formMapCookie(prefs: const {'a': 'b'});
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (exception) => exception.message,
+          'message',
+          'Form encoding not supported for map types.',
+        ),
+      );
+    });
+
+    test('omitted optional maps are not sent', () async {
+      final response = await buildApi().optionalFormMap();
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.path, '/v1/form-map/optional');
+      expect(request.uri.query, isEmpty);
+      expect(request.headers['x-meta'], isNull);
+      expect(request.headers['cookie'], isNull);
+    });
+
+    test('optional map in the query is an encoding error', () async {
+      final response = await buildApi().optionalFormMap(
+        labels: const {'a': 'b'},
+      );
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (exception) => exception.message,
+          'message',
+          'Form encoding not supported for map types.',
+        ),
+      );
+    });
+
+    test('optional map in a header is an encoding error', () async {
+      final response = await buildApi().optionalFormMap(meta: const {'a': 'b'});
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (exception) => exception.message,
+          'message',
+          'Form encoding not supported for map types.',
+        ),
+      );
+    });
+
+    test('optional map in a cookie is an encoding error', () async {
+      final response = await buildApi().optionalFormMap(
+        prefs: const {'a': 'b'},
+      );
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (exception) => exception.message,
+          'message',
+          'Form encoding not supported for map types.',
+        ),
+      );
+    });
+
+    test('null maps are left out of the request', () async {
+      final server = await RawRequestServer.start();
+      final api = ContentApi(
+        CustomServer(
+          baseUrl: '${server.baseUrl}/v1',
+          serverConfig: testServerConfig(),
+        ),
+      );
+
+      final response = await api.nullableFormMap(
+        segment: null,
+        labels: null,
+        meta: null,
+        prefs: null,
+      );
+
+      requireSuccess(response);
+      final request = await server.takeRequest();
+      expect(request.uri.path, '/v1/form-map/nullable/a.json');
+      expect(request.uri.query, isEmpty);
+      expect(request.headers.containsKey('x-meta'), isFalse);
+      expect(request.headers.containsKey('cookie'), isFalse);
+    });
+
+    test(
+      'nullable map between literal path text is an encoding error',
+      () async {
+        final response = await buildApi().nullableFormMap(
+          segment: const {'a': 'b'},
+          labels: null,
+          meta: null,
+          prefs: null,
+        );
+
+        final error = requireError(response);
+        expect(error.type, TonikErrorType.encoding);
+        expect(
+          error.error,
+          isA<EncodingException>().having(
+            (exception) => exception.message,
+            'message',
+            'Form encoding not supported for map types.',
+          ),
+        );
+      },
+    );
+
+    test('nullable map in the query is an encoding error', () async {
+      final response = await buildApi().nullableFormMap(
+        segment: null,
+        labels: const {'a': 'b'},
+        meta: null,
+        prefs: null,
+      );
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (exception) => exception.message,
+          'message',
+          'Form encoding not supported for map types.',
+        ),
+      );
+    });
+
+    test('nullable map in a header is an encoding error', () async {
+      final response = await buildApi().nullableFormMap(
+        segment: null,
+        labels: null,
+        meta: const {'a': 'b'},
+        prefs: null,
+      );
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (exception) => exception.message,
+          'message',
+          'Form encoding not supported for map types.',
+        ),
+      );
+    });
+
+    test('nullable map in a cookie is an encoding error', () async {
+      final response = await buildApi().nullableFormMap(
+        segment: null,
+        labels: null,
+        meta: null,
+        prefs: const {'a': 'b'},
+      );
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (exception) => exception.message,
+          'message',
+          'Form encoding not supported for map types.',
+        ),
+      );
+    });
+
+    test('list of objects is an encoding error', () async {
+      final response = await buildApi().formLists(
+        objects: const [Coordinates(lat: 1, long: 2)],
+      );
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (exception) => exception.message,
+          'message',
+          'Unsupported model type for form encoding.',
+        ),
+      );
+    });
+
+    test('list of maps is an encoding error', () async {
+      final response = await buildApi().formLists(
+        maps: const [
+          {'a': 'b'},
+        ],
+      );
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (exception) => exception.message,
+          'message',
+          'Unsupported model type for form encoding.',
+        ),
+      );
+    });
+
+    test('list of lists is an encoding error', () async {
+      final response = await buildApi().formLists(
+        matrix: const [
+          ['a'],
+        ],
+      );
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (exception) => exception.message,
+          'message',
+          'Unsupported model type for form encoding.',
+        ),
+      );
+    });
+  });
+
   group('response header', () {
     test('server json decodes without percent-decoding', () async {
       final response = await buildApi().responseHeaders();

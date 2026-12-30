@@ -571,6 +571,211 @@ paths:
         '204':
           description: No content
 
+  /form-map/path/{segment}:
+    get:
+      operationId: formMapPath
+      tags: [content]
+      parameters:
+        - name: segment
+          in: path
+          required: true
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+      responses:
+        '204':
+          description: No content
+
+  /form-map/literal-path/a{segment}.json:
+    get:
+      operationId: formMapLiteralPath
+      tags: [content]
+      parameters:
+        - name: segment
+          in: path
+          required: true
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+      responses:
+        '204':
+          description: No content
+
+  /form-map/query:
+    get:
+      operationId: formMapQuery
+      tags: [content]
+      parameters:
+        - name: labels
+          in: query
+          required: true
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+      responses:
+        '204':
+          description: No content
+
+  /form-map/header:
+    get:
+      operationId: formMapHeader
+      tags: [content]
+      parameters:
+        - name: X-Meta
+          in: header
+          required: true
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+      responses:
+        '204':
+          description: No content
+
+  /form-map/cookie:
+    get:
+      operationId: formMapCookie
+      tags: [content]
+      parameters:
+        - name: prefs
+          in: cookie
+          required: true
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+      responses:
+        '204':
+          description: No content
+
+  /form-map/optional:
+    get:
+      operationId: optionalFormMap
+      tags: [content]
+      parameters:
+        - name: labels
+          in: query
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        - name: X-Meta
+          in: header
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        - name: prefs
+          in: cookie
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+      responses:
+        '204':
+          description: No content
+
+  /form-map/nullable/a{segment}.json:
+    get:
+      operationId: nullableFormMap
+      tags: [content]
+      parameters:
+        - name: segment
+          in: path
+          required: true
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: [object, 'null']
+                additionalProperties:
+                  type: string
+        - name: labels
+          in: query
+          required: true
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: [object, 'null']
+                additionalProperties:
+                  type: string
+        - name: X-Meta
+          in: header
+          required: true
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: [object, 'null']
+                additionalProperties:
+                  type: string
+        - name: prefs
+          in: cookie
+          required: true
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: [object, 'null']
+                additionalProperties:
+                  type: string
+      responses:
+        '204':
+          description: No content
+
+  /form-lists:
+    get:
+      operationId: formLists
+      tags: [content]
+      parameters:
+        - name: objects
+          in: query
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Coordinates'
+        - name: maps
+          in: query
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties:
+                    type: string
+        - name: matrix
+          in: cookie
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: array
+                items:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '204':
+          description: No content
+
   /response-headers/form:
     get:
       operationId: formResponseHeader
