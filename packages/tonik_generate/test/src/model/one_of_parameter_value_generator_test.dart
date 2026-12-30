@@ -64,6 +64,19 @@ void main() {
     isWriteOnly: false,
   );
 
+  MapModel map(String name, Model valueModel, {bool isNullable = false}) =>
+      MapModel(
+        name: name,
+        valueModel: valueModel,
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: isNullable,
+        isValueNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
   OneOfModel oneOf(
     String name,
     Map<Model, String?> models, {
@@ -189,6 +202,42 @@ void main() {
         ParameterValue? toParameterValue({bool allowEmpty = true}) => switch (this) {
           PetCat(:final value) => ObjectParameterValue(value.parameterProperties(allowEmpty: allowEmpty)).withDiscriminator(r'type', r'cat'),
           PetText(:final value) => PropertyValue.scalar(value),
+        };
+      ''',
+    );
+  });
+
+  test('adds the discriminator to a map variant', () {
+    expectToParameterValue(
+      oneOf('Pet', {
+        map('Labels', StringModel(context: context)): 'labels',
+      }, discriminator: 'type'),
+      '''
+        @override
+        ParameterValue? toParameterValue({bool allowEmpty = true}) => switch (this) {
+          PetLabels(:final value) => ObjectParameterValue(
+            value.map((k, v) => MapEntry(k, PropertyValue.scalar(v))),
+          ).withDiscriminator(r'type', r'labels'),
+        };
+      ''',
+    );
+  });
+
+  test('adds the discriminator to a nullable map variant unless it is '
+      'null', () {
+    expectToParameterValue(
+      oneOf('Pet', {
+        map('Labels', StringModel(context: context), isNullable: true):
+            'labels',
+      }, discriminator: 'type'),
+      '''
+        @override
+        ParameterValue? toParameterValue({bool allowEmpty = true}) => switch (this) {
+          PetLabels(:final value) => value == null
+              ? null
+              : ObjectParameterValue(
+                  value.map((k, v) => MapEntry(k, PropertyValue.scalar(v))),
+                ).withDiscriminator(r'type', r'labels'),
         };
       ''',
     );
