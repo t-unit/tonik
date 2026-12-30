@@ -1248,6 +1248,42 @@ components:
         - $ref: '#/components/schemas/StringValuesAlias'
         - $ref: '#/components/schemas/MoreStringValues'
 
+    LineItem:
+      type: object
+      properties:
+        sku:
+          type: string
+
+    LineItems:
+      type: array
+      items:
+        $ref: '#/components/schemas/LineItem'
+
+    AllOfObjectLists:
+      allOf:
+        - $ref: '#/components/schemas/LineItems'
+        - type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/LineItem'
+
+    StringGrid:
+      type: array
+      items:
+        type: array
+        items:
+          type: string
+
+    AllOfNestedLists:
+      allOf:
+        - $ref: '#/components/schemas/StringGrid'
+        - type: array
+          minItems: 1
+          items:
+            type: array
+            items:
+              type: string
+
     StringDictionary:
       type: object
       additionalProperties:

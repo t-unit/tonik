@@ -2547,6 +2547,67 @@ bool operator ==(Object other) {
         contains(collapseWhitespace(expectedEquals)),
       );
     });
+
+    test('fromForm throws a decoding exception for lists of objects', () {
+      final lineItem = ClassModel(
+        isDeprecated: false,
+        name: 'LineItem',
+        properties: const [],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        patternProperties: const [],
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final model = AllOfModel(
+        isDeprecated: false,
+        name: 'NonEmptyLineItems',
+        models: [
+          ListModel(
+            content: lineItem,
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final generated = format(
+        immutableGenerator.generateClass(model).accept(emitter).toString(),
+      );
+
+      const expectedFromForm = '''
+        factory NonEmptyLineItems.fromForm(String? value, {required bool explode}) {
+          return NonEmptyLineItems(
+            iList: throw FormDecodingException(
+              'ClassModel is not supported in lists for form decoding.',
+            ),
+          );
+        }
+      ''';
+      expect(
+        collapseWhitespace(generated),
+        contains(collapseWhitespace(expectedFromForm)),
+      );
+    });
   });
 
   group('allOf with MapModel components', () {
