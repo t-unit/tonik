@@ -66,40 +66,17 @@ Expression _buildToLabelPathParameterExpression(
     final isContentNullable =
         model.isContentNullable || content.isEffectivelyNullable;
 
+    Expression nullGuard(Expression encoded) => isContentNullable
+        ? refer('e')
+              .equalTo(literalNull)
+              .conditional(literalString(''), encoded)
+        : encoded;
+
     if (contentModel is StringModel && !isContentNullable) {
       return valueRef.property('toLabel').call([], {
         'explode': explode,
         'allowEmpty': allowEmpty,
       });
-    }
-
-    if (contentModel is StringModel) {
-      return valueRef
-          .property('map')
-          .call([
-            Method(
-              (b) => b
-                ..requiredParameters.add(Parameter((b) => b..name = 'e'))
-                ..body = refer('e')
-                    .equalTo(literalNull)
-                    .conditional(
-                      literalString(''),
-                      refer('e').property('uriEncode').call([], {
-                        'allowEmpty': allowEmpty,
-                        'textEncoding': refer('utf8', 'dart:convert'),
-                      }),
-                    )
-                    .code,
-            ).closure,
-          ])
-          .property('toList')
-          .call([])
-          .property('toLabel')
-          .call([], {
-            'explode': explode,
-            'allowEmpty': allowEmpty,
-            'alreadyEncoded': literalTrue,
-          });
     }
 
     if (contentModel is Base64Model) {
@@ -151,10 +128,12 @@ Expression _buildToLabelPathParameterExpression(
             Method(
               (b) => b
                 ..requiredParameters.add(Parameter((b) => b..name = 'e'))
-                ..body = converted.property('toLabel').call([], {
-                  'explode': explode,
-                  'allowEmpty': allowEmpty,
-                }).code,
+                ..body = nullGuard(
+                  converted.property('toLabel').call([], {
+                    'explode': explode,
+                    'allowEmpty': allowEmpty,
+                  }),
+                ).code,
             ).closure,
           ])
           .property('toList')
@@ -216,10 +195,12 @@ Expression _buildToLabelPathParameterExpression(
           Method(
             (b) => b
               ..requiredParameters.add(Parameter((b) => b..name = 'e'))
-              ..body = refer('e').property('uriEncode').call([], {
-                'allowEmpty': allowEmpty,
-                'textEncoding': refer('utf8', 'dart:convert'),
-              }).code,
+              ..body = nullGuard(
+                refer('e').property('uriEncode').call([], {
+                  'allowEmpty': allowEmpty,
+                  'textEncoding': refer('utf8', 'dart:convert'),
+                }),
+              ).code,
           ).closure,
         ])
         .property('toList')

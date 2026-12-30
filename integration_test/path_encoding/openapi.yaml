@@ -439,6 +439,276 @@ paths:
               schema:
                 $ref: '#/components/schemas/EchoResponse'
 
+  /label/array/nullable-integer/{values}:
+    get:
+      operationId: testLabelArrayNullableInteger
+      tags: [label]
+      summary: Label-style nullable-integer array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          explode: false
+          schema:
+            type: array
+            items:
+              type: integer
+              nullable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/array/nullable-integer/explode/{values}:
+    get:
+      operationId: testLabelArrayNullableIntegerExplode
+      tags: [label]
+      summary: Label-style nullable-integer array path parameter (explode=true)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          explode: true
+          schema:
+            type: array
+            items:
+              type: integer
+              nullable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/array/nullable-double/{values}:
+    get:
+      operationId: testLabelArrayNullableDouble
+      tags: [label]
+      summary: Label-style nullable-double array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          explode: false
+          schema:
+            type: array
+            items:
+              type: number
+              format: double
+              nullable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/array/nullable-number/{values}:
+    get:
+      operationId: testLabelArrayNullableNumber
+      tags: [label]
+      summary: Label-style nullable-number array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          explode: false
+          schema:
+            type: array
+            items:
+              type: number
+              nullable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/array/nullable-boolean/{values}:
+    get:
+      operationId: testLabelArrayNullableBoolean
+      tags: [label]
+      summary: Label-style nullable-boolean array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          explode: false
+          schema:
+            type: array
+            items:
+              type: boolean
+              nullable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/array/nullable-date/{values}:
+    get:
+      operationId: testLabelArrayNullableDate
+      tags: [label]
+      summary: Label-style nullable-date array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              format: date
+              nullable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/array/nullable-datetime/{values}:
+    get:
+      operationId: testLabelArrayNullableDateTime
+      tags: [label]
+      summary: Label-style nullable-datetime array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              format: date-time
+              nullable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/array/nullable-decimal/{values}:
+    get:
+      operationId: testLabelArrayNullableDecimal
+      tags: [label]
+      summary: Label-style nullable-decimal array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              format: decimal
+              nullable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/array/nullable-uri/{values}:
+    get:
+      operationId: testLabelArrayNullableUri
+      tags: [label]
+      summary: Label-style nullable-uri array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              format: uri
+              nullable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/array/nullable-enum/{values}:
+    get:
+      operationId: testLabelArrayNullableEnum
+      tags: [label]
+      summary: Label-style nullable-enum array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableStatusEnum'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/array/nullable-map/{values}:
+    get:
+      operationId: testLabelArrayNullableMap
+      tags: [label]
+      summary: Label-style nullable-map array path parameter (explode=false)
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          explode: false
+          schema:
+            type: array
+            items:
+              type: object
+              nullable: true
+              additionalProperties:
+                type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
   /label/array/integer/{values}:
     get:
       operationId: testLabelArrayInteger
@@ -2065,6 +2335,13 @@ components:
         - active
         - inactive
         - pending
+
+    NullableStatusEnum:
+      type: string
+      nullable: true
+      enum:
+        - active
+        - inactive
 
     PriorityEnum:
       type: integer

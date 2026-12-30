@@ -7,6 +7,7 @@ environment:
   sdk: '>=3.13.0 <4.0.0'
 
 dependencies:
+  big_decimal: ^0.7.0
   path: ^1.9.1
   path_encoding_api:
     path: ../path_encoding_api

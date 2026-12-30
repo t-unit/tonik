@@ -586,6 +586,259 @@ void main() {
       );
     });
 
+    test('encodes null as an empty item for array of nullable integers', () {
+      final parameter = PathParameterObject(
+        name: 'values',
+        rawName: 'values',
+        description: null,
+        model: ListModel(
+          context: context,
+          content: IntegerModel(context: context),
+          isContentNullable: true,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
+        allowEmptyValue: false,
+        isRequired: true,
+        isDeprecated: false,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+
+      final result = methodBody(
+        buildToLabelPathParameterExpression(
+          'values',
+          parameter,
+          explode: false,
+        ),
+      );
+
+      expect(
+        collapseWhitespace(result),
+        collapseWhitespace(
+          format('''
+            test() {
+              final result = values
+                  .map((e) => e == null ? '' : e.uriEncode(allowEmpty: false, textEncoding: utf8))
+                  .toList()
+                  .toLabel(
+                    explode: false,
+                    allowEmpty: false,
+                    alreadyEncoded: true,
+                  );
+            }
+          '''),
+        ),
+      );
+    });
+
+    test(
+      'encodes null as an empty item for exploded array of nullable dates',
+      () {
+        final parameter = PathParameterObject(
+          name: 'values',
+          rawName: 'values',
+          description: null,
+          model: ListModel(
+            context: context,
+            content: DateModel(context: context),
+            isContentNullable: true,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.label,
+            explode: true,
+          ),
+          allowEmptyValue: false,
+          isRequired: true,
+          isDeprecated: false,
+          context: context,
+          examples: const [],
+          defaultValue: null,
+          nameOverride: null,
+        );
+
+        final result = methodBody(
+          buildToLabelPathParameterExpression(
+            'values',
+            parameter,
+            explode: true,
+          ),
+        );
+
+        expect(
+          collapseWhitespace(result),
+          collapseWhitespace(
+            format('''
+            test() {
+              final result = values
+                  .map((e) => e == null ? '' : e.uriEncode(allowEmpty: false, textEncoding: utf8))
+                  .toList()
+                  .toLabel(
+                    explode: true,
+                    allowEmpty: false,
+                    alreadyEncoded: true,
+                  );
+            }
+          '''),
+          ),
+        );
+      },
+    );
+
+    test('encodes null as an empty item for array of a nullable enum', () {
+      final parameter = PathParameterObject(
+        name: 'values',
+        rawName: 'values',
+        description: null,
+        model: ListModel(
+          context: context,
+          content: EnumModel<String>(
+            context: context,
+            values: {
+              const EnumEntry(value: 'active', nameOverride: null),
+              const EnumEntry(value: 'inactive', nameOverride: null),
+            },
+            isNullable: true,
+            name: 'Status',
+            nameOverride: null,
+            description: null,
+            isDeprecated: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+            examples: const [],
+            defaultValue: null,
+            fallbackValue: null,
+          ),
+          isContentNullable: false,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
+        allowEmptyValue: false,
+        isRequired: true,
+        isDeprecated: false,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+
+      final result = methodBody(
+        buildToLabelPathParameterExpression(
+          'values',
+          parameter,
+          explode: false,
+        ),
+      );
+
+      expect(
+        collapseWhitespace(result),
+        collapseWhitespace(
+          format('''
+            test() {
+              final result = values
+                  .map((e) => e == null ? '' : e.uriEncode(allowEmpty: false, textEncoding: utf8))
+                  .toList()
+                  .toLabel(
+                    explode: false,
+                    allowEmpty: false,
+                    alreadyEncoded: true,
+                  );
+            }
+          '''),
+        ),
+      );
+    });
+
+    test('encodes null as an empty item for array of nullable maps', () {
+      final parameter = PathParameterObject(
+        name: 'values',
+        rawName: 'values',
+        description: null,
+        model: ListModel(
+          context: context,
+          content: MapModel(
+            valueModel: IntegerModel(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: true,
+            isValueNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          isContentNullable: false,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
+        allowEmptyValue: false,
+        isRequired: true,
+        isDeprecated: false,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+
+      final result = methodBody(
+        buildToLabelPathParameterExpression(
+          'values',
+          parameter,
+          explode: false,
+        ),
+      );
+
+      expect(
+        collapseWhitespace(result),
+        collapseWhitespace(
+          format('''
+            test() {
+              final result = values
+                  .map((e) => e == null ? '' : e.map((k, v) => MapEntry(k, PropertyValue.scalar(v.toString()))).toLabel(explode: false, allowEmpty: false))
+                  .toList()
+                  .toLabel(
+                    explode: false,
+                    allowEmpty: false,
+                    alreadyEncoded: true,
+                  );
+            }
+          '''),
+        ),
+      );
+    });
+
     test('generates toLabel expression for array of integers '
         '(maps to uriEncode first)', () {
       final parameter = PathParameterObject(
