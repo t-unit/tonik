@@ -464,25 +464,30 @@ class const AllOfGenerator({
             prop.property.isNullable ||
             !prop.property.isRequired ||
             prop.property.model.isEffectivelyNullable;
+        final field = refer('this').property(prop.normalizedName);
+        final memberModel = prop.property.model.resolved;
+        final shape = switch (memberModel) {
+          ListModel() ||
+          MapModel() ||
+          TupleModel() => encodingShapeType.property('complex'),
+          _ when memberModel.encodingShape == EncodingShape.simple =>
+            encodingShapeType.property('simple'),
+          _ => (isFieldNullable ? field.nullChecked : field).property(
+            'currentEncodingShape',
+          ),
+        };
+        final addShape = refer(r'_$shapes')
+            .property('add')
+            .call([shape])
+            .statement;
         if (isFieldNullable) {
           bodyCode.addAll([
             Code('if (this.${prop.normalizedName} != null) {'),
-            refer(r'_$shapes').property('add').call([
-              refer('this')
-                  .property(prop.normalizedName)
-                  .nullChecked
-                  .property('currentEncodingShape'),
-            ]).statement,
+            addShape,
             const Code('}'),
           ]);
         } else {
-          bodyCode.add(
-            refer(r'_$shapes').property('add').call([
-              refer('this')
-                  .property(prop.normalizedName)
-                  .property('currentEncodingShape'),
-            ]).statement,
-          );
+          bodyCode.add(addShape);
         }
       }
 
@@ -709,6 +714,17 @@ class const AllOfGenerator({
             const Code(r'(_$map, '),
             refer(fieldNameJson).code,
             const Code(');'),
+          ]);
+        } else if (normalized.property.model.encodingShape ==
+            EncodingShape.simple) {
+          bodyCode.addAll([
+            Code('final $fieldNameJson = '),
+            toJsonBuilt.unsafeRawBody.code,
+            const Code(';'),
+            refer(r'_$values')
+                .property('add')
+                .call([refer(fieldNameJson)])
+                .statement,
           ]);
         } else {
           bodyCode.addAll([
