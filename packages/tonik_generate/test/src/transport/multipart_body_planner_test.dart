@@ -1009,6 +1009,186 @@ Object? test() {
           collapseWhitespace(format(expected)),
         );
       });
+
+      ResponseHeaderObject labelsHeader(
+        Model model, {
+        required bool isRequired,
+      }) => ResponseHeaderObject(
+        name: 'X-Labels',
+        context: context,
+        description: null,
+        serialization: const ResponseHeaderStyle(
+          encoding: ResponseHeaderEncoding.simple,
+          explode: false,
+        ),
+        model: model,
+        isRequired: isRequired,
+        isDeprecated: false,
+        examples: const [],
+      );
+
+      test('HTTP rejects an optional untyped array header only when it is '
+          'given', () {
+        final content = contentWithHeaders({
+          'X-Labels': labelsHeader(
+            _list(context, AnyModel(context: context)),
+            isRequired: false,
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$multipartParts = <TonikMultipartPart>[];
+              final _$valueHeaders = <String, String>{};
+              if (valueLabels != null) {
+                throw EncodingException(
+                  r'Simple encoding does not support lists with unsupported element types for header X-Labels',
+                );
+              }
+              for (final headerValue in _$valueHeaders.values) {
+                if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                  throw EncodingException(
+                    'Multipart header values must not contain line breaks.',
+                  );
+                }
+              }
+              _$multipartParts.add(
+                TonikMultipartPart(
+                  name: r'value',
+                  bytes: utf8.encode(body.value),
+                  contentType: r'text/plain',
+                  headers: _$valueHeaders,
+                ),
+              );
+              if (_$multipartParts.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return TonikMultipartBody(_$multipartParts);
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('Dio rejects an optional untyped array header only when it is '
+          'given', () {
+        final content = contentWithHeaders({
+          'X-Labels': labelsHeader(
+            _list(context, AnyModel(context: context)),
+            isRequired: false,
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$formData = FormData();
+              final _$valueHeaders = <String, List<String>>{};
+              if (valueLabels != null) {
+                throw EncodingException(
+                  r'Simple encoding does not support lists with unsupported element types for header X-Labels',
+                );
+              }
+              for (final headerValue in _$valueHeaders.values.expand(
+                (values) => values,
+              )) {
+                if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                  throw EncodingException(
+                    'Multipart header values must not contain line breaks.',
+                  );
+                }
+              }
+              _$formData.files.add(
+                MapEntry(
+                  (r'value').replaceAll(r'\', r'\\'),
+                  MultipartFile.fromString(
+                    body.value,
+                    contentType: DioMediaType.parse(r'text/plain'),
+                    headers: _$valueHeaders,
+                  ),
+                ),
+              );
+              if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return _$formData;
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(
+            emitInClass(content, backend: TransportBackend.dio),
+          ),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('always rejects a required header with an aliased untyped '
+          'array', () {
+        final content = contentWithHeaders({
+          'X-Labels': labelsHeader(
+            AliasModel(
+              name: 'LabelsAlias',
+              model: _list(context, AnyModel(context: context)),
+              context: context,
+              examples: const [],
+              defaultValue: null,
+              nameOverride: null,
+              description: null,
+              isDeprecated: false,
+              isNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+            isRequired: true,
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$multipartParts = <TonikMultipartPart>[];
+              final _$valueHeaders = <String, String>{};
+              throw EncodingException(
+                r'Simple encoding does not support lists with unsupported element types for header X-Labels',
+              );
+              for (final headerValue in _$valueHeaders.values) {
+                if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                  throw EncodingException(
+                    'Multipart header values must not contain line breaks.',
+                  );
+                }
+              }
+              _$multipartParts.add(
+                TonikMultipartPart(
+                  name: r'value',
+                  bytes: utf8.encode(body.value),
+                  contentType: r'text/plain',
+                  headers: _$valueHeaders,
+                ),
+              );
+              if (_$multipartParts.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return TonikMultipartBody(_$multipartParts);
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
     });
 
     test('rejects a cyclic alias', () {
