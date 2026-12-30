@@ -193,6 +193,15 @@ class const ClassGenerator({
       ));
     }
 
+    final tuples = deepEqualityTuples([
+      for (final prop in normalizedProperties) prop.property.model,
+      for (final pattern in model.patternProperties) pattern.model,
+      if (model.additionalPropertiesPolicy case AllowedAdditionalProperties(
+        :final valueModel,
+      ))
+        valueModel,
+    ], useImmutableCollections: useImmutableCollections);
+
     return Class((b) {
       b
         ..name = className
@@ -248,8 +257,12 @@ class const ClassGenerator({
       b.methods.addAll([
         _buildToJsonMethod(model),
         ?effectiveCopyWithGetter,
-        generateEqualsMethod(className: className, properties: equalityProps),
-        generateHashCodeMethod(properties: equalityProps),
+        generateEqualsMethod(
+          className: className,
+          properties: equalityProps,
+          tuples: tuples,
+        ),
+        generateHashCodeMethod(properties: equalityProps, tuples: tuples),
         _buildCurrentEncodingShapeGetter(),
         ?_buildParameterPropertiesMethod(
           model,

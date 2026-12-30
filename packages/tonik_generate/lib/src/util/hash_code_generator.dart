@@ -1,11 +1,15 @@
 import 'package:code_builder/code_builder.dart';
+import 'package:tonik_core/tonik_core.dart';
+import 'package:tonik_generate/src/util/equals_method_generator.dart';
 
 /// Generates a hash code method for a class with the given properties.
 ///
 /// [properties] is a list of tuples containing the normalized property name
 /// and whether it's a collection.
+/// [tuples] are the [deepEqualityTuples] of the properties.
 Method generateHashCodeMethod({
   required List<({String normalizedName, bool hasCollectionValue})> properties,
+  List<TupleModel> tuples = const [],
 }) {
   final methodBuilder = MethodBuilder()
     ..name = 'hashCode'
@@ -27,16 +31,7 @@ Method generateHashCodeMethod({
     final prop = properties.first;
     if (prop.hasCollectionValue) {
       codeLines
-        ..add(
-          declareConst('deepEquals')
-              .assign(
-                refer(
-                  'DeepCollectionEquality',
-                  'package:collection/collection.dart',
-                ).call([]),
-              )
-              .statement,
-        )
+        ..add(declareDeepEquality('deepEquals', tuples))
         ..add(
           refer('deepEquals')
               .property('hash')
@@ -55,16 +50,7 @@ Method generateHashCodeMethod({
     }
   } else {
     if (hasCollections) {
-      codeLines.add(
-        declareConst('deepEquals')
-            .assign(
-              refer(
-                'DeepCollectionEquality',
-                'package:collection/collection.dart',
-              ).call([]),
-            )
-            .statement,
-      );
+      codeLines.add(declareDeepEquality('deepEquals', tuples));
     }
 
     final hashArgs = properties.map((prop) {

@@ -68,14 +68,19 @@ class const ResponseWrapperGenerator({
       final response = operation.responses[status];
       Field? bodyField;
       var hasCollectionValue = false;
+      var tuples = const <TupleModel>[];
 
       if (response != null && response.bodyCount == 1 && !response.hasHeaders) {
         final body = response.resolved.bodies.first;
         hasCollectionValue =
-            !useImmutableCollections &&
             body.delivery == ResponseDelivery.complete &&
-            (body.model.resolved is ListModel ||
-                body.model.resolved is MapModel);
+            usesDeepCollectionEquality(
+              body.model,
+              useImmutableCollections: useImmutableCollections,
+            );
+        tuples = deepEqualityTuples([
+          body.model,
+        ], useImmutableCollections: useImmutableCollections);
         bodyField = Field(
           (b) => b
             ..name = 'body'
@@ -117,9 +122,13 @@ class const ResponseWrapperGenerator({
       final equalsMethod = generateEqualsMethod(
         className: subclassName,
         properties: properties,
+        tuples: tuples,
       );
 
-      final hashCodeMethod = generateHashCodeMethod(properties: properties);
+      final hashCodeMethod = generateHashCodeMethod(
+        properties: properties,
+        tuples: tuples,
+      );
 
       classes.add(
         Class(

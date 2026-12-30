@@ -98,9 +98,14 @@ class const RequestBodyGenerator({
         useImmutableCollections: useImmutableCollections,
       );
       final hasCollectionValue =
-          !useImmutableCollections &&
           content is ModelRequestContent &&
-          content.model is ListModel;
+          usesDeepCollectionEquality(
+            content.model,
+            useImmutableCollections: useImmutableCollections,
+          );
+      final tuples = deepEqualityTuples([
+        if (content is ModelRequestContent) content.model,
+      ], useImmutableCollections: useImmutableCollections);
 
       return Class(
         (b) => b
@@ -133,17 +138,21 @@ class const RequestBodyGenerator({
                   hasCollectionValue: hasCollectionValue,
                 ),
               ],
+              tuples: tuples,
             ),
-            _buildHashCodeMethod(hasCollectionValue),
+            _buildHashCodeMethod(hasCollectionValue, tuples),
           ]),
       );
     }).toList();
   }
 
-  Method _buildHashCodeMethod(bool hasCollectionValue) =>
-      generateHashCodeMethod(
-        properties: [
-          (normalizedName: 'value', hasCollectionValue: hasCollectionValue),
-        ],
-      );
+  Method _buildHashCodeMethod(
+    bool hasCollectionValue,
+    List<TupleModel> tuples,
+  ) => generateHashCodeMethod(
+    properties: [
+      (normalizedName: 'value', hasCollectionValue: hasCollectionValue),
+    ],
+    tuples: tuples,
+  );
 }

@@ -139,33 +139,30 @@ class const ResponseGenerator({
     final effectiveCopyWithGetter =
         copyWithGetter ?? _buildCopyWith(className, properties);
 
+    final equalityProperties = [
+      for (final prop in properties)
+        (
+          normalizedName: prop.normalizedName,
+          hasCollectionValue:
+              !_isStreaming(prop) &&
+              usesDeepCollectionEquality(
+                prop.property.model,
+                useImmutableCollections: useImmutableCollections,
+              ),
+        ),
+    ];
+    final tuples = deepEqualityTuples([
+      for (final prop in properties)
+        if (!_isStreaming(prop)) prop.property.model,
+    ], useImmutableCollections: useImmutableCollections);
     final equalsMethod = generateEqualsMethod(
       className: className,
-      properties: properties
-          .map(
-            (prop) => (
-              normalizedName: prop.normalizedName,
-              hasCollectionValue:
-                  !useImmutableCollections &&
-                  !_isStreaming(prop) &&
-                  prop.property.model is ListModel,
-            ),
-          )
-          .toList(),
+      properties: equalityProperties,
+      tuples: tuples,
     );
-
     final hashCodeMethod = generateHashCodeMethod(
-      properties: properties
-          .map(
-            (p) => (
-              normalizedName: p.normalizedName,
-              hasCollectionValue:
-                  !useImmutableCollections &&
-                  !_isStreaming(p) &&
-                  p.property.model is ListModel,
-            ),
-          )
-          .toList(),
+      properties: equalityProperties,
+      tuples: tuples,
     );
 
     return Class(
@@ -274,33 +271,30 @@ class const ResponseGenerator({
         (property) => property.header == null,
       );
 
+      final equalityProperties = [
+        for (final prop in allProperties)
+          (
+            normalizedName: prop.normalizedName,
+            hasCollectionValue:
+                !_isStreaming(prop) &&
+                usesDeepCollectionEquality(
+                  prop.property.model,
+                  useImmutableCollections: useImmutableCollections,
+                ),
+          ),
+      ];
+      final tuples = deepEqualityTuples([
+        for (final prop in allProperties)
+          if (!_isStreaming(prop)) prop.property.model,
+      ], useImmutableCollections: useImmutableCollections);
       final equalsMethod = generateEqualsMethod(
         className: implementationName,
-        properties: allProperties
-            .map(
-              (prop) => (
-                normalizedName: prop.normalizedName,
-                hasCollectionValue:
-                    !useImmutableCollections &&
-                    !_isStreaming(prop) &&
-                    prop.property.model is ListModel,
-              ),
-            )
-            .toList(),
+        properties: equalityProperties,
+        tuples: tuples,
       );
-
       final hashCodeMethod = generateHashCodeMethod(
-        properties: allProperties
-            .map(
-              (p) => (
-                normalizedName: p.normalizedName,
-                hasCollectionValue:
-                    !useImmutableCollections &&
-                    !_isStreaming(p) &&
-                    p.property.model is ListModel,
-              ),
-            )
-            .toList(),
+        properties: equalityProperties,
+        tuples: tuples,
       );
 
       final methods = [equalsMethod, hashCodeMethod];

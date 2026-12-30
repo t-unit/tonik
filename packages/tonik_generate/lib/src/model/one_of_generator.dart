@@ -207,6 +207,9 @@ class const OneOfGenerator({
         discriminatedModel.model,
         useImmutableCollections: useImmutableCollections,
       );
+      final tuples = deepEqualityTuples([
+        discriminatedModel.model,
+      ], useImmutableCollections: useImmutableCollections);
 
       classes.add(
         Class(
@@ -240,8 +243,9 @@ class const OneOfGenerator({
                     hasCollectionValue: hasCollectionValue,
                   ),
                 ],
+                tuples: tuples,
               ),
-              _buildHashCodeMethod(hasCollectionValue),
+              _buildHashCodeMethod(hasCollectionValue, tuples),
             ]),
         ),
       );
@@ -940,12 +944,15 @@ class const OneOfGenerator({
     );
   }
 
-  Method _buildHashCodeMethod(bool hasCollectionValue) =>
-      generateHashCodeMethod(
-        properties: [
-          (normalizedName: 'value', hasCollectionValue: hasCollectionValue),
-        ],
-      );
+  Method _buildHashCodeMethod(
+    bool hasCollectionValue,
+    List<TupleModel> tuples,
+  ) => generateHashCodeMethod(
+    properties: [
+      (normalizedName: 'value', hasCollectionValue: hasCollectionValue),
+    ],
+    tuples: tuples,
+  );
 
   Method _generateCurrentEncodingShapeGetter(
     OneOfModel model,
