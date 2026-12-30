@@ -223,6 +223,58 @@ paths:
               schema:
                 $ref: '#/components/schemas/EchoResponse'
 
+  /label/objects/{filters}.csv:
+    get:
+      operationId: testLabelObjectArrayBeforeLiteral
+      tags: [label]
+      parameters:
+        - name: filters
+          in: path
+          required: true
+          style: label
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/SimpleObject'
+      responses:
+        '204':
+          description: No Content
+
+  /matrix/objects/{filters}.csv:
+    get:
+      operationId: testMatrixObjectArrayBeforeLiteral
+      tags: [matrix]
+      parameters:
+        - name: filters
+          in: path
+          required: true
+          style: matrix
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/SimpleObject'
+      responses:
+        '204':
+          description: No Content
+
+  /content/form/{filters}.csv:
+    get:
+      operationId: testFormContentMapBeforeLiteral
+      tags: [simple]
+      parameters:
+        - name: filters
+          in: path
+          required: true
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+      responses:
+        '204':
+          description: No Content
+
   /label/primitive/string/{value}:
     get:
       operationId: testLabelPrimitiveString

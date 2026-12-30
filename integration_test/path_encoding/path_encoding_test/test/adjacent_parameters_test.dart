@@ -170,4 +170,55 @@ void main() {
       expect(error.error, isA<EncodingException>());
     },
   );
+
+  test(
+    'label object array before a literal returns an encoding error',
+    () async {
+      final api = LabelApi(
+        CustomServer(baseUrl: baseUrl, serverConfig: testServerConfig()),
+      );
+
+      final response = await api.testLabelObjectArrayBeforeLiteral(
+        filters: const [SimpleObject(name: 'daily', count: 1)],
+      );
+
+      expect(response, isTonikError);
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(error.error, isA<EncodingException>());
+    },
+  );
+
+  test(
+    'matrix object array before a literal returns an encoding error',
+    () async {
+      final api = MatrixApi(
+        CustomServer(baseUrl: baseUrl, serverConfig: testServerConfig()),
+      );
+
+      final response = await api.testMatrixObjectArrayBeforeLiteral(
+        filters: const [SimpleObject(name: 'daily', count: 1)],
+      );
+
+      expect(response, isTonikError);
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(error.error, isA<EncodingException>());
+    },
+  );
+
+  test('form content map before a literal returns an encoding error', () async {
+    final api = SimpleApi(
+      CustomServer(baseUrl: baseUrl, serverConfig: testServerConfig()),
+    );
+
+    final response = await api.testFormContentMapBeforeLiteral(
+      filters: const {'period': 'daily'},
+    );
+
+    expect(response, isTonikError);
+    final error = requireError(response);
+    expect(error.type, TonikErrorType.encoding);
+    expect(error.error, isA<EncodingException>());
+  });
 }
