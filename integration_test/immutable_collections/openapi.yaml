@@ -413,6 +413,70 @@ paths:
       responses:
         '204':
           description: Accepted
+  /part-header-collections:
+    post:
+      operationId: postPartHeaderCollections
+      tags: [items]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [label]
+              properties:
+                label:
+                  type: string
+            encoding:
+              label:
+                headers:
+                  X-Tags:
+                    required: true
+                    schema:
+                      type: array
+                      items:
+                        type: string
+                  X-Aliased-Tags:
+                    required: true
+                    schema:
+                      $ref: '#/components/schemas/ParameterTagsAlias'
+                  X-Counts:
+                    required: true
+                    schema:
+                      type: object
+                      additionalProperties:
+                        type: integer
+                  X-Form-Tags:
+                    required: true
+                    content:
+                      application/x-www-form-urlencoded:
+                        schema:
+                          type: array
+                          items:
+                            type: string
+                  X-Aliased-Form-Tags:
+                    required: true
+                    content:
+                      application/x-www-form-urlencoded:
+                        schema:
+                          $ref: '#/components/schemas/ParameterTagsAlias'
+                  X-Json-Tags:
+                    required: true
+                    content:
+                      application/json:
+                        schema:
+                          type: array
+                          items:
+                            type: string
+                  X-Optional-Tags:
+                    required: false
+                    schema:
+                      type: array
+                      items:
+                        type: string
+      responses:
+        '204':
+          description: Accepted
   /collection-bodies:
     get:
       operationId: getCollectionBodies

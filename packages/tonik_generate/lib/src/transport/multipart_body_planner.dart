@@ -1221,10 +1221,7 @@ class const MultipartBodyPlanner({
           contextClass: null,
           contextProperty: entry.key,
           receiverIsPromotedNonNull: promoteNonNull || guardNull,
-          // Form content of a part header is typed as a plain List.
-          useImmutableCollections:
-              useImmutableCollections &&
-              content.contentType == ContentType.json,
+          useImmutableCollections: useImmutableCollections,
         ),
         ResponseHeaderStyle(:final explode) => buildSimpleValueExpression(
           parameterValue,
@@ -1232,6 +1229,7 @@ class const MultipartBodyPlanner({
           explode: explode,
           allowEmpty: true,
           literal: true,
+          useImmutableCollections: useImmutableCollections,
         ),
       };
       final headerStatement =

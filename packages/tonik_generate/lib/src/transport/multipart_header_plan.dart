@@ -17,12 +17,12 @@ typedef MultipartHeaderParamInfo = ({
   bool isDeprecated,
 });
 
-// Inline part headers follow the mutable operation-parameter API.
 List<Parameter> buildMultipartHeaderParameters(
   List<MultipartHeaderParamInfo> headers,
   NameManager nameManager,
-  String package,
-) => [
+  String package, {
+  required bool useImmutableCollections,
+}) => [
   for (final header in headers)
     Parameter(
       (parameter) => parameter
@@ -32,6 +32,7 @@ List<Parameter> buildMultipartHeaderParameters(
           nameManager,
           package,
           isNullableOverride: !header.isRequired,
+          useImmutableCollections: useImmutableCollections,
         )
         ..named = true
         ..required = header.isRequired,
