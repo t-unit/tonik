@@ -563,3 +563,16 @@ components:
           writeOnly: true
       additionalProperties:
         type: string
+
+    Device:
+      type: object
+      properties:
+        name:
+          type: string
+      patternProperties:
+        '^stat_':
+          type: integer
+          readOnly: true
+        '^log_':
+          type: string
+          readOnly: true
