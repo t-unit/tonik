@@ -88,7 +88,9 @@ void main() {
         final _$map = json.decodeMap(context: r'Resource');
         final _$xPropertiesValues = <String, String>{};
         for (final _$entry in _$map.entries) {
-          if (_$secretPropertiesPattern.hasMatch(_$entry.key)) continue;
+          if (_$secretPropertiesPattern.hasMatch(_$entry.key)) {
+            continue;
+          }
           if (_$xPropertiesPattern.hasMatch(_$entry.key)) {
             _$xPropertiesValues[_$entry.key] = _$entry.value.decodeJsonString(
               context: r'Resource.xProperties',
@@ -146,7 +148,9 @@ void main() {
               r'Keys of Resource.xProperties must match ^x- and must not belong to another field',
             );
           }
-          if (_$createdPropertiesPattern.hasMatch(_$e.key)) continue;
+          if (_$createdPropertiesPattern.hasMatch(_$e.key)) {
+            continue;
+          }
           _$result[_$e.key] = PropertyValue.scalar(_$e.value);
         }
         return _$result;
