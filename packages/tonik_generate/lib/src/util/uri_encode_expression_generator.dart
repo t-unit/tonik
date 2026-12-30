@@ -78,6 +78,7 @@ Expression _buildUriEncodeExpression(
     allowEmpty: allowEmpty,
     textEncoding: textEncoding,
     useQueryComponent: useQueryComponent,
+    useImmutableCollections: useImmutableCollections,
     allowReserved: allowReserved,
   ),
   final ListModel m => _buildListUriEncodeExpression(
@@ -215,6 +216,7 @@ Expression _buildListUriEncodeExpression(
       contentModel,
       allowEmpty: allowEmpty,
       textEncoding: textEncoding,
+      useImmutableCollections: useImmutableCollections,
       useQueryComponent: useQueryComponent,
       allowReserved: allowReserved,
     ),
@@ -239,6 +241,7 @@ Expression _buildMapUriEncodeExpression(
   MapModel model, {
   required Expression allowEmpty,
   required Expression textEncoding,
+  required bool useImmutableCollections,
   Expression? useQueryComponent,
   Expression? allowReserved,
 }) {
@@ -247,6 +250,7 @@ Expression _buildMapUriEncodeExpression(
     model,
     isNullable: false,
     context: model.name ?? 'map parameter value',
+    useImmutableCollections: useImmutableCollections,
   );
   return switch (conversion) {
     SupportedMapPropertyValueConversion(:final expression) =>
@@ -268,6 +272,7 @@ Expression _buildListMapContentUriEncodeExpression(
   MapModel contentModel, {
   required Expression allowEmpty,
   required Expression textEncoding,
+  required bool useImmutableCollections,
   Expression? useQueryComponent,
   Expression? allowReserved,
 }) {
@@ -276,6 +281,7 @@ Expression _buildListMapContentUriEncodeExpression(
     contentModel,
     isNullable: false,
     context: contentModel.name ?? 'map parameter value',
+    useImmutableCollections: useImmutableCollections,
   );
   if (conversion is UnsupportedMapPropertyValueConversion) {
     return generateEncodingExceptionExpression(

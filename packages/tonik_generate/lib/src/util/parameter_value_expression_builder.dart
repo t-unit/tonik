@@ -56,10 +56,11 @@ Expression? buildParameterValueExpression(
           .call([], {'allowEmpty': refer('allowEmpty')});
     case MapModel():
       final conversion = buildMapPropertyValueConversion(
-        useImmutableCollections ? value.property('unlock') : value,
+        value,
         resolved,
         isNullable: false,
         context: context,
+        useImmutableCollections: useImmutableCollections,
       );
       return switch (conversion) {
         SupportedMapPropertyValueConversion(:final expression) =>

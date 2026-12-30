@@ -17,7 +17,11 @@ MapPropertyValueConversion buildMapPropertyValueConversion(
   MapModel model, {
   required bool isNullable,
   required String context,
+  required bool useImmutableCollections,
 }) {
+  final entries = useImmutableCollections
+      ? receiver.property('unlock')
+      : receiver;
   final omitsNull =
       model.isValueNullable ||
       model.valueModel.isEffectivelyNullable ||
@@ -44,8 +48,8 @@ MapPropertyValueConversion buildMapPropertyValueConversion(
   }
 
   final converted = omitsNull
-      ? _buildOmittingNullEntries(receiver, propertyValue)
-      : _buildMappedEntries(receiver, propertyValue);
+      ? _buildOmittingNullEntries(entries, propertyValue)
+      : _buildMappedEntries(entries, propertyValue);
   return SupportedMapPropertyValueConversion(
     isNullable
         ? receiver.equalTo(literalNull).conditional(literalNull, converted)

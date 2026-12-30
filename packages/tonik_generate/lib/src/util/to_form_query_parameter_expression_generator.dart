@@ -12,6 +12,7 @@ BuiltStatements buildToFormQueryParameterCode(
   bool explode = false,
   bool allowEmpty = true,
   bool allowReserved = false,
+  bool useImmutableCollections = false,
 }) => BuiltStatements.simple(
   _buildToFormQueryParameterCode(
     parameterName,
@@ -19,6 +20,7 @@ BuiltStatements buildToFormQueryParameterCode(
     explode: explode,
     allowEmpty: allowEmpty,
     allowReserved: allowReserved,
+    useImmutableCollections: useImmutableCollections,
   ),
 );
 
@@ -28,6 +30,7 @@ List<Code> _buildToFormQueryParameterCode(
   required bool explode,
   required bool allowEmpty,
   required bool allowReserved,
+  required bool useImmutableCollections,
 }) {
   final model = parameter.model;
   final rawName = parameter.rawName;
@@ -43,6 +46,7 @@ List<Code> _buildToFormQueryParameterCode(
       model,
       isNullable: false,
       context: rawName,
+      useImmutableCollections: useImmutableCollections,
     );
     if (conversion case UnsupportedMapPropertyValueConversion(:final reason)) {
       return [
@@ -83,6 +87,7 @@ List<Code> _buildToFormQueryParameterCode(
     textEncoding: refer('utf8', 'dart:convert'),
     allowReserved: allowReserved,
     mapContext: rawName,
+    useImmutableCollections: useImmutableCollections,
   );
 
   if (value == null) {

@@ -20,6 +20,7 @@ String? simpleEncodingThrowReason(Model model) => switch (model) {
     model,
     isNullable: false,
     context: model.name ?? 'map parameter value',
+    useImmutableCollections: false,
   )) {
     SupportedMapPropertyValueConversion() => null,
     UnsupportedMapPropertyValueConversion() => 'map with complex value types',
@@ -67,6 +68,7 @@ String? _listContentThrowReason(Model content) {
       content,
       isNullable: false,
       context: content.name ?? 'map parameter value',
+      useImmutableCollections: false,
     )) {
       SupportedMapPropertyValueConversion() => null,
       UnsupportedMapPropertyValueConversion() => unsupported,
@@ -100,6 +102,7 @@ BuiltExpression buildToSimplePathParameterExpression(
   bool explode = false,
   bool allowEmpty = true,
   bool isNullChecked = false,
+  bool useImmutableCollections = false,
 }) {
   final model = parameter.model;
   final isNullable = model.isEffectivelyNullable;
@@ -113,6 +116,7 @@ BuiltExpression buildToSimplePathParameterExpression(
       isNullable: false,
       explode: explode,
       allowEmpty: allowEmpty,
+      useImmutableCollections: useImmutableCollections,
     ),
   );
 }
@@ -127,6 +131,7 @@ BuiltExpression buildToSimpleHeaderParameterExpression(
   bool explode = false,
   bool allowEmpty = true,
   bool isNullChecked = false,
+  bool useImmutableCollections = false,
 }) {
   final model = parameter.model;
   return BuiltExpression.simple(
@@ -136,6 +141,7 @@ BuiltExpression buildToSimpleHeaderParameterExpression(
       isNullable: !isNullChecked && model.isEffectivelyNullable,
       explode: explode,
       allowEmpty: allowEmpty,
+      useImmutableCollections: useImmutableCollections,
       literal: true,
     ),
   );
@@ -148,6 +154,7 @@ BuiltExpression buildSimpleValueExpression(
   required bool allowEmpty,
   bool isNullable = false,
   bool literal = false,
+  bool useImmutableCollections = false,
 }) => BuiltExpression.simple(
   _buildSimpleSerializationExpression(
     accessor,
@@ -155,6 +162,7 @@ BuiltExpression buildSimpleValueExpression(
     isNullable: isNullable,
     explode: explode,
     allowEmpty: allowEmpty,
+    useImmutableCollections: useImmutableCollections,
     literal: literal,
   ),
 );
@@ -165,6 +173,7 @@ Expression _buildSimpleSerializationExpression(
   required bool isNullable,
   required bool explode,
   required bool allowEmpty,
+  required bool useImmutableCollections,
   bool literal = false,
 }) {
   final useNullAware = isNullable;
@@ -211,6 +220,7 @@ Expression _buildSimpleSerializationExpression(
       isNullable: isNullable,
       explode: explode,
       allowEmpty: allowEmpty,
+      useImmutableCollections: useImmutableCollections,
       literal: literal,
     ),
 
@@ -245,6 +255,7 @@ Expression _buildSimpleSerializationExpression(
       isNullable: isNullable,
       explode: explode,
       allowEmpty: allowEmpty,
+      useImmutableCollections: useImmutableCollections,
       isContentNullable: m.isContentNullable || m.content.isEffectivelyNullable,
       literal: literal,
     ),
@@ -255,6 +266,7 @@ Expression _buildSimpleSerializationExpression(
       isNullable: isNullable,
       explode: explode,
       allowEmpty: allowEmpty,
+      useImmutableCollections: useImmutableCollections,
       literal: literal,
     ),
 
@@ -281,6 +293,7 @@ Expression _handleListExpression(
   required bool explode,
   required bool allowEmpty,
   required bool isContentNullable,
+  required bool useImmutableCollections,
   bool literal = false,
 }) {
   final toSimpleArgs = <String, Expression>{
@@ -290,6 +303,12 @@ Expression _handleListExpression(
   };
 
   Expression callToSimpleOnList(Expression listExpr) {
+    if (useImmutableCollections) {
+      final unlocked = isNullable
+          ? listExpr.nullSafeProperty('unlock')
+          : listExpr.property('unlock');
+      return unlocked.property('toSimple').call([], toSimpleArgs);
+    }
     if (isNullable) {
       return listExpr.nullSafeProperty('toSimple').call([], toSimpleArgs);
     } else {
@@ -326,6 +345,7 @@ Expression _handleListExpression(
             isNullable: false,
             explode: explode,
             allowEmpty: allowEmpty,
+            useImmutableCollections: useImmutableCollections,
             literal: asLiteral,
           ),
         ),
@@ -381,6 +401,7 @@ Expression _handleListExpression(
       isNullable: isNullable,
       explode: explode,
       allowEmpty: allowEmpty,
+      useImmutableCollections: useImmutableCollections,
       isContentNullable: isContentNullable,
       literal: literal,
     ),
@@ -402,6 +423,7 @@ Expression _handleListExpression(
       isNullable: isNullable,
       explode: explode,
       allowEmpty: allowEmpty,
+      useImmutableCollections: useImmutableCollections,
       literal: literal,
     ),
 
@@ -417,6 +439,7 @@ Expression _buildMapSimpleExpression(
   required bool isNullable,
   required bool explode,
   required bool allowEmpty,
+  required bool useImmutableCollections,
   bool literal = false,
 }) {
   final conversion = buildMapPropertyValueConversion(
@@ -424,6 +447,7 @@ Expression _buildMapSimpleExpression(
     model,
     isNullable: isNullable,
     context: model.name ?? 'map parameter value',
+    useImmutableCollections: useImmutableCollections,
   );
   return switch (conversion) {
     SupportedMapPropertyValueConversion(:final expression) =>
@@ -449,6 +473,7 @@ Expression _buildListMapContentSimpleExpression(
   required bool isNullable,
   required bool explode,
   required bool allowEmpty,
+  required bool useImmutableCollections,
   bool literal = false,
 }) {
   final conversion = buildMapPropertyValueConversion(
@@ -456,6 +481,7 @@ Expression _buildListMapContentSimpleExpression(
     contentModel,
     isNullable: false,
     context: contentModel.name ?? 'map parameter value',
+    useImmutableCollections: useImmutableCollections,
   );
   if (conversion is UnsupportedMapPropertyValueConversion) {
     return generateEncodingExceptionExpression(

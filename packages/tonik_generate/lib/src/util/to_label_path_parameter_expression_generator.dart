@@ -13,12 +13,14 @@ BuiltExpression buildToLabelPathParameterExpression(
   PathParameterObject parameter, {
   required bool explode,
   bool isNullChecked = false,
+  bool useImmutableCollections = false,
 }) => BuiltExpression.simple(
   _buildToLabelPathParameterExpression(
     parameterName,
     parameter,
     explode: literalBool(explode),
     isNullChecked: isNullChecked,
+    useImmutableCollections: useImmutableCollections,
   ),
 );
 
@@ -27,6 +29,7 @@ Expression _buildToLabelPathParameterExpression(
   PathParameterObject parameter, {
   required Expression explode,
   required bool isNullChecked,
+  required bool useImmutableCollections,
 }) {
   final allowEmpty = literalBool(parameter.allowEmptyValue);
   final isNullable = parameter.model.isEffectivelyNullable;
@@ -73,7 +76,10 @@ Expression _buildToLabelPathParameterExpression(
         : encoded;
 
     if (contentModel is StringModel && !isContentNullable) {
-      return valueRef.property('toLabel').call([], {
+      final list = useImmutableCollections
+          ? valueRef.property('unlock')
+          : valueRef;
+      return list.property('toLabel').call([], {
         'explode': explode,
         'allowEmpty': allowEmpty,
       });
@@ -113,6 +119,7 @@ Expression _buildToLabelPathParameterExpression(
         contentModel,
         isNullable: false,
         context: contentModel.name ?? 'map parameter value',
+        useImmutableCollections: useImmutableCollections,
       );
       if (conversion is UnsupportedMapPropertyValueConversion) {
         return generateEncodingExceptionExpression(
@@ -188,6 +195,10 @@ Expression _buildToLabelPathParameterExpression(
           });
     }
 
+    final item = useImmutableCollections && contentModel is ListModel
+        ? refer('e').property('unlock')
+        : refer('e');
+
     return valueRef
         .property('map')
         .call([
@@ -195,7 +206,7 @@ Expression _buildToLabelPathParameterExpression(
             (b) => b
               ..requiredParameters.add(Parameter((b) => b..name = 'e'))
               ..body = nullGuard(
-                refer('e').property('uriEncode').call([], {
+                item.property('uriEncode').call([], {
                   'allowEmpty': allowEmpty,
                   'textEncoding': refer('utf8', 'dart:convert'),
                 }),
@@ -232,6 +243,7 @@ Expression _buildToLabelPathParameterExpression(
       model,
       isNullable: false,
       context: model.name ?? 'map parameter value',
+      useImmutableCollections: useImmutableCollections,
     );
     return switch (conversion) {
       SupportedMapPropertyValueConversion(:final expression) =>

@@ -234,6 +234,7 @@ class const RequestHeadersGenerator({
                 acceptHeader.parameter,
                 explode: acceptExplode,
                 allowEmpty: acceptHeader.parameter.allowEmptyValue,
+                useImmutableCollections: useImmutableCollections,
               ).expression,
             )
             .statement,
@@ -251,6 +252,7 @@ class const RequestHeadersGenerator({
                   explode: acceptExplode,
                   allowEmpty: acceptHeader.parameter.allowEmptyValue,
                   isNullChecked: true,
+                  useImmutableCollections: useImmutableCollections,
                 ).expression,
               )
               .statement,
@@ -538,6 +540,7 @@ class const RequestHeadersGenerator({
         resolved,
         isNullable: false,
         context: rawName,
+        useImmutableCollections: useImmutableCollections,
       );
       if (conversion is UnsupportedMapPropertyValueConversion) {
         bodyStatements.add(
@@ -597,6 +600,7 @@ class const RequestHeadersGenerator({
       allowEmpty: literalBool(true),
       textEncoding: refer('utf8', 'dart:convert'),
       mapContext: rawName,
+      useImmutableCollections: useImmutableCollections,
     );
 
     if (entries == null) {
@@ -678,6 +682,7 @@ class const RequestHeadersGenerator({
           explode: explode,
           allowEmpty: resolvedParam.allowEmptyValue,
           isNullChecked: isNullChecked,
+          useImmutableCollections: useImmutableCollections,
         ).expression;
     }
 

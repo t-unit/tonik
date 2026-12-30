@@ -227,6 +227,7 @@ class const DioDataGenerator({
           useQueryComponent: true,
           textEncoding: content.textEncoding,
           encoding: content.formEncoding,
+          useImmutableCollections: useImmutableCollections,
           receiverIsPromotedNonNull: receiverIsPromotedNonNull,
         );
       case ContentType.multipart:
