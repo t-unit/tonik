@@ -1761,4 +1761,315 @@ void main() {
       );
     });
   });
+
+  group('aliased models', () {
+    test('alias to an integer array encodes each integer', () {
+      final parameter = PathParameterObject(
+        name: 'ids',
+        rawName: 'ids',
+        description: null,
+        model: AliasModel(
+          name: 'IntsAlias',
+          model: ListModel(
+            context: context,
+            content: IntegerModel(context: context),
+            examples: const [],
+            name: 'Ints',
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          context: context,
+          isNullable: false,
+          examples: const [],
+          defaultValue: null,
+          nameOverride: null,
+          description: null,
+          isDeprecated: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
+        allowEmptyValue: false,
+        isRequired: true,
+        isDeprecated: false,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+
+      expect(
+        collapseWhitespace(
+          methodBody(
+            buildToLabelPathParameterExpression(
+              'ids',
+              parameter,
+              explode: false,
+            ),
+          ),
+        ),
+        collapseWhitespace(
+          format('''
+            test() {
+              final result = ids
+                  .map((e) => e.uriEncode(allowEmpty: false, textEncoding: utf8))
+                  .toList()
+                  .toLabel(explode: false, allowEmpty: false, alreadyEncoded: true);
+            }
+          '''),
+        ),
+      );
+    });
+
+    test('alias to an enum array encodes each enum value', () {
+      final parameter = PathParameterObject(
+        name: 'statuses',
+        rawName: 'statuses',
+        description: null,
+        model: AliasModel(
+          name: 'StatusesAlias',
+          model: ListModel(
+            context: context,
+            content: EnumModel(
+              isDeprecated: false,
+              context: context,
+              name: 'Status',
+              values: {
+                const EnumEntry(value: 'active', nameOverride: null),
+                const EnumEntry(value: 'inactive', nameOverride: null),
+              },
+              isNullable: false,
+              examples: const [],
+              nameOverride: null,
+              description: null,
+              defaultValue: null,
+              fallbackValue: null,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+            examples: const [],
+            name: 'Statuses',
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          context: context,
+          isNullable: false,
+          examples: const [],
+          defaultValue: null,
+          nameOverride: null,
+          description: null,
+          isDeprecated: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
+        allowEmptyValue: false,
+        isRequired: true,
+        isDeprecated: false,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+
+      expect(
+        collapseWhitespace(
+          methodBody(
+            buildToLabelPathParameterExpression(
+              'statuses',
+              parameter,
+              explode: false,
+            ),
+          ),
+        ),
+        collapseWhitespace(
+          format('''
+            test() {
+              final result = statuses
+                  .map((e) => e.uriEncode(allowEmpty: false, textEncoding: utf8))
+                  .toList()
+                  .toLabel(explode: false, allowEmpty: false, alreadyEncoded: true);
+            }
+          '''),
+        ),
+      );
+    });
+
+    test('alias to a base64 string encodes its base64 text', () {
+      final parameter = PathParameterObject(
+        name: 'fileData',
+        rawName: 'fileData',
+        description: null,
+        model: AliasModel(
+          name: 'Base64Data',
+          model: Base64Model(context: context),
+          context: context,
+          isNullable: false,
+          examples: const [],
+          defaultValue: null,
+          nameOverride: null,
+          description: null,
+          isDeprecated: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
+        allowEmptyValue: false,
+        isRequired: true,
+        isDeprecated: false,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+
+      expect(
+        collapseWhitespace(
+          methodBody(
+            buildToLabelPathParameterExpression(
+              'fileData',
+              parameter,
+              explode: false,
+            ),
+          ),
+        ),
+        collapseWhitespace(
+          format('''
+            test() {
+              final result = fileData.toBase64String().toLabel(explode: false, allowEmpty: false);
+            }
+          '''),
+        ),
+      );
+    });
+
+    test('alias to a binary string throws an encoding exception', () {
+      final parameter = PathParameterObject(
+        name: 'fileData',
+        rawName: 'fileData',
+        description: null,
+        model: AliasModel(
+          name: 'BinaryData',
+          model: BinaryModel(context: context),
+          context: context,
+          isNullable: false,
+          examples: const [],
+          defaultValue: null,
+          nameOverride: null,
+          description: null,
+          isDeprecated: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
+        allowEmptyValue: false,
+        isRequired: true,
+        isDeprecated: false,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+
+      expect(
+        collapseWhitespace(
+          methodBody(
+            buildToLabelPathParameterExpression(
+              'fileData',
+              parameter,
+              explode: false,
+            ),
+          ),
+        ),
+        collapseWhitespace(
+          format('''
+            test() {
+              final result = throw EncodingException('Binary data cannot be label-encoded');
+            }
+          '''),
+        ),
+      );
+    });
+
+    test('alias to a map encodes each map value', () {
+      final parameter = PathParameterObject(
+        name: 'counts',
+        rawName: 'counts',
+        description: null,
+        model: AliasModel(
+          name: 'CountsAlias',
+          model: MapModel(
+            valueModel: IntegerModel(context: context),
+            context: context,
+            examples: const [],
+            name: 'Counts',
+            nameOverride: null,
+            isNullable: false,
+            isValueNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          context: context,
+          isNullable: false,
+          examples: const [],
+          defaultValue: null,
+          nameOverride: null,
+          description: null,
+          isDeprecated: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
+        allowEmptyValue: false,
+        isRequired: true,
+        isDeprecated: false,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+
+      expect(
+        collapseWhitespace(
+          methodBody(
+            buildToLabelPathParameterExpression(
+              'counts',
+              parameter,
+              explode: false,
+            ),
+          ),
+        ),
+        collapseWhitespace(
+          format('''
+            test() {
+              final result = counts
+                  .map((k, v) => MapEntry(k, PropertyValue.scalar(v.toString())))
+                  .toLabel(explode: false, allowEmpty: false);
+            }
+          '''),
+        ),
+      );
+    });
+  });
 }

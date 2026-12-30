@@ -34,16 +34,16 @@ Expression _buildToLabelPathParameterExpression(
       ? refer(parameterName).nullChecked
       : refer(parameterName);
 
-  final model = parameter.model;
+  final model = parameter.model.resolved;
 
-  if (model.resolved is AnyModel) {
+  if (model is AnyModel) {
     return refer(
       'encodeAnyToLabel',
       'package:tonik_util/tonik_util.dart',
     ).call([valueRef], {'explode': explode, 'allowEmpty': allowEmpty});
   }
 
-  if (model.resolved case final TupleModel tuple) {
+  if (model case final TupleModel tuple) {
     final strings = buildTupleStringsExpression(
       valueRef,
       tuple,
