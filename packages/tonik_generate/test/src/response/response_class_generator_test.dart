@@ -193,6 +193,133 @@ void main() {
       expect(bodyParam.toThis, isTrue);
     });
 
+    test(
+      'compares only the type when a NeverModel header is the only property',
+      () {
+        final response = ResponseObject(
+          name: 'NeverHeaderResponse',
+          context: testContext,
+          description: '',
+          headers: {
+            'X-Never-Header': ResponseHeaderObject(
+              name: 'X-Never-Header',
+              context: testContext,
+              description: '',
+              model: NeverModel(context: testContext, isNullable: false),
+              isRequired: true,
+              isDeprecated: false,
+              serialization: const ResponseHeaderStyle(
+                encoding: ResponseHeaderEncoding.simple,
+                explode: false,
+              ),
+              examples: const [],
+            ),
+          },
+          bodies: const {},
+        );
+
+        const expectedClass = '''
+        @immutable
+        class NeverHeaderResponse {
+          const NeverHeaderResponse({required this.xNeverHeader});
+
+          final Never xNeverHeader;
+
+          @override
+          bool operator ==(Object other) {
+            if (identical(this, other)) return true;
+            return other is NeverHeaderResponse;
+          }
+
+          @override
+          int get hashCode => this.runtimeType.hashCode;
+
+          NeverHeaderResponse Function({Never? xNeverHeader}) get copyWith {
+            return ({Never? xNeverHeader}) => NeverHeaderResponse(
+              xNeverHeader: xNeverHeader ?? this.xNeverHeader,
+            );
+          }
+        }
+      ''';
+
+        final generatedClass = generator.generateResponseClass(response);
+        expect(
+          collapseWhitespace(format(generatedClass.accept(emitter).toString())),
+          collapseWhitespace(format(expectedClass)),
+        );
+      },
+    );
+
+    test('leaves a NeverModel header out of equality next to a body', () {
+      final response = ResponseObject(
+        name: 'NeverHeaderBodyResponse',
+        context: testContext,
+        description: '',
+        headers: {
+          'X-Never-Header': ResponseHeaderObject(
+            name: 'X-Never-Header',
+            context: testContext,
+            description: '',
+            model: NeverModel(context: testContext, isNullable: false),
+            isRequired: true,
+            isDeprecated: false,
+            serialization: const ResponseHeaderStyle(
+              encoding: ResponseHeaderEncoding.simple,
+              explode: false,
+            ),
+            examples: const [],
+          ),
+        },
+        bodies: {
+          ResponseBody(
+            model: StringModel(context: testContext),
+            rawContentType: 'application/json',
+            contentType: ContentType.json,
+            examples: const [],
+            delivery: ResponseDelivery.complete,
+          ),
+        },
+      );
+
+      const expectedClass = '''
+        @immutable
+        class NeverHeaderBodyResponse {
+          const NeverHeaderBodyResponse({
+            required this.xNeverHeader,
+            required this.body,
+          });
+
+          final Never xNeverHeader;
+
+          final String body;
+
+          @override
+          bool operator ==(Object other) {
+            if (identical(this, other)) return true;
+            return other is NeverHeaderBodyResponse && other.body == this.body;
+          }
+
+          @override
+          int get hashCode => this.body.hashCode;
+
+          NeverHeaderBodyResponse Function({Never? xNeverHeader, String? body})
+          get copyWith {
+            return ({Never? xNeverHeader, String? body}) =>
+                NeverHeaderBodyResponse(
+                  xNeverHeader: xNeverHeader ?? this.xNeverHeader,
+                  body: body ?? this.body,
+                );
+          }
+        }
+      ''';
+
+      final generatedClass = generator.generateResponseClass(response);
+      expect(
+        collapseWhitespace(format(generatedClass.accept(emitter).toString())),
+        collapseWhitespace(format(expectedClass)),
+      );
+    });
+
     group('equals method generation', () {
       test('generates equals method with simple properties', () {
         final response = ResponseObject(

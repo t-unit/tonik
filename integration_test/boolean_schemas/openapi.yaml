@@ -711,6 +711,42 @@ paths:
                 nullable: true
                 items: false
 
+  /response/required-never-header:
+    get:
+      operationId: getResponseRequiredNeverHeader
+      tags:
+        - boolean-schemas
+      summary: Required never header, which no response can satisfy
+      responses:
+        '200':
+          description: Response with a required never header
+          headers:
+            X-Trace-Id:
+              required: true
+              schema:
+                type: string
+            X-Never-Header:
+              required: true
+              schema: false
+          content:
+            application/json:
+              schema:
+                type: string
+
+  /response/required-never-header-only:
+    get:
+      operationId: getResponseRequiredNeverHeaderOnly
+      tags:
+        - boolean-schemas
+      summary: Required never header as the only response content
+      responses:
+        '200':
+          description: Response with only a required never header
+          headers:
+            X-Never-Header:
+              required: true
+              schema: false
+
   /response/headers:
     get:
       operationId: getResponseHeaders

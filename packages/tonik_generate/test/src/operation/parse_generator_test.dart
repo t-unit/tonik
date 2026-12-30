@@ -3502,6 +3502,180 @@ List<Map<String, String>> _parseResponse(Response<List<int>> response) {
     });
 
     group('NeverModel response headers', () {
+      test('always throws for a required NeverModel header', () {
+        final operation = Operation(
+          operationId: 'requiredNeverHeaderOp',
+          context: context,
+          summary: '',
+          description: '',
+          tags: const {},
+          isDeprecated: false,
+          path: '/required-never-header',
+          method: HttpMethod.get,
+          headers: const {},
+          queryParameters: const {},
+          pathParameters: const {},
+          cookieParameters: const {},
+          responses: {
+            const ExplicitResponseStatus(statusCode: 200): ResponseObject(
+              name: null,
+              context: context,
+              headers: {
+                'X-Never-Header': ResponseHeaderObject(
+                  name: 'X-Never-Header',
+                  context: context,
+                  description: '',
+                  isRequired: true,
+                  isDeprecated: false,
+                  model: NeverModel(context: context, isNullable: false),
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
+                  examples: const [],
+                ),
+              },
+              description: '',
+              bodies: const {},
+            ),
+          },
+          securitySchemes: const {},
+          servers: const [],
+          nameOverride: null,
+          requestBody: null,
+        );
+        final method = generator.generateParseResponseMethod(operation);
+
+        const expectedMethod = r'''
+        AnonymousResponse _parseResponse(Response<List<int>> response) {
+          final _$mediaType = extractMediaType(response.headers.value('content-type'));
+          switch ((response.statusCode, _$mediaType)) {
+            case (200, _):
+              throw SimpleDecodingException(
+                r'NeverModel does not permit any value at X-Never-Header',
+              );
+            default:
+              final _$content = response.headers.value('content-type') ?? 'not specified';
+              final _$matched = _$mediaType ?? 'none';
+              final _$status = response.statusCode;
+              throw ResponseDecodingException(
+                'Unexpected content type: ${_$content} (matched as: ${_$matched}) for status code: ${_$status}',
+              );
+          }
+        }
+      ''';
+        expect(
+          collapseWhitespace(format(method.accept(emitter).toString())),
+          collapseWhitespace(format(expectedMethod)),
+        );
+      });
+
+      test('always throws for a required NeverModel header next to a body, '
+          'another header and another status', () {
+        final operation = Operation(
+          operationId: 'requiredNeverHeaderMultiStatusOp',
+          context: context,
+          summary: '',
+          description: '',
+          tags: const {},
+          isDeprecated: false,
+          path: '/required-never-header-multi-status',
+          method: HttpMethod.get,
+          headers: const {},
+          queryParameters: const {},
+          pathParameters: const {},
+          cookieParameters: const {},
+          responses: {
+            const ExplicitResponseStatus(statusCode: 200): ResponseObject(
+              name: null,
+              context: context,
+              headers: {
+                'X-Never-Header': ResponseHeaderObject(
+                  name: 'X-Never-Header',
+                  context: context,
+                  description: '',
+                  isRequired: true,
+                  isDeprecated: false,
+                  model: NeverModel(context: context, isNullable: false),
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
+                  examples: const [],
+                ),
+                'X-Trace-Id': ResponseHeaderObject(
+                  name: 'X-Trace-Id',
+                  context: context,
+                  description: '',
+                  isRequired: true,
+                  isDeprecated: false,
+                  model: StringModel(context: context),
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
+                  examples: const [],
+                ),
+              },
+              description: '',
+              bodies: {
+                ResponseBody(
+                  model: StringModel(context: context),
+                  rawContentType: 'application/json',
+                  contentType: ContentType.json,
+                  examples: const [],
+                  delivery: ResponseDelivery.complete,
+                ),
+              },
+            ),
+            const ExplicitResponseStatus(statusCode: 400): ResponseObject(
+              name: null,
+              context: context,
+              headers: const {},
+              description: '',
+              bodies: const {},
+            ),
+          },
+          securitySchemes: const {},
+          servers: const [],
+          nameOverride: null,
+          requestBody: null,
+        );
+        final method = generator.generateParseResponseMethod(operation);
+
+        const expectedMethod = r'''
+        RequiredNeverHeaderMultiStatusOpResponse _parseResponse(Response<List<int>> response) {
+          final _$mediaType = extractMediaType(response.headers.value('content-type'));
+          switch ((response.statusCode, _$mediaType)) {
+            case (200, r'application/json'):
+              throw SimpleDecodingException(
+                r'NeverModel does not permit any value at X-Never-Header',
+              );
+            case (200, _):
+              final _$content = response.headers.value('content-type') ?? 'not specified';
+              final _$matched = _$mediaType ?? 'none';
+              final _$status = response.statusCode;
+              throw ResponseDecodingException(
+                'Unexpected content type: ${_$content} (matched as: ${_$matched}) for status code: ${_$status}',
+              );
+            case (400, _):
+              return RequiredNeverHeaderMultiStatusOpResponse400();
+            default:
+              final _$content = response.headers.value('content-type') ?? 'not specified';
+              final _$matched = _$mediaType ?? 'none';
+              final _$status = response.statusCode;
+              throw ResponseDecodingException(
+                'Unexpected content type: ${_$content} (matched as: ${_$matched}) for status code: ${_$status}',
+              );
+          }
+        }
+      ''';
+        expect(
+          collapseWhitespace(format(method.accept(emitter).toString())),
+          collapseWhitespace(format(expectedMethod)),
+        );
+      });
+
       test('generates runtime check for NeverModel header', () {
         final classModel = ClassModel(
           isDeprecated: false,
