@@ -4,9 +4,13 @@ import 'package:tonik_core/tonik_core.dart';
 
 /// Encoding styles supported for cookie parameters.
 enum CookieParameterEncoding() {
-  /// Form style encoding. The only style for cookies.
-  /// Example: sessionId=abc123
+  /// Form style encoding with percent-encoded values.
+  /// Example: greeting=Hello%20world
   form,
+
+  /// Cookie style encoding. Values are sent unchanged.
+  /// Example: greeting=Hello world
+  cookie,
 }
 
 sealed class const CookieParameter({required final Context context}) {

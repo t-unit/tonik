@@ -479,9 +479,11 @@ class const RequestHeadersGenerator({
     final paramName = cookie.normalizedName;
 
     final bool explode;
+    final CookieParameterEncoding encoding;
     switch (cookie.parameter.serialization) {
-      case CookieParameterStyle(explode: final styleExplode):
-        explode = styleExplode;
+      case final CookieParameterStyle style:
+        explode = style.explode;
+        encoding = style.encoding;
       case final ContentSerialization content:
         final value = buildContentUriValueExpression(
           refer(paramName),
@@ -550,6 +552,24 @@ class const RequestHeadersGenerator({
     }
 
     if (isAnyModelFormValue(model)) {
+      if (encoding == CookieParameterEncoding.cookie) {
+        final entries =
+            refer(
+              'encodeAnyToFormEntries',
+              'package:tonik_util/tonik_util.dart',
+            ).call(
+              [refer(paramName)],
+              {
+                'name': specLiteralString(rawName),
+                'explode': literalBool(explode),
+                'allowEmpty': literalBool(true),
+                'textEncoding': refer('utf8', 'dart:convert'),
+              },
+            );
+        bodyStatements.add(_addCookieEntries(entries, encoding));
+        return;
+      }
+
       final encodedValue =
           refer('encodeAnyToForm', 'package:tonik_util/tonik_util.dart').call(
             [refer(paramName)],
@@ -589,11 +609,22 @@ class const RequestHeadersGenerator({
       return;
     }
 
-    bodyStatements.add(
-      refer(r'_$cookieParts').property('addAll').call([
-        entries.property('map').call([formEntryToWireString()]),
-      ]).statement,
-    );
+    bodyStatements.add(_addCookieEntries(entries, encoding));
+  }
+
+  Code _addCookieEntries(Expression entries, CookieParameterEncoding encoding) {
+    final parts = entries.property('map').call([formEntryToWireString()]);
+
+    return refer(r'_$cookieParts').property('addAll').call([
+      switch (encoding) {
+        CookieParameterEncoding.form => parts,
+        // Undoing the form encoding sends values unchanged, as cookie style
+        // requires.
+        CookieParameterEncoding.cookie => parts.property('map').call([
+          refer('Uri', 'dart:core').property('decodeComponent'),
+        ]),
+      },
+    ]).statement;
   }
 
   Parameter _generateHeaderParameter(
