@@ -489,4 +489,83 @@ void main() {
       },
     );
   });
+
+  group('Label style - Aliased schemas', () {
+    test('aliased integer array encodes as .val1,val2,val3', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelAliasIntegerArray(
+        values: const [1, 2, 65],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(recordedRequest.uri.path, '/v1/label/alias/array/integer/.1,2,65');
+    });
+
+    test('aliased enum array encodes as .val1,val2', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelAliasEnumArray(
+        values: const [StatusEnum.active, StatusEnum.pending],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/label/alias/array/enum/.active,pending',
+      );
+    });
+
+    test('aliased integer map encodes as .k1,v1,k2,v2', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelAliasIntegerMap(
+        values: const {'a': 1, 'b': 2},
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(recordedRequest.uri.path, '/v1/label/alias/map/integer/.a,1,b,2');
+    });
+
+    test(
+      'aliased base64 string encodes as percent-encoded base64 text',
+      () async {
+        final api = buildLabelApi();
+        final response = await api.testLabelAliasBase64(
+          fileData: const TonikFileBytes([255, 239, 255]),
+        );
+
+        expect(response, isTonikSuccess);
+        final success = requireSuccess(response);
+        expect(success.response.statusCode, 200);
+        final recordedRequest = await imposterServer.takeRequest();
+
+        expect(
+          recordedRequest.uri.path,
+          '/v1/label/alias/base64/.%2F%2B%2F%2F',
+        );
+      },
+    );
+
+    test('aliased binary string returns an encoding error', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelAliasBinary(
+        fileData: const TonikFileBytes([1, 2, 3]),
+      );
+
+      expect(response, isTonikError);
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(error.error, isA<EncodingException>());
+    });
+  });
 }

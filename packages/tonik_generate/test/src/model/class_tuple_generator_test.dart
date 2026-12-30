@@ -85,7 +85,7 @@ void main() {
   );
 
   test('generates a class with a required and an optional tuple property that '
-      'compares with == and rejects simple and form encoding because a '
+      'compares by value and rejects simple and form encoding because a '
       'position is a list', () {
     final tags = ListModel(
       name: null,
@@ -174,14 +174,30 @@ void main() {
         @override
         bool operator ==(Object other) {
           if (identical(this, other)) return true;
+          final _$deepEquals = DeepCollectionEquality(
+            TupleEquality(
+              (value) => switch (value) {
+                (final e0,) => [e0],
+                _ => null,
+              },
+            ),
+          );
           return other is Place &&
               other.pair == this.pair &&
-              other.tagged == this.tagged;
+              _$deepEquals.equals(other.tagged, this.tagged);
         }
 
         @override
         int get hashCode {
-          return Object.hashAll([this.pair, this.tagged]);
+          final deepEquals = DeepCollectionEquality(
+            TupleEquality(
+              (value) => switch (value) {
+                (final e0,) => [e0],
+                _ => null,
+              },
+            ),
+          );
+          return Object.hashAll([this.pair, deepEquals.hash(this.tagged)]);
         }
 
         EncodingShape get currentEncodingShape => EncodingShape.complex;

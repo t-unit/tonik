@@ -33,6 +33,43 @@ void main() {
     emitter = DartEmitter(useNullSafetySyntax: true);
   });
 
+  String generate(
+    List<({String normalizedName, CookieParameterObject parameter})> cookies, {
+    List<({String normalizedName, RequestHeaderObject parameter})> headers =
+        const [],
+  }) {
+    final method = optionsGenerator.generateOptionsMethod(
+      Operation(
+        operationId: 'testOp',
+        context: context,
+        tags: const {},
+        isDeprecated: false,
+        path: '/test',
+        method: HttpMethod.get,
+        headers: {for (final h in headers) h.parameter},
+        queryParameters: const {},
+        pathParameters: const {},
+        cookieParameters: {for (final c in cookies) c.parameter},
+        responses: const {},
+        securitySchemes: const {},
+        servers: const [],
+        nameOverride: null,
+        summary: null,
+        description: null,
+        requestBody: null,
+      ),
+      headers,
+      cookies,
+    );
+    final clazz = Class(
+      (b) => b
+        ..name = 'Temp'
+        ..methods.add(method),
+    );
+    final library = Library((b) => b..body.add(clazz));
+    return format(library.accept(emitter).toString());
+  }
+
   group('Cookie parameter normalization', () {
     test('normalizes cookie parameter names', () {
       final result = normalizeRequestParameters(
@@ -1332,44 +1369,6 @@ void main() {
       nameOverride: null,
     );
 
-    String generate(
-      List<({String normalizedName, CookieParameterObject parameter})>
-      cookies, {
-      List<({String normalizedName, RequestHeaderObject parameter})> headers =
-          const [],
-    }) {
-      final method = optionsGenerator.generateOptionsMethod(
-        Operation(
-          operationId: 'testOp',
-          context: context,
-          tags: const {},
-          isDeprecated: false,
-          path: '/test',
-          method: HttpMethod.get,
-          headers: {for (final h in headers) h.parameter},
-          queryParameters: const {},
-          pathParameters: const {},
-          cookieParameters: {for (final c in cookies) c.parameter},
-          responses: const {},
-          securitySchemes: const {},
-          servers: const [],
-          nameOverride: null,
-          summary: null,
-          description: null,
-          requestBody: null,
-        ),
-        headers,
-        cookies,
-      );
-      final clazz = Class(
-        (b) => b
-          ..name = 'Temp'
-          ..methods.add(method),
-      );
-      final library = Library((b) => b..body.add(clazz));
-      return format(library.accept(emitter).toString());
-    }
-
     test('percent-encodes json content and joins it with other cookies', () {
       final filter = contentCookie(
         rawName: 'filter',
@@ -1895,6 +1894,536 @@ void main() {
         collapseWhitespace(format(expected)),
       );
     });
+  });
+
+  group('Cookie style generation in options', () {
+    CookieParameterObject styleCookie({
+      required String rawName,
+      required Model model,
+      required bool explode,
+      CookieParameterEncoding encoding = CookieParameterEncoding.cookie,
+      bool isRequired = true,
+    }) => CookieParameterObject(
+      name: rawName,
+      rawName: rawName,
+      description: null,
+      isRequired: isRequired,
+      isDeprecated: false,
+      serialization: CookieParameterStyle(encoding: encoding, explode: explode),
+      model: model,
+      context: context,
+      examples: const [],
+      defaultValue: null,
+      nameOverride: null,
+    );
+
+    test('sends a string without percent-encoding', () {
+      final greeting = styleCookie(
+        rawName: 'greeting',
+        model: StringModel(context: context),
+        explode: true,
+      );
+
+      const expected = r'''
+        class Temp {
+          Options _options({required String greeting}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            _$cookieParts.addAll(
+              greeting
+                  .toForm(
+                    r'greeting',
+                    explode: true,
+                    allowEmpty: true,
+                    textEncoding: utf8,
+                  )
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .map(Uri.decodeComponent),
+            );
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(
+          generate([(normalizedName: 'greeting', parameter: greeting)]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('sends an exploded list as separate pairs', () {
+      final colors = styleCookie(
+        rawName: 'colors',
+        model: ListModel(
+          context: context,
+          content: StringModel(context: context),
+          isContentNullable: false,
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+          examples: const [],
+        ),
+        explode: true,
+      );
+
+      const expected = r'''
+        class Temp {
+          Options _options({required List<String> colors}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            _$cookieParts.addAll(
+              colors
+                  .toForm(
+                    r'colors',
+                    explode: true,
+                    allowEmpty: true,
+                    textEncoding: utf8,
+                  )
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .map(Uri.decodeComponent),
+            );
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(
+          generate([(normalizedName: 'colors', parameter: colors)]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('sends a non-exploded list as one pair', () {
+      final colors = styleCookie(
+        rawName: 'colors',
+        model: ListModel(
+          context: context,
+          content: StringModel(context: context),
+          isContentNullable: false,
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+          examples: const [],
+        ),
+        explode: false,
+      );
+
+      const expected = r'''
+        class Temp {
+          Options _options({required List<String> colors}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            _$cookieParts.addAll(
+              colors
+                  .toForm(
+                    r'colors',
+                    explode: false,
+                    allowEmpty: true,
+                    textEncoding: utf8,
+                  )
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .map(Uri.decodeComponent),
+            );
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(
+          generate([(normalizedName: 'colors', parameter: colors)]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('sends an exploded object as separate pairs', () {
+      final session = styleCookie(
+        rawName: 'session',
+        model: ClassModel(
+          name: 'Session',
+          context: context,
+          isDeprecated: false,
+          properties: [
+            Property(
+              name: 'id',
+              model: StringModel(context: context),
+              isRequired: true,
+              isNullable: false,
+              isDeprecated: false,
+              examples: const [],
+              defaultValue: null,
+              isReadOnly: false,
+              isWriteOnly: false,
+              nameOverride: null,
+              description: null,
+            ),
+          ],
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          patternProperties: const [],
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        explode: true,
+      );
+
+      const expected = r'''
+        class Temp {
+          Options _options({required Session session}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            _$cookieParts.addAll(
+              session
+                  .toForm(
+                    r'session',
+                    explode: true,
+                    allowEmpty: true,
+                    textEncoding: utf8,
+                  )
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .map(Uri.decodeComponent),
+            );
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(
+          generate([(normalizedName: 'session', parameter: session)]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('sends a non-exploded object as one pair', () {
+      final session = styleCookie(
+        rawName: 'session',
+        model: ClassModel(
+          name: 'Session',
+          context: context,
+          isDeprecated: false,
+          properties: [
+            Property(
+              name: 'id',
+              model: StringModel(context: context),
+              isRequired: true,
+              isNullable: false,
+              isDeprecated: false,
+              examples: const [],
+              defaultValue: null,
+              isReadOnly: false,
+              isWriteOnly: false,
+              nameOverride: null,
+              description: null,
+            ),
+          ],
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          patternProperties: const [],
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        explode: false,
+      );
+
+      const expected = r'''
+        class Temp {
+          Options _options({required Session session}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            _$cookieParts.addAll(
+              session
+                  .toForm(
+                    r'session',
+                    explode: false,
+                    allowEmpty: true,
+                    textEncoding: utf8,
+                  )
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .map(Uri.decodeComponent),
+            );
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(
+          generate([(normalizedName: 'session', parameter: session)]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('sends an exploded map as separate pairs', () {
+      final prefs = styleCookie(
+        rawName: 'prefs',
+        model: MapModel(
+          context: context,
+          valueModel: StringModel(context: context),
+          isValueNullable: false,
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+          examples: const [],
+        ),
+        explode: true,
+      );
+
+      const expected = r'''
+        class Temp {
+          Options _options({required Map<String, String> prefs}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            _$cookieParts.addAll(
+              prefs
+                  .map((k, v) => MapEntry(k, PropertyValue.scalar(v)))
+                  .toForm(
+                    r'prefs',
+                    explode: true,
+                    allowEmpty: true,
+                    textEncoding: utf8,
+                  )
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .map(Uri.decodeComponent),
+            );
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(
+          generate([(normalizedName: 'prefs', parameter: prefs)]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('sends an exploded untyped value as separate pairs', () {
+      final data = styleCookie(
+        rawName: 'data',
+        model: AnyModel(context: context),
+        explode: true,
+      );
+
+      const expected = r'''
+        class Temp {
+          Options _options({required Object? data}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            if (data != null) {
+              _$cookieParts.addAll(
+                encodeAnyToFormEntries(
+                  data,
+                  name: r'data',
+                  explode: true,
+                  allowEmpty: true,
+                  textEncoding: utf8,
+                )
+                    .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                    .map(Uri.decodeComponent),
+              );
+            }
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(
+          generate([(normalizedName: 'data', parameter: data)]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('omits an optional cookie passed null', () {
+      final greeting = styleCookie(
+        rawName: 'greeting',
+        model: StringModel(context: context),
+        explode: true,
+        isRequired: false,
+      );
+
+      const expected = r'''
+        class Temp {
+          Options _options({String? greeting}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            if (greeting != null) {
+            _$cookieParts.addAll(
+              greeting
+                  .toForm(
+                    r'greeting',
+                    explode: true,
+                    allowEmpty: true,
+                    textEncoding: utf8,
+                  )
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .map(Uri.decodeComponent),
+            );
+            }
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(
+          generate([(normalizedName: 'greeting', parameter: greeting)]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test(
+      'keeps percent-encoding for a form cookie next to a cookie style one',
+      () {
+        final token = styleCookie(
+          rawName: 'token',
+          model: StringModel(context: context),
+          explode: true,
+          encoding: CookieParameterEncoding.form,
+        );
+        final greeting = styleCookie(
+          rawName: 'greeting',
+          model: StringModel(context: context),
+          explode: true,
+        );
+
+        const expected = r'''
+        class Temp {
+          Options _options({required String token, required String greeting}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            final _$cookieParts = <String>[];
+            _$cookieParts.addAll(
+              token
+                  .toForm(
+                    r'token',
+                    explode: true,
+                    allowEmpty: true,
+                    textEncoding: utf8,
+                  )
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}'),
+            );
+            _$cookieParts.addAll(
+              greeting
+                  .toForm(
+                    r'greeting',
+                    explode: true,
+                    allowEmpty: true,
+                    textEncoding: utf8,
+                  )
+                  .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                  .map(Uri.decodeComponent),
+            );
+            if (_$cookieParts.isNotEmpty) {
+              _$headers[r'Cookie'] = _$cookieParts.join('; ');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        }
+      ''';
+        expect(
+          collapseWhitespace(
+            generate([
+              (normalizedName: 'token', parameter: token),
+              (normalizedName: 'greeting', parameter: greeting),
+            ]),
+          ),
+          collapseWhitespace(format(expected)),
+        );
+      },
+    );
   });
 }
 

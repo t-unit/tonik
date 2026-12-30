@@ -1,6 +1,7 @@
 import 'package:simple_encoding_api/simple_encoding_api.dart';
 import 'package:test/test.dart';
 import 'package:test_helpers/test_helpers.dart';
+import 'package:tonik_util/tonik_util.dart';
 
 void main() {
   late ImposterServer imposterServer;
@@ -40,25 +41,110 @@ void main() {
       },
     );
 
-    test(
-      'integer list encodes null as empty and is not decodable back',
-      () async {
-        final api = buildApi();
-        final response = await api.testHeaderRoundtripNullableLists(
-          nullableIntegerList: [1, null, 2],
-        );
+    test('integer list roundtrips null items', () async {
+      final api = buildApi();
+      final response = await api.testHeaderRoundtripNullableLists(
+        nullableIntegerList: [1, null, 2],
+      );
 
-        // The request encodes the null element as an empty string.
-        requireError(response);
-        final recordedRequest = await imposterServer.takeRequest();
-        expect(recordedRequest.headers['x-nullable-integer-list'], '1,,2');
+      final success = requireSuccess(response);
+      expect(success.value.xNullableIntegerList, [1, null, 2]);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.headers['x-nullable-integer-list'], '1,,2');
+    });
 
-        // A null array element has no wire representation in parameter styles,
-        // so the echoed empty element cannot be decoded back to int. See
-        // docs/uri_encoding_limitations.md.
-        expect(response, isTonikError);
-      },
-    );
+    test('integer list roundtrips a trailing null item', () async {
+      final api = buildApi();
+      final response = await api.testHeaderRoundtripNullableLists(
+        nullableIntegerList: [1, null],
+      );
+
+      final success = requireSuccess(response);
+      expect(success.value.xNullableIntegerList, [1, null]);
+    });
+
+    test('number list roundtrips null items', () async {
+      final api = buildApi();
+      final response = await api.testHeaderRoundtripNullableLists(
+        nullableNumberList: [1.5, null],
+      );
+
+      final success = requireSuccess(response);
+      expect(success.value.xNullableNumberList, [1.5, null]);
+    });
+
+    test('boolean list roundtrips null items', () async {
+      final api = buildApi();
+      final response = await api.testHeaderRoundtripNullableLists(
+        nullableBooleanList: [true, null, false],
+      );
+
+      final success = requireSuccess(response);
+      expect(success.value.xNullableBooleanList, [true, null, false]);
+    });
+
+    test('date list roundtrips null items', () async {
+      final api = buildApi();
+      final response = await api.testHeaderRoundtripNullableLists(
+        nullableDateList: [Date(2024, 1, 31), null],
+      );
+
+      final success = requireSuccess(response);
+      expect(success.value.xNullableDateList, [Date(2024, 1, 31), null]);
+    });
+
+    test('enum list roundtrips null items', () async {
+      final api = buildApi();
+      final response = await api.testHeaderRoundtripNullableLists(
+        nullableStatusList: [$RawNullableStatusEnum.active, null],
+      );
+
+      final success = requireSuccess(response);
+      expect(success.value.xNullableStatusList, [
+        $RawNullableStatusEnum.active,
+        null,
+      ]);
+    });
+
+    test('oneOf list roundtrips null items', () async {
+      final api = buildApi();
+      final response = await api.testHeaderRoundtripNullableLists(
+        nullableUnionList: const [$RawNullableUnionInt(1), null],
+      );
+
+      final success = requireSuccess(response);
+      expect(success.value.xNullableUnionList, const [
+        $RawNullableUnionInt(1),
+        null,
+      ]);
+    });
+
+    test('object with a nullable integer list roundtrips null items', () async {
+      final api = buildApi();
+      final response = await api.testHeaderRoundtripNullableLists(
+        nullableItemsObject: const NullableItemsObject(a: [1, null]),
+      );
+
+      final success = requireSuccess(response);
+      expect(success.value.xNullableItemsObject?.a, [1, null]);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.headers['x-nullable-items-object'], 'a=1,');
+    });
+
+    test('non-nullable integer list rejects an empty item', () async {
+      final injected = SimpleEncodingApi(
+        CustomServer(
+          baseUrl: baseUrl,
+          serverConfig: testServerConfig(
+            headers: {'X-Response-Status': '200', 'X-Integer-List': '1,,2'},
+          ),
+        ),
+      );
+
+      final response = await injected.testHeaderRoundtripSimpleLists();
+
+      expect(response, isTonikError);
+    });
 
     group('server-originated response', () {
       test('injected literal decodes reserved chars verbatim and empty '

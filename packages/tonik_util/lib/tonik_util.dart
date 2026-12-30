@@ -47,3 +47,4 @@ export 'src/server_config.dart';
 export 'src/tonik_cancellation.dart';
 export 'src/tonik_file/tonik_file.dart';
 export 'src/tonik_result.dart';
+export 'src/tuple_equality.dart';

@@ -502,3 +502,58 @@ components:
           items:
             $ref: '#/components/schemas/Tree'
       minItems: 1
+
+    Tagged:
+      type: array
+      prefixItems:
+        - type: string
+        - type: array
+          items:
+            type: string
+      minItems: 2
+
+    Collected:
+      type: object
+      properties:
+        row:
+          $ref: '#/components/schemas/Row'
+        tagged:
+          $ref: '#/components/schemas/Tagged'
+        nested:
+          type: array
+          prefixItems:
+            - type: integer
+            - $ref: '#/components/schemas/Tagged'
+          minItems: 2
+        list:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tagged'
+        tree:
+          $ref: '#/components/schemas/Tree'
+      patternProperties:
+        '^x-':
+          $ref: '#/components/schemas/Tagged'
+      additionalProperties:
+        $ref: '#/components/schemas/Tagged'
+
+    RowOrPet:
+      oneOf:
+        - $ref: '#/components/schemas/Row'
+        - $ref: '#/components/schemas/Pet'
+
+    RowAnyPet:
+      anyOf:
+        - $ref: '#/components/schemas/Row'
+        - $ref: '#/components/schemas/Pet'
+
+    RowAndLabel:
+      allOf:
+        - $ref: '#/components/schemas/Row'
+        - $ref: '#/components/schemas/Label'
+
+    Label:
+      type: array
+      prefixItems:
+        - type: string
+      minItems: 1

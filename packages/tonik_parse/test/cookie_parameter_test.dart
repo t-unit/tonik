@@ -174,7 +174,7 @@ void main() {
   });
 
   group('Cookie parameter style validation', () {
-    test('throws for non-form style cookie parameter', () {
+    test('rejects simple style for a cookie parameter', () {
       const fileContent = {
         'openapi': '3.0.4',
         'info': {'title': 'Invalid Cookie API', 'version': '1.0.0'},
@@ -185,6 +185,106 @@ void main() {
               'name': 'invalid_cookie',
               'in': 'cookie',
               'style': 'simple',
+              'schema': {'type': 'string'},
+            },
+          },
+        },
+      };
+
+      expect(() => Importer().import(fileContent), throwsArgumentError);
+    });
+
+    test('rejects label style for a cookie parameter', () {
+      const fileContent = {
+        'openapi': '3.0.4',
+        'info': {'title': 'Invalid Cookie API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'parameters': {
+            'invalidCookie': {
+              'name': 'invalid_cookie',
+              'in': 'cookie',
+              'style': 'label',
+              'schema': {'type': 'string'},
+            },
+          },
+        },
+      };
+
+      expect(() => Importer().import(fileContent), throwsArgumentError);
+    });
+
+    test('rejects matrix style for a cookie parameter', () {
+      const fileContent = {
+        'openapi': '3.0.4',
+        'info': {'title': 'Invalid Cookie API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'parameters': {
+            'invalidCookie': {
+              'name': 'invalid_cookie',
+              'in': 'cookie',
+              'style': 'matrix',
+              'schema': {'type': 'string'},
+            },
+          },
+        },
+      };
+
+      expect(() => Importer().import(fileContent), throwsArgumentError);
+    });
+
+    test('rejects spaceDelimited style for a cookie parameter', () {
+      const fileContent = {
+        'openapi': '3.0.4',
+        'info': {'title': 'Invalid Cookie API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'parameters': {
+            'invalidCookie': {
+              'name': 'invalid_cookie',
+              'in': 'cookie',
+              'style': 'spaceDelimited',
+              'schema': {'type': 'string'},
+            },
+          },
+        },
+      };
+
+      expect(() => Importer().import(fileContent), throwsArgumentError);
+    });
+
+    test('rejects pipeDelimited style for a cookie parameter', () {
+      const fileContent = {
+        'openapi': '3.0.4',
+        'info': {'title': 'Invalid Cookie API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'parameters': {
+            'invalidCookie': {
+              'name': 'invalid_cookie',
+              'in': 'cookie',
+              'style': 'pipeDelimited',
+              'schema': {'type': 'string'},
+            },
+          },
+        },
+      };
+
+      expect(() => Importer().import(fileContent), throwsArgumentError);
+    });
+
+    test('rejects deepObject style for a cookie parameter', () {
+      const fileContent = {
+        'openapi': '3.0.4',
+        'info': {'title': 'Invalid Cookie API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'parameters': {
+            'invalidCookie': {
+              'name': 'invalid_cookie',
+              'in': 'cookie',
+              'style': 'deepObject',
               'schema': {'type': 'string'},
             },
           },
@@ -220,6 +320,126 @@ void main() {
           explode: true,
         ),
       );
+    });
+  });
+
+  group('Cookie style', () {
+    test('explodes by default', () {
+      const fileContent = {
+        'openapi': '3.2.0',
+        'info': {'title': 'Cookie Style API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'parameters': {
+            'greeting': {
+              'name': 'greeting',
+              'in': 'cookie',
+              'style': 'cookie',
+              'schema': {'type': 'string'},
+            },
+          },
+        },
+      };
+
+      final api = Importer().import(fileContent);
+      final cookie = api.cookieParameters.first as CookieParameterObject;
+      expect(
+        cookie.serialization,
+        const CookieParameterStyle(
+          encoding: CookieParameterEncoding.cookie,
+          explode: true,
+        ),
+      );
+    });
+
+    test('keeps an explicit explode of false', () {
+      const fileContent = {
+        'openapi': '3.2.0',
+        'info': {'title': 'Cookie Style API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'parameters': {
+            'greeting': {
+              'name': 'greeting',
+              'in': 'cookie',
+              'style': 'cookie',
+              'explode': false,
+              'schema': {'type': 'string'},
+            },
+          },
+        },
+      };
+
+      final api = Importer().import(fileContent);
+      final cookie = api.cookieParameters.first as CookieParameterObject;
+      expect(
+        cookie.serialization,
+        const CookieParameterStyle(
+          encoding: CookieParameterEncoding.cookie,
+          explode: false,
+        ),
+      );
+    });
+
+    test('rejects cookie style for a query parameter', () {
+      const fileContent = {
+        'openapi': '3.2.0',
+        'info': {'title': 'Invalid Style API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'parameters': {
+            'greeting': {
+              'name': 'greeting',
+              'in': 'query',
+              'style': 'cookie',
+              'schema': {'type': 'string'},
+            },
+          },
+        },
+      };
+
+      expect(() => Importer().import(fileContent), throwsArgumentError);
+    });
+
+    test('rejects cookie style for a path parameter', () {
+      const fileContent = {
+        'openapi': '3.2.0',
+        'info': {'title': 'Invalid Style API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'parameters': {
+            'greeting': {
+              'name': 'greeting',
+              'in': 'path',
+              'required': true,
+              'style': 'cookie',
+              'schema': {'type': 'string'},
+            },
+          },
+        },
+      };
+
+      expect(() => Importer().import(fileContent), throwsArgumentError);
+    });
+
+    test('rejects cookie style for a header parameter', () {
+      const fileContent = {
+        'openapi': '3.2.0',
+        'info': {'title': 'Invalid Style API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'parameters': {
+            'greeting': {
+              'name': 'greeting',
+              'in': 'header',
+              'style': 'cookie',
+              'schema': {'type': 'string'},
+            },
+          },
+        },
+      };
+
+      expect(() => Importer().import(fileContent), throwsArgumentError);
     });
   });
 
