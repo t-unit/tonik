@@ -72,6 +72,38 @@ void main() {
     });
   });
 
+  test('nullable base64 map values decode to bytes', () async {
+    final server = await RawRequestServer.start(
+      responseHeaders: {'X-Checksums': 'first=AQID,second='},
+    );
+    final api = SimpleEncodingApi(
+      CustomServer(baseUrl: server.baseUrl, serverConfig: testServerConfig()),
+    );
+
+    final result = await api.testResponseHeaderMaps();
+
+    expect(requireSuccess(result).value.xChecksums, const {
+      'first': TonikFileBytes([1, 2, 3]),
+      'second': TonikFileBytes([]),
+    });
+  });
+
+  test('nullable binary map values decode to bytes', () async {
+    final server = await RawRequestServer.start(
+      responseHeaders: {'X-Blobs': 'first=abc,second='},
+    );
+    final api = SimpleEncodingApi(
+      CustomServer(baseUrl: server.baseUrl, serverConfig: testServerConfig()),
+    );
+
+    final result = await api.testResponseHeaderMaps();
+
+    expect(requireSuccess(result).value.xBlobs, const {
+      'first': TonikFileBytes([97, 98, 99]),
+      'second': TonikFileBytes([]),
+    });
+  });
+
   test('all absent optional map headers decode as null', () async {
     final server = await RawRequestServer.start();
     final api = SimpleEncodingApi(
@@ -85,6 +117,8 @@ void main() {
     expect(success.value.xCounts, isNull);
     expect(success.value.xFlags, isNull);
     expect(success.value.xStatus, isNull);
+    expect(success.value.xChecksums, isNull);
+    expect(success.value.xBlobs, isNull);
   });
 
   test('malformed non-exploded map produces a contextual error', () async {
