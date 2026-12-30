@@ -920,7 +920,9 @@ class const OneOfGenerator({
       final discriminatorValue = m.discriminatorValue;
       if (discriminator != null &&
           discriminatorValue != null &&
-          (resolved is ClassModel || resolved is CompositeModel)) {
+          (resolved is ClassModel ||
+              resolved is CompositeModel ||
+              resolved is MapModel)) {
         final arguments = [
           specLiteralString(discriminator),
           specLiteralString(discriminatorValue),

@@ -1386,6 +1386,28 @@ components:
           box: '#/components/schemas/MixedTargetSquare'
           crate: MixedTargetSquare
 
+    ColorLabels:
+      type: object
+      additionalProperties:
+        type: string
+
+    TextNote:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+
+    Annotation:
+      oneOf:
+        - $ref: '#/components/schemas/ColorLabels'
+        - $ref: '#/components/schemas/TextNote'
+      discriminator:
+        propertyName: kind
+        mapping:
+          labels: '#/components/schemas/ColorLabels'
+          note: '#/components/schemas/TextNote'
+
     ParameterTags:
       type: array
       items:
