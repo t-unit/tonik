@@ -283,7 +283,7 @@ void main() {
       final success = requireSuccess(result);
       expect(success.response.statusCode, 200);
       final recordedRequest = await imposterServer.takeRequest();
-      expect(recordedRequest.header('X-Any-Values'), isNull);
+      expect(recordedRequest.headers['x-any-values'], isNull);
     });
   });
 
