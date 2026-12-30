@@ -203,13 +203,6 @@ TypeReference buildMapStringPropertyValueType() => TypeReference(
     ]),
 );
 
-TypeReference buildParameterEntryListType() => TypeReference(
-  (b) => b
-    ..symbol = 'List'
-    ..url = 'dart:core'
-    ..types.add(refer('ParameterEntry', 'package:tonik_util/tonik_util.dart')),
-);
-
 /// Returns a Parameter for a boolean named parameter with default value.
 Parameter buildBoolParameter(
   String name, {
@@ -240,77 +233,9 @@ Parameter buildStringParameter(
         : specLiteralString(defaultValue).code,
 );
 
-/// Returns a list of common encoding parameters (explode and allowEmpty).
-List<Parameter> buildEncodingParameters() => [
-  buildBoolParameter('explode', required: true),
-  buildBoolParameter('allowEmpty', required: true),
-];
-
-/// Encoding parameters for simple-style `toSimple`, which additionally accepts
-/// [literal] so header field-values are transmitted without URI encoding.
-List<Parameter> buildSimpleEncodingParameters() => [
-  ...buildEncodingParameters(),
-  buildBoolParameter('literal'),
-];
-
-/// A `Map<String, FormFieldEncoding> fieldEncodings = const {}` parameter that
-/// carries per-property reserved-character overrides into form encoding.
-Parameter buildFieldEncodingsParameter() => Parameter(
-  (b) => b
-    ..name = 'fieldEncodings'
-    ..type = TypeReference(
-      (t) => t
-        ..symbol = 'Map'
-        ..url = 'dart:core'
-        ..types.addAll([
-          refer('String', 'dart:core'),
-          refer('FormFieldEncoding', 'package:tonik_util/tonik_util.dart'),
-        ]),
-    )
-    ..named = true
-    ..defaultTo = literalConstMap({}).code,
-);
-
-Parameter _buildTextEncodingParameter() => Parameter(
-  (b) => b
-    ..name = 'textEncoding'
-    ..type = refer('Encoding', 'dart:convert')
-    ..named = true
-    ..required = true,
-);
-
-/// Encoding parameters for form-style `toForm`.
-List<Parameter> buildFormEncodingParameters() => [
-  ...buildEncodingParameters(),
-  _buildTextEncodingParameter(),
-  buildBoolParameter('useQueryComponent'),
-  buildBoolParameter('allowReserved'),
-  buildFieldEncodingsParameter(),
-];
-
 /// Shared parameters for every composite `parameterProperties` method.
 List<Parameter> buildParameterPropertiesParameters() => [
   buildBoolParameter('allowEmpty', defaultValue: true),
-];
-
-/// Encoding parameters for `toDeepObject`, kept separate from
-/// [buildEncodingParameters] so matrix/label/simple never carry allowReserved.
-List<Parameter> buildDeepObjectEncodingParameters() => [
-  ...buildEncodingParameters(),
-  buildBoolParameter('allowReserved'),
-];
-
-List<Parameter> buildDelimitedEncodingParameters() => [
-  buildBoolParameter('allowEmpty', required: true),
-  buildBoolParameter('allowReserved'),
-];
-
-/// Parameters for an inline `uriEncode` signature.
-List<Parameter> buildUriEncodeParameters() => [
-  buildBoolParameter('allowEmpty', required: true),
-  _buildTextEncodingParameter(),
-  buildBoolParameter('useQueryComponent'),
-  buildBoolParameter('allowReserved'),
 ];
 
 /// Returns a `<String, PropertyValue>{}` literal.

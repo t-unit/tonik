@@ -95,6 +95,44 @@ void main() {
     expect(request.uri.path, '/test/reports');
   });
 
+  test('selected relative server keeps the host of the API server', () async {
+    final endpoint = await RawRequestServer.start();
+    final server = CustomServer(baseUrl: '${endpoint.baseUrl}/api');
+    addTearDown(server.close);
+
+    requireSuccess(await FilesApi(server).listArchives(serverUrl: '/b'));
+
+    final request = await endpoint.takeRequest();
+    expect(request.uri.path, '/b/archives');
+  });
+
+  test('relative serverUrl replaces a single relative server', () async {
+    final endpoint = await RawRequestServer.start();
+    final server = CustomServer(baseUrl: '${endpoint.baseUrl}/api');
+    addTearDown(server.close);
+
+    requireSuccess(
+      await FilesApi(server).uploadFile(serverUrl: '/preview/uploads'),
+    );
+
+    final request = await endpoint.takeRequest();
+    expect(request.uri.path, '/preview/uploads/files');
+  });
+
+  test('relative serverUrl resolves against the API server when the '
+      'operation server is absolute', () async {
+    final endpoint = await RawRequestServer.start();
+    final server = CustomServer(baseUrl: '${endpoint.baseUrl}/api');
+    addTearDown(server.close);
+
+    requireSuccess(
+      await FilesApi(server).downloadFile(fileId: 'a1', serverUrl: '/local'),
+    );
+
+    final request = await endpoint.takeRequest();
+    expect(request.uri.path, '/local/downloads/a1');
+  });
+
   test('invalid serverUrl returns an error result', () async {
     final server = Server2();
     addTearDown(server.close);

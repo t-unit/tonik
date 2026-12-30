@@ -53,6 +53,26 @@ void main() {
   });
 
   group('Simple style - Arrays', () {
+    test('base64 array percent-encodes reserved characters', () async {
+      final api = buildSimpleApi();
+      final response = await api.testSimpleArrayNullableBase64(
+        values: const [
+          TonikFileBytes([255, 239, 255]),
+          TonikFileBytes([1]),
+        ],
+      );
+
+      expect(response, isTonikSuccess);
+      final success = requireSuccess(response);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+
+      expect(
+        recordedRequest.uri.path,
+        '/v1/simple/array/nullable-base64/%2F%2B%2F%2F,AQ%3D%3D',
+      );
+    });
+
     test(
       'nullable-base64 array base64-encodes elements and empties null',
       () async {

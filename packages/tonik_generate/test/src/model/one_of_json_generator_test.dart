@@ -1620,65 +1620,9 @@ void main() {
           "throw EncodingException(r'Empty has no variants and cannot be "
           "encoded.');";
 
-      test('toSimple', () {
-        expectContainsBody(
-          'String toSimple({ required bool explode, required bool allowEmpty, '
-          'bool literal = false, }) => $throwExpr',
-        );
-      });
-
-      test('toForm', () {
-        expectContainsBody(
-          'List<ParameterEntry> toForm( String paramName, { required bool '
-          'explode, required bool allowEmpty, required Encoding textEncoding, '
-          'bool useQueryComponent = false, '
-          'bool allowReserved = false, Map<String, FormFieldEncoding> '
-          'fieldEncodings = const {}, '
-          '}) => $throwExpr',
-        );
-      });
-
-      test('toLabel', () {
-        expectContainsBody(
-          'String toLabel({required bool explode, required bool '
-          'allowEmpty}) => $throwExpr',
-        );
-      });
-
-      test('toMatrix', () {
-        expectContainsBody(
-          'String toMatrix( String paramName, { required bool explode, '
-          'required bool allowEmpty, }) => $throwExpr',
-        );
-      });
-
-      test('uriEncode', () {
-        expectContainsBody(
-          'String uriEncode({ required bool allowEmpty, required Encoding '
-          'textEncoding, bool '
-          'useQueryComponent = false, bool allowReserved = false, }) => '
-          '$throwExpr',
-        );
-      });
-
       test('currentEncodingShape', () {
         expectContainsBody(
           'EncodingShape get currentEncodingShape => $throwExpr',
-        );
-      });
-
-      test('parameterProperties', () {
-        expectContainsBody(
-          'Map<String, PropertyValue> parameterProperties({bool allowEmpty = '
-          'true}) => $throwExpr',
-        );
-      });
-
-      test('toDeepObject', () {
-        expectContainsBody(
-          'List<ParameterEntry> toDeepObject( String paramName, { required '
-          'bool explode, required bool allowEmpty, bool allowReserved = false, '
-          '}) => $throwExpr',
         );
       });
     });

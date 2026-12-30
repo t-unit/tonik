@@ -92,13 +92,16 @@ void main() {
       ),
     });
 
-    const expected = '''
+    const expected = r'''
 class FilesApi {
   FilesApi(Server server)
-    : _uploadFile = UploadFile(
+    : _$server = server,
+      _uploadFile = UploadFile(
         r'https://upload.example.com/v1',
         () => server.dio,
       );
+
+  final Server _$server;
 
   final UploadFile _uploadFile;
 
@@ -109,7 +112,7 @@ class FilesApi {
     TonikCancellation? cancellation,
   }) async => (serverUrl == null
       ? this._uploadFile
-      : UploadFile(serverUrl, this._uploadFile.clientAccessor))(
+      : UploadFile(resolveServerUrl(serverUrl, baseUrl: this._$server.baseUrl), this._uploadFile.clientAccessor))(
     cancellation: cancellation,
   );
 }
@@ -131,13 +134,16 @@ class FilesApi {
       ),
     }, backendGenerator: const HttpBackendGenerator());
 
-    const expected = '''
+    const expected = r'''
 class FilesApi {
   FilesApi(Server server)
-    : _uploadFile = UploadFile(
+    : _$server = server,
+      _uploadFile = UploadFile(
         r'https://upload.example.com/v1',
         () => server.client,
       );
+
+  final Server _$server;
 
   final UploadFile _uploadFile;
 
@@ -148,7 +154,7 @@ class FilesApi {
     TonikCancellation? cancellation,
   }) async => (serverUrl == null
       ? this._uploadFile
-      : UploadFile(serverUrl, this._uploadFile.clientAccessor))(
+      : UploadFile(resolveServerUrl(serverUrl, baseUrl: this._$server.baseUrl), this._uploadFile.clientAccessor))(
     cancellation: cancellation,
   );
 }
@@ -183,13 +189,16 @@ class FilesApi {
       ),
     });
 
-    const expected = '''
+    const expected = r'''
 class FilesApi {
   FilesApi(Server server)
-    : _uploadFile = UploadFile(
+    : _$server = server,
+      _uploadFile = UploadFile(
         r'https://us.example.com',
         () => server.dio,
       );
+
+  final Server _$server;
 
   final UploadFile _uploadFile;
 
@@ -202,7 +211,7 @@ class FilesApi {
     TonikCancellation? cancellation,
   }) async => (serverUrl == null
       ? this._uploadFile
-      : UploadFile(serverUrl, this._uploadFile.clientAccessor))(
+      : UploadFile(resolveServerUrl(serverUrl, baseUrl: this._$server.baseUrl), this._uploadFile.clientAccessor))(
     cancellation: cancellation,
   );
 }
@@ -231,13 +240,16 @@ class FilesApi {
       ),
     });
 
-    const expected = '''
+    const expected = r'''
 class FilesApi {
   FilesApi(Server server)
-    : _uploadFile = UploadFile(
+    : _$server = server,
+      _uploadFile = UploadFile(
         Uri.parse(server.baseUrl).resolve(r'/v2/upload').toString(),
         () => server.dio,
       );
+
+  final Server _$server;
 
   final UploadFile _uploadFile;
 
@@ -249,7 +261,7 @@ class FilesApi {
     TonikCancellation? cancellation,
   }) async => (serverUrl == null
       ? this._uploadFile
-      : UploadFile(serverUrl, this._uploadFile.clientAccessor))(
+      : UploadFile(resolveServerUrl(serverUrl, baseUrl: this._$server.baseUrl), this._uploadFile.clientAccessor))(
     cancellation: cancellation,
   );
 }
@@ -277,10 +289,13 @@ class FilesApi {
       ),
     });
 
-    const expected = '''
+    const expected = r'''
 class FilesApi {
   FilesApi(Server server)
-    : _uploadFile = UploadFile(server.baseUrl, () => server.dio);
+    : _$server = server,
+      _uploadFile = UploadFile(server.baseUrl, () => server.dio);
+
+  final Server _$server;
 
   final UploadFile _uploadFile;
 
@@ -290,9 +305,64 @@ class FilesApi {
   Future<TonikResult<void, Response<Object?>>> uploadFile({
     required String serverUrl,
     TonikCancellation? cancellation,
-  }) async => UploadFile(serverUrl, this._uploadFile.clientAccessor)(
+  }) async => UploadFile(resolveServerUrl(serverUrl, baseUrl: this._$server.baseUrl), this._uploadFile.clientAccessor)(
     cancellation: cancellation,
   );
+}
+''';
+    expect(emit(generatedClass), collapseWhitespace(format(expected)));
+  });
+
+  test('several relative servers resolve the selected serverUrl', () {
+    final generatedClass = generateClass({
+      buildOperation(
+        servers: const [
+          Server(url: '/a', name: null, description: null, variables: []),
+          Server(url: '/b', name: null, description: null, variables: []),
+        ],
+      ),
+    });
+
+    const expected = r'''
+class FilesApi {
+  FilesApi(Server server)
+    : _$server = server,
+      _uploadFile = UploadFile(server.baseUrl, () => server.dio);
+
+  final Server _$server;
+
+  final UploadFile _uploadFile;
+
+  /// Servers, selected with [serverUrl]:
+  /// - /a
+  /// - /b
+  Future<TonikResult<void, Response<Object?>>> uploadFile({
+    required String serverUrl,
+    TonikCancellation? cancellation,
+  }) async => UploadFile(
+    resolveServerUrl(serverUrl, baseUrl: this._$server.baseUrl),
+    this._uploadFile.clientAccessor,
+  )(cancellation: cancellation);
+}
+''';
+    expect(emit(generatedClass), collapseWhitespace(format(expected)));
+  });
+
+  test('operations without their own servers do not store the server', () {
+    final generatedClass = generateClass({
+      buildOperation(operationId: 'listFiles', servers: const []),
+    });
+
+    const expected = '''
+class FilesApi {
+  FilesApi(Server server)
+    : _listFiles = ListFiles(server.baseUrl, () => server.dio);
+
+  final ListFiles _listFiles;
+
+  Future<TonikResult<void, Response<Object?>>> listFiles({
+    TonikCancellation? cancellation,
+  }) async => this._listFiles(cancellation: cancellation);
 }
 ''';
     expect(emit(generatedClass), collapseWhitespace(format(expected)));
@@ -313,14 +383,17 @@ class FilesApi {
       ),
     });
 
-    const expected = '''
+    const expected = r'''
 class FilesApi {
   FilesApi(Server server)
-    : _listFiles = ListFiles(server.baseUrl, () => server.dio),
+    : _$server = server,
+      _listFiles = ListFiles(server.baseUrl, () => server.dio),
       _uploadFile = UploadFile(
         r'https://upload.example.com',
         () => server.dio,
       );
+
+  final Server _$server;
 
   final ListFiles _listFiles;
 
@@ -337,7 +410,7 @@ class FilesApi {
     TonikCancellation? cancellation,
   }) async => (serverUrl == null
       ? this._uploadFile
-      : UploadFile(serverUrl, this._uploadFile.clientAccessor))(
+      : UploadFile(resolveServerUrl(serverUrl, baseUrl: this._$server.baseUrl), this._uploadFile.clientAccessor))(
     cancellation: cancellation,
   );
 }
@@ -380,13 +453,16 @@ class FilesApi {
       ),
     });
 
-    const expected = '''
+    const expected = r'''
 class FilesApi {
   FilesApi(Server server)
-    : _uploadFile = UploadFile(
+    : _$server = server,
+      _uploadFile = UploadFile(
         r'https://upload.example.com',
         () => server.dio,
       );
+
+  final Server _$server;
 
   final UploadFile _uploadFile;
 
@@ -398,7 +474,7 @@ class FilesApi {
     TonikCancellation? cancellation,
   }) async => (serverUrl == null
       ? this._uploadFile
-      : UploadFile(serverUrl, this._uploadFile.clientAccessor))(
+      : UploadFile(resolveServerUrl(serverUrl, baseUrl: this._$server.baseUrl), this._uploadFile.clientAccessor))(
     serverUrlQuery: serverUrlQuery,
     cancellation: cancellation,
   );

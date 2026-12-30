@@ -113,36 +113,6 @@ Expression _buildMatrixParameterExpression(
   };
 }
 
-/// Returns true if the matrix encoding expression for [model] uses the value
-/// (i.e., does not unconditionally throw).
-///
-/// Used by OneOf/AnyOf generators to decide whether to destructure the variant.
-bool matrixParameterExpressionUsesValue(Model model) => switch (model) {
-  BinaryModel() => false,
-  MapModel() => _mapMatrixUsesValue(model),
-  ListModel(:final content) =>
-    (model.isEffectivelyNullable && content.resolved is MapModel) ||
-        _listMatrixContentUsesValue(content),
-  _ => true,
-};
-
-bool _mapMatrixUsesValue(MapModel model) {
-  final conversion = buildMapPropertyValueConversion(
-    refer('_'),
-    model,
-    isNullable: false,
-    context: model.name ?? 'map parameter value',
-  );
-  return conversion is SupportedMapPropertyValueConversion;
-}
-
-bool _listMatrixContentUsesValue(Model content) => switch (content) {
-  ClassModel() || ListModel() || TupleModel() => false,
-  MapModel() => _mapMatrixUsesValue(content),
-  AliasModel(:final model) => _listMatrixContentUsesValue(model),
-  _ => true,
-};
-
 Expression _buildAnyModelMatrixExpression(
   Expression valueExpression, {
   required Expression paramName,
@@ -286,14 +256,7 @@ Expression _buildListMatrixExpression(
           .property('toList')
           .call([])
           .property('toMatrix')
-          .call(
-            [paramName],
-            {
-              'explode': explode,
-              'allowEmpty': allowEmpty,
-              'alreadyEncoded': literalTrue,
-            },
-          ),
+          .call([paramName], {'explode': explode, 'allowEmpty': allowEmpty}),
     MapModel() => _buildListMapContentMatrixExpression(
       valueExpression,
       contentModel,

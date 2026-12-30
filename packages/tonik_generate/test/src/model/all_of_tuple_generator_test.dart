@@ -93,7 +93,7 @@ void main() {
   test('requires all tuple members to encode to the same JSON array', () {
     const expected = r'''
       @immutable
-      class Shape extends ObjectParameterEncodable {
+      class Shape extends CompositeParameterEncodable {
         const Shape({required this.pair, required this.other}) : super(r'Shape');
 
         factory Shape.fromSimple(
@@ -210,51 +210,16 @@ void main() {
         }
 
         @override
-        String toSimple({
-          required bool explode,
-          required bool allowEmpty,
-          bool literal = false,
-        }) {
-          return parameterProperties(allowEmpty: allowEmpty)
-              .toSimple(explode: explode, allowEmpty: allowEmpty, literal: literal);
-        }
-
-        @override
-        List<ParameterEntry> toForm(
-          String paramName, {
-          required bool explode,
-          required bool allowEmpty,
-          required Encoding textEncoding,
-          bool useQueryComponent = false,
-          bool allowReserved = false,
-          Map<String, FormFieldEncoding> fieldEncodings = const {},
-        }) {
-          return parameterProperties(allowEmpty: allowEmpty).toForm(
-            paramName,
-            explode: explode,
-            allowEmpty: allowEmpty,
-            useQueryComponent: useQueryComponent,
-            allowReserved: allowReserved,
-            fieldEncodings: fieldEncodings,
-            textEncoding: textEncoding,
-          );
-        }
-
-        @override
-        String toLabel({required bool explode, required bool allowEmpty}) {
-          return parameterProperties(allowEmpty: allowEmpty)
-              .toLabel(explode: explode, allowEmpty: allowEmpty);
-        }
-
-        @override
-        String toMatrix(
-          String paramName, {
-          required bool explode,
-          required bool allowEmpty,
-        }) {
-          return parameterProperties(allowEmpty: allowEmpty)
-              .toMatrix(paramName, explode: explode, allowEmpty: allowEmpty);
-        }
+        ParameterValue? toParameterValue({bool allowEmpty = true}) =>
+          mergeAllOfValues([PropertyValue.array(
+              switch (this.other) {
+                (final e0, final e1) => [e0.toString(), e1],
+              },
+            ), PropertyValue.array(
+              switch (this.pair) {
+                (final e0, final e1) => [e0.toString(), e1],
+              },
+            )], typeName: r'Shape');
 
         @override
         bool operator ==(Object other) {
@@ -285,7 +250,7 @@ void main() {
   test('rejects encoding a tuple mixed with an object', () {
     const expected = '''
       @immutable
-      class Shape extends ObjectParameterEncodable {
+      class Shape extends CompositeParameterEncodable {
         const Shape({required this.pair, required this.pet}) : super(r'Shape');
 
         factory Shape.fromSimple(
@@ -355,51 +320,12 @@ void main() {
         );
 
         @override
-        String toSimple({
-          required bool explode,
-          required bool allowEmpty,
-          bool literal = false,
-        }) {
-          return parameterProperties(allowEmpty: allowEmpty)
-              .toSimple(explode: explode, allowEmpty: allowEmpty, literal: literal);
-        }
-
-        @override
-        List<ParameterEntry> toForm(
-          String paramName, {
-          required bool explode,
-          required bool allowEmpty,
-          required Encoding textEncoding,
-          bool useQueryComponent = false,
-          bool allowReserved = false,
-          Map<String, FormFieldEncoding> fieldEncodings = const {},
-        }) {
-          return parameterProperties(allowEmpty: allowEmpty).toForm(
-            paramName,
-            explode: explode,
-            allowEmpty: allowEmpty,
-            useQueryComponent: useQueryComponent,
-            allowReserved: allowReserved,
-            fieldEncodings: fieldEncodings,
-            textEncoding: textEncoding,
-          );
-        }
-
-        @override
-        String toLabel({required bool explode, required bool allowEmpty}) {
-          return parameterProperties(allowEmpty: allowEmpty)
-              .toLabel(explode: explode, allowEmpty: allowEmpty);
-        }
-
-        @override
-        String toMatrix(
-          String paramName, {
-          required bool explode,
-          required bool allowEmpty,
-        }) {
-          return parameterProperties(allowEmpty: allowEmpty)
-              .toMatrix(paramName, explode: explode, allowEmpty: allowEmpty);
-        }
+        ParameterValue? toParameterValue({bool allowEmpty = true}) =>
+          mergeAllOfValues([ObjectParameterValue(this.pet.parameterProperties(allowEmpty: allowEmpty)), PropertyValue.array(
+              switch (this.pair) {
+                (final e0, final e1) => [e0.toString(), e1],
+              },
+            )], typeName: r'Shape');
 
         @override
         bool operator ==(Object other) {
