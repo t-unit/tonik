@@ -2,6 +2,8 @@
 
 OpenAPI's composition keywords (`oneOf`, `anyOf`, `allOf`) let you describe complex type relationships. Tonik generates idiomatic Dart code for each pattern: sealed classes for `oneOf`, nullable fields for `anyOf`, and composition classes for `allOf`. This guide shows what gets generated and how to use it.
 
+In `anyOf` and `allOf`, Tonik applies each member's property rules independently, so one member can send a key that another marks as `readOnly`.
+
 For primitive type mappings, see [Data Types](data_types.md).
 
 ---
@@ -230,7 +232,6 @@ final parsed = Entity.fromJson(json);
 ```
 
 **Limitations:**
-- Member schemas with conflicting JSON keys will fail to encode/decode
 - Complex nested structures may not support query/path parameter encoding
 
 ---
