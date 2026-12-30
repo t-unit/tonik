@@ -202,6 +202,7 @@ List<Parameter> generateParameters({
       operation: operation,
       nameManager: nameManager,
       package: package,
+      useImmutableCollections: useImmutableCollections,
       multipartHeaderParameters: multipartHeaderParameters,
     );
   }
@@ -213,6 +214,7 @@ void _addMultipartHeaderParameters({
   required Operation operation,
   required NameManager nameManager,
   required String package,
+  required bool useImmutableCollections,
   List<MultipartHeaderParamInfo>? multipartHeaderParameters,
 }) {
   for (final info
@@ -227,6 +229,7 @@ void _addMultipartHeaderParameters({
       nameManager,
       package,
       isNullableOverride: !info.isRequired,
+      useImmutableCollections: useImmutableCollections,
     );
 
     parameters.add(

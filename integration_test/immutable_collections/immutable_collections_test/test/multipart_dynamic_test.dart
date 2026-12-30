@@ -128,7 +128,7 @@ void main() {
     });
     expect(wire.parts[1].contentType, startsWith('application/json'));
   });
-  test('accepts mutable inline headers with an immutable mixed body', () async {
+  test('sends immutable inline headers with an immutable mixed body', () async {
     final server = await RawRequestServer.start();
     final api = ItemsApi(CustomServer(baseUrl: server.baseUrl));
     expect(
@@ -141,7 +141,7 @@ void main() {
             }),
           }),
         ),
-        labelTags: ['first', 'second'],
+        labelTags: const IListConst(['first', 'second']),
       ),
       isTonikSuccess,
     );
@@ -155,35 +155,59 @@ void main() {
     expect(wire.parts[1].header('x-tags'), isNull);
   });
 
-  test(
-    'keeps inline header types compatible in multi-content operations',
-    () async {
-      final server = await RawRequestServer.start();
-      final api = ItemsApi(CustomServer(baseUrl: server.baseUrl));
-      expect(
-        await api.postDynamicHeadersMulti(
-          body: const DynamicHeadersMultiPostBodyRequestBodyFormData(
-            DynamicMixed(
-              label: 'named',
-              additionalProperties: IMapConst({
-                'extra': IMapConst({
-                  'numbers': IListConst([2, 1]),
-                }),
+  test('sends immutable inline headers in multi-content operations', () async {
+    final server = await RawRequestServer.start();
+    final api = ItemsApi(CustomServer(baseUrl: server.baseUrl));
+    expect(
+      await api.postDynamicHeadersMulti(
+        body: const DynamicHeadersMultiPostBodyRequestBodyFormData(
+          DynamicMixed(
+            label: 'named',
+            additionalProperties: IMapConst({
+              'extra': IMapConst({
+                'numbers': IListConst([2, 1]),
               }),
-            ),
+            }),
           ),
-          labelTags: ['first', 'second'],
         ),
-        isTonikSuccess,
-      );
-      final wire = MultipartWire(await server.takeRequest());
-      expect(wire.parts.map((part) => part.name), ['label', 'extra']);
-      expect(wire.parts[0].bodyText, 'named');
-      expect(wire.parts[0].header('x-tags'), 'first,second');
-      expect(jsonDecode(wire.parts[1].bodyText), {
-        'numbers': [2, 1],
-      });
-      expect(wire.parts[1].header('x-tags'), isNull);
-    },
-  );
+        labelTags: const IListConst(['first', 'second']),
+      ),
+      isTonikSuccess,
+    );
+    final wire = MultipartWire(await server.takeRequest());
+    expect(wire.parts.map((part) => part.name), ['label', 'extra']);
+    expect(wire.parts[0].bodyText, 'named');
+    expect(wire.parts[0].header('x-tags'), 'first,second');
+    expect(jsonDecode(wire.parts[1].bodyText), {
+      'numbers': [2, 1],
+    });
+    expect(wire.parts[1].header('x-tags'), isNull);
+  });
+
+  test('sends immutable collections as part headers', () async {
+    const tags = IListConst(['a b', 'c,d']);
+    final server = await RawRequestServer.start();
+    final api = ItemsApi(CustomServer(baseUrl: server.baseUrl));
+
+    final result = await api.postPartHeaderCollections(
+      body: const PartHeaderCollectionsPostBodyBodyModel(label: 'named'),
+      labelTags: tags,
+      labelAliasedTags: tags,
+      labelCounts: const IMapConst({'x': 1, 'y': 2}),
+      labelFormTags: tags,
+      labelAliasedFormTags: tags,
+      labelJsonTags: tags,
+      labelOptionalTags: tags,
+    );
+
+    requireSuccess(result);
+    final part = MultipartWire(await server.takeRequest()).single('label');
+    expect(part.header('x-tags'), 'a b,c,d');
+    expect(part.header('x-aliased-tags'), 'a b,c,d');
+    expect(part.header('x-counts'), 'x,1,y,2');
+    expect(part.header('x-form-tags'), 'a+b&c%2Cd');
+    expect(part.header('x-aliased-form-tags'), 'a+b&c%2Cd');
+    expect(part.header('x-json-tags'), '["a b","c,d"]');
+    expect(part.header('x-optional-tags'), 'a b,c,d');
+  });
 }
