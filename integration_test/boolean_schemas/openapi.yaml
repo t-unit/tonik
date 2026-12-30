@@ -1142,6 +1142,28 @@ paths:
                   received:
                     type: string
 
+  /header/list-any-alias:
+    get:
+      operationId: getHeaderListAnyAlias
+      tags:
+        - boolean-schemas
+      summary: Test aliased list of any values in optional header parameter
+      parameters:
+        - name: X-Any-Values
+          in: header
+          schema:
+            $ref: '#/components/schemas/AnyListAlias'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  received:
+                    type: string
+
   /query/object-with-list-any:
     get:
       operationId: getQueryObjectWithListAny
@@ -1217,6 +1239,13 @@ paths:
 
 components:
   schemas:
+    AnyListAlias:
+      $ref: '#/components/schemas/AnyList'
+
+    AnyList:
+      type: array
+      items: {}
+
     ProfileFilter:
       type: object
       required:
