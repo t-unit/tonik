@@ -58,6 +58,361 @@ paths:
       responses:
         '204':
           description: Accepted
+  /simple-path-collections/{tags}/{counts}/{filters}:
+    get:
+      operationId: getSimplePathCollections
+      tags: [items]
+      parameters:
+        - name: tags
+          in: path
+          required: true
+          style: simple
+          schema:
+            type: array
+            items:
+              type: string
+        - name: counts
+          in: path
+          required: true
+          style: simple
+          explode: true
+          schema:
+            type: object
+            additionalProperties:
+              type: integer
+        - name: filters
+          in: path
+          required: true
+          style: simple
+          schema:
+            type: array
+            items:
+              type: object
+              additionalProperties:
+                type: string
+      responses:
+        '204':
+          description: Accepted
+  /label-path-collections/{tags}/{counts}/{filters}:
+    get:
+      operationId: getLabelPathCollections
+      tags: [items]
+      parameters:
+        - name: tags
+          in: path
+          required: true
+          style: label
+          schema:
+            type: array
+            items:
+              type: string
+        - name: counts
+          in: path
+          required: true
+          style: label
+          explode: true
+          schema:
+            type: object
+            additionalProperties:
+              type: integer
+        - name: filters
+          in: path
+          required: true
+          style: label
+          schema:
+            type: array
+            items:
+              type: object
+              additionalProperties:
+                type: string
+      responses:
+        '204':
+          description: Accepted
+  /matrix-path-collections/{tags}/{counts}/{filters}:
+    get:
+      operationId: getMatrixPathCollections
+      tags: [items]
+      parameters:
+        - name: tags
+          in: path
+          required: true
+          style: matrix
+          schema:
+            type: array
+            items:
+              type: string
+        - name: counts
+          in: path
+          required: true
+          style: matrix
+          explode: true
+          schema:
+            type: object
+            additionalProperties:
+              type: integer
+        - name: filters
+          in: path
+          required: true
+          style: matrix
+          schema:
+            type: array
+            items:
+              type: object
+              additionalProperties:
+                type: string
+      responses:
+        '204':
+          description: Accepted
+  /query-collections:
+    get:
+      operationId: getQueryCollections
+      tags: [items]
+      parameters:
+        - name: tags
+          in: query
+          required: true
+          schema:
+            type: array
+            items:
+              type: string
+        - name: aliasedTags
+          in: query
+          required: true
+          style: form
+          explode: false
+          schema:
+            $ref: '#/components/schemas/ParameterTagsAlias'
+        - name: ids
+          in: query
+          required: true
+          schema:
+            type: array
+            items:
+              type: integer
+        - name: counts
+          in: query
+          required: true
+          style: form
+          explode: false
+          schema:
+            type: object
+            additionalProperties:
+              type: integer
+        - name: labels
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/StringDictionary'
+        - name: spaceTags
+          in: query
+          required: true
+          style: spaceDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+        - name: pipeTags
+          in: query
+          required: true
+          style: pipeDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+        - name: spaceCounts
+          in: query
+          required: true
+          style: spaceDelimited
+          explode: false
+          schema:
+            type: object
+            additionalProperties:
+              type: integer
+        - name: pipeCounts
+          in: query
+          required: true
+          style: pipeDelimited
+          explode: false
+          schema:
+            type: object
+            additionalProperties:
+              type: integer
+        - name: nullableTags
+          in: query
+          required: true
+          schema:
+            type: array
+            nullable: true
+            items:
+              type: string
+        - name: optionalTags
+          in: query
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+        - name: optionalCounts
+          in: query
+          required: false
+          schema:
+            type: object
+            additionalProperties:
+              type: integer
+      responses:
+        '204':
+          description: Accepted
+  /content-collections:
+    get:
+      operationId: getContentCollections
+      tags: [items]
+      parameters:
+        - name: formTags
+          in: query
+          required: true
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: array
+                items:
+                  type: string
+        - name: jsonTags
+          in: query
+          required: true
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+        - name: jsonCounts
+          in: query
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: integer
+        - name: X-Packed-Tags
+          in: header
+          required: true
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: array
+                items:
+                  type: string
+      responses:
+        '204':
+          description: Accepted
+  /header-collections:
+    get:
+      operationId: getHeaderCollections
+      tags: [items]
+      parameters:
+        - name: X-Tags
+          in: header
+          required: true
+          schema:
+            type: array
+            items:
+              type: string
+        - name: X-Counts
+          in: header
+          required: true
+          schema:
+            type: object
+            additionalProperties:
+              type: integer
+        - name: X-Optional-Tags
+          in: header
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+        - name: X-Nullable-Tags
+          in: header
+          required: true
+          schema:
+            type: array
+            nullable: true
+            items:
+              type: string
+      responses:
+        '204':
+          description: Accepted
+  /cookie-collections:
+    get:
+      operationId: getCookieCollections
+      tags: [items]
+      parameters:
+        - name: formTags
+          in: cookie
+          required: true
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+        - name: formCounts
+          in: cookie
+          required: true
+          style: form
+          explode: false
+          schema:
+            type: object
+            additionalProperties:
+              type: integer
+        - name: cookieTags
+          in: cookie
+          required: true
+          style: cookie
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+        - name: cookieCounts
+          in: cookie
+          required: true
+          style: cookie
+          explode: true
+          schema:
+            type: object
+            additionalProperties:
+              type: integer
+        - name: optionalTags
+          in: cookie
+          required: false
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        '204':
+          description: Accepted
+  /form-list:
+    post:
+      operationId: postFormList
+      tags: [items]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: array
+              items:
+                type: string
+      responses:
+        '204':
+          description: Accepted
   /collection-bodies:
     get:
       operationId: getCollectionBodies

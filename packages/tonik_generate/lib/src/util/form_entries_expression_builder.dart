@@ -21,6 +21,7 @@ Expression? buildFormEntriesValueExpression(
   bool allowReserved = false,
   Expression? fieldEncodings,
   String mapContext = 'map parameter value',
+  bool useImmutableCollections = false,
 }) {
   final toFormArgs = <String, Expression>{
     'explode': explode,
@@ -81,6 +82,7 @@ Expression? buildFormEntriesValueExpression(
         model,
         isNullable: false,
         context: mapContext,
+        useImmutableCollections: useImmutableCollections,
       );
       return switch (conversion) {
         SupportedMapPropertyValueConversion(:final expression) => toForm(
@@ -101,6 +103,7 @@ Expression? buildFormEntriesValueExpression(
             m.isContentNullable || m.content.isEffectivelyNullable,
         toForm: toForm,
         allowReserved: allowReserved,
+        useImmutableCollections: useImmutableCollections,
       );
 
     case TupleModel():
@@ -123,6 +126,7 @@ Expression? buildFormEntriesValueExpression(
         textEncoding: textEncoding,
         allowReserved: allowReserved,
         mapContext: mapContext,
+        useImmutableCollections: useImmutableCollections,
       );
 
     case NeverModel():
@@ -147,11 +151,15 @@ Expression? _buildListFormEntriesExpression(
   required Expression Function(Expression, {bool alreadyEncoded, bool reserved})
   toForm,
   required bool allowReserved,
+  required bool useImmutableCollections,
 }) {
   final resolved = contentModel.resolved;
 
   if (resolved is StringModel && !isContentNullable) {
-    return toForm(receiver, reserved: allowReserved);
+    return toForm(
+      useImmutableCollections ? receiver.property('unlock') : receiver,
+      reserved: allowReserved,
+    );
   }
 
   // The base64 string still needs URI-encoding, so it is not passed as

@@ -16,6 +16,7 @@ BuiltStatements buildToDelimitedQueryParameterCode(
   bool explode = false,
   bool allowEmpty = true,
   bool allowReserved = false,
+  bool useImmutableCollections = false,
 }) => BuiltStatements.simple(
   _buildToDelimitedQueryParameterCode(
     parameterName,
@@ -24,6 +25,7 @@ BuiltStatements buildToDelimitedQueryParameterCode(
     explode: explode,
     allowEmpty: allowEmpty,
     allowReserved: allowReserved,
+    useImmutableCollections: useImmutableCollections,
   ),
 );
 
@@ -31,6 +33,7 @@ List<Code> _buildToDelimitedQueryParameterCode(
   String parameterName,
   QueryParameterObject parameter, {
   required QueryParameterEncoding encoding,
+  required bool useImmutableCollections,
   bool explode = false,
   bool allowEmpty = true,
   bool allowReserved = false,
@@ -50,6 +53,7 @@ List<Code> _buildToDelimitedQueryParameterCode(
       allowEmpty: allowEmpty,
       allowReserved: allowReserved,
       encodingName: encodingName,
+      useImmutableCollections: useImmutableCollections,
       isContentNullable:
           resolved.isContentNullable || resolved.content.isEffectivelyNullable,
     ),
@@ -83,6 +87,7 @@ List<Code> _buildToDelimitedQueryParameterCode(
       encodingName: encodingName,
       allowEmpty: allowEmpty,
       allowReserved: allowReserved,
+      useImmutableCollections: useImmutableCollections,
     ),
     ClassModel() ||
     AllOfModel() ||
@@ -156,6 +161,7 @@ List<Code> _buildMapDelimitedCode(
   required String encodingName,
   required bool allowEmpty,
   required bool allowReserved,
+  required bool useImmutableCollections,
 }) {
   final methodName = encoding == QueryParameterEncoding.spaceDelimited
       ? 'toSpaceDelimited'
@@ -166,6 +172,7 @@ List<Code> _buildMapDelimitedCode(
     model,
     isNullable: false,
     context: rawName,
+    useImmutableCollections: useImmutableCollections,
   );
 
   return switch (conversion) {
@@ -255,6 +262,7 @@ List<Code> _buildDelimitedCode(
   required bool allowReserved,
   required String encodingName,
   required bool isContentNullable,
+  required bool useImmutableCollections,
 }) {
   final methodName = encoding == QueryParameterEncoding.spaceDelimited
       ? 'toSpaceDelimited'
@@ -276,7 +284,9 @@ List<Code> _buildDelimitedCode(
 
   return switch (contentModel) {
     StringModel() when !isContentNullable => _buildForLoop(
-      refer(parameterName),
+      useImmutableCollections
+          ? refer(parameterName).property('unlock')
+          : refer(parameterName),
       rawName,
       methodName,
       explode,
@@ -334,6 +344,7 @@ List<Code> _buildDelimitedCode(
       allowEmpty: allowEmpty,
       allowReserved: allowReserved,
       encodingName: encodingName,
+      useImmutableCollections: useImmutableCollections,
       isContentNullable: isContentNullable,
     ),
 

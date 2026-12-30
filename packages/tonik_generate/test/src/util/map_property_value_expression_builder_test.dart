@@ -41,6 +41,7 @@ void main() {
       ),
       isNullable: false,
       context: 'counts',
+      useImmutableCollections: false,
     );
 
     expect(conversion, isA<SupportedMapPropertyValueConversion>());
@@ -79,6 +80,7 @@ void main() {
       ),
       isNullable: false,
       context: r'''parameter "quo'te" \ $value''',
+      useImmutableCollections: false,
     );
 
     expect(conversion, isA<SupportedMapPropertyValueConversion>());
@@ -126,6 +128,7 @@ void main() {
       ),
       isNullable: false,
       context: 'labels',
+      useImmutableCollections: false,
     );
 
     expect(conversion, isA<SupportedMapPropertyValueConversion>());
@@ -178,6 +181,7 @@ void main() {
       ),
       isNullable: false,
       context: 'tags',
+      useImmutableCollections: false,
     );
 
     expect(conversion, isA<UnsupportedMapPropertyValueConversion>());

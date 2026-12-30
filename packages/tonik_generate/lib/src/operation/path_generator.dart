@@ -206,6 +206,7 @@ class const PathGenerator({
                   explode: explode,
                   allowEmpty: param.parameter.allowEmptyValue,
                   isNullChecked: true,
+                  useImmutableCollections: useImmutableCollections,
                 ).expression;
               }
               emptyValue = '';
@@ -215,6 +216,7 @@ class const PathGenerator({
                 param.parameter,
                 explode: explode,
                 isNullChecked: true,
+                useImmutableCollections: useImmutableCollections,
               );
               encodedValue = valueExpression.expression;
               emptyValue = '.';
@@ -243,6 +245,7 @@ class const PathGenerator({
                   paramName: specLiteralString(param.parameter.rawName),
                   explode: literalBool(explode),
                   allowEmpty: literalBool(param.parameter.allowEmptyValue),
+                  useImmutableCollections: useImmutableCollections,
                 ).expression;
               }
               emptyValue = ';${param.parameter.rawName}';

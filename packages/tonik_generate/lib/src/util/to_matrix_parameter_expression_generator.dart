@@ -12,6 +12,7 @@ BuiltExpression buildMatrixParameterExpression(
   required Expression explode,
   required Expression allowEmpty,
   bool isNullable = false,
+  bool useImmutableCollections = false,
 }) => BuiltExpression.simple(
   _buildMatrixParameterExpression(
     valueExpression,
@@ -20,6 +21,7 @@ BuiltExpression buildMatrixParameterExpression(
     explode: explode,
     allowEmpty: allowEmpty,
     isNullable: isNullable,
+    useImmutableCollections: useImmutableCollections,
   ),
 );
 
@@ -29,6 +31,7 @@ Expression _buildMatrixParameterExpression(
   required Expression paramName,
   required Expression explode,
   required Expression allowEmpty,
+  required bool useImmutableCollections,
   bool isNullable = false,
 }) {
   final propertyAccess = isNullable
@@ -60,6 +63,7 @@ Expression _buildMatrixParameterExpression(
       explode: explode,
       allowEmpty: allowEmpty,
       isNullable: isNullable,
+      useImmutableCollections: useImmutableCollections,
       isContentNullable: m.isContentNullable || m.content.isEffectivelyNullable,
     ),
     AliasModel() => _buildMatrixParameterExpression(
@@ -69,6 +73,7 @@ Expression _buildMatrixParameterExpression(
       explode: explode,
       allowEmpty: allowEmpty,
       isNullable: isNullable,
+      useImmutableCollections: useImmutableCollections,
     ),
     AnyModel() => _buildAnyModelMatrixExpression(
       valueExpression,
@@ -93,6 +98,7 @@ Expression _buildMatrixParameterExpression(
       explode: explode,
       allowEmpty: allowEmpty,
       isNullable: isNullable,
+      useImmutableCollections: useImmutableCollections,
     ),
     TupleModel() => switch (buildTupleStringsExpression(
       valueExpression,
@@ -129,16 +135,19 @@ Expression _buildListMatrixExpression(
   required Expression paramName,
   required Expression explode,
   required Expression allowEmpty,
+  required bool useImmutableCollections,
   bool isNullable = false,
   bool isContentNullable = false,
 }) {
-  final listPropertyAccess = isNullable
-      ? valueExpression.nullSafeProperty('toMatrix')
-      : valueExpression.property('toMatrix');
+  Expression listProperty(String name) => isNullable
+      ? valueExpression.nullSafeProperty(name)
+      : valueExpression.property(name);
 
-  final listMapAccess = isNullable
-      ? valueExpression.nullSafeProperty('map')
-      : valueExpression.property('map');
+  final listPropertyAccess = useImmutableCollections
+      ? listProperty('unlock').property('toMatrix')
+      : listProperty('toMatrix');
+
+  final listMapAccess = listProperty('map');
 
   // A null array element encodes to the empty string, coercing the element
   // type back to non-null `String` for the whole-list `toMatrix` extension.
@@ -196,6 +205,7 @@ Expression _buildListMatrixExpression(
       explode: explode,
       allowEmpty: allowEmpty,
       isNullable: isNullable,
+      useImmutableCollections: useImmutableCollections,
       isContentNullable: isContentNullable,
     ),
     AnyModel() || AllOfModel() || OneOfModel() || AnyOfModel() =>
@@ -264,6 +274,7 @@ Expression _buildListMatrixExpression(
       explode: explode,
       allowEmpty: allowEmpty,
       isNullable: isNullable,
+      useImmutableCollections: useImmutableCollections,
     ),
     ClassModel() || ListModel() => generateEncodingExceptionExpression(
       'Lists with complex content cannot be matrix-encoded',
@@ -283,6 +294,7 @@ Expression _buildMapMatrixExpression(
   required Expression paramName,
   required Expression explode,
   required Expression allowEmpty,
+  required bool useImmutableCollections,
   bool isNullable = false,
 }) {
   final conversion = buildMapPropertyValueConversion(
@@ -290,6 +302,7 @@ Expression _buildMapMatrixExpression(
     model,
     isNullable: isNullable,
     context: model.name ?? 'map parameter value',
+    useImmutableCollections: useImmutableCollections,
   );
   return switch (conversion) {
     SupportedMapPropertyValueConversion(:final expression) =>
@@ -311,6 +324,7 @@ Expression _buildListMapContentMatrixExpression(
   required Expression paramName,
   required Expression explode,
   required Expression allowEmpty,
+  required bool useImmutableCollections,
   bool isNullable = false,
 }) {
   final conversion = buildMapPropertyValueConversion(
@@ -318,6 +332,7 @@ Expression _buildListMapContentMatrixExpression(
     contentModel,
     isNullable: false,
     context: contentModel.name ?? 'map parameter value',
+    useImmutableCollections: useImmutableCollections,
   );
   if (conversion is UnsupportedMapPropertyValueConversion) {
     return generateEncodingExceptionExpression(

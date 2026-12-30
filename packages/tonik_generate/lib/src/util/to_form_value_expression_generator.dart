@@ -16,6 +16,7 @@ BuiltExpression buildToFormValueExpression(
   bool allowEmptyLiteral = true,
   bool receiverIsPromotedNonNull = false,
   Map<Property, FieldEncoding>? encoding,
+  bool useImmutableCollections = false,
 }) {
   final resolved = model.resolved;
   final codec = textEncodingExpression(textEncoding);
@@ -59,6 +60,7 @@ BuiltExpression buildToFormValueExpression(
     useQueryComponent: useQueryComponent ? literalBool(true) : null,
     textEncoding: codec,
     fieldEncodings: _fieldEncodingsLiteral(model, encoding),
+    useImmutableCollections: useImmutableCollections,
   );
 
   if (entries == null) {

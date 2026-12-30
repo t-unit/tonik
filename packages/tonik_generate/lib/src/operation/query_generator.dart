@@ -166,6 +166,7 @@ class const QueryGenerator({
           explode: explode,
           allowEmpty: resolvedParam.allowEmptyValue,
           allowReserved: allowReserved,
+          useImmutableCollections: useImmutableCollections,
         ).statements;
       case QueryParameterEncoding.spaceDelimited ||
           QueryParameterEncoding.pipeDelimited:
@@ -176,6 +177,7 @@ class const QueryGenerator({
           explode: explode,
           allowEmpty: resolvedParam.allowEmptyValue,
           allowReserved: allowReserved,
+          useImmutableCollections: useImmutableCollections,
         ).statements;
       case QueryParameterEncoding.deepObject:
         final entries = buildToDeepObjectQueryParameterCode(

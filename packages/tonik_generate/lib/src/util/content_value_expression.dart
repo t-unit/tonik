@@ -61,6 +61,7 @@ BuiltExpression buildContentUriValueExpression(
         model,
         content,
         receiverIsPromotedNonNull: receiverIsPromotedNonNull,
+        useImmutableCollections: useImmutableCollections,
       );
       // A form string is already a valid query string.
       if (isEntireQuery) return BuiltExpression.simple(form);
@@ -126,6 +127,7 @@ BuiltExpression buildContentHeaderValueExpression(
           model,
           content,
           receiverIsPromotedNonNull: receiverIsPromotedNonNull,
+          useImmutableCollections: useImmutableCollections,
         ),
       );
     case ContentType.text || ContentType.bytes || ContentType.multipart:
@@ -138,6 +140,7 @@ Expression _buildContentFormExpression(
   Model model,
   ContentSerialization content, {
   required bool receiverIsPromotedNonNull,
+  required bool useImmutableCollections,
 }) => buildToFormValueExpression(
   value,
   model,
@@ -145,6 +148,7 @@ Expression _buildContentFormExpression(
   textEncoding: content.textEncoding,
   encoding: content.formEncoding,
   receiverIsPromotedNonNull: receiverIsPromotedNonNull,
+  useImmutableCollections: useImmutableCollections,
 ).expression;
 
 BuiltExpression _buildContentJsonExpression(
