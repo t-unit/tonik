@@ -19,6 +19,7 @@ import 'package:tonik_generate/src/util/hash_code_generator.dart';
 import 'package:tonik_generate/src/util/inline_helper_context.dart';
 import 'package:tonik_generate/src/util/known_keys_collector.dart';
 import 'package:tonik_generate/src/util/parameter_value_expression_builder.dart';
+import 'package:tonik_generate/src/util/recursion_detector.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
 import 'package:tonik_generate/src/util/to_json_value_expression_generator.dart';
 import 'package:tonik_generate/src/util/type_reference_generator.dart';
@@ -302,6 +303,12 @@ class const AllOfGenerator({
     final maps = properties.where((p) => _holdsForeignKeys(p.property.model));
     final others = properties.whereNot(maps.contains);
     return mapsFirst ? [...maps, ...others] : [...others, ...maps];
+  }
+
+  /// Recursive maps are encoded by a local function that returns `Object?`.
+  bool _encodesToTypedMap(Model model) {
+    final resolved = model.resolved;
+    return resolved is MapModel && !isRecursive(resolved);
   }
 
   Code _mergeMemberJson(
@@ -695,11 +702,7 @@ class const AllOfGenerator({
         );
         inlineHelpers.addAll(toJsonBuilt.inlineFunctions);
 
-        final isMapModel = normalized.property.model.resolved is MapModel;
-
-        if (isMapModel) {
-          // MapModel properties are already compile-time typed as Map,
-          // so no runtime type check is needed.
+        if (_encodesToTypedMap(normalized.property.model)) {
           bodyCode.addAll([
             Code('final $fieldNameJson = '),
             toJsonBuilt.unsafeRawBody.code,
@@ -880,11 +883,7 @@ class const AllOfGenerator({
           );
           inlineHelpers.addAll(toJsonBuilt.inlineFunctions);
 
-          final isMapModel = normalized.property.model.resolved is MapModel;
-
-          if (isMapModel) {
-            // MapModel properties are already compile-time typed as Map,
-            // so no runtime type check is needed.
+          if (_encodesToTypedMap(normalized.property.model)) {
             mapParts.addAll([
               Code('final $fieldNameJson = '),
               toJsonBuilt.unsafeRawBody.code,
