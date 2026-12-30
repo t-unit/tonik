@@ -337,6 +337,8 @@ Examples render on every class, enum, typedef, composite, and property, and on a
 | `pipeDelimited` | `?color=blue%7Cblack` |
 | `deepObject` | `?filter%5Bcolor%5D=red` |
 
+`deepObject` also supports [nested objects and arrays](uri_encoding.md#nested-deepobject-values).
+
 **Cookie parameters:**
 
 | Style | Example |

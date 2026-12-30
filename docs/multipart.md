@@ -150,6 +150,24 @@ uses that media type's escaping rules.
 > encoding objects are ignored. Arrays use content-based encoding with separate
 > parts for their items.
 
+### `deepObject`
+
+With `style: deepObject`, objects, arrays, maps and tuples are sent as one text part per value:
+
+```yaml
+encoding:
+  order:
+    style: deepObject
+    explode: true
+```
+
+```dart
+await api.post(body: Form(order: Order(address: Address(city: 'Berlin'), notes: ['a'])));
+// → two parts: order[address][city]=Berlin and order[notes][0]=a
+```
+
+The names follow the same format as [`deepObject` query parameters](uri_encoding.md#nested-deepobject-values).
+
 ### Tuples
 
 A [tuple](data_types.md#tuples-prefixitems) sends one part per position. Without
@@ -207,10 +225,9 @@ contentTypes:
 | | |
 |---|---|
 | Multipart responses | Not supported |
-| Arrays of arrays or tuples | Not supported |
+| Arrays of arrays or tuples | Only with `style: deepObject` |
 | Untyped dynamic map values | Not supported |
 | Recursive dynamic collection values | Not supported |
 | Dynamic sources inside `allOf` | Not supported |
 | Unmatched or non-writable encoding keys | Encoding error |
-| `deepObject` style on arrays or tuples | Not supported |
 | `style` / `explode` / `allowReserved` in OAS 3.0 | Ignored — arrays use content-based encoding with separate parts |

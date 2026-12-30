@@ -43,7 +43,7 @@ Since `Object?` has no static type, Tonik checks the runtime type and encodes ac
 | `DateTime`, `Uri`, `BigDecimal` | ✅ | ✅ | ✅ (`BigDecimal` via `toPlainString()`) |
 | `List`, `Map` | ✅ recursive | ❌ throws | ❌ throws |
 | Generated models (`JsonEncodable` / `ParameterEncodable`) | ✅ | ✅ | ✅ |
-| `Map<String, String>` with `deepObject` style | — | ✅ | — |
+| `List`, `Map` with `deepObject` style | — | ✅ recursive (query only) | — |
 
 #### Decoding (parsing responses)
 

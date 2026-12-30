@@ -9,7 +9,6 @@
 - Supporting the `not` keyword
 - Support for comma-separated media type alternatives in multipart `encoding.contentType`, selecting a supported media type for each part
 - Telling unset from `null` for optional nullable properties
-- `deepObject` with arrays and nested objects
 - `format: binary` in JSON without losing non-UTF-8 bytes
 - `$ref` into `#/paths/...` for parameters, request bodies, responses, and headers
 - `$ref` between security schemes
