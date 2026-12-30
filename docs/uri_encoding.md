@@ -170,14 +170,13 @@ Tonik handles this pragmatically:
 
 - **Sending a request:** a `null` element is encoded as an empty string. For example,
   `['a', null, 'b']` becomes `a,,b`.
-- **Reading a response:** an empty element cannot be reliably turned back into `null`. String
-  items decode it as the empty string `''`; typed items (e.g. `List<int?>`) cannot decode an
-  empty element and will report a decoding error.
+- **Reading a response header or form body:** an empty element of an array with nullable items is
+  read as `null`. For example, `1,,2` becomes `[1, null, 2]`.
 
 Nullable array items are fully supported in **JSON request and response bodies**, where
-`null` is a well-defined value. In **URL parameters** they are encoded best-effort but are not
-round-trippable, because the parameter styles themselves do not define null elements. If you
-control the API, prefer non-nullable array items for parameters.
+`null` is a well-defined value. Elsewhere some values look the same on the wire: `''` and `null`
+are both sent as an empty element, and `[null]` looks like an empty array. If you control the API,
+prefer non-nullable array items for parameters.
 
 ## Dot segments (`.` and `..`) in path parameters
 

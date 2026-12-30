@@ -233,6 +233,26 @@ paths:
               schema:
                 $ref: '#/components/schemas/TypesForm'
 
+  /form/echo-nullable-items:
+    post:
+      operationId: postEchoNullableItems
+      tags:
+        - form
+      summary: Echo form with nullable array items
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NullableItemsForm'
+      responses:
+        '200':
+          description: Echo response with exact request body
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                $ref: '#/components/schemas/NullableItemsForm'
+
   /form/arrays:
     post:
       operationId: postArrayForm
@@ -1115,6 +1135,47 @@ components:
           type: string
           description: URL with special characters
           example: 50% off! Buy now & save $$$
+
+    NullableItemsForm:
+      type: object
+      properties:
+        strings:
+          type: array
+          items:
+            type: string
+            nullable: true
+        integers:
+          type: array
+          items:
+            type: integer
+            nullable: true
+        dates:
+          type: array
+          items:
+            type: string
+            format: date
+            nullable: true
+        statuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/NullableStatus'
+        unions:
+          type: array
+          items:
+            $ref: '#/components/schemas/NullableUnion'
+
+    NullableUnion:
+      nullable: true
+      oneOf:
+        - type: integer
+        - type: boolean
+
+    NullableStatus:
+      type: string
+      nullable: true
+      enum:
+        - active
+        - inactive
 
     ArrayForm:
       type: object

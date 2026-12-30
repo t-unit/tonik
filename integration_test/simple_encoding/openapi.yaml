@@ -553,6 +553,51 @@ paths:
             items:
               type: integer
               nullable: true
+        - name: X-Nullable-Number-List
+          in: header
+          style: simple
+          schema:
+            type: array
+            items:
+              type: number
+              nullable: true
+        - name: X-Nullable-Boolean-List
+          in: header
+          style: simple
+          schema:
+            type: array
+            items:
+              type: boolean
+              nullable: true
+        - name: X-Nullable-Date-List
+          in: header
+          style: simple
+          schema:
+            type: array
+            items:
+              type: string
+              format: date
+              nullable: true
+        - name: X-Nullable-Status-List
+          in: header
+          style: simple
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableStatusEnum'
+        - name: X-Nullable-Union-List
+          in: header
+          style: simple
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableUnion'
+        - name: X-Nullable-Items-Object
+          in: header
+          style: simple
+          explode: true
+          schema:
+            $ref: '#/components/schemas/NullableItemsObject'
       responses:
         '200':
           description: Echoed nullable list headers
@@ -569,6 +614,39 @@ paths:
                 items:
                   type: integer
                   nullable: true
+            X-Nullable-Number-List:
+              schema:
+                type: array
+                items:
+                  type: number
+                  nullable: true
+            X-Nullable-Boolean-List:
+              schema:
+                type: array
+                items:
+                  type: boolean
+                  nullable: true
+            X-Nullable-Date-List:
+              schema:
+                type: array
+                items:
+                  type: string
+                  format: date
+                  nullable: true
+            X-Nullable-Status-List:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NullableStatusEnum'
+            X-Nullable-Union-List:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NullableUnion'
+            X-Nullable-Items-Object:
+              explode: true
+              schema:
+                $ref: '#/components/schemas/NullableItemsObject'
 
   /simple/array/nullable-string/{values}:
     get:
@@ -1620,6 +1698,30 @@ components:
 
     HeaderCount:
       type: integer
+
+    NullableStatusEnum:
+      type: string
+      nullable: true
+      enum:
+        - active
+        - inactive
+
+    NullableUnion:
+      nullable: true
+      oneOf:
+        - type: integer
+        - type: boolean
+
+    NullableItemsObject:
+      type: object
+      required:
+        - a
+      properties:
+        a:
+          type: array
+          items:
+            type: integer
+            nullable: true
 
     StatusEnum:
       type: string
