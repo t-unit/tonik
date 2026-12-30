@@ -104,17 +104,19 @@ class const MultipartBodyPlanner({
               property.part.model.resolved is TupleModel);
       final guardNullable =
           nullable && !(hasMergedType && property.part.isRequired);
+      final mergeIndex = emissions.length;
+      MultipartCode? mergeDeclaration;
+      MultipartMergeHelper? mergeHelper;
       final Expression accessor;
       if (accesses.length == 1) {
         accessor = accesses.single;
       } else {
         final variable = '_\$${property.normalizedName}MultipartValue';
-        final mergeHelper = mergedObjectProperties
+        mergeHelper = mergedObjectProperties
             ? MultipartMergeHelper.propertyValues
             : mergedLists
             ? MultipartMergeHelper.lists
             : MultipartMergeHelper.dynamicValues;
-        mergeHelpers.add(mergeHelper);
         final mergeFunction = switch (mergeHelper) {
           MultipartMergeHelper.propertyValues =>
             '_mergeMultipartPropertyValues',
@@ -167,13 +169,11 @@ class const MultipartBodyPlanner({
                 isNullableOverride: nullable,
               )
             : null;
-        emissions.add(
-          MultipartCode(
-            declareFinal(
-              variable,
-              type: mergedType,
-            ).assign(mergeExpression).statement,
-          ),
+        mergeDeclaration = MultipartCode(
+          declareFinal(
+            variable,
+            type: mergedType,
+          ).assign(mergeExpression).statement,
         );
         accessor = refer(variable);
       }
@@ -238,7 +238,15 @@ class const MultipartBodyPlanner({
         isMergedList: mergedLists,
         isMergedObjectProperties: mergedObjectProperties,
       );
-      for (final emission in _part(input, property.part.model.resolved)) {
+      final parts = _part(input, property.part.model.resolved);
+      // Without a null check, a part that only throws never reads the value.
+      if (mergeDeclaration != null &&
+          mergeHelper != null &&
+          (nullable || parts.first is! MultipartThrow)) {
+        emissions.insert(mergeIndex, mergeDeclaration);
+        mergeHelpers.add(mergeHelper);
+      }
+      for (final emission in parts) {
         if (reservedNames.isNotEmpty && emission is MultipartAppend) {
           emissions.add(
             MultipartCode(
@@ -461,22 +469,13 @@ class const MultipartBodyPlanner({
     ];
     final entry = refer(r'_$multipartEntry');
     final value = refer(r'_$multipartValue');
-    final loopBody = <MultipartEmission>[
-      ...keyChecks,
-      MultipartCode(
-        declareFinal(r'_$multipartValue')
-            .assign(entry.property('value'))
-            .statement,
-      ),
-      if (source.fields.isValueNullable)
-        const MultipartCode(Code(r'if (_$multipartValue == null) continue;')),
-    ];
+    final headerCode = <MultipartEmission>[];
     final headers = _headers(
       null,
       'dynamic',
       const [],
       false,
-      loopBody,
+      headerCode,
       base64: switch (source.fields.valueModel.resolved) {
         Base64Model() => true,
         ListModel(:final content) => content.resolved is Base64Model,
@@ -500,23 +499,45 @@ class const MultipartBodyPlanner({
       isMergedList: false,
       isMergedObjectProperties: false,
     );
-    loopBody.addAll(
-      valueModel is ListModel
-          ? _listItems(
-              part,
-              valueModel,
-              _part(_with(part, value: refer('item')), itemModel),
-            )
-          : _part(part, itemModel),
-    );
-    emissions.addAll(
-      _loop(
+    final parts = valueModel is ListModel
+        ? _listItems(
+            part,
+            valueModel,
+            _part(_with(part, value: refer('item')), itemModel),
+          )
+        : _part(part, itemModel);
+    final readsValue =
+        source.fields.isValueNullable || parts.first is! MultipartThrow;
+    if (!readsValue && keyChecks.isEmpty) {
+      return [
+        ...emissions,
+        const MultipartCode(Code(r'if (_$multipartMap.isNotEmpty) {')),
+        ...parts,
+        const MultipartCode(Code('}')),
+      ];
+    }
+    return [
+      ...emissions,
+      ..._loop(
         r'_$multipartEntry',
         refer(r'_$multipartMap').property('entries'),
-        loopBody,
+        [
+          ...keyChecks,
+          if (readsValue)
+            MultipartCode(
+              declareFinal(r'_$multipartValue')
+                  .assign(entry.property('value'))
+                  .statement,
+            ),
+          if (source.fields.isValueNullable)
+            const MultipartCode(
+              Code(r'if (_$multipartValue == null) continue;'),
+            ),
+          ...headerCode,
+          ...parts,
+        ],
       ),
-    );
-    return emissions;
+    ];
   }
 
   List<MultipartEmission> _part(_Part part, Model model) => switch (model) {
@@ -1400,7 +1421,7 @@ Expression _mapped(
     .call([]);
 
 List<MultipartEmission> _error(String message) => [
-  MultipartCode(
+  MultipartThrow(
     generateEncodingExceptionExpression(message, raw: true).statement,
   ),
 ];

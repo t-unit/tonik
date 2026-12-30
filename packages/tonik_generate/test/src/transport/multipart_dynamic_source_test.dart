@@ -290,6 +290,93 @@ Object? encode() {
 ''');
   });
 
+  test('throws for map entries whose tuple has an impossible position', () {
+    final content = _content(
+      MapModel(
+        context: context,
+        examples: const [],
+        valueModel: _impossibleTuple(context),
+        name: null,
+        nameOverride: null,
+        isNullable: false,
+        isValueNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      ),
+    );
+    _expectMethod(content, TransportBackend.http, r'''
+Object? encode() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$multipartMap = body;
+  if (_$multipartMap.isNotEmpty) {
+    throw EncodingException(
+      r"Cannot encode NeverModel property 'dynamic value' - this type does not permit any value.",
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+''');
+  });
+
+  test('checks the key before throwing for an impossible tuple', () {
+    final content = _content(
+      ClassModel(
+        name: 'Upload',
+        context: context,
+        properties: [
+          multipartPartFixture(
+            name: 'title',
+            model: StringModel(context: context),
+          ).property,
+        ],
+        patternProperties: const [],
+        additionalPropertiesPolicy: AllowedAdditionalProperties(
+          valueModel: _impossibleTuple(context),
+          origin: AdditionalPropertiesOrigin.explicit,
+        ),
+        isDeprecated: false,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      ),
+    );
+    _expectMethod(content, TransportBackend.http, r'''
+Object? encode() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$multipartReservedNames = <String>{r'title'};
+  _$multipartReservedNames.add(r'title');
+  _$multipartFiles.add(
+    MultipartFile.fromBytes(
+      (r'title').replaceAll(r'\', r'\\'),
+      utf8.encode(body.title),
+      contentType: MediaType.parse(r'text/plain'),
+    ),
+  );
+  final _$multipartMap = body.additionalProperties;
+  for (final _$multipartEntry in _$multipartMap.entries) {
+    if (_$multipartReservedNames.contains(_$multipartEntry.key)) {
+      throw EncodingException(
+        r'Additional property keys must not collide with declared wire keys or emitted named multipart parts.',
+      );
+    }
+    throw EncodingException(
+      r"Cannot encode NeverModel property 'dynamic value' - this type does not permit any value.",
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+''');
+  });
+
   test('selects custom HTTP parts for base64 headers inside map loops', () {
     final content = _content(
       MapModel(
@@ -1151,6 +1238,26 @@ Object? encode() {
     );
   });
 }
+
+TupleModel _impossibleTuple(Context context) => TupleModel(
+  name: null,
+  elements: [
+    TupleElement(
+      model: NeverModel(context: context, isNullable: false),
+      isNullable: false,
+      isRequired: true,
+    ),
+  ],
+  rest: null,
+  isRestNullable: false,
+  rejectsExtraItems: false,
+  context: context,
+  examples: const [],
+  nameOverride: null,
+  isNullable: false,
+  isReadOnly: false,
+  isWriteOnly: false,
+);
 
 MultipartRequestContent _content(Model model) => multipartRequestContentFixture(
   model: model,

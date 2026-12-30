@@ -54,6 +54,39 @@ void main() {
   });
 
   test(
+    'rejects nested arrays shared by allOf members before sending',
+    () async {
+      final server = await RawRequestServer.start();
+      final api = Multipart31Api(CustomServer(baseUrl: server.baseUrl));
+
+      final response = await api.postMergedNestedArrays(
+        body: const MergedNestedArrays(
+          mergedNestedArraysTrack: MergedNestedArraysTrack(
+            coordinates: [
+              [1, 2],
+            ],
+          ),
+          mergedNestedArraysArea: MergedNestedArraysArea(
+            coordinates: [
+              [1, 2],
+            ],
+          ),
+        ),
+      );
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(error.error, isA<EncodingException>());
+      expect(
+        (error.error as EncodingException).message,
+        'Arrays of arrays are not supported for multipart encoding '
+        '(property: coordinates).',
+      );
+      expect(server.requestCount, 0);
+    },
+  );
+
+  test(
     'allows ordinary arrays when optional nested arrays are absent',
     () async {
       final server = await RawRequestServer.start();
