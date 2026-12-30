@@ -490,7 +490,9 @@ class const ServerGenerator({
       final hasEnum =
           earliestVariable.enumValues != null &&
           earliestVariable.enumValues!.isNotEmpty;
-      parts.add(hasEnum ? "'\${$dartName.value}'" : "'\${$dartName}'");
+      final value = hasEnum ? '$dartName.value' : dartName;
+      if (urlTemplate == placeholder) return value;
+      parts.add("'\${$value}'");
 
       remaining = remaining.substring(earliestIndex + placeholder.length);
     }
