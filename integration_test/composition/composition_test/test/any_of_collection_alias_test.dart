@@ -72,31 +72,32 @@ void main() {
     expect(value.currentEncodingShape, EncodingShape.complex);
   });
 
-  test('map aliases reject unsupported parameter styles', () {
+  test('map aliases support simple, form, label and matrix encoding', () {
     final value = AnyOfMapAlias.fromJson(const {'key': 'value'});
 
+    expect(value.toSimple(explode: false, allowEmpty: true), 'key,value');
     expect(
-      () => value.toSimple(explode: false, allowEmpty: true),
-      throwsA(isA<EncodingException>()),
-    );
-    expect(
-      () => value.toForm(
+      formValue(
+        value.toForm('p', explode: false, allowEmpty: true, textEncoding: utf8),
         'p',
-        explode: false,
-        allowEmpty: true,
-        textEncoding: utf8,
       ),
-      throwsA(isA<EncodingException>()),
+      'key,value',
     );
+    expect(value.toLabel(explode: false, allowEmpty: true), '.key,value');
     expect(
-      () => value.toLabel(explode: false, allowEmpty: true),
-      throwsA(isA<EncodingException>()),
+      value.toMatrix('p', explode: false, allowEmpty: true),
+      ';p=key,value',
     );
-    expect(
-      () => value.toMatrix('p', explode: false, allowEmpty: true),
-      throwsA(isA<EncodingException>()),
-    );
-    expect(value.parameterProperties, throwsA(isA<EncodingException>()));
+    expect(value.parameterProperties(), {
+      'key': isA<ScalarPropertyValue>().having(
+        (v) => v.value,
+        'value',
+        'value',
+      ),
+    });
+  });
+
+  test('map aliases reject simple and form decoding', () {
     expect(
       () => AnyOfMapAlias.fromSimple('key,value', explode: false),
       throwsA(isA<SimpleDecodingException>()),

@@ -94,10 +94,10 @@ void main() {
   }
 
   test('decodes and encodes a tuple member as a JSON array, never by '
-      'discriminator, and rejects parameter encodings', () {
+      'discriminator, and as a list parameter', () {
     const expected = r'''
       @immutable
-      sealed class Shape extends ObjectParameterEncodable {
+      sealed class Shape extends CompositeParameterEncodable {
         const Shape() : super(r'Shape');
 
         factory Shape.fromSimple(
@@ -208,104 +208,17 @@ void main() {
         }
 
         @override
-        Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
-          return switch (this) {
-            ShapePair() => throw EncodingException(
-              'Tuples cannot be parameter encoded',
+        ParameterValue? toParameterValue({bool allowEmpty = true}) =>
+          switch (this) {
+            ShapePair(:final value) => PropertyValue.array(
+              switch (value) {
+                (final e0, final e1) => [e0.toString(), e1],
+              },
             ),
-            ShapePet(:final value) => {
-              ...value.parameterProperties(allowEmpty: allowEmpty),
-              r'kind': PropertyValue.scalar(r'pet'),
-            },
+            ShapePet(:final value) => ObjectParameterValue(
+              value.parameterProperties(allowEmpty: allowEmpty),
+            ).withDiscriminator(r'kind', r'pet'),
           };
-        }
-
-        @override
-        String toSimple({
-          required bool explode,
-          required bool allowEmpty,
-          bool literal = false,
-        }) {
-          return switch (this) {
-            ShapePair() => throw EncodingException('Tuples cannot be simple-encoded'),
-            ShapePet(:final value) => {
-              ...value.parameterProperties(allowEmpty: allowEmpty),
-              r'kind': PropertyValue.scalar(r'pet'),
-            }.toSimple(explode: explode, allowEmpty: allowEmpty, literal: literal),
-          };
-        }
-
-        @override
-        List<ParameterEntry> toForm(
-          String paramName, {
-          required bool explode,
-          required bool allowEmpty,
-          required Encoding textEncoding,
-          bool useQueryComponent = false,
-          bool allowReserved = false,
-          Map<String, FormFieldEncoding> fieldEncodings = const {},
-        }) {
-          return switch (this) {
-            ShapePair() => throw EncodingException('Tuples cannot be form-encoded'),
-            ShapePet(:final value) =>
-              {
-                ...value.parameterProperties(allowEmpty: allowEmpty),
-                r'kind': PropertyValue.scalar(r'pet'),
-              }.toForm(
-                paramName,
-                explode: explode,
-                allowEmpty: allowEmpty,
-                useQueryComponent: useQueryComponent,
-                allowReserved: allowReserved,
-                fieldEncodings: fieldEncodings,
-                textEncoding: textEncoding,
-              ),
-          };
-        }
-
-        @override
-        String toLabel({required bool explode, required bool allowEmpty}) {
-          return switch (this) {
-            ShapePair() => throw EncodingException('Tuples cannot be label-encoded'),
-            ShapePet(:final value) => {
-              ...value.parameterProperties(allowEmpty: allowEmpty),
-              r'kind': PropertyValue.scalar(r'pet'),
-            }.toLabel(explode: explode, allowEmpty: allowEmpty),
-          };
-        }
-
-        @override
-        String toMatrix(
-          String paramName, {
-          required bool explode,
-          required bool allowEmpty,
-        }) {
-          return switch (this) {
-            ShapePair() => throw EncodingException('Tuples cannot be matrix-encoded'),
-            ShapePet(:final value) => value.toMatrix(
-              paramName,
-              explode: explode,
-              allowEmpty: allowEmpty,
-            ),
-          };
-        }
-
-        @override
-        String uriEncode({
-          required bool allowEmpty,
-          required Encoding textEncoding,
-          bool useQueryComponent = false,
-          bool allowReserved = false,
-        }) {
-          return switch (this) {
-            ShapePair() => throw EncodingException(
-              r'Cannot uriEncode Shape: variant contains complex type',
-            ),
-            ShapePet() => throw EncodingException(
-              r'Cannot uriEncode Shape: variant contains complex type',
-            ),
-          };
-        }
 
         @override
         Object? toJson() {

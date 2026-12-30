@@ -121,11 +121,7 @@ Expression _buildToLabelPathParameterExpression(
           .property('toList')
           .call([])
           .property('toLabel')
-          .call([], {
-            'explode': explode,
-            'allowEmpty': allowEmpty,
-            'alreadyEncoded': literalTrue,
-          });
+          .call([], {'explode': explode, 'allowEmpty': allowEmpty});
     }
 
     if (contentModel is BinaryModel) {

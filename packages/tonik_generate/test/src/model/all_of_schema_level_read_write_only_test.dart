@@ -200,8 +200,8 @@ void main() {
     });
   });
 
-  group('schema-level readOnly parameterProperties', () {
-    test('parameterProperties throws EncodingException when model is '
+  group('schema-level readOnly toParameterValue', () {
+    test('toParameterValue throws EncodingException when model is '
         'readOnly', () {
       final model = buildSchemaReadOnlyModel(context);
       final combinedClass = generator.generateClass(model);
@@ -209,32 +209,10 @@ void main() {
 
       const expectedMethod = '''
         @override
-        Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) => throw EncodingException(
-          r'ServerEvent is read-only and cannot be encoded.',
-        );
-      ''';
-
-      expect(
-        collapseWhitespace(classCode),
-        contains(collapseWhitespace(expectedMethod)),
-      );
-    });
-  });
-
-  group('schema-level readOnly uriEncode', () {
-    test('uriEncode throws EncodingException when model is readOnly', () {
-      final model = buildSchemaReadOnlyModel(context);
-      final combinedClass = generator.generateClass(model);
-      final classCode = format(combinedClass.accept(emitter).toString());
-
-      const expectedMethod = '''
-        String uriEncode({
-          required bool allowEmpty,
-          required Encoding textEncoding, bool useQueryComponent = false,
-          bool allowReserved = false,
-        }) => throw EncodingException(
-          r'ServerEvent is read-only and cannot be encoded.',
-        );
+        ParameterValue? toParameterValue({bool allowEmpty = true}) =>
+            throw EncodingException(
+              r'ServerEvent is read-only and cannot be encoded.',
+            );
       ''';
 
       expect(

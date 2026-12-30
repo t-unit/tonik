@@ -93,11 +93,11 @@ void main() {
     );
   }
 
-  test('decodes and encodes a tuple member as a JSON array and rejects '
-      'parameter encodings', () {
+  test('decodes and encodes a tuple member as a JSON array and as a '
+      'list parameter', () {
     const expected = r'''
       @immutable
-      class Shape extends ObjectParameterEncodable {
+      class Shape extends CompositeParameterEncodable {
         const Shape({this.pair, this.pet}) : super(r'Shape');
 
         factory Shape.fromJson(Object? json) {
@@ -238,132 +238,22 @@ void main() {
         }
 
         @override
-        Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
-          final _$mapValues = <Map<String, PropertyValue>>[];
-          if (this.pet != null) {
-            _$mapValues.add(this.pet!.parameterProperties(allowEmpty: allowEmpty));
-          }
-          if (this.pair != null) {
-            throw EncodingException('Tuples cannot be parameter encoded');
-          }
-          final _$map = <String, PropertyValue>{};
-          for (final _$m in _$mapValues) {
-            _$map.addAll(_$m);
-          }
-          return _$map;
-        }
-
-        @override
-        String toSimple({
-          required bool explode,
-          required bool allowEmpty,
-          bool literal = false,
-        }) {
-          final _$mapValues = <Map<String, PropertyValue>>[];
-          if (this.pet != null) {
-            final _$petSimple = this.pet!.parameterProperties(allowEmpty: allowEmpty);
-            _$mapValues.add(_$petSimple);
-          }
-          if (this.pair != null) {
-            throw EncodingException('Tuples cannot be simple-encoded');
-          }
-          final _$map = <String, PropertyValue>{};
-          for (final _$m in _$mapValues) {
-            _$map.addAll(_$m);
-          }
-          return _$map.toSimple(
-            explode: explode,
-            allowEmpty: allowEmpty,
-            literal: literal,
-          );
-        }
-
-        @override
-        List<ParameterEntry> toForm(
-          String paramName, {
-          required bool explode,
-          required bool allowEmpty,
-          required Encoding textEncoding,
-          bool useQueryComponent = false,
-          bool allowReserved = false,
-          Map<String, FormFieldEncoding> fieldEncodings = const {},
-        }) {
-          final _$mapValues = <Map<String, PropertyValue>>[];
-          if (this.pet != null) {
-            final _$petForm = this.pet!.parameterProperties(allowEmpty: allowEmpty);
-            _$mapValues.add(_$petForm);
-          }
-          if (this.pair != null) {
-            throw EncodingException('Tuples cannot be form-encoded');
-          }
-          final _$map = <String, PropertyValue>{};
-          for (final _$m in _$mapValues) {
-            _$map.addAll(_$m);
-          }
-          return _$map.toForm(
-            paramName,
-            explode: explode,
-            allowEmpty: allowEmpty,
-            useQueryComponent: useQueryComponent,
-            allowReserved: allowReserved,
-            fieldEncodings: fieldEncodings,
-            textEncoding: textEncoding,
-          );
-        }
-
-        @override
-        String toLabel({required bool explode, required bool allowEmpty}) {
-          final _$mapValues = <Map<String, PropertyValue>>[];
-          if (this.pet != null) {
-            final _$petLabel = this.pet!.parameterProperties(allowEmpty: allowEmpty);
-            _$mapValues.add(_$petLabel);
-          }
-          if (this.pair != null) {
-            throw EncodingException('Tuples cannot be label-encoded');
-          }
-          final _$map = <String, PropertyValue>{};
-          for (final _$m in _$mapValues) {
-            _$map.addAll(_$m);
-          }
-          return _$map.toLabel(explode: explode, allowEmpty: allowEmpty);
-        }
-
-        @override
-        String toMatrix(
-          String paramName, {
-          required bool explode,
-          required bool allowEmpty,
-        }) {
-          final _$mapValues = <Map<String, PropertyValue>>[];
-          if (this.pet != null) {
-            final _$petMatrix = this.pet!.parameterProperties(allowEmpty: allowEmpty);
-            _$mapValues.add(_$petMatrix);
-          }
-          if (this.pair != null) {
-            throw EncodingException('Tuples cannot be matrix-encoded');
-          }
-          final _$map = <String, PropertyValue>{};
-          for (final _$m in _$mapValues) {
-            _$map.addAll(_$m);
-          }
-          return _$map.toMatrix(paramName, explode: explode, allowEmpty: allowEmpty);
-        }
-
-        @override
-        String uriEncode({
-          required bool allowEmpty,
-          required Encoding textEncoding,
-          bool useQueryComponent = false,
-          bool allowReserved = false,
-        }) {
-          if (this.pet != null) {
-            throw EncodingException(r'Cannot uriEncode Shape: contains complex type');
-          }
-          if (this.pair != null) {
-            throw EncodingException(r'Cannot uriEncode Shape: contains complex type');
-          }
-          throw EncodingException(r'Cannot uriEncode Shape: no value set');
-        }
+        ParameterValue? toParameterValue({bool allowEmpty = true}) =>
+          mergeAnyOfValues([
+            if (this.pet case final value?)
+              (
+                ObjectParameterValue(
+                  value.parameterProperties(allowEmpty: allowEmpty),
+                ),
+                null,
+              ),
+            if (this.pair case final value?)
+              (PropertyValue.array(
+              switch (value) {
+                (final e0, final e1) => [e0.toString(), e1],
+              },
+            ), null),
+          ], typeName: r'Shape');
 
         @override
         bool operator ==(Object other) {

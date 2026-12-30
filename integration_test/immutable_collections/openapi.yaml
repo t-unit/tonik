@@ -775,6 +775,21 @@ components:
         - $ref: '#/components/schemas/StringValuesAlias'
         - type: integer
 
+    OneOfListAlias:
+      oneOf:
+        - $ref: '#/components/schemas/StringValuesAlias'
+        - type: integer
+
+    MoreStringValues:
+      type: array
+      items:
+        type: string
+
+    AllOfListAlias:
+      allOf:
+        - $ref: '#/components/schemas/StringValuesAlias'
+        - $ref: '#/components/schemas/MoreStringValues'
+
     StringDictionary:
       type: object
       additionalProperties:

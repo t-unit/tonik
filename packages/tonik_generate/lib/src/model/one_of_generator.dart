@@ -8,21 +8,16 @@ import 'package:tonik_generate/src/util/composite_library_builder.dart';
 import 'package:tonik_generate/src/util/equals_method_generator.dart';
 import 'package:tonik_generate/src/util/example_doc_formatter.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
-import 'package:tonik_generate/src/util/form_entries_expression_builder.dart';
 import 'package:tonik_generate/src/util/from_form_value_expression_generator.dart';
 import 'package:tonik_generate/src/util/from_json_value_expression_generator.dart';
 import 'package:tonik_generate/src/util/from_simple_value_expression_generator.dart';
 import 'package:tonik_generate/src/util/hash_code_generator.dart';
 import 'package:tonik_generate/src/util/inline_helper_context.dart';
-import 'package:tonik_generate/src/util/property_value_expression_generator.dart';
+import 'package:tonik_generate/src/util/parameter_value_expression_builder.dart';
 import 'package:tonik_generate/src/util/source_file_url.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
 import 'package:tonik_generate/src/util/to_json_value_expression_generator.dart';
-import 'package:tonik_generate/src/util/to_label_parameter_expression_generator.dart';
-import 'package:tonik_generate/src/util/to_matrix_parameter_expression_generator.dart';
-import 'package:tonik_generate/src/util/to_simple_parameter_expression_generator.dart';
 import 'package:tonik_generate/src/util/type_reference_generator.dart';
-import 'package:tonik_generate/src/util/uri_encode_expression_generator.dart';
 import 'package:tonik_util/tonik_util.dart';
 
 /// A generator for creating sealed Dart classes from OneOf model definitions.
@@ -87,7 +82,7 @@ class const OneOfGenerator({
       ..docs.addAll(formatDocsWithExamples(model.description, model.examples))
       ..annotations.add(refer('immutable', 'package:meta/meta.dart'))
       ..extend = refer(
-        'ObjectParameterEncodable',
+        'CompositeParameterEncodable',
         'package:tonik_util/tonik_util.dart',
       );
 
@@ -153,34 +148,9 @@ class const OneOfGenerator({
         else
           _generateCurrentEncodingShapeGetter(model, variantNames),
         if (useThrowBody)
-          buildReadOnlyParameterPropertiesMethod(throwBody)
+          buildToParameterValueMethod(throwBody)
         else
-          ?_generateParameterPropertiesMethod(className, model, variantNames),
-        if (useThrowBody)
-          buildReadOnlyToSimpleMethod(throwBody)
-        else
-          _generateToSimpleMethod(className, model, variantNames),
-        if (useThrowBody)
-          buildReadOnlyToFormMethod(throwBody)
-        else
-          _generateToFormMethod(className, model, variantNames),
-        if (useThrowBody)
-          buildReadOnlyToLabelMethod(throwBody)
-        else
-          _generateToLabelMethod(className, model, variantNames),
-        if (useThrowBody)
-          buildReadOnlyToMatrixMethod(throwBody)
-        else
-          _generateToMatrixMethod(className, model, variantNames),
-        if (useThrowBody) ...[
-          buildReadOnlyToDeepObjectMethod(throwBody),
-          buildReadOnlyToPipeDelimitedMethod(throwBody),
-          buildReadOnlyToSpaceDelimitedMethod(throwBody),
-        ],
-        if (useThrowBody)
-          buildReadOnlyUriEncodeMethod(throwBody)
-        else
-          _generateUriEncodeMethod(className, model, variantNames),
+          _generateToParameterValueMethod(className, model, variantNames),
         if (useThrowBody)
           buildReadOnlyToJsonMethod(throwBody)
         else
@@ -833,6 +803,7 @@ class const OneOfGenerator({
                 contextClass: className,
                 explode: refer('explode'),
                 isHeader: refer('isHeader'),
+                useImmutableCollections: useImmutableCollections,
               );
         tryBody.add(
           refer(variantName).call([decodeExpr.expression]).returned.statement,
@@ -911,7 +882,7 @@ class const OneOfGenerator({
     );
   }
 
-  Method _generateToSimpleMethod(
+  Method _generateToParameterValueMethod(
     String className,
     OneOfModel model,
     Map<DiscriminatedModel, String> variantNames,
@@ -920,374 +891,52 @@ class const OneOfGenerator({
 
     for (final m in model.models) {
       final variantName = variantNames[m]!;
-      final resolvedType = m.model.resolved;
-
-      final encodingShape = m.model.encodingShape;
-      final discriminatorValue = m.discriminatorValue;
-
-      if (resolvedType is AnyModel || resolvedType is NeverModel) {
-        caseCodes.addAll([
-          Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
-          generateEncodingExceptionExpression(
-            '${resolvedType is AnyModel ? 'AnyModel' : 'NeverModel'}'
-            ' variant cannot be simple-encoded',
-          ).code,
-          const Code(','),
-        ]);
-      } else if (model.discriminator != null &&
-          encodingShape != EncodingShape.simple &&
-          discriminatorValue != null &&
-          resolvedType is! ListModel &&
-          resolvedType is! MapModel &&
-          resolvedType is! TupleModel) {
-        final isNullable = m.model.isEffectivelyNullable;
-
-        if (encodingShape == EncodingShape.mixed) {
-          caseCodes.add(
-            Code.scope(
-              (allocate) => '${allocate(refer(variantName))}(:final value) => ',
-            ),
-          );
-
-          if (isNullable) {
-            caseCodes.addAll([const Code("value == null ? '' : ")]);
-          }
-
-          caseCodes.addAll([
-            refer('value')
-                .property('currentEncodingShape')
-                .equalTo(refer('EncodingShape').property('complex'))
-                .code,
-            const Code('? {'),
-            const Code('...'),
-            refer('value')
-                .property('parameterProperties')
-                .call([], {'allowEmpty': refer('allowEmpty')})
-                .code,
-            const Code(','),
-            Code('${specLiteralStringCode(model.discriminator!)}: '),
-            propertyValueScalar(specLiteralString(discriminatorValue)).code,
-            const Code(','),
-            const Code('}'),
-            const Code(
-              '.toSimple(explode: explode, allowEmpty: allowEmpty, '
-              'literal: literal) : ',
-            ),
-            refer('value').property('toSimple').call([], {
-              'explode': refer('explode'),
-              'allowEmpty': refer('allowEmpty'),
-              'literal': refer('literal'),
-            }).code,
-            const Code(','),
-          ]);
-        } else {
-          caseCodes.add(
-            Code.scope(
-              (allocate) => '${allocate(refer(variantName))}(:final value) => ',
-            ),
-          );
-
-          if (isNullable) {
-            caseCodes.addAll([const Code("value == null ? '' : ")]);
-          }
-
-          caseCodes.addAll([
-            const Code('{'),
-            const Code('...'),
-            refer('value')
-                .property('parameterProperties')
-                .call([], {'allowEmpty': refer('allowEmpty')})
-                .code,
-            const Code(','),
-            Code('${specLiteralStringCode(model.discriminator!)}: '),
-            propertyValueScalar(specLiteralString(discriminatorValue)).code,
-            const Code(','),
-            const Code('}'),
-            const Code(
-              '.toSimple(explode: explode, allowEmpty: allowEmpty, '
-              'literal: literal),',
-            ),
-          ]);
-        }
-      } else if (resolvedType is ListModel && resolvedType.hasSimpleContent) {
-        final isNullableList = m.model.isEffectivelyNullable;
-
-        caseCodes.addAll([
-          Code.scope(
-            (allocate) => '${allocate(refer(variantName))}(:final value) => ',
-          ),
-          if (isNullableList) const Code("value == null ? '' : "),
-          buildSimpleParameterExpression(
-            refer('value'),
-            m.model.resolved as ListModel,
-            explode: refer('explode'),
-            allowEmpty: refer('allowEmpty'),
-            literal: refer('literal'),
-          ).code,
-          const Code(','),
-        ]);
-      } else if (m.model.resolved is ListModel) {
-        caseCodes.addAll([
-          Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
-          refer('EncodingException', 'package:tonik_util/tonik_util.dart')
-              .call([
-                literalString(
-                  'Lists with complex content are not supported for encoding',
-                ),
-              ])
-              .thrown
-              .code,
-          const Code(','),
-        ]);
-      } else if (m.model.resolved is Base64Model) {
-        final isNullable = m.model.isEffectivelyNullable;
-
-        caseCodes.add(Code('$variantName(:final value) => '));
-
-        if (isNullable) {
-          caseCodes.addAll([const Code("value == null ? '' : ")]);
-        }
-
-        caseCodes.addAll([
-          refer('value')
-              .property('toBase64String')
-              .call([])
-              .property('toSimple')
-              .call([], {
-                'explode': refer('explode'),
-                'allowEmpty': refer('allowEmpty'),
-                'literal': refer('literal'),
-              })
-              .code,
-          const Code(','),
-        ]);
-      } else if (m.model.resolved is BinaryModel) {
-        caseCodes.addAll([
-          Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
-          generateEncodingExceptionExpression(
-            'Binary data cannot be simple-encoded',
-          ).code,
-          const Code(','),
-        ]);
-      } else if (m.model.resolved is MapModel ||
-          m.model.resolved is TupleModel) {
-        caseCodes.addAll([
-          Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
-          generateEncodingExceptionExpression(
-            '${m.model.resolved is MapModel ? 'Map types' : 'Tuples'} '
-            'cannot be simple-encoded',
-          ).code,
-          const Code(','),
-        ]);
-      } else {
-        final isNullable = m.model.isEffectivelyNullable;
-
-        caseCodes.add(
-          Code.scope(
-            (allocate) => '${allocate(refer(variantName))}(:final value) => ',
-          ),
-        );
-
-        if (isNullable) {
-          caseCodes.addAll([const Code("value == null ? '' : ")]);
-        }
-
-        caseCodes.addAll([
-          refer('value').property('toSimple').call([], {
-            'explode': refer('explode'),
-            'allowEmpty': refer('allowEmpty'),
-            'literal': refer('literal'),
-          }).code,
-          const Code(','),
-        ]);
-      }
-    }
-
-    final body = Block.of([
-      const Code('return switch (this) {'),
-      ...caseCodes,
-      const Code('};'),
-    ]);
-
-    return Method(
-      (b) => b
-        ..annotations.add(refer('override', 'dart:core'))
-        ..name = 'toSimple'
-        ..returns = refer('String', 'dart:core')
-        ..optionalParameters.addAll(buildSimpleEncodingParameters())
-        ..lambda = false
-        ..body = body,
-    );
-  }
-
-  Method _generateToFormMethod(
-    String className,
-    OneOfModel model,
-    Map<DiscriminatedModel, String> variantNames,
-  ) {
-    final emptyEntries = <Code>[
-      const Code('const <'),
-      refer('ParameterEntry', 'package:tonik_util/tonik_util.dart').code,
-      const Code('>[]'),
-    ];
-
-    Expression? listEntriesExpr(ListModel listModel) =>
-        buildFormEntriesValueExpression(
-          refer('value'),
-          listModel,
-          paramName: refer('paramName'),
-          explode: refer('explode'),
-          allowEmpty: refer('allowEmpty'),
-          useQueryComponent: refer('useQueryComponent'),
-          textEncoding: refer('textEncoding'),
-        );
-
-    Map<String, Expression> memberFormArgs(Model member) => {
-      'explode': refer('explode'),
-      'allowEmpty': refer('allowEmpty'),
-      'useQueryComponent': refer('useQueryComponent'),
-      'allowReserved': refer('allowReserved'),
-      if (member is ClassModel ||
-          member is CompositeModel ||
-          member is EnumModel)
-        'fieldEncodings': refer('fieldEncodings'),
-      'textEncoding': refer('textEncoding'),
-    };
-
-    final caseCodes = <Code>[];
-
-    for (final m in model.models) {
-      final variantName = variantNames[m]!;
-      final resolvedType = m.model.resolved;
-      final encodingShape = m.model.encodingShape;
-      final discriminatorValue = m.discriminatorValue;
+      final resolved = m.model.resolved;
       final isNullable = m.model.isEffectivelyNullable;
-      final listEntries =
-          resolvedType is ListModel && resolvedType.hasSimpleContent
-          ? listEntriesExpr(resolvedType)
-          : null;
-
-      void addValueArm(Iterable<Code> valueCodes) {
-        caseCodes.add(Code('$variantName(:final value) => '));
-        if (isNullable) {
-          caseCodes
-            ..add(const Code('value == null ? '))
-            ..addAll(emptyEntries)
-            ..add(const Code(' : '));
-        }
-        caseCodes
-          ..addAll(valueCodes)
-          ..add(const Code(','));
+      var value = buildParameterValueExpression(
+        refer('value'),
+        m.model,
+        context: className,
+        useImmutableCollections: useImmutableCollections,
+        isNullable: isNullable,
+      );
+      if (value == null) {
+        caseCodes.addAll([
+          Code('$variantName() => '),
+          buildUnsupportedParameterValueExpression(
+            m.model,
+            className: className,
+          ).code,
+          const Code(','),
+        ]);
+        continue;
       }
 
-      void addThrowArm(String message) {
-        caseCodes
-          ..add(Code('$variantName() => '))
-          ..add(generateEncodingExceptionExpression(message).code)
-          ..add(const Code(','));
-      }
-
-      if (resolvedType is AnyModel || resolvedType is NeverModel) {
-        addThrowArm(
-          '${resolvedType is AnyModel ? 'AnyModel' : 'NeverModel'}'
-          ' variant cannot be form-encoded',
-        );
-      } else if (model.discriminator != null &&
-          encodingShape != EncodingShape.simple &&
+      final discriminator = model.discriminator;
+      final discriminatorValue = m.discriminatorValue;
+      if (discriminator != null &&
           discriminatorValue != null &&
-          resolvedType is! ListModel &&
-          resolvedType is! MapModel &&
-          resolvedType is! TupleModel) {
-        final discriminatedMap = <Code>[
-          const Code('{'),
-          const Code('...'),
-          refer('value')
-              .property('parameterProperties')
-              .call([], {'allowEmpty': refer('allowEmpty')})
-              .code,
-          const Code(','),
-          Code('${specLiteralStringCode(model.discriminator!)}: '),
-          propertyValueScalar(specLiteralString(discriminatorValue)).code,
-          const Code(','),
-          const Code('}'),
-          const Code(
-            '.toForm(paramName, explode: explode, allowEmpty: allowEmpty, '
-            'useQueryComponent: useQueryComponent, '
-            'allowReserved: allowReserved, fieldEncodings: fieldEncodings, '
-            'textEncoding: textEncoding)',
-          ),
+          (resolved is ClassModel || resolved is CompositeModel)) {
+        final arguments = [
+          specLiteralString(discriminator),
+          specLiteralString(discriminatorValue),
         ];
-
-        if (encodingShape == EncodingShape.mixed) {
-          addValueArm([
-            refer('value')
-                .property('currentEncodingShape')
-                .equalTo(refer('EncodingShape').property('complex'))
-                .code,
-            const Code('? '),
-            ...discriminatedMap,
-            const Code(' : '),
-            refer('value')
-                .property('toForm')
-                .call([refer('paramName')], memberFormArgs(resolvedType))
-                .code,
-          ]);
-        } else {
-          addValueArm(discriminatedMap);
-        }
-      } else if (listEntries != null) {
-        addValueArm([listEntries.code]);
-      } else if (resolvedType is ListModel) {
-        addThrowArm(
-          'Lists with complex content are not supported for encoding',
-        );
-      } else if (resolvedType is Base64Model) {
-        addValueArm([
-          refer('value')
-              .property('toBase64String')
-              .call([])
-              .property('toForm')
-              .call([refer('paramName')], memberFormArgs(resolvedType))
-              .code,
-        ]);
-      } else if (resolvedType is BinaryModel) {
-        addThrowArm('Binary data cannot be form-encoded');
-      } else if (resolvedType is MapModel || resolvedType is TupleModel) {
-        addThrowArm(
-          '${resolvedType is MapModel ? 'Map types' : 'Tuples'} '
-          'cannot be form-encoded',
-        );
-      } else {
-        addValueArm([
-          refer('value')
-              .property('toForm')
-              .call([refer('paramName')], memberFormArgs(resolvedType))
-              .code,
-        ]);
+        value = resolved is CompositeModel
+            ? value.nullSafeProperty('withDiscriminator').call(arguments)
+            : value.property('withDiscriminator').call(arguments);
       }
+
+      caseCodes.addAll([
+        Code('$variantName(:final value) => '),
+        if (isNullable && resolved is! CompositeModel)
+          const Code('value == null ? null : '),
+        value.code,
+        const Code(','),
+      ]);
     }
 
-    final body = Block.of([
-      const Code('return switch (this) {'),
-      ...caseCodes,
-      const Code('};'),
-    ]);
-
-    return Method(
-      (b) => b
-        ..annotations.add(refer('override', 'dart:core'))
-        ..name = 'toForm'
-        ..returns = buildParameterEntryListType()
-        ..requiredParameters.add(
-          Parameter(
-            (b) => b
-              ..name = 'paramName'
-              ..type = refer('String', 'dart:core'),
-          ),
-        )
-        ..optionalParameters.addAll(buildFormEncodingParameters())
-        ..lambda = false
-        ..body = body,
+    return buildToParameterValueMethod(
+      Block.of([const Code('switch (this) {'), ...caseCodes, const Code('}')]),
     );
   }
 
@@ -1374,534 +1023,6 @@ class const OneOfGenerator({
         ..name = 'currentEncodingShape'
         ..type = MethodType.getter
         ..returns = refer('EncodingShape', 'package:tonik_util/tonik_util.dart')
-        ..lambda = false
-        ..body = body,
-    );
-  }
-
-  Method? _generateParameterPropertiesMethod(
-    String className,
-    OneOfModel model,
-    Map<DiscriminatedModel, String> variantNames,
-  ) {
-    final hasOnlyPrimitives = !model.models.any(
-      (m) => m.model.resolved is! PrimitiveModel,
-    );
-
-    // The inherited parameterProperties throws for primitive-only models.
-    if (hasOnlyPrimitives) {
-      return null;
-    }
-
-    final caseCodes = <Code>[];
-
-    for (final m in model.models) {
-      final variantName = variantNames[m]!;
-      final resolvedType = m.model.resolved;
-      final encodingShape = m.model.encodingShape;
-      final discriminatorValue = m.discriminatorValue;
-
-      if (resolvedType is AnyModel || resolvedType is NeverModel) {
-        caseCodes
-          ..add(Code('$variantName() => '))
-          ..add(
-            generateEncodingExceptionExpression(
-              '${resolvedType is AnyModel ? 'AnyModel' : 'NeverModel'}'
-              ' variant cannot be parameter encoded',
-            ).code,
-          );
-      } else if (encodingShape == EncodingShape.simple) {
-        caseCodes
-          ..add(Code('$variantName() => '))
-          ..add(
-            generateEncodingExceptionExpression(
-              'parameterProperties not supported for $className: '
-              'cannot determine properties at runtime',
-              raw: true,
-            ).code,
-          );
-      } else if (encodingShape == EncodingShape.mixed) {
-        final isNullable = m.model.isEffectivelyNullable;
-
-        caseCodes.add(Code('$variantName(:final value) => '));
-
-        if (isNullable) {
-          caseCodes.addAll([
-            const Code('value == null ? '),
-            buildEmptyMapStringPropertyValue().code,
-            const Code(' : '),
-          ]);
-        }
-
-        if (model.discriminator != null && discriminatorValue != null) {
-          caseCodes.addAll([
-            const Code('value.currentEncodingShape == '),
-            refer(
-              'EncodingShape',
-              'package:tonik_util/tonik_util.dart',
-            ).property('complex').code,
-            const Code('? {'),
-            const Code('...'),
-            refer('value')
-                .property('parameterProperties')
-                .call([], {'allowEmpty': refer('allowEmpty')})
-                .code,
-            const Code(','),
-            Code('${specLiteralStringCode(model.discriminator!)}: '),
-            propertyValueScalar(specLiteralString(discriminatorValue)).code,
-            const Code(','),
-            const Code('} : '),
-            generateEncodingExceptionExpression(
-              'parameterProperties not supported for $className: '
-              'cannot determine properties at runtime',
-              raw: true,
-            ).code,
-          ]);
-        } else {
-          caseCodes.addAll([
-            const Code('value.currentEncodingShape == '),
-            refer(
-              'EncodingShape',
-              'package:tonik_util/tonik_util.dart',
-            ).property('complex').code,
-            const Code('? '),
-            refer('value')
-                .property('parameterProperties')
-                .call([], {'allowEmpty': refer('allowEmpty')})
-                .code,
-            const Code(': '),
-            generateEncodingExceptionExpression(
-              'parameterProperties not supported for $className: '
-              'cannot determine properties at runtime',
-              raw: true,
-            ).code,
-          ]);
-        }
-      } else {
-        if (m.model.resolved is ListModel) {
-          caseCodes
-            ..add(Code('$variantName() => '))
-            ..add(
-              generateEncodingExceptionExpression(
-                'Lists are not supported in parameterProperties',
-              ).code,
-            );
-        } else if (m.model.resolved is MapModel ||
-            m.model.resolved is TupleModel) {
-          caseCodes
-            ..add(Code('$variantName() => '))
-            ..add(
-              generateEncodingExceptionExpression(
-                '${m.model.resolved is MapModel ? 'Map types' : 'Tuples'} '
-                'cannot be parameter encoded',
-              ).code,
-            );
-        } else {
-          final isNullable = m.model.isEffectivelyNullable;
-
-          caseCodes.add(Code('$variantName(:final value) => '));
-
-          if (isNullable) {
-            caseCodes.addAll([
-              const Code('value == null ? '),
-              buildEmptyMapStringPropertyValue().code,
-              const Code(' : '),
-            ]);
-          }
-
-          if (model.discriminator != null && discriminatorValue != null) {
-            caseCodes.addAll([
-              const Code('{'),
-              const Code('...'),
-              refer('value')
-                  .property('parameterProperties')
-                  .call([], {'allowEmpty': refer('allowEmpty')})
-                  .code,
-              const Code(','),
-              Code('${specLiteralStringCode(model.discriminator!)}: '),
-              propertyValueScalar(specLiteralString(discriminatorValue)).code,
-              const Code(','),
-              const Code('}'),
-            ]);
-          } else {
-            caseCodes.add(
-              refer('value')
-                  .property('parameterProperties')
-                  .call([], {'allowEmpty': refer('allowEmpty')})
-                  .code,
-            );
-          }
-        }
-      }
-      caseCodes.add(const Code(','));
-    }
-
-    final body = Block.of([
-      const Code('return switch (this) {'),
-      ...caseCodes,
-      const Code('};'),
-    ]);
-
-    return Method(
-      (b) => b
-        ..annotations.add(refer('override', 'dart:core'))
-        ..name = 'parameterProperties'
-        ..returns = buildMapStringPropertyValueType()
-        ..optionalParameters.addAll(buildParameterPropertiesParameters())
-        ..lambda = false
-        ..body = body,
-    );
-  }
-
-  Method _generateToLabelMethod(
-    String className,
-    OneOfModel model,
-    Map<DiscriminatedModel, String> variantNames,
-  ) {
-    final caseCodes = <Code>[];
-
-    for (final m in model.models) {
-      final variantName = variantNames[m]!;
-      final resolvedType = m.model.resolved;
-
-      final encodingShape = m.model.encodingShape;
-      final discriminatorValue = m.discriminatorValue;
-
-      if (resolvedType is AnyModel || resolvedType is NeverModel) {
-        caseCodes.addAll([
-          Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
-          generateEncodingExceptionExpression(
-            '${resolvedType is AnyModel ? 'AnyModel' : 'NeverModel'}'
-            ' variant cannot be label-encoded',
-          ).code,
-          const Code(','),
-        ]);
-      } else if (model.discriminator != null &&
-          encodingShape != EncodingShape.simple &&
-          discriminatorValue != null &&
-          resolvedType is! ListModel &&
-          resolvedType is! MapModel &&
-          resolvedType is! TupleModel) {
-        final isNullable = m.model.isEffectivelyNullable;
-
-        if (encodingShape == EncodingShape.mixed) {
-          caseCodes.add(
-            Code.scope(
-              (allocate) => '${allocate(refer(variantName))}(:final value) => ',
-            ),
-          );
-
-          if (isNullable) {
-            caseCodes.addAll([const Code("value == null ? '' : ")]);
-          }
-
-          caseCodes.addAll([
-            refer('value')
-                .property('currentEncodingShape')
-                .equalTo(refer('EncodingShape').property('complex'))
-                .code,
-            const Code('? {'),
-            const Code('...'),
-            refer('value')
-                .property('parameterProperties')
-                .call([], {'allowEmpty': refer('allowEmpty')})
-                .code,
-            const Code(','),
-            Code('${specLiteralStringCode(model.discriminator!)}: '),
-            propertyValueScalar(specLiteralString(discriminatorValue)).code,
-            const Code(','),
-            const Code('}'),
-            const Code('.toLabel(explode: explode, allowEmpty: allowEmpty) : '),
-            refer('value').property('toLabel').call([], {
-              'explode': refer('explode'),
-              'allowEmpty': refer('allowEmpty'),
-            }).code,
-            const Code(','),
-          ]);
-        } else {
-          caseCodes.add(
-            Code.scope(
-              (allocate) => '${allocate(refer(variantName))}(:final value) => ',
-            ),
-          );
-
-          if (isNullable) {
-            caseCodes.addAll([const Code("value == null ? '' : ")]);
-          }
-
-          caseCodes.addAll([
-            const Code('{  ...'),
-            refer('value')
-                .property('parameterProperties')
-                .call([], {'allowEmpty': refer('allowEmpty')})
-                .code,
-            const Code(','),
-            Code('${specLiteralStringCode(model.discriminator!)}: '),
-            propertyValueScalar(specLiteralString(discriminatorValue)).code,
-            const Code(','),
-            const Code('}'),
-            const Code('.toLabel(explode: explode, allowEmpty: allowEmpty),'),
-          ]);
-        }
-      } else if (resolvedType is ListModel && resolvedType.hasSimpleContent) {
-        final isNullableList = m.model.isEffectivelyNullable;
-
-        caseCodes.addAll([
-          Code.scope(
-            (allocate) => '${allocate(refer(variantName))}(:final value) => ',
-          ),
-          if (isNullableList) const Code("value == null ? '' : "),
-          buildLabelParameterExpression(
-            refer('value'),
-            m.model.resolved as ListModel,
-            explode: refer('explode'),
-            allowEmpty: refer('allowEmpty'),
-          ).code,
-          const Code(','),
-        ]);
-      } else if (m.model.resolved is ListModel) {
-        caseCodes.addAll([
-          Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
-          refer('EncodingException', 'package:tonik_util/tonik_util.dart')
-              .call([
-                literalString(
-                  'Lists with complex content are not supported for encoding',
-                ),
-              ])
-              .thrown
-              .code,
-          const Code(','),
-        ]);
-      } else if (m.model.resolved is Base64Model) {
-        final isNullable = m.model.isEffectivelyNullable;
-
-        caseCodes.add(Code('$variantName(:final value) => '));
-
-        if (isNullable) {
-          caseCodes.addAll([const Code("value == null ? '' : ")]);
-        }
-
-        caseCodes.addAll([
-          refer('value')
-              .property('toBase64String')
-              .call([])
-              .property('toLabel')
-              .call([], {
-                'explode': refer('explode'),
-                'allowEmpty': refer('allowEmpty'),
-              })
-              .code,
-          const Code(','),
-        ]);
-      } else if (m.model.resolved is BinaryModel) {
-        caseCodes.addAll([
-          Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
-          generateEncodingExceptionExpression(
-            'Binary data cannot be label-encoded',
-          ).code,
-          const Code(','),
-        ]);
-      } else if (m.model.resolved is MapModel ||
-          m.model.resolved is TupleModel) {
-        caseCodes.addAll([
-          Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
-          generateEncodingExceptionExpression(
-            '${m.model.resolved is MapModel ? 'Map types' : 'Tuples'} '
-            'cannot be label-encoded',
-          ).code,
-          const Code(','),
-        ]);
-      } else {
-        final isNullable = m.model.isEffectivelyNullable;
-
-        caseCodes.add(
-          Code.scope(
-            (allocate) => '${allocate(refer(variantName))}(:final value) => ',
-          ),
-        );
-
-        if (isNullable) {
-          caseCodes.addAll([const Code("value == null ? '' : ")]);
-        }
-
-        caseCodes.addAll([
-          refer('value').property('toLabel').call([], {
-            'explode': refer('explode'),
-            'allowEmpty': refer('allowEmpty'),
-          }).code,
-          const Code(','),
-        ]);
-      }
-    }
-
-    final body = Block.of([
-      const Code('return switch (this) {'),
-      ...caseCodes,
-      const Code('};'),
-    ]);
-
-    return Method(
-      (b) => b
-        ..annotations.add(refer('override', 'dart:core'))
-        ..name = 'toLabel'
-        ..returns = refer('String', 'dart:core')
-        ..optionalParameters.addAll(buildEncodingParameters())
-        ..lambda = false
-        ..body = body,
-    );
-  }
-
-  Method _generateToMatrixMethod(
-    String className,
-    OneOfModel model,
-    Map<DiscriminatedModel, String> variantNames,
-  ) {
-    final caseCodes = <Code>[];
-
-    for (final m in model.models) {
-      final variantName = variantNames[m]!;
-      final resolvedType = m.model.resolved;
-
-      if (resolvedType is AnyModel || resolvedType is NeverModel) {
-        caseCodes.addAll([
-          Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
-          generateEncodingExceptionExpression(
-            '${resolvedType is AnyModel ? 'AnyModel' : 'NeverModel'}'
-            ' variant cannot be matrix-encoded',
-          ).code,
-          const Code(','),
-        ]);
-      } else if (resolvedType is TupleModel) {
-        caseCodes.addAll([
-          Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
-          generateEncodingExceptionExpression('Tuples cannot be matrix-encoded')
-              .code,
-          const Code(','),
-        ]);
-      } else {
-        final usesValue = matrixParameterExpressionUsesValue(m.model);
-        final isNullable = usesValue && m.model.isEffectivelyNullable;
-
-        caseCodes.add(
-          Code.scope(
-            (allocate) => usesValue
-                ? '${allocate(refer(variantName))}(:final value) => '
-                : '${allocate(refer(variantName))}() => ',
-          ),
-        );
-
-        if (isNullable) {
-          caseCodes.addAll([const Code("value == null ? '' : ")]);
-        }
-
-        caseCodes.addAll([
-          buildMatrixParameterExpression(
-            refer('value'),
-            m.model,
-            paramName: refer('paramName'),
-            explode: refer('explode'),
-            allowEmpty: refer('allowEmpty'),
-          ).code,
-          const Code(','),
-        ]);
-      }
-    }
-
-    final body = Block.of([
-      const Code('return switch (this) {'),
-      ...caseCodes,
-      const Code('};'),
-    ]);
-
-    return Method(
-      (b) => b
-        ..annotations.add(refer('override', 'dart:core'))
-        ..name = 'toMatrix'
-        ..returns = refer('String', 'dart:core')
-        ..requiredParameters.add(
-          Parameter(
-            (b) => b
-              ..name = 'paramName'
-              ..type = refer('String', 'dart:core'),
-          ),
-        )
-        ..optionalParameters.addAll(buildEncodingParameters())
-        ..lambda = false
-        ..body = body,
-    );
-  }
-
-  Method _generateUriEncodeMethod(
-    String className,
-    OneOfModel model,
-    Map<DiscriminatedModel, String> variantNames,
-  ) {
-    final caseCodes = <Code>[];
-
-    for (final m in model.models) {
-      final variantName = variantNames[m]!;
-      final modelType = m.model;
-      final resolvedType = modelType.resolved;
-
-      if (resolvedType is AnyModel || resolvedType is NeverModel) {
-        caseCodes.addAll([
-          Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
-          generateEncodingExceptionExpression(
-            '${resolvedType is AnyModel ? 'AnyModel' : 'NeverModel'}'
-            ' variant cannot be URI encoded',
-          ).code,
-          const Code(','),
-        ]);
-      } else if (modelType.encodingShape == EncodingShape.complex) {
-        // Avoid destructuring values that cannot be URI encoded.
-        caseCodes.addAll([
-          Code.scope((allocate) => '${allocate(refer(variantName))}() => '),
-          generateEncodingExceptionExpression(
-            'Cannot uriEncode $className: variant contains complex type',
-            raw: true,
-          ).code,
-          const Code(','),
-        ]);
-      } else {
-        final isNullable = modelType.isEffectivelyNullable;
-
-        caseCodes.add(
-          Code.scope(
-            (allocate) => '${allocate(refer(variantName))}(:final value) => ',
-          ),
-        );
-
-        if (isNullable) {
-          caseCodes.addAll([const Code("value == null ? '' : ")]);
-        }
-
-        caseCodes.addAll([
-          uriEncodeReceiverExpression(
-            modelType,
-            refer('value'),
-          ).property('uriEncode').call([], {
-            'allowEmpty': refer('allowEmpty'),
-            'textEncoding': refer('textEncoding'),
-            'useQueryComponent': refer('useQueryComponent'),
-            'allowReserved': refer('allowReserved'),
-          }).code,
-          const Code(','),
-        ]);
-      }
-    }
-
-    final body = Block.of([
-      const Code('return switch (this) {'),
-      ...caseCodes,
-      const Code('};'),
-    ]);
-
-    return Method(
-      (b) => b
-        ..annotations.add(refer('override', 'dart:core'))
-        ..name = 'uriEncode'
-        ..returns = refer('String', 'dart:core')
-        ..optionalParameters.addAll(buildUriEncodeParameters())
         ..lambda = false
         ..body = body,
     );

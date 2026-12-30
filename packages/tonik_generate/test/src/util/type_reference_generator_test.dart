@@ -223,28 +223,6 @@ void main() {
       });
     });
 
-    group('buildEncodingParameters', () {
-      test('returns correct list of encoding parameters', () {
-        final result = buildEncodingParameters();
-
-        expect(result, hasLength(2));
-
-        final explodeParam = result[0];
-        expect(explodeParam.name, 'explode');
-        expect(explodeParam.type?.symbol, 'bool');
-        expect(explodeParam.type?.url, 'dart:core');
-        expect(explodeParam.named, isTrue);
-        expect(explodeParam.required, isTrue);
-
-        final allowEmptyParam = result[1];
-        expect(allowEmptyParam.name, 'allowEmpty');
-        expect(allowEmptyParam.type?.symbol, 'bool');
-        expect(allowEmptyParam.type?.url, 'dart:core');
-        expect(allowEmptyParam.named, isTrue);
-        expect(allowEmptyParam.required, isTrue);
-      });
-    });
-
     group('typeReference', () {
       late Context context;
       late NameManager nameManager;
