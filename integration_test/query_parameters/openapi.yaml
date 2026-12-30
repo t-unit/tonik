@@ -925,6 +925,38 @@ paths:
             items:
               type: string
               nullable: true
+        - name: listNullableOneOf
+          in: query
+          style: spaceDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableOneOfPrimitive'
+        - name: listNullableAnyOf
+          in: query
+          style: spaceDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableAnyOfPrimitive'
+        - name: listNullableAllOf
+          in: query
+          style: spaceDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableAllOfPrimitive'
+        - name: listOneOfOrNull
+          in: query
+          style: spaceDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/OneOfPrimitiveOrNull'
       responses:
         '204':
           description: OK
@@ -973,6 +1005,38 @@ paths:
                 - high priority
                 - low priority
                 - urgent
+        - name: listNullableOneOf
+          in: query
+          style: spaceDelimited
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableOneOfPrimitive'
+        - name: listNullableAnyOf
+          in: query
+          style: spaceDelimited
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableAnyOfPrimitive'
+        - name: listNullableAllOf
+          in: query
+          style: spaceDelimited
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableAllOfPrimitive'
+        - name: listOneOfOrNull
+          in: query
+          style: spaceDelimited
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/OneOfPrimitiveOrNull'
       responses:
         '204':
           description: OK
@@ -1332,6 +1396,38 @@ paths:
             items:
               type: string
               nullable: true
+        - name: listNullableOneOf
+          in: query
+          style: pipeDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableOneOfPrimitive'
+        - name: listNullableAnyOf
+          in: query
+          style: pipeDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableAnyOfPrimitive'
+        - name: listNullableAllOf
+          in: query
+          style: pipeDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableAllOfPrimitive'
+        - name: listOneOfOrNull
+          in: query
+          style: pipeDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/OneOfPrimitiveOrNull'
       responses:
         '204':
           description: OK
@@ -1380,6 +1476,38 @@ paths:
                 - high priority
                 - low priority
                 - urgent
+        - name: listNullableOneOf
+          in: query
+          style: pipeDelimited
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableOneOfPrimitive'
+        - name: listNullableAnyOf
+          in: query
+          style: pipeDelimited
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableAnyOfPrimitive'
+        - name: listNullableAllOf
+          in: query
+          style: pipeDelimited
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/NullableAllOfPrimitive'
+        - name: listOneOfOrNull
+          in: query
+          style: pipeDelimited
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/OneOfPrimitiveOrNull'
       responses:
         '204':
           description: OK
@@ -2393,6 +2521,26 @@ components:
         - type: string
         - type: integer
         - type: boolean
+    NullableOneOfPrimitive:
+      nullable: true
+      oneOf:
+        - type: string
+        - type: integer
+    NullableAnyOfPrimitive:
+      nullable: true
+      anyOf:
+        - type: string
+        - type: integer
+    NullableAllOfPrimitive:
+      nullable: true
+      allOf:
+        - type: string
+        - type: string
+          maxLength: 10
+    OneOfPrimitiveOrNull:
+      oneOf:
+        - $ref: '#/components/schemas/OneOfPrimitive'
+        - type: 'null'
     OneOfComplex:
       oneOf:
         - $ref: '#/components/schemas/Class'

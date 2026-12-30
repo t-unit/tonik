@@ -571,6 +571,66 @@ void main() {
       final recordedRequest = await imposterServer.takeRequest();
       expect(recordedRequest.uri.query, 'listOneOfPrimitive=test');
     });
+
+    test('nullable oneOf empties null', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testSpaceDelimitedList(
+        listNullableOneOf: const [
+          $RawNullableOneOfPrimitiveString('a b'),
+          null,
+          $RawNullableOneOfPrimitiveInt(3),
+        ],
+      );
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.uri.query, 'listNullableOneOf=a%20b%20%203');
+    });
+
+    test('nullable anyOf empties null', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testSpaceDelimitedList(
+        listNullableAnyOf: const [
+          $RawNullableAnyOfPrimitive(string: 'a b'),
+          null,
+          $RawNullableAnyOfPrimitive(int: 3),
+        ],
+      );
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.uri.query, 'listNullableAnyOf=a%20b%20%203');
+    });
+
+    test('nullable allOf empties null', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testSpaceDelimitedList(
+        listNullableAllOf: const [
+          $RawNullableAllOfPrimitive(string: 'a b', string2: 'a b'),
+          null,
+          $RawNullableAllOfPrimitive(string: 'c', string2: 'c'),
+        ],
+      );
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.uri.query, 'listNullableAllOf=a%20b%20%20c');
+    });
+
+    test('oneOf with a null member empties null', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testSpaceDelimitedList(
+        listOneOfOrNull: const [
+          $RawOneOfPrimitiveOrNullOneOfPrimitive(OneOfPrimitiveString('a b')),
+          null,
+          $RawOneOfPrimitiveOrNullOneOfPrimitive(OneOfPrimitiveInt(3)),
+        ],
+      );
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.uri.query, 'listOneOfOrNull=a%20b%20%203');
+    });
   });
 
   group('list - explode true', () {
@@ -637,6 +697,78 @@ void main() {
       requireSuccess(response);
       final recordedRequest = await imposterServer.takeRequest();
       expect(recordedRequest.uri.query, '');
+    });
+
+    test('nullable oneOf empties null', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testSpaceDelimitedListExplode(
+        listNullableOneOf: const [
+          $RawNullableOneOfPrimitiveString('a b'),
+          null,
+          $RawNullableOneOfPrimitiveInt(3),
+        ],
+      );
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        'listNullableOneOf=a%20b&listNullableOneOf=&listNullableOneOf=3',
+      );
+    });
+
+    test('nullable anyOf empties null', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testSpaceDelimitedListExplode(
+        listNullableAnyOf: const [
+          $RawNullableAnyOfPrimitive(string: 'a b'),
+          null,
+          $RawNullableAnyOfPrimitive(int: 3),
+        ],
+      );
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        'listNullableAnyOf=a%20b&listNullableAnyOf=&listNullableAnyOf=3',
+      );
+    });
+
+    test('nullable allOf empties null', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testSpaceDelimitedListExplode(
+        listNullableAllOf: const [
+          $RawNullableAllOfPrimitive(string: 'a b', string2: 'a b'),
+          null,
+          $RawNullableAllOfPrimitive(string: 'c', string2: 'c'),
+        ],
+      );
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        'listNullableAllOf=a%20b&listNullableAllOf=&listNullableAllOf=c',
+      );
+    });
+
+    test('oneOf with a null member empties null', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testSpaceDelimitedListExplode(
+        listOneOfOrNull: const [
+          $RawOneOfPrimitiveOrNullOneOfPrimitive(OneOfPrimitiveString('a b')),
+          null,
+          $RawOneOfPrimitiveOrNullOneOfPrimitive(OneOfPrimitiveInt(3)),
+        ],
+      );
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(
+        recordedRequest.uri.query,
+        'listOneOfOrNull=a%20b&listOneOfOrNull=&listOneOfOrNull=3',
+      );
     });
   });
 

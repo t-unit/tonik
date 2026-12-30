@@ -458,6 +458,457 @@ void main() {
       });
     });
 
+    group('nullable composite list content', () {
+      test('joins null oneOf items as empty strings', () {
+        final parameter = createParameter(
+          name: 'items',
+          rawName: 'items',
+          model: ListModel(
+            content: OneOfModel(
+              isDeprecated: false,
+              name: 'Choice',
+              models: [
+                (
+                  discriminatorValue: null,
+                  model: StringModel(context: context),
+                ),
+                (
+                  discriminatorValue: null,
+                  model: IntegerModel(context: context),
+                ),
+              ],
+              context: context,
+              examples: const [],
+              nameOverride: null,
+              description: null,
+              discriminator: null,
+              isNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+              defaultValue: null,
+            ),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: true,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: false,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'items',
+          parameter,
+          encoding: QueryParameterEncoding.pipeDelimited,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format(r'''
+              void test() {
+                for (final item in items) {
+                  if (item != null && item.currentEncodingShape != EncodingShape.simple) {
+                    throw EncodingException(
+                      r'Parameter items: pipeDelimited encoding requires simple encoding shape',
+                    );
+                  }
+                }
+                for (final value in items
+                    .map((item) => item == null ? '' : item.uriEncode(allowEmpty: true, textEncoding: utf8),)
+                    .toList()
+                    .toPipeDelimited(
+                      explode: false,
+                      allowEmpty: true,
+                      alreadyEncoded: true,
+                    )) {
+                  _$entries.add((name: r'items', value: value));
+                }
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('explodes null oneOf items as empty strings', () {
+        final parameter = createParameter(
+          name: 'items',
+          rawName: 'items',
+          model: ListModel(
+            content: OneOfModel(
+              isDeprecated: false,
+              name: 'Choice',
+              models: [
+                (
+                  discriminatorValue: null,
+                  model: StringModel(context: context),
+                ),
+                (
+                  discriminatorValue: null,
+                  model: IntegerModel(context: context),
+                ),
+              ],
+              context: context,
+              examples: const [],
+              nameOverride: null,
+              description: null,
+              discriminator: null,
+              isNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+              defaultValue: null,
+            ),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: true,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: true,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'items',
+          parameter,
+          encoding: QueryParameterEncoding.pipeDelimited,
+          explode: true,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format(r'''
+              void test() {
+                for (final item in items) {
+                  if (item != null && item.currentEncodingShape != EncodingShape.simple) {
+                    throw EncodingException(
+                      r'Parameter items: pipeDelimited encoding requires simple encoding shape',
+                    );
+                  }
+                  _$entries.add((
+                    name: r'items',
+                    value: item == null ? '' : item.uriEncode(allowEmpty: true, textEncoding: utf8),
+                  ));
+                }
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('joins null anyOf items as empty strings', () {
+        final parameter = createParameter(
+          name: 'items',
+          rawName: 'items',
+          model: ListModel(
+            content: AnyOfModel(
+              isDeprecated: false,
+              name: 'Choice',
+              models: [
+                (
+                  discriminatorValue: null,
+                  model: StringModel(context: context),
+                ),
+                (
+                  discriminatorValue: null,
+                  model: IntegerModel(context: context),
+                ),
+              ],
+              context: context,
+              examples: const [],
+              nameOverride: null,
+              description: null,
+              discriminator: null,
+              isNullable: true,
+              isReadOnly: false,
+              isWriteOnly: false,
+              defaultValue: null,
+            ),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: false,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'items',
+          parameter,
+          encoding: QueryParameterEncoding.spaceDelimited,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format(r'''
+              void test() {
+                for (final item in items) {
+                  if (item != null && item.currentEncodingShape != EncodingShape.simple) {
+                    throw EncodingException(
+                      r'Parameter items: spaceDelimited encoding requires simple encoding shape',
+                    );
+                  }
+                }
+                for (final value in items
+                    .map((item) => item == null ? '' : item.uriEncode(allowEmpty: true, textEncoding: utf8),)
+                    .toList()
+                    .toSpaceDelimited(
+                      explode: false,
+                      allowEmpty: true,
+                      alreadyEncoded: true,
+                    )) {
+                  _$entries.add((name: r'items', value: value));
+                }
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('explodes null allOf items as empty strings', () {
+        final parameter = createParameter(
+          name: 'items',
+          rawName: 'items',
+          model: ListModel(
+            content: AllOfModel(
+              isDeprecated: false,
+              name: 'Choice',
+              models: [
+                StringModel(context: context),
+                StringModel(context: context),
+              ],
+              context: context,
+              examples: const [],
+              nameOverride: null,
+              description: null,
+              additionalPropertiesPolicy: null,
+              isNullable: true,
+              isReadOnly: false,
+              isWriteOnly: false,
+              defaultValue: null,
+            ),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: true,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'items',
+          parameter,
+          encoding: QueryParameterEncoding.spaceDelimited,
+          explode: true,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format(r'''
+              void test() {
+                for (final item in items) {
+                  if (item != null && item.currentEncodingShape != EncodingShape.simple) {
+                    throw EncodingException(
+                      r'Parameter items: spaceDelimited encoding requires simple encoding shape',
+                    );
+                  }
+                  _$entries.add((
+                    name: r'items',
+                    value: item == null ? '' : item.uriEncode(allowEmpty: true, textEncoding: utf8),
+                  ));
+                }
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('joins null items of a nullable alias as empty strings', () {
+        final parameter = createParameter(
+          name: 'items',
+          rawName: 'items',
+          model: ListModel(
+            content: AliasModel(
+              name: 'MaybeChoice',
+              model: OneOfModel(
+                isDeprecated: false,
+                name: 'Choice',
+                models: [
+                  (
+                    discriminatorValue: null,
+                    model: StringModel(context: context),
+                  ),
+                  (
+                    discriminatorValue: null,
+                    model: IntegerModel(context: context),
+                  ),
+                ],
+                context: context,
+                examples: const [],
+                nameOverride: null,
+                description: null,
+                discriminator: null,
+                isNullable: false,
+                isReadOnly: false,
+                isWriteOnly: false,
+                defaultValue: null,
+              ),
+              context: context,
+              examples: const [],
+              defaultValue: null,
+              nameOverride: null,
+              description: null,
+              isDeprecated: false,
+              isNullable: true,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: false,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'items',
+          parameter,
+          encoding: QueryParameterEncoding.pipeDelimited,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format(r'''
+              void test() {
+                for (final item in items) {
+                  if (item != null && item.currentEncodingShape != EncodingShape.simple) {
+                    throw EncodingException(
+                      r'Parameter items: pipeDelimited encoding requires simple encoding shape',
+                    );
+                  }
+                }
+                for (final value in items
+                    .map((item) => item == null ? '' : item.uriEncode(allowEmpty: true, textEncoding: utf8),)
+                    .toList()
+                    .toPipeDelimited(
+                      explode: false,
+                      allowEmpty: true,
+                      alreadyEncoded: true,
+                    )) {
+                  _$entries.add((name: r'items', value: value));
+                }
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('explodes null oneOf items with allowReserved', () {
+        final parameter = createParameter(
+          name: 'items',
+          rawName: 'items',
+          model: ListModel(
+            content: OneOfModel(
+              isDeprecated: false,
+              name: 'Choice',
+              models: [
+                (
+                  discriminatorValue: null,
+                  model: StringModel(context: context),
+                ),
+                (
+                  discriminatorValue: null,
+                  model: IntegerModel(context: context),
+                ),
+              ],
+              context: context,
+              examples: const [],
+              nameOverride: null,
+              description: null,
+              discriminator: null,
+              isNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+              defaultValue: null,
+            ),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: true,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: true,
+          allowEmpty: true,
+          allowReserved: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'items',
+          parameter,
+          encoding: QueryParameterEncoding.pipeDelimited,
+          explode: true,
+          allowReserved: true,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format(r'''
+              void test() {
+                for (final item in items) {
+                  if (item != null && item.currentEncodingShape != EncodingShape.simple) {
+                    throw EncodingException(
+                      r'Parameter items: pipeDelimited encoding requires simple encoding shape',
+                    );
+                  }
+                  _$entries.add((
+                    name: r'items',
+                    value: item == null ? '' : item.uriEncode(allowEmpty: true, textEncoding: utf8, allowReserved: true),
+                  ));
+                }
+              }
+            '''),
+          ),
+        );
+      });
+    });
+
     group('special characters in rawName', () {
       test('generates valid code when rawName contains single quote '
           '(non-explode)', () {
