@@ -1,6 +1,7 @@
 name: Integration Tests
 
 on:
+  # Release commits land on main without a PR. The jobs skip all other pushes.
   push:
     branches: [ main ]
   pull_request:
@@ -16,6 +17,7 @@ permissions:
 jobs:
   test:
     name: Test (${{ matrix.backend }}, ${{ matrix.os }}, Dart ${{ matrix.sdk }})
+    if: github.event_name == 'pull_request' || startsWith(github.event.head_commit.message, 'chore(release)')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -74,6 +76,7 @@ jobs:
 
   analyze-generated:
     name: Analyze (${{ matrix.backend }})
+    if: github.event_name == 'pull_request' || startsWith(github.event.head_commit.message, 'chore(release)')
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -115,6 +118,7 @@ jobs:
 
   dependencies:
     name: Dependencies (${{ matrix.backend }}, ubuntu-latest, Dart stable)
+    if: github.event_name == 'pull_request' || startsWith(github.event.head_commit.message, 'chore(release)')
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
