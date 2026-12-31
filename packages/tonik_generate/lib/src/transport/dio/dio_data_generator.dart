@@ -73,9 +73,9 @@ class const DioDataGenerator({
               receiverIsPromotedNonNull: false,
               helperContext: helperContext,
             );
-            bindsValue =
-                item.contentType != ContentType.bytes ||
-                item.model is PrimitiveModel;
+            // Unsupported models yield a `throw`, the only binary expression
+            // here. It never reads the value.
+            bindsValue = built.unsafeRawBody is! BinaryExpression;
         }
         inlineHelpers.addAll(built.inlineFunctions);
         cases.addAll([

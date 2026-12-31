@@ -602,7 +602,9 @@ paths:
               schema:
                 type: object
                 additionalProperties:
-                  type: string
+                  type: array
+                  items:
+                    type: string
       responses:
         '204':
           description: No content
