@@ -209,6 +209,24 @@ paths:
                 type: object
                 additionalProperties:
                   $ref: '#/components/schemas/StatusEnum'
+            X-Checksums:
+              style: simple
+              explode: true
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+                  format: byte
+                  nullable: true
+            X-Blobs:
+              style: simple
+              explode: true
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+                  format: binary
+                  nullable: true
 
   /response-header-unions:
     get:

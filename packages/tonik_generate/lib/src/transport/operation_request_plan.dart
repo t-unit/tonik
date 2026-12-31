@@ -150,7 +150,9 @@ enum MultipartValueSource() {
 
 sealed class const MultipartEmission();
 
-final class const MultipartCode(final Code code) extends MultipartEmission;
+base class const MultipartCode(final Code code) extends MultipartEmission;
+
+final class const MultipartThrow(super.code) extends MultipartCode;
 
 enum MultipartMergeHelper() {
   dynamicValues,

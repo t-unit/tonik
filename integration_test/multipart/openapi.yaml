@@ -891,6 +891,13 @@ paths:
                       type: array
                       items:
                         type: string
+                  X-Part-Labels:
+                    schema:
+                      type: array
+                      items: {}
+                  X-Part-Aliased-Labels:
+                    schema:
+                      $ref: '#/components/schemas/PartLabelsAlias'
               file:
                 headers:
                   X-File-Hash:
@@ -1416,6 +1423,13 @@ components:
           type: string
           format: binary
           description: Binary file with per-part headers
+
+    PartLabelsAlias:
+      $ref: '#/components/schemas/PartLabels'
+
+    PartLabels:
+      type: array
+      items: {}
 
     MultipleFilesForm:
       type: object
