@@ -630,10 +630,9 @@ class const ClassGenerator({
       ).expression;
 
       if (useImmutableCollections && isCollectionModel(modelType)) {
-        final effectivelyNullable = isNullable || !isRequired;
-        expr = effectivelyNullable
-            ? expr.nullSafeProperty('lock')
-            : expr.property('lock');
+        expr = decodeIsRequired
+            ? expr.property('lock')
+            : expr.nullSafeProperty('lock');
       }
 
       if (defaulted != null) {

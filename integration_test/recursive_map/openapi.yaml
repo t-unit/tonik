@@ -219,6 +219,26 @@ components:
         subtree:
           $ref: '#/components/schemas/Tree'
 
+    TreeCatalog:
+      allOf:
+        - $ref: '#/components/schemas/Tree'
+
+    LabeledTree:
+      allOf:
+        - $ref: '#/components/schemas/Tree'
+        - $ref: '#/components/schemas/TreeLabel'
+    TreeLabel:
+      type: object
+      required:
+        - label
+      properties:
+        label:
+          type: string
+
+    IndirectCatalog:
+      allOf:
+        - $ref: '#/components/schemas/AMap'
+
     # Indirect cycle: AMap = Map<String, BMap>, BMap = Map<String, AMap>.
     AMap:
       type: object

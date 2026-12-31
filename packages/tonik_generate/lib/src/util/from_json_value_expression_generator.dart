@@ -392,14 +392,19 @@ BuiltExpression _buildListFromJsonBody(
         package: package,
         contextClass: contextClass,
         contextProperty: contextProperty,
+        isNullable: isItemNullable,
         useImmutableCollections: useImmutableCollections,
       );
       inlineFunctions.addAll(inner.inlineFunctions);
-      final mapFunction = elementClosure(inner.unsafeRawBody);
+      final listDecoderClosure = Method(
+        (b) => b
+          ..requiredParameters.add(Parameter((b) => b..name = 'e'))
+          ..body = inner.unsafeRawBody.code,
+      ).closure;
       final listExpr = receiver.property(listDecoder).call([], contextParam, [
         refer('Object?', 'dart:core'),
       ]);
-      result = mapList(listExpr, mapFunction);
+      result = mapList(listExpr, listDecoderClosure);
 
     case ClassModel() ||
         AllOfModel() ||

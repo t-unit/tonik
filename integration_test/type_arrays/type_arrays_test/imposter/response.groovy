@@ -14,7 +14,8 @@ if (path == '/simple-types' ||
     path == '/nullable-types' || 
     path == '/composition' || 
     path == '/edge-cases' ||
-    path == '/nullable-value-echo') {
+    path == '/nullable-value-echo' ||
+    path == '/seating-plan-echo') {
     respond()
         .withStatusCode(200)
         .withHeader('Content-Type', 'application/json')
@@ -31,6 +32,11 @@ if (path == '/simple-types' ||
         .withStatusCode(200)
         .withHeader('Content-Type', 'application/json')
         .withContent('"test-value"')
+} else if (path == '/seating-rows') {
+    respond()
+        .withStatusCode(200)
+        .withHeader('Content-Type', 'application/json')
+        .withContent('[["A1","A2"],null,[]]')
 } else if (path == '/nullable-object-response' ||
     path == '/nullable-array-response' ||
     path == '/inline-nullable-array-response' ||

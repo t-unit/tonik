@@ -321,10 +321,12 @@ Expression _buildMapFromSimpleExpression(
   final decodeValue = _buildSimpleValueExpression(
     refer('v'),
     model: model.valueModel,
-    // Map values are never null strings; only primitives map empty to null.
-    isRequired:
-        model.valueModel.resolved is NamedModel ||
-        (!model.isValueNullable && !model.valueModel.isEffectivelyNullable),
+    // Map values are never null strings, and these types never read an empty
+    // string as null.
+    isRequired: switch (model.valueModel.resolved) {
+      NamedModel() || Base64Model() || BinaryModel() => true,
+      _ => !model.isValueNullable && !model.valueModel.isEffectivelyNullable,
+    },
     nameManager: nameManager,
     explode: explode,
     package: package,

@@ -1,4 +1,5 @@
 import 'package:code_builder/code_builder.dart';
+import 'package:dart_style/dart_style.dart';
 import 'package:test/test.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_generator.dart';
@@ -12,6 +13,9 @@ void main() {
   late DartEmitter emitter;
   late CorePrefixedAllocator scopedAllocator;
   late DartEmitter scopedEmitter;
+  final format = DartFormatter(
+    languageVersion: DartFormatter.latestLanguageVersion,
+  ).format;
 
   setUp(() {
     context = Context.initial();
@@ -966,6 +970,135 @@ void main() {
           ).accept(emitter).toString(),
           'value.decodeSimpleMap((v) => UserRole.fromSimple(v, '
           'explode: false, ), explode: false, )',
+        );
+      });
+
+      test('wraps nullable base64 map values in TonikFileBytes', () {
+        final model = MapModel(
+          valueModel: Base64Model(context: context),
+          isValueNullable: true,
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        final method = Method(
+          (b) => b
+            ..name = 'decode'
+            ..body = buildSimpleValueExpression(
+              refer('value'),
+              model: model,
+              isRequired: true,
+              nameManager: nameManager,
+              explode: literalBool(false),
+            ).expression.returned.statement,
+        );
+
+        expect(
+          collapseWhitespace(format(method.accept(emitter).toString())),
+          collapseWhitespace(
+            format('''
+            decode() {
+              return value.decodeSimpleMap(
+                (v) => TonikFileBytes(v.decodeSimpleBase64()),
+                explode: false,
+              );
+            }
+          '''),
+          ),
+        );
+      });
+
+      test('wraps nullable binary map values in TonikFileBytes', () {
+        final model = MapModel(
+          valueModel: BinaryModel(context: context),
+          isValueNullable: true,
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        final method = Method(
+          (b) => b
+            ..name = 'decode'
+            ..body = buildSimpleValueExpression(
+              refer('value'),
+              model: model,
+              isRequired: true,
+              nameManager: nameManager,
+              explode: literalBool(false),
+            ).expression.returned.statement,
+        );
+
+        expect(
+          collapseWhitespace(format(method.accept(emitter).toString())),
+          collapseWhitespace(
+            format('''
+            decode() {
+              return value.decodeSimpleMap(
+                (v) => TonikFileBytes(v.decodeSimpleBinary()),
+                explode: false,
+              );
+            }
+          '''),
+          ),
+        );
+      });
+
+      test('wraps map values of a nullable base64 alias in TonikFileBytes', () {
+        final model = MapModel(
+          valueModel: AliasModel(
+            name: 'Checksum',
+            model: Base64Model(context: context),
+            isNullable: true,
+            context: context,
+            examples: const [],
+            defaultValue: null,
+            nameOverride: null,
+            description: null,
+            isDeprecated: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          isValueNullable: false,
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        final method = Method(
+          (b) => b
+            ..name = 'decode'
+            ..body = buildSimpleValueExpression(
+              refer('value'),
+              model: model,
+              isRequired: true,
+              nameManager: nameManager,
+              explode: literalBool(false),
+            ).expression.returned.statement,
+        );
+
+        expect(
+          collapseWhitespace(format(method.accept(emitter).toString())),
+          collapseWhitespace(
+            format('''
+            decode() {
+              return value.decodeSimpleMap(
+                (v) => TonikFileBytes(v.decodeSimpleBase64()),
+                explode: false,
+              );
+            }
+          '''),
+          ),
         );
       });
 

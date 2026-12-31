@@ -195,14 +195,33 @@ class const PathGenerator({
               }
               emptyValue = '';
             case PathParameterEncoding.label:
-              final valueExpression = buildToLabelPathParameterExpression(
-                param.normalizedName,
-                param.parameter,
-                explode: explode,
-                isNullChecked: true,
-                useImmutableCollections: useImmutableCollections,
-              );
-              encodedValue = valueExpression.expression;
+              if (param.parameter.model.resolved
+                  case ListModel(
+                    content: Model(
+                      resolved: ListModel(
+                        :final content,
+                        :final isContentNullable,
+                      ),
+                    ),
+                  )
+                  when content.resolved is! StringModel ||
+                      isContentNullable ||
+                      content.isEffectivelyNullable) {
+                encodedValue = generateEncodingExceptionExpression(
+                  'Label encoding does not support nested arrays of '
+                  'non-string items for path parameter '
+                  '${param.parameter.rawName}',
+                  raw: true,
+                );
+              } else {
+                encodedValue = buildToLabelPathParameterExpression(
+                  param.normalizedName,
+                  param.parameter,
+                  explode: explode,
+                  isNullChecked: true,
+                  useImmutableCollections: useImmutableCollections,
+                ).expression;
+              }
               emptyValue = '.';
             case PathParameterEncoding.matrix:
               // `.resolved` is only needed for this pre-flight type test —
