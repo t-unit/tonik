@@ -5627,9 +5627,19 @@ void main() {
         );
       });
 
-      MapModel stringMap() => MapModel(
+      MapModel mapOfLists() => MapModel(
         name: null,
-        valueModel: StringModel(context: context),
+        valueModel: ListModel(
+          content: StringModel(context: context),
+          context: context,
+          name: null,
+          examples: const [],
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
         context: context,
         examples: const [],
         nameOverride: null,
@@ -5639,10 +5649,10 @@ void main() {
         isWriteOnly: false,
       );
 
-      test('throws for a map', () {
+      test('throws for a map of lists', () {
         final param = contentParam(
           rawName: 'filter',
-          model: stringMap(),
+          model: mapOfLists(),
           content: formContent,
         );
 
@@ -5653,8 +5663,8 @@ void main() {
 
         const expected = '''
           class Temp {
-            List<String> _path({required Map<String, String> filter}) {
-              return [r'items', (throw EncodingException('Form encoding not supported for map types.'))];
+            List<String> _path({required Map<String, List<String>> filter}) {
+              return [r'items', (throw EncodingException('Unsupported model type for form encoding.'))];
             }
           }
         ''';
@@ -5664,10 +5674,10 @@ void main() {
         );
       });
 
-      test('throws for a map between literal text', () {
+      test('throws for a map of lists between literal text', () {
         final param = contentParam(
           rawName: 'filter',
-          model: stringMap(),
+          model: mapOfLists(),
           content: formContent,
         );
 
@@ -5678,8 +5688,8 @@ void main() {
 
         const expected = '''
           class Temp {
-            List<String> _path({required Map<String, String> filter}) {
-              return [r'items', r'a' + (throw EncodingException('Form encoding not supported for map types.')) + r'.json'];
+            List<String> _path({required Map<String, List<String>> filter}) {
+              return [r'items', r'a' + (throw EncodingException('Unsupported model type for form encoding.')) + r'.json'];
             }
           }
         ''';
@@ -5689,10 +5699,10 @@ void main() {
         );
       });
 
-      test('throws for a nullable map only when it is set', () {
+      test('throws for a nullable map of lists only when it is set', () {
         final param = contentParam(
           rawName: 'filter',
-          model: nullable(stringMap()),
+          model: nullable(mapOfLists()),
           content: formContent,
         );
 
@@ -5703,8 +5713,8 @@ void main() {
 
         const expected = '''
           class Temp {
-            List<String> _path({required Map<String, String>? filter}) {
-              return [r'items', (filter == null ? r'' : (throw EncodingException('Form encoding not supported for map types.')))];
+            List<String> _path({required Map<String, List<String>>? filter}) {
+              return [r'items', (filter == null ? r'' : (throw EncodingException('Unsupported model type for form encoding.')))];
             }
           }
         ''';
@@ -5715,11 +5725,12 @@ void main() {
       });
 
       test(
-        'throws for a nullable map between literal text only when it is set',
+        'throws for a nullable map of lists between literal text only when it '
+        'is set',
         () {
           final param = contentParam(
             rawName: 'filter',
-            model: nullable(stringMap()),
+            model: nullable(mapOfLists()),
             content: formContent,
           );
 
@@ -5730,8 +5741,8 @@ void main() {
 
           const expected = '''
           class Temp {
-            List<String> _path({required Map<String, String>? filter}) {
-              return [r'items', r'a' + (filter == null ? r'' : (throw EncodingException('Form encoding not supported for map types.'))) + r'.json'];
+            List<String> _path({required Map<String, List<String>>? filter}) {
+              return [r'items', r'a' + (filter == null ? r'' : (throw EncodingException('Unsupported model type for form encoding.'))) + r'.json'];
             }
           }
         ''';
