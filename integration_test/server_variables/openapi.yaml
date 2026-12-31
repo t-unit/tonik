@@ -100,6 +100,36 @@ servers:
     name: Primary
     description: Server with a name
 
+  - url: '{endpoint}'
+    name: Endpoint
+    description: Server whose URL is one variable
+    variables:
+      endpoint:
+        default: https://search.example.com
+
+  - url: '{endpoint}'
+    name: Fixed Endpoint
+    description: Server whose URL is one enum variable
+    variables:
+      endpoint:
+        default: https://search.example.com
+        enum: [https://search.example.com, https://test.example.com]
+
+  - url: '{basePath}'
+    name: Base Path
+    description: Relative server whose URL is one variable
+    variables:
+      basePath:
+        default: /v1
+
+  - url: '{basePath}'
+    name: Fixed Base Path
+    description: Relative server whose URL is one enum variable
+    variables:
+      basePath:
+        default: /v1
+        enum: [/v1, /v2]
+
 tags:
   - name: health
     description: Health check operations

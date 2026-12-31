@@ -311,6 +311,80 @@ void main() {
     });
   });
 
+  test('uses a string variable directly when it is the whole URL', () {
+    final serverClass = generator.generateClasses(const [
+      Server(
+        url: '{endpoint}',
+        name: null,
+        description: null,
+        variables: [
+          ServerVariable(
+            name: 'endpoint',
+            defaultValue: 'https://search.example.com',
+            enumValues: null,
+            description: null,
+          ),
+        ],
+      ),
+    ])[1];
+
+    expect(
+      collapseWhitespace(format(serverClass.accept(emitter).toString())),
+      collapseWhitespace(
+        format('''
+        /// Server - {endpoint}
+        class AnonymousServer extends Server {
+          AnonymousServer({
+            this.endpoint = r'https://search.example.com',
+            super.serverConfig = const ServerConfig<Dio>(),
+          }) : super(baseUrl: endpoint);
+
+          final String endpoint;
+        }
+      '''),
+      ),
+    );
+  });
+
+  test('uses an enum variable value directly when it is the whole URL', () {
+    final serverClass = generator.generateClasses(const [
+      Server(
+        url: '{endpoint}',
+        name: null,
+        description: null,
+        variables: [
+          ServerVariable(
+            name: 'endpoint',
+            defaultValue: 'https://search.example.com',
+            enumValues: [
+              'https://search.example.com',
+              'https://test.example.com',
+            ],
+            description: null,
+          ),
+        ],
+      ),
+    ])[1];
+
+    expect(
+      collapseWhitespace(format(serverClass.accept(emitter).toString())),
+      collapseWhitespace(
+        format('''
+        /// Server - {endpoint}
+        class AnonymousServer extends Server {
+          AnonymousServer({
+            this.endpoint =
+                AnonymousServerEndpoint.httpsSlashSlashSearchExampleCom,
+            super.serverConfig = const ServerConfig<Dio>(),
+          }) : super(baseUrl: endpoint.value);
+
+          final AnonymousServerEndpoint endpoint;
+        }
+      '''),
+      ),
+    );
+  });
+
   group('ServerGenerator with multiple variables', () {
     late List<Server> servers;
     late List<Class> classes;
