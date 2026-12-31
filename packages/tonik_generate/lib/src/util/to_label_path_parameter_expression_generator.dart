@@ -39,6 +39,12 @@ Expression _buildToLabelPathParameterExpression(
 
   final model = parameter.model.resolved;
 
+  if (model is NeverModel) {
+    return generateEncodingExceptionExpression(
+      'Cannot encode NeverModel - this type does not permit any value.',
+    );
+  }
+
   if (model is AnyModel) {
     return refer(
       'encodeAnyToLabel',
@@ -74,6 +80,12 @@ Expression _buildToLabelPathParameterExpression(
               .equalTo(literalNull)
               .conditional(literalString(''), encoded)
         : encoded;
+
+    if (contentModel is NeverModel) {
+      return generateEncodingExceptionExpression(
+        'Cannot encode List<NeverModel> - this type does not permit any value.',
+      );
+    }
 
     if (contentModel is StringModel && !isContentNullable) {
       final list = useImmutableCollections

@@ -5361,6 +5361,73 @@ void main() {
         collapseWhitespace(format(expected)),
       );
     });
+
+    test('label array of never values before a literal throws as a '
+        'statement', () {
+      final filters = pathParam(
+        'filters',
+        listOf(NeverModel(context: context, isNullable: false)),
+        PathParameterEncoding.label,
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required List<Never> filters}) {
+            throw EncodingException('Cannot encode List<NeverModel> - this type does not permit any value.');
+            return [r'reports'];
+          }
+        }
+      ''';
+      expect(
+        generatePath('/reports/{filters}.csv', [filters]),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('nullable label array of never values before a literal throws only '
+        'when it is set', () {
+      final filters = pathParam(
+        'filters',
+        listOf(
+          NeverModel(context: context, isNullable: false),
+          isNullable: true,
+        ),
+        PathParameterEncoding.label,
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required List<Never>? filters}) {
+            return [r'reports', (filters == null ? r'.' : throw EncodingException('Cannot encode List<NeverModel> - this type does not permit any value.')) + r'.csv'];
+          }
+        }
+      ''';
+      expect(
+        generatePath('/reports/{filters}.csv', [filters]),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('label never value before a literal throws as a statement', () {
+      final filters = pathParam(
+        'filters',
+        NeverModel(context: context, isNullable: false),
+        PathParameterEncoding.label,
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required Never filters}) {
+            throw EncodingException('Cannot encode NeverModel - this type does not permit any value.');
+            return [r'reports'];
+          }
+        }
+      ''';
+      expect(
+        generatePath('/reports/{filters}.csv', [filters]),
+        collapseWhitespace(format(expected)),
+      );
+    });
   });
 
   group('content parameters', () {
