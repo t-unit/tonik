@@ -2025,6 +2025,119 @@ void main() {
       });
     });
 
+    group('schemas that allow no value', () {
+      PathParameterObject labelParameter(Model model) => PathParameterObject(
+        name: 'filters',
+        rawName: 'filters',
+        description: null,
+        model: model,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
+        allowEmptyValue: false,
+        isRequired: true,
+        isDeprecated: false,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+
+      ListModel neverList({required bool isContentNullable}) => ListModel(
+        content: NeverModel(context: context, isNullable: false),
+        context: context,
+        examples: const [],
+        name: null,
+        nameOverride: null,
+        isNullable: false,
+        isContentNullable: isContentNullable,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      test('a never value throws at runtime', () {
+        final built = buildToLabelPathParameterExpression(
+          'filters',
+          labelParameter(NeverModel(context: context, isNullable: false)),
+          explode: false,
+        );
+
+        const expected = '''
+          test() {
+            final result = throw EncodingException(
+              'Cannot encode NeverModel - this type does not permit any value.',
+            );
+          }
+        ''';
+        expect(
+          collapseWhitespace(methodBody(built)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('a list of never values throws at runtime', () {
+        final built = buildToLabelPathParameterExpression(
+          'filters',
+          labelParameter(neverList(isContentNullable: false)),
+          explode: false,
+        );
+
+        const expected = '''
+          test() {
+            final result = throw EncodingException(
+              'Cannot encode List<NeverModel> - this type does not permit any value.',
+            );
+          }
+        ''';
+        expect(
+          collapseWhitespace(methodBody(built)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('an immutable list of never values throws at runtime', () {
+        final built = buildToLabelPathParameterExpression(
+          'filters',
+          labelParameter(neverList(isContentNullable: false)),
+          explode: false,
+          useImmutableCollections: true,
+        );
+
+        const expected = '''
+          test() {
+            final result = throw EncodingException(
+              'Cannot encode List<NeverModel> - this type does not permit any value.',
+            );
+          }
+        ''';
+        expect(
+          collapseWhitespace(methodBody(built)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('a list of nullable never values throws at runtime', () {
+        final built = buildToLabelPathParameterExpression(
+          'filters',
+          labelParameter(neverList(isContentNullable: true)),
+          explode: false,
+        );
+
+        const expected = '''
+          test() {
+            final result = throw EncodingException(
+              'Cannot encode List<NeverModel> - this type does not permit any value.',
+            );
+          }
+        ''';
+        expect(
+          collapseWhitespace(methodBody(built)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+    });
+
     test('List of Base64Model generates label encoding', () {
       final parameter = PathParameterObject(
         name: 'files',

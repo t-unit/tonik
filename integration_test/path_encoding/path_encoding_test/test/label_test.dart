@@ -797,6 +797,28 @@ void main() {
     });
   });
 
+  group('Label style - Arrays whose items allow no value', () {
+    test('empty array returns an encoding error', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelArrayNeverBeforeLiteral(
+        filters: const [],
+      );
+
+      expect(response, isTonikError);
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (e) => e.message,
+          'message',
+          'Cannot encode List<NeverModel> - '
+              'this type does not permit any value.',
+        ),
+      );
+    });
+  });
+
   group('Label style - Aliased schemas', () {
     test('aliased integer array encodes as .val1,val2,val3', () async {
       final api = buildLabelApi();

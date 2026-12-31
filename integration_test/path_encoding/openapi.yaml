@@ -1125,6 +1125,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/EchoResponse'
 
+  /label/array/never/{filters}.csv:
+    get:
+      operationId: testLabelArrayNeverBeforeLiteral
+      tags: [label]
+      summary: Label-style array path parameter whose items allow no value
+      parameters:
+        - name: filters
+          in: path
+          required: true
+          style: label
+          schema:
+            type: array
+            items: false
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
   /matrix/primitive/string/{value}:
     get:
       operationId: testMatrixPrimitiveString
