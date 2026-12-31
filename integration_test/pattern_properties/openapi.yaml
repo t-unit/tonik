@@ -455,6 +455,20 @@ components:
         '^note_':
           type: [string, 'null']
 
+    Toggles:
+      type: object
+      patternProperties:
+        '^toggle_':
+          type: [string, 'null']
+          enum: [enabled, disabled, null]
+        '^file_':
+          type: [string, 'null']
+          format: binary
+        '^data_':
+          type: [string, 'null']
+          contentEncoding: base64
+      additionalProperties: false
+
     Custom:
       type: object
       patternProperties:

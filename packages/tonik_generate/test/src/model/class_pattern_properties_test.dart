@@ -95,6 +95,32 @@ void main() {
     ),
   );
 
+  ClassModel toggles() => object(
+    'Toggles',
+    patternProperties: [
+      pattern(
+        '^toggle_',
+        EnumModel<String>(
+          name: 'Toggle',
+          values: {const EnumEntry(value: 'enabled', nameOverride: null)},
+          isNullable: false,
+          context: context,
+          isDeprecated: false,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          defaultValue: null,
+          fallbackValue: null,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        isValueNullable: true,
+      ),
+      pattern('^file_', BinaryModel(context: context), isValueNullable: true),
+      pattern('^data_', Base64Model(context: context), isValueNullable: true),
+    ],
+  );
+
   String formatClass(void Function(ClassBuilder) updates) => format(
     Class(updates).accept(DartEmitter(useNullSafetySyntax: true)).toString(),
   );
@@ -818,6 +844,57 @@ void main() {
       ''');
     });
 
+    test('decodes nullable enum, binary and base64 values', () {
+      expectConstructor(generator().generateClass(toggles()), 'fromSimple', r'''
+        factory Toggles.fromSimple(
+          String? value, {
+          required bool explode,
+          bool isHeader = false,
+        }) {
+          final _$values = value.decodeObject(
+            explode: explode,
+            explodeSeparator: ',',
+            expectedKeys: {},
+            listKeys: {},
+            context: r'Toggles',
+            isHeader: isHeader,
+            percentDecodeKeys: false,
+            captureAdditionalKeys: true,
+          );
+          final _$togglePropertiesValues = <String, Toggle?>{};
+          final _$filePropertiesValues = <String, TonikFile?>{};
+          final _$dataPropertiesValues = <String, TonikFile?>{};
+          for (final _$entry in _$values.entries) {
+            if (_$togglePropertiesPattern.hasMatch(_$entry.key)) {
+              _$togglePropertiesValues[_$entry.key] = Toggle.fromSimple(
+                _$entry.value,
+                explode: explode,
+              );
+            }
+            if (_$filePropertiesPattern.hasMatch(_$entry.key)) {
+              _$filePropertiesValues[_$entry.key] = TonikFileBytes(
+                _$entry.value.decodeSimpleBinary(
+                  context: r'Toggles.fileProperties',
+                ),
+              );
+            }
+            if (_$dataPropertiesPattern.hasMatch(_$entry.key)) {
+              _$dataPropertiesValues[_$entry.key] = TonikFileBytes(
+                _$entry.value.decodeSimpleBase64(
+                  context: r'Toggles.dataProperties',
+                ),
+              );
+            }
+          }
+          return Toggles(
+            toggleProperties: _$togglePropertiesValues,
+            fileProperties: _$filePropertiesValues,
+            dataProperties: _$dataPropertiesValues,
+          );
+        }
+      ''');
+    });
+
     test('rejects only the keys of a pattern with object values', () {
       final model = object(
         'Resource',
@@ -1096,6 +1173,51 @@ void main() {
             }
           }
           return Resource(xProperties: _$xPropertiesValues);
+        }
+      ''');
+    });
+
+    test('decodes nullable enum, binary and base64 values', () {
+      expectConstructor(generator().generateClass(toggles()), 'fromForm', r'''
+        factory Toggles.fromForm(String? value, {required bool explode}) {
+          final _$values = value.decodeObject(
+            explode: explode,
+            explodeSeparator: '&',
+            expectedKeys: {},
+            listKeys: {},
+            context: r'Toggles',
+            captureAdditionalKeys: true,
+          );
+          final _$togglePropertiesValues = <String, Toggle?>{};
+          final _$filePropertiesValues = <String, TonikFile?>{};
+          final _$dataPropertiesValues = <String, TonikFile?>{};
+          for (final _$entry in _$values.entries) {
+            if (_$togglePropertiesPattern.hasMatch(_$entry.key)) {
+              _$togglePropertiesValues[_$entry.key] = Toggle.fromForm(
+                _$entry.value,
+                explode: explode,
+              );
+            }
+            if (_$filePropertiesPattern.hasMatch(_$entry.key)) {
+              _$filePropertiesValues[_$entry.key] = TonikFileBytes(
+                _$entry.value.decodeFormBinary(
+                  context: r'Toggles.fileProperties',
+                ),
+              );
+            }
+            if (_$dataPropertiesPattern.hasMatch(_$entry.key)) {
+              _$dataPropertiesValues[_$entry.key] = TonikFileBytes(
+                _$entry.value.decodeFormBase64(
+                  context: r'Toggles.dataProperties',
+                ),
+              );
+            }
+          }
+          return Toggles(
+            toggleProperties: _$togglePropertiesValues,
+            fileProperties: _$filePropertiesValues,
+            dataProperties: _$dataPropertiesValues,
+          );
         }
       ''');
     });

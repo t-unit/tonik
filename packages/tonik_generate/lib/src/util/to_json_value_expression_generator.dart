@@ -658,6 +658,7 @@ BuiltExpression _handleTupleExpressionBody(
         helperContext: helperContext,
         contextClass: contextClass,
         contextProperty: contextProperty,
+        receiverIsPromotedNonNull: !isNullable,
         useImmutableCollections: useImmutableCollections,
       );
       inlineFunctions.addAll(built.inlineFunctions);

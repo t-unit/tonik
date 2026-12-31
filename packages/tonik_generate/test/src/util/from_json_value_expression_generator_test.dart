@@ -1,4 +1,5 @@
 import 'package:code_builder/code_builder.dart';
+import 'package:dart_style/dart_style.dart';
 import 'package:test/test.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_generator.dart';
@@ -848,6 +849,217 @@ void main() {
           decode(mapModel),
           'value.decodeJsonList<Object?>().map((e) => '
           'e.decodeJsonNullableMap((v) => Address.fromJson(v))).toList()',
+        );
+      });
+    });
+
+    group('list of nullable lists', () {
+      final format = DartFormatter(
+        languageVersion: DartFormatter.latestLanguageVersion,
+      ).format;
+
+      ListModel list(
+        Model content, {
+        bool isNullable = false,
+        bool isContentNullable = false,
+      }) => ListModel(
+        content: content,
+        context: context,
+        examples: const [],
+        name: null,
+        nameOverride: null,
+        isNullable: isNullable,
+        isContentNullable: isContentNullable,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      String decode(Model model, {bool useImmutableCollections = false}) {
+        final method = Method(
+          (b) => b
+            ..name = 'decode'
+            ..returns = refer('Object?', 'dart:core')
+            ..requiredParameters.add(
+              Parameter(
+                (b) => b
+                  ..name = 'value'
+                  ..type = refer('Object?', 'dart:core'),
+              ),
+            )
+            ..lambda = true
+            ..body = buildFromJsonValueExpression(
+              'value',
+              model: model,
+              nameManager: nameManager,
+              package: 'my_package',
+              contextClass: 'SeatingPlan',
+              contextProperty: 'rows',
+              useImmutableCollections: useImmutableCollections,
+            ).expression.code,
+        );
+        final library = Library((b) => b.body.add(method));
+        return format(library.accept(emitter).toString());
+      }
+
+      test('string lists decode through the nullable list decoder', () {
+        const expected = '''
+          Object? decode(Object? value) => value
+              .decodeJsonList<Object?>(context: r'SeatingPlan.rows')
+              .map(
+                (e) => e.decodeJsonNullableList<String>(
+                  context: r'SeatingPlan.rows',
+                ),
+              )
+              .toList();
+        ''';
+        expect(
+          collapseWhitespace(
+            decode(list(list(StringModel(context: context), isNullable: true))),
+          ),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('string lists marked nullable by the outer list decode through the '
+          'nullable list decoder', () {
+        const expected = '''
+          Object? decode(Object? value) => value
+              .decodeJsonList<Object?>(context: r'SeatingPlan.rows')
+              .map(
+                (e) => e.decodeJsonNullableList<String>(
+                  context: r'SeatingPlan.rows',
+                ),
+              )
+              .toList();
+        ''';
+        expect(
+          collapseWhitespace(
+            decode(
+              list(
+                list(StringModel(context: context)),
+                isContentNullable: true,
+              ),
+            ),
+          ),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('date lists decode through the nullable list decoder', () {
+        const expected = '''
+          Object? decode(Object? value) => value
+              .decodeJsonList<Object?>(context: r'SeatingPlan.rows')
+              .map(
+                (e) => e
+                    .decodeJsonNullableList<String>(
+                      context: r'SeatingPlan.rows',
+                    )
+                    ?.map((e) => e.decodeJsonDate(context: r'SeatingPlan.rows'))
+                    .toList(),
+              )
+              .toList();
+        ''';
+        expect(
+          collapseWhitespace(
+            decode(list(list(DateModel(context: context), isNullable: true))),
+          ),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('class lists decode through the nullable list decoder', () {
+        final seatModel = ClassModel(
+          isDeprecated: false,
+          context: context,
+          name: 'Seat',
+          properties: const [],
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          patternProperties: const [],
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+        const expected = '''
+          Object? decode(Object? value) => value
+              .decodeJsonList<Object?>(context: r'SeatingPlan.rows')
+              .map(
+                (e) => e
+                    .decodeJsonNullableList<Object?>(
+                      context: r'SeatingPlan.rows',
+                    )
+                    ?.map(Seat.fromJson)
+                    .toList(),
+              )
+              .toList();
+        ''';
+        expect(
+          collapseWhitespace(decode(list(list(seatModel, isNullable: true)))),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('nullable lists inside nullable lists decode through the nullable '
+          'list decoder', () {
+        const expected = '''
+          Object? decode(Object? value) => value
+              .decodeJsonList<Object?>(context: r'SeatingPlan.rows')
+              .map(
+                (e) => e
+                    .decodeJsonNullableList<Object?>(
+                      context: r'SeatingPlan.rows',
+                    )
+                    ?.map(
+                      (e) => e.decodeJsonNullableList<int>(
+                        context: r'SeatingPlan.rows',
+                      ),
+                    )
+                    .toList(),
+              )
+              .toList();
+        ''';
+        expect(
+          collapseWhitespace(
+            decode(
+              list(
+                list(
+                  list(IntegerModel(context: context), isNullable: true),
+                  isNullable: true,
+                ),
+              ),
+            ),
+          ),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('immutable string lists are wrapped only when not null', () {
+        const expected = '''
+          Object? decode(Object? value) => IList(
+            value
+                .decodeJsonList<Object?>(context: r'SeatingPlan.rows')
+                .map(
+                  (e) => e == null
+                      ? null
+                      : IList(
+                          e.decodeJsonList<String>(
+                            context: r'SeatingPlan.rows',
+                          ),
+                        ),
+                )
+                .toList(),
+          );
+        ''';
+        expect(
+          collapseWhitespace(
+            decode(
+              list(list(StringModel(context: context), isNullable: true)),
+              useImmutableCollections: true,
+            ),
+          ),
+          collapseWhitespace(format(expected)),
         );
       });
     });

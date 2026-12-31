@@ -107,6 +107,23 @@ void main() {
     });
   });
 
+  group('DefaultedArrays.fromSimple', () {
+    test('uses the default for a missing string array', () {
+      final value = DefaultedArrays.fromSimple('ratings=1,2', explode: true);
+      expect(value.tags, const IListConst(['news']));
+      expect(value.ratings, IList(const [1, 2]));
+    });
+
+    test('uses the default for a missing integer array', () {
+      final value = DefaultedArrays.fromSimple(
+        'tags=sports,weather',
+        explode: true,
+      );
+      expect(value.tags, IList(const ['sports', 'weather']));
+      expect(value.ratings, const IListConst([3, 5]));
+    });
+  });
+
   group('BucketHolder — ClassModel default with additionalProperties under '
       'immutableCollections', () {
     test('the static-getter default decodes the named property and populates '

@@ -741,6 +741,19 @@ paths:
       responses:
         '204':
           description: Accepted
+  /multipart31/merged-nested-arrays:
+    post:
+      operationId: postMergedNestedArrays
+      tags: [multipart31]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MergedNestedArrays'
+      responses:
+        '204':
+          description: Accepted
 
 components:
   schemas:
@@ -1304,3 +1317,27 @@ components:
       allOf:
         - $ref: '#/components/schemas/MergedArraysBase'
         - $ref: '#/components/schemas/MergedArraysExtension'
+    MergedNestedArraysTrack:
+      type: object
+      required: [coordinates]
+      properties:
+        coordinates:
+          type: array
+          items:
+            type: array
+            items:
+              type: integer
+    MergedNestedArraysArea:
+      type: object
+      required: [coordinates]
+      properties:
+        coordinates:
+          type: array
+          items:
+            type: array
+            items:
+              type: integer
+    MergedNestedArrays:
+      allOf:
+        - $ref: '#/components/schemas/MergedNestedArraysTrack'
+        - $ref: '#/components/schemas/MergedNestedArraysArea'
