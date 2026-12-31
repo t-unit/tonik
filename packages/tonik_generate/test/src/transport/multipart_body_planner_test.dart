@@ -1189,6 +1189,89 @@ Object? test() {
           collapseWhitespace(format(expected)),
         );
       });
+
+      test('checks that the Content-Transfer-Encoding header of a base64 part '
+          'is base64', () {
+        final content = multipartContentFixture(context, [
+          multipartPartFixture(
+            name: 'value',
+            model: Base64Model(context: context),
+            encoding: PartEncoding(
+              contentType: ContentType.bytes,
+              rawContentType: 'application/octet-stream',
+              style: null,
+              explode: null,
+              allowReserved: null,
+              headers: {
+                'Content-Transfer-Encoding': ResponseHeaderObject(
+                  name: 'Content-Transfer-Encoding',
+                  context: context,
+                  description: null,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
+                  model: StringModel(context: context),
+                  isRequired: false,
+                  isDeprecated: false,
+                  examples: const [],
+                ),
+              },
+              wireContentType: null,
+              textEncoding: TextEncoding.utf8,
+            ),
+          ),
+        ]);
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$multipartParts = <TonikMultipartPart>[];
+              final _$valueHeaders = <String, String>{
+                r'Content-Transfer-Encoding': r'base64',
+              };
+              if (valueContentTransferEncoding != null) {
+                if ((valueContentTransferEncoding.toSimple(
+                      explode: false,
+                      allowEmpty: true,
+                      literal: true,
+                    )).toLowerCase() !=
+                    'base64') {
+                  throw EncodingException(
+                    r'Multipart property "value" requires Content-Transfer-Encoding: base64.',
+                  );
+                }
+              }
+              for (final headerValue in _$valueHeaders.values) {
+                if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                  throw EncodingException(
+                    'Multipart header values must not contain line breaks.',
+                  );
+                }
+              }
+              _$multipartParts.add(
+                TonikMultipartPart(
+                  name: r'value',
+                  bytes: ascii.encode(body.value.toBase64String()),
+                  contentType: r'application/octet-stream',
+                  filename: body.value.fileName ?? r'value',
+                  headers: _$valueHeaders,
+                ),
+              );
+              if (_$multipartParts.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return TonikMultipartBody(_$multipartParts);
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
     });
 
     test('rejects a cyclic alias', () {
