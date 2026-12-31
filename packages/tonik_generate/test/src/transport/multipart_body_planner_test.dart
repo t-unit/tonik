@@ -2495,6 +2495,323 @@ Object? test() {
       expect(code, contains(r'for (final item in _$tagsMultipartValue)'));
     });
 
+    group('merged properties that cannot be encoded', () {
+      test('HTTP throws for arrays of arrays without merging them', () {
+        final member = _classWithProperties(context, 'Shared', [
+          _property(
+            context,
+            'value',
+            _list(context, _list(context, IntegerModel(context: context))),
+          ),
+        ]);
+        final content = _content(_allOf(context, 'Upload', [member, member]));
+        final plan = MultipartBodyPlanner(
+          backend: TransportBackend.http,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true);
+        const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  throw EncodingException(r'Arrays of arrays are not supported for multipart encoding (property: value).');
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+        expect(plan.mergeHelpers, isEmpty);
+        expect(
+          collapseWhitespace(emit(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('Dio throws for arrays of arrays without merging them', () {
+        final member = _classWithProperties(context, 'Shared', [
+          _property(
+            context,
+            'value',
+            _list(context, _list(context, IntegerModel(context: context))),
+          ),
+        ]);
+        final content = _content(_allOf(context, 'Upload', [member, member]));
+        final plan = MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true);
+        const expected = r'''
+Object? test() {
+  final _$formData = FormData();
+  throw EncodingException(r'Arrays of arrays are not supported for multipart encoding (property: value).');
+  if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$formData;
+}
+''';
+
+        expect(plan.mergeHelpers, isEmpty);
+        expect(
+          collapseWhitespace(emit(content, backend: TransportBackend.dio)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('throws for arrays of tuples without merging them', () {
+        final member = _classWithProperties(context, 'Shared', [
+          _property(
+            context,
+            'value',
+            _list(context, _tuple(context, [IntegerModel(context: context)])),
+          ),
+        ]);
+        final content = _content(_allOf(context, 'Upload', [member, member]));
+        final plan = MultipartBodyPlanner(
+          backend: TransportBackend.http,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true);
+        const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  throw EncodingException(r'Arrays of tuples are not supported for multipart encoding (property: value).');
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+        expect(plan.mergeHelpers, isEmpty);
+        expect(
+          collapseWhitespace(emit(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('throws for array content types it does not support', () {
+        final member = _classWithProperties(context, 'Shared', [
+          _property(
+            context,
+            'value',
+            _list(context, IntegerModel(context: context)),
+          ),
+        ]);
+        final content = _content(
+          _allOf(context, 'Upload', [member, member]),
+          encoding: {
+            'value': _encoding(
+              contentType: ContentType.form,
+              rawContentType: 'application/x-www-form-urlencoded',
+            ),
+          },
+        );
+        final plan = MultipartBodyPlanner(
+          backend: TransportBackend.http,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true);
+        const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  throw EncodingException(r'Unsupported contentType "application/x-www-form-urlencoded" for array multipart property "value". Only application/json is supported for content-based array serialization.');
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+        expect(plan.mergeHelpers, isEmpty);
+        expect(
+          collapseWhitespace(emit(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('throws for tuple content types it does not support', () {
+        final member = _classWithProperties(context, 'Shared', [
+          _property(
+            context,
+            'value',
+            _tuple(context, [IntegerModel(context: context)]),
+          ),
+        ]);
+        final content = _content(
+          _allOf(context, 'Upload', [member, member]),
+          encoding: {
+            'value': _encoding(
+              contentType: ContentType.form,
+              rawContentType: 'application/x-www-form-urlencoded',
+            ),
+          },
+        );
+        final plan = MultipartBodyPlanner(
+          backend: TransportBackend.http,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true);
+        const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  throw EncodingException(r'Unsupported contentType "application/x-www-form-urlencoded" for tuple multipart property "value".');
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+        expect(plan.mergeHelpers, isEmpty);
+        expect(
+          collapseWhitespace(emit(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test(
+        'throws for objects with an unsupported style without merging them',
+        () {
+          final member = _classWithProperties(context, 'Shared', [
+            _property(context, 'value', _classModel(context, 'Details')),
+          ]);
+          final content = _content(
+            _allOf(context, 'Upload', [member, member]),
+            encoding: {'value': _encoding(style: EncodingStyle.spaceDelimited)},
+          );
+          final plan = MultipartBodyPlanner(
+            backend: TransportBackend.http,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true);
+          const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  throw EncodingException(r'spaceDelimited style is not supported for object multipart part value');
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+          expect(plan.mergeHelpers, isEmpty);
+          expect(
+            collapseWhitespace(emit(content)),
+            collapseWhitespace(format(expected)),
+          );
+        },
+      );
+
+      test('still merges a sibling list', () {
+        final member = _classWithProperties(context, 'Shared', [
+          _property(
+            context,
+            'tags',
+            _list(context, StringModel(context: context)),
+          ),
+          _property(
+            context,
+            'value',
+            _list(context, _list(context, IntegerModel(context: context))),
+          ),
+        ]);
+        final content = _content(_allOf(context, 'Upload', [member, member]));
+        final plan = MultipartBodyPlanner(
+          backend: TransportBackend.http,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true);
+        const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$tagsMultipartValue = _mergeMultipartLists([
+    body.shared.tags,
+    body.shared2.tags,
+  ], propertyName: r'tags')!;
+  for (final item in _$tagsMultipartValue) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (r'tags').replaceAll(r'\', r'\\'),
+        utf8.encode(item),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  throw EncodingException(r'Arrays of arrays are not supported for multipart encoding (property: value).');
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+        expect(plan.mergeHelpers, {MultipartMergeHelper.lists});
+        expect(
+          collapseWhitespace(emit(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('throws for optional arrays of arrays only when a value is set', () {
+        final member = _classWithProperties(context, 'Shared', [
+          _property(
+            context,
+            'value',
+            _list(context, _list(context, IntegerModel(context: context))),
+            isRequired: false,
+          ),
+        ]);
+        final content = _content(_allOf(context, 'Upload', [member, member]));
+        final plan = MultipartBodyPlanner(
+          backend: TransportBackend.http,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true);
+        const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$valueMultipartValue = _mergeMultipartLists([
+    body.shared.value,
+    body.shared2.value,
+  ], propertyName: r'value');
+  if (_$valueMultipartValue != null) {
+    throw EncodingException(r'Arrays of arrays are not supported for multipart encoding (property: value).');
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+        expect(plan.mergeHelpers, {MultipartMergeHelper.lists});
+        expect(
+          collapseWhitespace(emit(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+    });
+
     group('tuples', () {
       final integer = IntegerModel(context: context);
       final string = StringModel(context: context);
