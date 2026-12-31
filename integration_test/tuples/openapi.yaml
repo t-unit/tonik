@@ -615,3 +615,17 @@ components:
       prefixItems:
         - type: string
       minItems: 1
+
+    NullableChain:
+      type: [array, 'null']
+      prefixItems:
+        - type: integer
+        - $ref: '#/components/schemas/NullableChain'
+      minItems: 2
+
+    ChainHolder:
+      type: object
+      required: [chain]
+      properties:
+        chain:
+          $ref: '#/components/schemas/NullableChain'
