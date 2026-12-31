@@ -475,6 +475,7 @@ Expression _buildListFromFormExpression(
     ListModel() => generateFormDecodingExceptionExpression(
       _nestedListFormDecodingMessage,
     ),
+    // Decodes to a plain list because the result is locked once below.
     AliasModel() => _buildListFromFormExpression(
       value,
       ListModel(
@@ -494,7 +495,6 @@ Expression _buildListFromFormExpression(
       contextClass: contextClass,
       contextProperty: contextProperty,
       explode: explode,
-      useImmutableCollections: useImmutableCollections,
     ),
     NeverModel() => _buildListNeverFormExpression(listDecode, isRequired),
     AnyModel() => listDecode,

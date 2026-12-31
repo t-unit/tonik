@@ -1220,6 +1220,36 @@ components:
         tags:
           $ref: '#/components/schemas/ParameterTagsAlias'
 
+    Label:
+      type: string
+
+    LabelAlias:
+      $ref: '#/components/schemas/Label'
+
+    Quantity:
+      type: integer
+
+    AliasItemLists:
+      type: object
+      required: [labels, aliasedLabels, quantities]
+      properties:
+        labels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Label'
+        aliasedLabels:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabelAlias'
+        quantities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Quantity'
+        optionalLabels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Label'
+
     StringValues:
       type: array
       items:
