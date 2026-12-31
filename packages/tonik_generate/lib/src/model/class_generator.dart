@@ -630,9 +630,13 @@ class const ClassGenerator({
       ).expression;
 
       if (useImmutableCollections && isCollectionModel(modelType)) {
-        expr = decodeIsRequired
-            ? expr.property('lock')
-            : expr.nullSafeProperty('lock');
+        final resolved = modelType.resolved;
+        final needsNullCheck =
+            !decodeIsRequired &&
+            !(resolved is ListModel && isListDecodedPerItem(resolved.content));
+        expr = needsNullCheck
+            ? expr.nullSafeProperty('lock')
+            : expr.property('lock');
       }
 
       if (defaulted != null) {

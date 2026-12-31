@@ -1221,5 +1221,234 @@ factory Tags.fromForm(String? value, {required bool explode}) {
         );
       });
     });
+
+    group('optional list properties', () {
+      late ClassModel model;
+
+      Property optionalList(String name, Model content) => Property(
+        name: name,
+        model: ListModel(
+          content: content,
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        isRequired: false,
+        isNullable: false,
+        isDeprecated: false,
+        examples: const [],
+        defaultValue: null,
+        isReadOnly: false,
+        isWriteOnly: false,
+        nameOverride: null,
+        description: null,
+      );
+
+      setUp(() {
+        model = ClassModel(
+          isDeprecated: false,
+          name: 'Playlist',
+          properties: [
+            optionalList('tags', StringModel(context: context)),
+            optionalList('trackIds', IntegerModel(context: context)),
+            optionalList('ratings', NumberModel(context: context)),
+            optionalList('flags', BooleanModel(context: context)),
+            optionalList('releaseDates', DateModel(context: context)),
+            optionalList(
+              'moods',
+              EnumModel<String>(
+                name: 'Mood',
+                values: {const EnumEntry(value: 'calm', nameOverride: null)},
+                isNullable: false,
+                isDeprecated: false,
+                context: context,
+                examples: const [],
+                nameOverride: null,
+                description: null,
+                defaultValue: null,
+                fallbackValue: null,
+                isReadOnly: false,
+                isWriteOnly: false,
+              ),
+            ),
+          ],
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          patternProperties: const [],
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+
+        nameManager.prime(
+          models: {model},
+          responses: const {},
+          requestBodies: const {},
+          operations: const {},
+          tags: const [],
+          servers: const {},
+        );
+      });
+
+      test('fromSimple locks optional lists of every item type', () {
+        final generatedClass = generator.generateClass(model);
+        final code = _formatClass(generatedClass);
+        const expectedBody = r'''
+factory Playlist.fromSimple(
+  String? value, {
+  required bool explode,
+  bool isHeader = false,
+}) {
+  final _$values = value.decodeObject(
+    explode: explode,
+    explodeSeparator: ',',
+    expectedKeys: {
+      r'tags',
+      r'trackIds',
+      r'ratings',
+      r'flags',
+      r'releaseDates',
+      r'moods',
+    },
+    listKeys: {
+      r'tags',
+      r'trackIds',
+      r'ratings',
+      r'flags',
+      r'releaseDates',
+      r'moods',
+    },
+    context: r'Playlist',
+    isHeader: isHeader,
+    percentDecodeKeys: false,
+  );
+  return Playlist(
+    tags: _$values[r'tags']
+        .decodeSimpleNullableStringList(
+          context: r'Playlist.tags',
+          isHeader: isHeader,
+        )
+        ?.lock,
+    trackIds: _$values[r'trackIds']
+        .decodeSimpleNullableStringList(
+          context: r'Playlist.trackIds',
+          isHeader: isHeader,
+        )
+        ?.map((e) => e.decodeSimpleInt(context: r'Playlist.trackIds'))
+        .toList()
+        .lock,
+    ratings: _$values[r'ratings']
+        .decodeSimpleNullableStringList(
+          context: r'Playlist.ratings',
+          isHeader: isHeader,
+        )
+        ?.map((e) => e.decodeSimpleDouble(context: r'Playlist.ratings'))
+        .toList()
+        .lock,
+    flags: _$values[r'flags']
+        .decodeSimpleNullableStringList(
+          context: r'Playlist.flags',
+          isHeader: isHeader,
+        )
+        ?.map((e) => e.decodeSimpleBool(context: r'Playlist.flags'))
+        .toList()
+        .lock,
+    releaseDates: _$values[r'releaseDates']
+        .decodeSimpleNullableStringList(
+          context: r'Playlist.releaseDates',
+          isHeader: isHeader,
+        )
+        ?.map((e) => e.decodeSimpleDate(context: r'Playlist.releaseDates'))
+        .toList()
+        .lock,
+    moods: _$values[r'moods']
+        .decodeSimpleNullableStringList(
+          context: r'Playlist.moods',
+          isHeader: isHeader,
+        )
+        ?.map((e) => Mood.fromSimple(e, explode: explode))
+        .toList()
+        .lock,
+  );
+}
+''';
+        expect(
+          collapseWhitespace(code),
+          contains(collapseWhitespace(expectedBody)),
+        );
+      });
+
+      test('fromForm locks optional lists of every item type', () {
+        final generatedClass = generator.generateClass(model);
+        final code = _formatClass(generatedClass);
+        const expectedBody = r'''
+factory Playlist.fromForm(String? value, {required bool explode}) {
+  final _$values = value.decodeObject(
+    explode: explode,
+    explodeSeparator: '&',
+    expectedKeys: {
+      r'tags',
+      r'trackIds',
+      r'ratings',
+      r'flags',
+      r'releaseDates',
+      r'moods',
+    },
+    listKeys: {
+      r'tags',
+      r'trackIds',
+      r'ratings',
+      r'flags',
+      r'releaseDates',
+      r'moods',
+    },
+    context: r'Playlist',
+  );
+  return Playlist(
+    tags: _$values[r'tags']
+        .decodeFormNullableStringList(context: r'Playlist.tags')
+        ?.lock,
+    trackIds: _$values[r'trackIds']
+        .decodeSimpleNullableStringList(context: r'Playlist.trackIds')
+        ?.map((e) => e.decodeFormInt(context: r'Playlist.trackIds'))
+        .toList()
+        .lock,
+    ratings: _$values[r'ratings']
+        .decodeSimpleNullableStringList(context: r'Playlist.ratings')
+        ?.map((e) => e.decodeFormDouble(context: r'Playlist.ratings'))
+        .toList()
+        .lock,
+    flags: _$values[r'flags']
+        .decodeSimpleNullableStringList(context: r'Playlist.flags')
+        ?.map((e) => e.decodeFormBool(context: r'Playlist.flags'))
+        .toList()
+        .lock,
+    releaseDates: _$values[r'releaseDates']
+        .decodeSimpleNullableStringList(context: r'Playlist.releaseDates')
+        ?.map((e) => e.decodeFormDate(context: r'Playlist.releaseDates'))
+        .toList()
+        .lock,
+    moods: _$values[r'moods']
+        .decodeSimpleNullableStringList(context: r'Playlist.moods')
+        ?.map((e) => Mood.fromForm(e, explode: explode))
+        .toList()
+        .lock,
+  );
+}
+''';
+        expect(
+          collapseWhitespace(code),
+          contains(collapseWhitespace(expectedBody)),
+        );
+      });
+    });
   });
 }

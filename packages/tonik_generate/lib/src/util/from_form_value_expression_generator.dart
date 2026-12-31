@@ -1,6 +1,7 @@
 import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
+import 'package:tonik_generate/src/util/additional_properties_helpers.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
 import 'package:tonik_generate/src/util/from_simple_value_expression_generator.dart';
@@ -505,7 +506,7 @@ Expression _buildListFromFormExpression(
 
   // When using immutable collections, wrap with .lock to convert to IList.
   if (useImmutableCollections && formDecodingPureThrowMessage(model) == null) {
-    result = isRequired
+    result = isRequired || isListDecodedPerItem(content)
         ? result.property('lock')
         : result.nullSafeProperty('lock');
   }
