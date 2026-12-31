@@ -505,7 +505,7 @@ Expression _buildListFromFormExpression(
   };
 
   // When using immutable collections, wrap with .lock to convert to IList.
-  if (useImmutableCollections) {
+  if (useImmutableCollections && formDecodingPureThrowMessage(model) == null) {
     result = isRequired || isListDecodedPerItem(content)
         ? result.property('lock')
         : result.nullSafeProperty('lock');

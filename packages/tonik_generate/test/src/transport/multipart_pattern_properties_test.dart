@@ -18,12 +18,13 @@ void main() {
     Model model, {
     bool isUnicode = true,
     bool isValueNullable = false,
+    bool isReadOnly = false,
   }) => PatternProperty(
     pattern: pattern,
     isUnicode: isUnicode,
     model: model,
     isValueNullable: isValueNullable,
-    isReadOnly: false,
+    isReadOnly: isReadOnly,
     isWriteOnly: false,
     nameOverride: null,
   );
@@ -154,7 +155,9 @@ Object? encode() {
           r'Keys of Upload.countProperties that match ^x- must also be in Upload.xProperties',
         );
       }
-      if (_$xPropertiesPattern.hasMatch(_$multipartEntry.key)) continue;
+      if (_$xPropertiesPattern.hasMatch(_$multipartEntry.key)) {
+        continue;
+      }
       final _$multipartValue = _$multipartEntry.value;
       for (final item in _$multipartValue) {
         _$formData.files.add(
@@ -257,7 +260,9 @@ Object? encode() {
           r'Keys of Upload.countProperties that match ^x- must also be in Upload.xProperties',
         );
       }
-      if (_$xPropertiesPattern.hasMatch(_$multipartEntry.key)) continue;
+      if (_$xPropertiesPattern.hasMatch(_$multipartEntry.key)) {
+        continue;
+      }
       final _$multipartValue = _$multipartEntry.value;
       for (final item in _$multipartValue) {
         _$multipartFiles.add(
@@ -319,6 +324,51 @@ Object? encode() {
       throw EncodingException(
         r'Keys of Upload.xProperties must match ^x- and must not belong to another field',
       );
+    }
+    final _$multipartValue = _$multipartEntry.value;
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (_$multipartEntry.key).replaceAll(r'\', r'\\'),
+        utf8.encode(_$multipartValue),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''');
+  });
+
+  test('leaves out keys of a read-only pattern', () {
+    final content = _content(
+      upload(
+        patternProperties: [
+          pattern('^x-', StringModel(context: context)),
+          pattern(r'created$', StringModel(context: context), isReadOnly: true),
+        ],
+        additionalPropertiesPolicy: const ForbiddenAdditionalProperties(),
+      ),
+    );
+
+    _expectMethod(content, TransportBackend.http, r'''
+Object? encode() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$xPropertiesPattern = RegExp(r'^x-', unicode: true);
+  final _$createdPropertiesPattern = RegExp(r'created$', unicode: true);
+  final _$multipartMap = body.xProperties;
+  for (final _$multipartEntry in _$multipartMap.entries) {
+    if (!_$xPropertiesPattern.hasMatch(_$multipartEntry.key)) {
+      throw EncodingException(
+        r'Keys of Upload.xProperties must match ^x- and must not belong to another field',
+      );
+    }
+    if (_$createdPropertiesPattern.hasMatch(_$multipartEntry.key)) {
+      continue;
     }
     final _$multipartValue = _$multipartEntry.value;
     _$multipartFiles.add(

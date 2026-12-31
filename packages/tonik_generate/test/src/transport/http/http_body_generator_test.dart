@@ -642,6 +642,125 @@ Object? _data({required Payload body}) {
       );
     });
 
+    test('encodes a string map on both transports', () {
+      final operation = _operation(
+        context,
+        requestBody: _body(
+          context,
+          model: MapModel(
+            valueModel: StringModel(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isValueNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          contentType: ContentType.form,
+          rawContentType: 'application/x-www-form-urlencoded',
+        ),
+      );
+      final http = generator.generateBodyMethod(operation);
+      final dio = DioDataGenerator(
+        nameManager: generator.nameManager,
+        package: 'test_package',
+      ).generateDataMethod(operation);
+      const expectedHttp = r"""
+Object? _data({required Map<String, String> body}) {
+  return utf8.encode(
+    body
+        .map((k, v) => MapEntry(k, PropertyValue.scalar(v)))
+        .toForm('', explode: true, allowEmpty: true, useQueryComponent: true, textEncoding: utf8,)
+        .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+        .join('&'),
+  );
+}
+""";
+      const expectedDio = r"""
+Object? _data({required Map<String, String> body}) {
+  return body
+      .map((k, v) => MapEntry(k, PropertyValue.scalar(v)))
+      .toForm('', explode: true, allowEmpty: true, useQueryComponent: true, textEncoding: utf8,)
+      .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+      .join('&');
+}
+""";
+      expect(
+        collapseWhitespace(format(http.accept(emitter).toString())),
+        collapseWhitespace(format(expectedHttp)),
+      );
+      expect(
+        collapseWhitespace(format(dio.accept(emitter).toString())),
+        collapseWhitespace(format(expectedDio)),
+      );
+    });
+
+    test('does not bind the value of an unsupported form variant on both '
+        'transports', () {
+      final operation = _operation(
+        context,
+        requestBody: RequestBodyObject(
+          name: 'payload',
+          context: context,
+          description: null,
+          isRequired: true,
+          content: {
+            ModelRequestContent(
+              model: ListModel(
+                content: _lineItemModel(context),
+                context: context,
+                examples: const [],
+                name: null,
+                nameOverride: null,
+                isNullable: false,
+                isContentNullable: false,
+                isReadOnly: false,
+                isWriteOnly: false,
+              ),
+              contentType: ContentType.form,
+              rawContentType: 'application/x-www-form-urlencoded',
+              examples: const [],
+              wireContentType: null,
+              textEncoding: TextEncoding.utf8,
+              formEncoding: null,
+            ),
+            ModelRequestContent(
+              model: StringModel(context: context),
+              contentType: ContentType.text,
+              rawContentType: 'text/plain',
+              examples: const [],
+              wireContentType: null,
+              textEncoding: TextEncoding.utf8,
+              formEncoding: null,
+            ),
+          },
+        ),
+      );
+      final http = generator.generateBodyMethod(operation);
+      final dio = DioDataGenerator(
+        nameManager: generator.nameManager,
+        package: 'test_package',
+      ).generateDataMethod(operation);
+      const expected = '''
+Object? _data({required Payload body}) {
+  return switch (body) {
+    final PayloadXWwwFormUrlencoded _ => throw EncodingException('Unsupported model type for form encoding.'),
+    final PayloadPlain value => utf8.encode(value.value),
+  };
+}
+''';
+      expect(
+        collapseWhitespace(format(http.accept(emitter).toString())),
+        collapseWhitespace(format(expected)),
+      );
+      expect(
+        collapseWhitespace(format(dio.accept(emitter).toString())),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
     test('retains optional nullable form omission on both transports', () {
       final operation = _operation(
         context,
@@ -1039,6 +1158,63 @@ Object? _data({required Payload body}) {
 
     expect(
       collapseWhitespace(format('${method.accept(emitter)}')),
+      collapseWhitespace(format(expected)),
+    );
+  });
+
+  test('does not bind the value of an unsupported bytes variant', () {
+    final requestBody = RequestBodyObject(
+      name: 'payload',
+      context: context,
+      description: null,
+      isRequired: true,
+      content: {
+        ModelRequestContent(
+          model: StringModel(context: context),
+          contentType: ContentType.json,
+          rawContentType: 'application/json',
+          examples: const [],
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+          formEncoding: null,
+        ),
+        ModelRequestContent(
+          model: EnumModel<String>(
+            name: 'Status',
+            values: const {},
+            context: context,
+            isNullable: false,
+            isDeprecated: false,
+            examples: const [],
+            nameOverride: null,
+            description: null,
+            defaultValue: null,
+            fallbackValue: null,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          contentType: ContentType.bytes,
+          rawContentType: 'application/octet-stream',
+          examples: const [],
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+          formEncoding: null,
+        ),
+      },
+    );
+    final method = generator.generateBodyMethod(
+      _operation(context, requestBody: requestBody),
+    );
+    const expected = '''
+Object? _data({required Payload body}) {
+  return switch (body) {
+    final PayloadJson value => utf8.encode(jsonEncode(value.value)),
+    final PayloadOctetStream _ => throw EncodingException('Unsupported model for bytes content type.'),
+  };
+}
+''';
+    expect(
+      collapseWhitespace(format(method.accept(emitter).toString())),
       collapseWhitespace(format(expected)),
     );
   });

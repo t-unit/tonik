@@ -208,6 +208,22 @@ paths:
         '204':
           description: No Content
 
+  /upload-provisioning:
+    post:
+      operationId: uploadProvisioning
+      tags:
+        - patterns
+      summary: Takes keys that match several patterns as multipart fields.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Provisioning'
+      responses:
+        '204':
+          description: No Content
+
   /search:
     get:
       operationId: search
@@ -408,6 +424,19 @@ components:
           writeOnly: true
       additionalProperties: false
 
+    Provisioning:
+      type: object
+      patternProperties:
+        '^provisioning-credentials-':
+          type: string
+          writeOnly: true
+        '^provisioning-certificates-':
+          type: string
+          readOnly: true
+        'label$':
+          type: string
+      additionalProperties: false
+
     Loose:
       type: object
       patternProperties:
@@ -577,3 +606,16 @@ components:
           writeOnly: true
       additionalProperties:
         type: string
+
+    Device:
+      type: object
+      properties:
+        name:
+          type: string
+      patternProperties:
+        '^stat_':
+          type: integer
+          readOnly: true
+        '^log_':
+          type: string
+          readOnly: true

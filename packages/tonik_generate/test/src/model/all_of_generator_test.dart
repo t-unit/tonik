@@ -2547,6 +2547,67 @@ bool operator ==(Object other) {
         contains(collapseWhitespace(expectedEquals)),
       );
     });
+
+    test('fromForm throws a decoding exception for lists of objects', () {
+      final lineItem = ClassModel(
+        isDeprecated: false,
+        name: 'LineItem',
+        properties: const [],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        patternProperties: const [],
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final model = AllOfModel(
+        isDeprecated: false,
+        name: 'NonEmptyLineItems',
+        models: [
+          ListModel(
+            content: lineItem,
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final generated = format(
+        immutableGenerator.generateClass(model).accept(emitter).toString(),
+      );
+
+      const expectedFromForm = '''
+        factory NonEmptyLineItems.fromForm(String? value, {required bool explode}) {
+          return NonEmptyLineItems(
+            iList: throw FormDecodingException(
+              'ClassModel is not supported in lists for form decoding.',
+            ),
+          );
+        }
+      ''';
+      expect(
+        collapseWhitespace(generated),
+        contains(collapseWhitespace(expectedFromForm)),
+      );
+    });
   });
 
   group('allOf with MapModel components', () {
@@ -2834,6 +2895,197 @@ bool operator ==(Object other) {
             return _$map;
           }
         ''';
+
+      expect(
+        collapseWhitespace(generated),
+        contains(collapseWhitespace(format(expectedToJson))),
+      );
+    });
+
+    test('toJson checks the encoded type of a self-referencing map', () {
+      final treeModel = MapModel(
+        valueModel: AnyModel(context: context),
+        context: context,
+        examples: const [],
+        name: 'Tree',
+        nameOverride: null,
+        isNullable: false,
+        isValueNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      treeModel.valueModel = treeModel;
+
+      final model = AllOfModel(
+        isDeprecated: false,
+        name: 'Catalog',
+        models: [treeModel],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final combinedClass = generator.generateClass(model);
+      final generated = format(combinedClass.accept(emitter).toString());
+
+      const expectedToJson = r'''
+        Object? toJson() {
+          late final Object? Function(Object?) _$encodeTree;
+          _$encodeTree = (Object? raw) {
+            if (raw is! Tree) {
+              throw EncodingException(
+                r"Cannot encode value as Tree (at 'Catalog.Tree'); got: "
+                '${raw.runtimeType}',
+              );
+            }
+            final v = raw;
+            return v.map((k, v) => MapEntry(k, _$encodeTree(v)));
+          };
+          final _$map = <String, Object?>{};
+          final _$treeJson = _$encodeTree(this.tree);
+          if (_$treeJson is! Map<String, Object?>) {
+            throw EncodingException(
+              'Expected tree.toJson() to return Map<String, Object?>, got ${_$treeJson.runtimeType}',
+            );
+          }
+          mergeJsonObject(_$map, _$treeJson);
+          return _$map;
+        }
+      ''';
+
+      expect(
+        collapseWhitespace(generated),
+        contains(collapseWhitespace(format(expectedToJson))),
+      );
+    });
+
+    test('toJson checks the encoded type of a self-referencing map '
+        'next to a oneOf of mixed shape', () {
+      final statusOneOf = OneOfModel(
+        isDeprecated: false,
+        name: 'Status',
+        models: [
+          (discriminatorValue: null, model: StringModel(context: context)),
+          (
+            discriminatorValue: null,
+            model: ClassModel(
+              isDeprecated: false,
+              name: 'State',
+              properties: const [],
+              context: context,
+              examples: const [],
+              nameOverride: null,
+              description: null,
+              patternProperties: const [],
+              additionalPropertiesPolicy: null,
+              isNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        discriminator: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final treeModel = MapModel(
+        valueModel: AnyModel(context: context),
+        context: context,
+        examples: const [],
+        name: 'Tree',
+        nameOverride: null,
+        isNullable: false,
+        isValueNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      treeModel.valueModel = treeModel;
+
+      final model = AllOfModel(
+        isDeprecated: false,
+        name: 'Catalog',
+        models: [statusOneOf, treeModel],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final combinedClass = generator.generateClass(model);
+      final generated = format(combinedClass.accept(emitter).toString());
+
+      const expectedToJson = r'''
+        Object? toJson() {
+          late final Object? Function(Object?) _$encodeTree;
+          _$encodeTree = (Object? raw) {
+            if (raw is! Tree) {
+              throw EncodingException(
+                r"Cannot encode value as Tree (at 'Catalog.Tree'); got: "
+                '${raw.runtimeType}',
+              );
+            }
+            final v = raw;
+            return v.map((k, v) => MapEntry(k, _$encodeTree(v)));
+          };
+          if (this.currentEncodingShape == EncodingShape.mixed) {
+            throw EncodingException(
+              r'Cannot encode Catalog: mixing simple values (primitives/enums) and complex types is not supported',
+            );
+          }
+          final _$map = <String, Object?>{};
+          final _$values = <Object?>[];
+          var _$hasMap = false;
+          final _$treeJson = _$encodeTree(this.tree);
+          if (_$treeJson is Map<String, Object?>) {
+            _$hasMap = true;
+            mergeJsonObject(_$map, _$treeJson);
+          } else {
+            _$values.add(_$treeJson);
+          }
+          final _$statusJson = this.status.toJson();
+          if (_$statusJson is Map<String, Object?>) {
+            _$hasMap = true;
+            mergeJsonObject(_$map, _$statusJson);
+          } else {
+            _$values.add(_$statusJson);
+          }
+          if (_$values.isNotEmpty) {
+            if (_$hasMap) {
+              throw EncodingException(
+                r'Cannot encode Catalog: mixing JSON objects with other values is not supported',
+              );
+            }
+            const deepEquals = DeepCollectionEquality();
+            for (var i = 1; i < _$values.length; i++) {
+              if (!deepEquals.equals(_$values.first, _$values[i])) {
+                throw EncodingException(
+                  r'Inconsistent allOf JSON encoding: all values must encode to the same result',
+                );
+              }
+            }
+            return _$values.first;
+          }
+          return _$map;
+        }
+      ''';
 
       expect(
         collapseWhitespace(generated),
