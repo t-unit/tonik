@@ -611,7 +611,7 @@ List<Code> _captureEntry(
 Code skipKeyOf(PatternField pattern, Expression key) => Block.of([
   const Code('if ('),
   pattern.matches(key).code,
-  const Code(') continue;'),
+  const Code(') { continue; }'),
 ]);
 
 List<Code> _exclusionOpen(AdditionalPropertiesPlan plan) {
