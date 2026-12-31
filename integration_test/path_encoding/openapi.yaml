@@ -259,7 +259,7 @@ paths:
 
   /content/form/{filters}.csv:
     get:
-      operationId: testFormContentMapBeforeLiteral
+      operationId: testFormContentMapOfListsBeforeLiteral
       tags: [simple]
       parameters:
         - name: filters
@@ -270,7 +270,9 @@ paths:
               schema:
                 type: object
                 additionalProperties:
-                  type: string
+                  type: array
+                  items:
+                    type: string
       responses:
         '204':
           description: No Content
@@ -1066,6 +1068,54 @@ paths:
             items:
               type: object
               additionalProperties:
+                type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/array/nested-number/{values}:
+    get:
+      operationId: testLabelArrayNestedNumber
+      tags: [label]
+      summary: Label-style array of number arrays path parameter
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          schema:
+            type: array
+            items:
+              type: array
+              items:
+                type: number
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EchoResponse'
+
+  /label/array/nested-integer/{values}:
+    get:
+      operationId: testLabelArrayNestedInteger
+      tags: [label]
+      summary: Label-style array of integer arrays path parameter
+      parameters:
+        - name: values
+          in: path
+          required: true
+          style: label
+          schema:
+            type: array
+            items:
+              type: array
+              items:
                 type: integer
       responses:
         '200':

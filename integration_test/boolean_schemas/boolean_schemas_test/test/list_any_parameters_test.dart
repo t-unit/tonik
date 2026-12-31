@@ -265,6 +265,26 @@ void main() {
       expect(error.error, isA<EncodingException>());
       expect(error.type, TonikErrorType.encoding);
     });
+
+    test('getHeaderListAnyAlias returns EncodingException', () async {
+      final api = buildApi();
+      final result = await api.getHeaderListAnyAlias(
+        anyValues: ['a', 'b', 'c'],
+      );
+      expect(result, isTonikError);
+      final error = requireError(result);
+      expect(error.error, isA<EncodingException>());
+      expect(error.type, TonikErrorType.encoding);
+    });
+
+    test('getHeaderListAnyAlias succeeds without the header', () async {
+      final api = buildApi();
+      final result = await api.getHeaderListAnyAlias();
+      final success = requireSuccess(result);
+      expect(success.response.statusCode, 200);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.headers['x-any-values'], isNull);
+    });
   });
 
   group('Query parameters - object with list of any values', () {

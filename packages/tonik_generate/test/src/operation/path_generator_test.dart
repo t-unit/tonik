@@ -5000,6 +5000,259 @@ void main() {
     });
   });
 
+  group('label parameters with nested arrays', () {
+    ListModel listOf(
+      Model content, {
+      bool isNullable = false,
+      bool isContentNullable = false,
+    }) => ListModel(
+      context: context,
+      content: content,
+      examples: const [],
+      name: null,
+      nameOverride: null,
+      isNullable: isNullable,
+      isContentNullable: isContentNullable,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    Method generatePath(String path, Model model) {
+      final parameter = PathParameterObject(
+        name: 'corners',
+        rawName: 'corners',
+        description: null,
+        isRequired: true,
+        isDeprecated: false,
+        allowEmptyValue: false,
+        serialization: const PathParameterStyle(
+          encoding: PathParameterEncoding.label,
+          explode: false,
+        ),
+        model: model,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+      final operation = Operation(
+        operationId: 'getArea',
+        context: context,
+        summary: null,
+        description: null,
+        tags: const {},
+        isDeprecated: false,
+        path: path,
+        method: HttpMethod.get,
+        headers: const {},
+        queryParameters: const {},
+        pathParameters: {parameter},
+        responses: const {},
+        securitySchemes: const {},
+        servers: const [],
+        cookieParameters: const {},
+        nameOverride: null,
+        requestBody: null,
+      );
+      return generator.generatePathMethod(operation, [
+        (normalizedName: 'corners', parameter: parameter),
+      ]);
+    }
+
+    String emitInClass(Method method) {
+      final clazz = Class(
+        (b) => b
+          ..name = 'Temp'
+          ..methods.add(method),
+      );
+      final library = Library((b) => b..body.add(clazz));
+      return format(library.accept(emitter).toString());
+    }
+
+    test('throws for an array of number arrays', () {
+      final method = generatePath(
+        '/areas/{corners}',
+        listOf(listOf(NumberModel(context: context))),
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required List<List<num>> corners}) {
+            throw EncodingException(r'Label encoding does not support nested arrays of non-string items for path parameter corners');
+            return [r'areas'];
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('throws for an array of integer arrays', () {
+      final method = generatePath(
+        '/areas/{corners}',
+        listOf(listOf(IntegerModel(context: context))),
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required List<List<int>> corners}) {
+            throw EncodingException(r'Label encoding does not support nested arrays of non-string items for path parameter corners');
+            return [r'areas'];
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('throws for an aliased array of aliased integer arrays', () {
+      AliasModel aliasOf(String name, Model model) => AliasModel(
+        name: name,
+        model: model,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+        description: null,
+        isDeprecated: false,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final method = generatePath(
+        '/areas/{corners}',
+        aliasOf(
+          'Corners',
+          listOf(aliasOf('Corner', listOf(IntegerModel(context: context)))),
+        ),
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required Corners corners}) {
+            throw EncodingException(r'Label encoding does not support nested arrays of non-string items for path parameter corners');
+            return [r'areas'];
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('throws for an array of arrays of nullable strings', () {
+      final method = generatePath(
+        '/areas/{corners}',
+        listOf(listOf(StringModel(context: context), isContentNullable: true)),
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required List<List<String?>> corners}) {
+            throw EncodingException(r'Label encoding does not support nested arrays of non-string items for path parameter corners');
+            return [r'areas'];
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('throws for string arrays nested three levels deep', () {
+      final method = generatePath(
+        '/areas/{corners}',
+        listOf(listOf(listOf(StringModel(context: context)))),
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required List<List<List<String>>> corners}) {
+            throw EncodingException(r'Label encoding does not support nested arrays of non-string items for path parameter corners');
+            return [r'areas'];
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('throws for a literal suffix after an array of integer arrays', () {
+      final method = generatePath(
+        '/areas/{corners}.json',
+        listOf(listOf(IntegerModel(context: context))),
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required List<List<int>> corners}) {
+            throw EncodingException(r'Label encoding does not support nested arrays of non-string items for path parameter corners');
+            return [r'areas'];
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test(
+      'nullable array of integer arrays emits its empty label before a suffix',
+      () {
+        final method = generatePath(
+          '/areas/{corners}.json',
+          listOf(listOf(IntegerModel(context: context)), isNullable: true),
+        );
+
+        const expected = '''
+        class Temp {
+          List<String> _path({required List<List<int>>? corners}) {
+            return [r'areas', (corners == null ? r'.' : throw EncodingException(r'Label encoding does not support nested arrays of non-string items for path parameter corners')) + r'.json'];
+          }
+        }
+      ''';
+        expect(
+          collapseWhitespace(emitInClass(method)),
+          collapseWhitespace(format(expected)),
+        );
+      },
+    );
+
+    test('encodes an array of string arrays', () {
+      final method = generatePath(
+        '/areas/{corners}',
+        listOf(listOf(StringModel(context: context))),
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required List<List<String>> corners}) {
+            return [
+              r'areas',
+              corners
+                  .map((e) => e.uriEncode(allowEmpty: false, textEncoding: utf8))
+                  .toList()
+                  .toLabel(explode: false, allowEmpty: false, alreadyEncoded: true),
+            ];
+          }
+        }
+      ''';
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+  });
+
   group('unsupported matrix and label values', () {
     ClassModel filterModel() => ClassModel(
       isDeprecated: false,
@@ -5805,9 +6058,19 @@ void main() {
         );
       });
 
-      MapModel stringMap() => MapModel(
+      MapModel mapOfLists() => MapModel(
         name: null,
-        valueModel: StringModel(context: context),
+        valueModel: ListModel(
+          content: StringModel(context: context),
+          context: context,
+          name: null,
+          examples: const [],
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
         context: context,
         examples: const [],
         nameOverride: null,
@@ -5817,10 +6080,10 @@ void main() {
         isWriteOnly: false,
       );
 
-      test('throws for a map', () {
+      test('throws for a map of lists', () {
         final param = contentParam(
           rawName: 'filter',
-          model: stringMap(),
+          model: mapOfLists(),
           content: formContent,
         );
 
@@ -5831,8 +6094,8 @@ void main() {
 
         const expected = '''
           class Temp {
-            List<String> _path({required Map<String, String> filter}) {
-              throw EncodingException('Form encoding not supported for map types.');
+            List<String> _path({required Map<String, List<String>> filter}) {
+              throw EncodingException('Unsupported model type for form encoding.');
               return [r'items'];
             }
           }
@@ -5843,10 +6106,10 @@ void main() {
         );
       });
 
-      test('throws for a map between literal text', () {
+      test('throws for a map of lists between literal text', () {
         final param = contentParam(
           rawName: 'filter',
-          model: stringMap(),
+          model: mapOfLists(),
           content: formContent,
         );
 
@@ -5857,8 +6120,8 @@ void main() {
 
         const expected = '''
           class Temp {
-            List<String> _path({required Map<String, String> filter}) {
-              throw EncodingException('Form encoding not supported for map types.');
+            List<String> _path({required Map<String, List<String>> filter}) {
+              throw EncodingException('Unsupported model type for form encoding.');
               return [r'items'];
             }
           }
@@ -5869,10 +6132,10 @@ void main() {
         );
       });
 
-      test('throws for a nullable map only when it is set', () {
+      test('throws for a nullable map of lists only when it is set', () {
         final param = contentParam(
           rawName: 'filter',
-          model: nullable(stringMap()),
+          model: nullable(mapOfLists()),
           content: formContent,
         );
 
@@ -5883,8 +6146,8 @@ void main() {
 
         const expected = '''
           class Temp {
-            List<String> _path({required Map<String, String>? filter}) {
-              return [r'items', (filter == null ? r'' : (throw EncodingException('Form encoding not supported for map types.')))];
+            List<String> _path({required Map<String, List<String>>? filter}) {
+              return [r'items', (filter == null ? r'' : (throw EncodingException('Unsupported model type for form encoding.')))];
             }
           }
         ''';
@@ -5895,11 +6158,12 @@ void main() {
       });
 
       test(
-        'throws for a nullable map between literal text only when it is set',
+        'throws for a nullable map of lists between literal text only when it '
+        'is set',
         () {
           final param = contentParam(
             rawName: 'filter',
-            model: nullable(stringMap()),
+            model: nullable(mapOfLists()),
             content: formContent,
           );
 
@@ -5910,8 +6174,8 @@ void main() {
 
           const expected = '''
           class Temp {
-            List<String> _path({required Map<String, String>? filter}) {
-              return [r'items', r'a' + (filter == null ? r'' : (throw EncodingException('Form encoding not supported for map types.'))) + r'.json'];
+            List<String> _path({required Map<String, List<String>>? filter}) {
+              return [r'items', r'a' + (filter == null ? r'' : (throw EncodingException('Unsupported model type for form encoding.'))) + r'.json'];
             }
           }
         ''';

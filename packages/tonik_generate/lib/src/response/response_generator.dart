@@ -141,15 +141,16 @@ class const ResponseGenerator({
 
     final equalityProperties = [
       for (final prop in properties)
-        (
-          normalizedName: prop.normalizedName,
-          hasCollectionValue:
-              !_isStreaming(prop) &&
-              usesDeepCollectionEquality(
-                prop.property.model,
-                useImmutableCollections: useImmutableCollections,
-              ),
-        ),
+        if (prop.property.model.resolved is! NeverModel)
+          (
+            normalizedName: prop.normalizedName,
+            hasCollectionValue:
+                !_isStreaming(prop) &&
+                usesDeepCollectionEquality(
+                  prop.property.model,
+                  useImmutableCollections: useImmutableCollections,
+                ),
+          ),
     ];
     final tuples = deepEqualityTuples([
       for (final prop in properties)
@@ -273,15 +274,16 @@ class const ResponseGenerator({
 
       final equalityProperties = [
         for (final prop in allProperties)
-          (
-            normalizedName: prop.normalizedName,
-            hasCollectionValue:
-                !_isStreaming(prop) &&
-                usesDeepCollectionEquality(
-                  prop.property.model,
-                  useImmutableCollections: useImmutableCollections,
-                ),
-          ),
+          if (prop.property.model.resolved is! NeverModel)
+            (
+              normalizedName: prop.normalizedName,
+              hasCollectionValue:
+                  !_isStreaming(prop) &&
+                  usesDeepCollectionEquality(
+                    prop.property.model,
+                    useImmutableCollections: useImmutableCollections,
+                  ),
+            ),
       ];
       final tuples = deepEqualityTuples([
         for (final prop in allProperties)

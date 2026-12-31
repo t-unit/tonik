@@ -711,6 +711,42 @@ paths:
                 nullable: true
                 items: false
 
+  /response/required-never-header:
+    get:
+      operationId: getResponseRequiredNeverHeader
+      tags:
+        - boolean-schemas
+      summary: Required never header, which no response can satisfy
+      responses:
+        '200':
+          description: Response with a required never header
+          headers:
+            X-Trace-Id:
+              required: true
+              schema:
+                type: string
+            X-Never-Header:
+              required: true
+              schema: false
+          content:
+            application/json:
+              schema:
+                type: string
+
+  /response/required-never-header-only:
+    get:
+      operationId: getResponseRequiredNeverHeaderOnly
+      tags:
+        - boolean-schemas
+      summary: Required never header as the only response content
+      responses:
+        '200':
+          description: Response with only a required never header
+          headers:
+            X-Never-Header:
+              required: true
+              schema: false
+
   /response/headers:
     get:
       operationId: getResponseHeaders
@@ -1142,6 +1178,28 @@ paths:
                   received:
                     type: string
 
+  /header/list-any-alias:
+    get:
+      operationId: getHeaderListAnyAlias
+      tags:
+        - boolean-schemas
+      summary: Test aliased list of any values in optional header parameter
+      parameters:
+        - name: X-Any-Values
+          in: header
+          schema:
+            $ref: '#/components/schemas/AnyListAlias'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  received:
+                    type: string
+
   /query/object-with-list-any:
     get:
       operationId: getQueryObjectWithListAny
@@ -1217,6 +1275,13 @@ paths:
 
 components:
   schemas:
+    AnyListAlias:
+      $ref: '#/components/schemas/AnyList'
+
+    AnyList:
+      type: array
+      items: {}
+
     ProfileFilter:
       type: object
       required:

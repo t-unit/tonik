@@ -1140,6 +1140,20 @@ components:
             any: "value"
             nested: [1, 2, 3]
 
+    DefaultedArrays:
+      type: object
+      properties:
+        tags:
+          type: array
+          items:
+            type: string
+          default: ["news"]
+        ratings:
+          type: array
+          items:
+            type: integer
+          default: [3, 5]
+
     BucketWithExtras:
       type: object
       properties:
@@ -1220,6 +1234,66 @@ components:
         tags:
           $ref: '#/components/schemas/ParameterTagsAlias'
 
+    OptionalLists:
+      type: object
+      properties:
+        strings:
+          type: array
+          items:
+            type: string
+        integers:
+          type: array
+          items:
+            type: integer
+        numbers:
+          type: array
+          items:
+            type: number
+        booleans:
+          type: array
+          items:
+            type: boolean
+        dates:
+          type: array
+          items:
+            type: string
+            format: date
+        enums:
+          type: array
+          items:
+            type: string
+            enum: [red, blue]
+
+    Label:
+      type: string
+
+    LabelAlias:
+      $ref: '#/components/schemas/Label'
+
+    Quantity:
+      type: integer
+
+    AliasItemLists:
+      type: object
+      required: [labels, aliasedLabels, quantities]
+      properties:
+        labels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Label'
+        aliasedLabels:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabelAlias'
+        quantities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Quantity'
+        optionalLabels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Label'
+
     StringValues:
       type: array
       items:
@@ -1247,6 +1321,42 @@ components:
       allOf:
         - $ref: '#/components/schemas/StringValuesAlias'
         - $ref: '#/components/schemas/MoreStringValues'
+
+    LineItem:
+      type: object
+      properties:
+        sku:
+          type: string
+
+    LineItems:
+      type: array
+      items:
+        $ref: '#/components/schemas/LineItem'
+
+    AllOfObjectLists:
+      allOf:
+        - $ref: '#/components/schemas/LineItems'
+        - type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/LineItem'
+
+    StringGrid:
+      type: array
+      items:
+        type: array
+        items:
+          type: string
+
+    AllOfNestedLists:
+      allOf:
+        - $ref: '#/components/schemas/StringGrid'
+        - type: array
+          minItems: 1
+          items:
+            type: array
+            items:
+              type: string
 
     StringDictionary:
       type: object

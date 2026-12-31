@@ -1009,6 +1009,269 @@ Object? test() {
           collapseWhitespace(format(expected)),
         );
       });
+
+      ResponseHeaderObject labelsHeader(
+        Model model, {
+        required bool isRequired,
+      }) => ResponseHeaderObject(
+        name: 'X-Labels',
+        context: context,
+        description: null,
+        serialization: const ResponseHeaderStyle(
+          encoding: ResponseHeaderEncoding.simple,
+          explode: false,
+        ),
+        model: model,
+        isRequired: isRequired,
+        isDeprecated: false,
+        examples: const [],
+      );
+
+      test('HTTP rejects an optional untyped array header only when it is '
+          'given', () {
+        final content = contentWithHeaders({
+          'X-Labels': labelsHeader(
+            _list(context, AnyModel(context: context)),
+            isRequired: false,
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$multipartParts = <TonikMultipartPart>[];
+              final _$valueHeaders = <String, String>{};
+              if (valueLabels != null) {
+                throw EncodingException(
+                  r'Simple encoding does not support lists with unsupported element types for header X-Labels',
+                );
+              }
+              for (final headerValue in _$valueHeaders.values) {
+                if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                  throw EncodingException(
+                    'Multipart header values must not contain line breaks.',
+                  );
+                }
+              }
+              _$multipartParts.add(
+                TonikMultipartPart(
+                  name: r'value',
+                  bytes: utf8.encode(body.value),
+                  contentType: r'text/plain',
+                  headers: _$valueHeaders,
+                ),
+              );
+              if (_$multipartParts.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return TonikMultipartBody(_$multipartParts);
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('Dio rejects an optional untyped array header only when it is '
+          'given', () {
+        final content = contentWithHeaders({
+          'X-Labels': labelsHeader(
+            _list(context, AnyModel(context: context)),
+            isRequired: false,
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$formData = FormData();
+              final _$valueHeaders = <String, List<String>>{};
+              if (valueLabels != null) {
+                throw EncodingException(
+                  r'Simple encoding does not support lists with unsupported element types for header X-Labels',
+                );
+              }
+              for (final headerValue in _$valueHeaders.values.expand(
+                (values) => values,
+              )) {
+                if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                  throw EncodingException(
+                    'Multipart header values must not contain line breaks.',
+                  );
+                }
+              }
+              _$formData.files.add(
+                MapEntry(
+                  (r'value').replaceAll(r'\', r'\\'),
+                  MultipartFile.fromString(
+                    body.value,
+                    contentType: DioMediaType.parse(r'text/plain'),
+                    headers: _$valueHeaders,
+                  ),
+                ),
+              );
+              if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return _$formData;
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(
+            emitInClass(content, backend: TransportBackend.dio),
+          ),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('always rejects a required header with an aliased untyped '
+          'array', () {
+        final content = contentWithHeaders({
+          'X-Labels': labelsHeader(
+            AliasModel(
+              name: 'LabelsAlias',
+              model: _list(context, AnyModel(context: context)),
+              context: context,
+              examples: const [],
+              defaultValue: null,
+              nameOverride: null,
+              description: null,
+              isDeprecated: false,
+              isNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+            isRequired: true,
+          ),
+        });
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$multipartParts = <TonikMultipartPart>[];
+              final _$valueHeaders = <String, String>{};
+              throw EncodingException(
+                r'Simple encoding does not support lists with unsupported element types for header X-Labels',
+              );
+              for (final headerValue in _$valueHeaders.values) {
+                if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                  throw EncodingException(
+                    'Multipart header values must not contain line breaks.',
+                  );
+                }
+              }
+              _$multipartParts.add(
+                TonikMultipartPart(
+                  name: r'value',
+                  bytes: utf8.encode(body.value),
+                  contentType: r'text/plain',
+                  headers: _$valueHeaders,
+                ),
+              );
+              if (_$multipartParts.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return TonikMultipartBody(_$multipartParts);
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('checks that the Content-Transfer-Encoding header of a base64 part '
+          'is base64', () {
+        final content = multipartContentFixture(context, [
+          multipartPartFixture(
+            name: 'value',
+            model: Base64Model(context: context),
+            encoding: PartEncoding(
+              contentType: ContentType.bytes,
+              rawContentType: 'application/octet-stream',
+              style: null,
+              explode: null,
+              allowReserved: null,
+              headers: {
+                'Content-Transfer-Encoding': ResponseHeaderObject(
+                  name: 'Content-Transfer-Encoding',
+                  context: context,
+                  description: null,
+                  serialization: const ResponseHeaderStyle(
+                    encoding: ResponseHeaderEncoding.simple,
+                    explode: false,
+                  ),
+                  model: StringModel(context: context),
+                  isRequired: false,
+                  isDeprecated: false,
+                  examples: const [],
+                ),
+              },
+              wireContentType: null,
+              textEncoding: TextEncoding.utf8,
+            ),
+          ),
+        ]);
+
+        const expected = r'''
+          class Temp {
+            Object? test() {
+              final _$multipartParts = <TonikMultipartPart>[];
+              final _$valueHeaders = <String, String>{
+                r'Content-Transfer-Encoding': r'base64',
+              };
+              if (valueContentTransferEncoding != null) {
+                if ((valueContentTransferEncoding.toSimple(
+                      explode: false,
+                      allowEmpty: true,
+                      literal: true,
+                    )).toLowerCase() !=
+                    'base64') {
+                  throw EncodingException(
+                    r'Multipart property "value" requires Content-Transfer-Encoding: base64.',
+                  );
+                }
+              }
+              for (final headerValue in _$valueHeaders.values) {
+                if (headerValue.contains('\r') || headerValue.contains('\n')) {
+                  throw EncodingException(
+                    'Multipart header values must not contain line breaks.',
+                  );
+                }
+              }
+              _$multipartParts.add(
+                TonikMultipartPart(
+                  name: r'value',
+                  bytes: ascii.encode(body.value.toBase64String()),
+                  contentType: r'application/octet-stream',
+                  filename: body.value.fileName ?? r'value',
+                  headers: _$valueHeaders,
+                ),
+              );
+              if (_$multipartParts.isEmpty) {
+                throw EncodingException(
+                  r'Multipart request body must contain at least one part.',
+                );
+              }
+              return TonikMultipartBody(_$multipartParts);
+            }
+          }
+        ''';
+        expect(
+          collapseWhitespace(emitInClass(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
     });
 
     test('rejects a cyclic alias', () {
@@ -1091,7 +1354,7 @@ Object? test() {
           isWriteOnly: false,
         ),
         r'''
-  final valueParts = <String>[];
+  final _$valuePairs = <String>[];
   for (final entry in ((body.value as Map)).entries) {
     final value = entry.value;
     if (value == null) continue;
@@ -1102,7 +1365,7 @@ Object? test() {
         ', key: ${entry.key}). Only flat key=value pairs are allowed.',
       );
     }
-    valueParts.add([
+    _$valuePairs.add([
       entry.key.toString().uriEncode(
         allowEmpty: true,
         useQueryComponent: true,
@@ -1120,7 +1383,7 @@ Object? test() {
   _$multipartFiles.add(
     MultipartFile.fromBytes(
       (r'value').replaceAll(r'\', r'\\'),
-      utf8.encode(valueParts.join('&')),
+      utf8.encode(_$valuePairs.join('&')),
       contentType: MediaType.parse(r'application/x-www-form-urlencoded'),
     ),
   );''',
@@ -2493,6 +2756,323 @@ Object? test() {
       expect(code, contains(r'if (_$tagsMultipartValue == null)'));
       expect(code, contains('Required multipart property "tags" is null.'));
       expect(code, contains(r'for (final item in _$tagsMultipartValue)'));
+    });
+
+    group('merged properties that cannot be encoded', () {
+      test('HTTP throws for arrays of arrays without merging them', () {
+        final member = _classWithProperties(context, 'Shared', [
+          _property(
+            context,
+            'value',
+            _list(context, _list(context, IntegerModel(context: context))),
+          ),
+        ]);
+        final content = _content(_allOf(context, 'Upload', [member, member]));
+        final plan = MultipartBodyPlanner(
+          backend: TransportBackend.http,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true);
+        const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  throw EncodingException(r'Arrays of arrays are not supported for multipart encoding (property: value).');
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+        expect(plan.mergeHelpers, isEmpty);
+        expect(
+          collapseWhitespace(emit(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('Dio throws for arrays of arrays without merging them', () {
+        final member = _classWithProperties(context, 'Shared', [
+          _property(
+            context,
+            'value',
+            _list(context, _list(context, IntegerModel(context: context))),
+          ),
+        ]);
+        final content = _content(_allOf(context, 'Upload', [member, member]));
+        final plan = MultipartBodyPlanner(
+          backend: TransportBackend.dio,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true);
+        const expected = r'''
+Object? test() {
+  final _$formData = FormData();
+  throw EncodingException(r'Arrays of arrays are not supported for multipart encoding (property: value).');
+  if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$formData;
+}
+''';
+
+        expect(plan.mergeHelpers, isEmpty);
+        expect(
+          collapseWhitespace(emit(content, backend: TransportBackend.dio)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('throws for arrays of tuples without merging them', () {
+        final member = _classWithProperties(context, 'Shared', [
+          _property(
+            context,
+            'value',
+            _list(context, _tuple(context, [IntegerModel(context: context)])),
+          ),
+        ]);
+        final content = _content(_allOf(context, 'Upload', [member, member]));
+        final plan = MultipartBodyPlanner(
+          backend: TransportBackend.http,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true);
+        const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  throw EncodingException(r'Arrays of tuples are not supported for multipart encoding (property: value).');
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+        expect(plan.mergeHelpers, isEmpty);
+        expect(
+          collapseWhitespace(emit(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('throws for array content types it does not support', () {
+        final member = _classWithProperties(context, 'Shared', [
+          _property(
+            context,
+            'value',
+            _list(context, IntegerModel(context: context)),
+          ),
+        ]);
+        final content = _content(
+          _allOf(context, 'Upload', [member, member]),
+          encoding: {
+            'value': _encoding(
+              contentType: ContentType.form,
+              rawContentType: 'application/x-www-form-urlencoded',
+            ),
+          },
+        );
+        final plan = MultipartBodyPlanner(
+          backend: TransportBackend.http,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true);
+        const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  throw EncodingException(r'Unsupported contentType "application/x-www-form-urlencoded" for array multipart property "value". Only application/json is supported for content-based array serialization.');
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+        expect(plan.mergeHelpers, isEmpty);
+        expect(
+          collapseWhitespace(emit(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('throws for tuple content types it does not support', () {
+        final member = _classWithProperties(context, 'Shared', [
+          _property(
+            context,
+            'value',
+            _tuple(context, [IntegerModel(context: context)]),
+          ),
+        ]);
+        final content = _content(
+          _allOf(context, 'Upload', [member, member]),
+          encoding: {
+            'value': _encoding(
+              contentType: ContentType.form,
+              rawContentType: 'application/x-www-form-urlencoded',
+            ),
+          },
+        );
+        final plan = MultipartBodyPlanner(
+          backend: TransportBackend.http,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true);
+        const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  throw EncodingException(r'Unsupported contentType "application/x-www-form-urlencoded" for tuple multipart property "value".');
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+        expect(plan.mergeHelpers, isEmpty);
+        expect(
+          collapseWhitespace(emit(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test(
+        'throws for objects with an unsupported style without merging them',
+        () {
+          final member = _classWithProperties(context, 'Shared', [
+            _property(context, 'value', _classModel(context, 'Details')),
+          ]);
+          final content = _content(
+            _allOf(context, 'Upload', [member, member]),
+            encoding: {'value': _encoding(style: EncodingStyle.spaceDelimited)},
+          );
+          final plan = MultipartBodyPlanner(
+            backend: TransportBackend.http,
+            nameManager: _nameManager(),
+            package: 'api',
+          ).plan(content, bodyAccessor: 'body', isRequired: true);
+          const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  throw EncodingException(r'spaceDelimited style is not supported for object multipart part value');
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+          expect(plan.mergeHelpers, isEmpty);
+          expect(
+            collapseWhitespace(emit(content)),
+            collapseWhitespace(format(expected)),
+          );
+        },
+      );
+
+      test('still merges a sibling list', () {
+        final member = _classWithProperties(context, 'Shared', [
+          _property(
+            context,
+            'tags',
+            _list(context, StringModel(context: context)),
+          ),
+          _property(
+            context,
+            'value',
+            _list(context, _list(context, IntegerModel(context: context))),
+          ),
+        ]);
+        final content = _content(_allOf(context, 'Upload', [member, member]));
+        final plan = MultipartBodyPlanner(
+          backend: TransportBackend.http,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true);
+        const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$tagsMultipartValue = _mergeMultipartLists([
+    body.shared.tags,
+    body.shared2.tags,
+  ], propertyName: r'tags')!;
+  for (final item in _$tagsMultipartValue) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (r'tags').replaceAll(r'\', r'\\'),
+        utf8.encode(item),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  throw EncodingException(r'Arrays of arrays are not supported for multipart encoding (property: value).');
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+        expect(plan.mergeHelpers, {MultipartMergeHelper.lists});
+        expect(
+          collapseWhitespace(emit(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
+      test('throws for optional arrays of arrays only when a value is set', () {
+        final member = _classWithProperties(context, 'Shared', [
+          _property(
+            context,
+            'value',
+            _list(context, _list(context, IntegerModel(context: context))),
+            isRequired: false,
+          ),
+        ]);
+        final content = _content(_allOf(context, 'Upload', [member, member]));
+        final plan = MultipartBodyPlanner(
+          backend: TransportBackend.http,
+          nameManager: _nameManager(),
+          package: 'api',
+        ).plan(content, bodyAccessor: 'body', isRequired: true);
+        const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$valueMultipartValue = _mergeMultipartLists([
+    body.shared.value,
+    body.shared2.value,
+  ], propertyName: r'value');
+  if (_$valueMultipartValue != null) {
+    throw EncodingException(r'Arrays of arrays are not supported for multipart encoding (property: value).');
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+        expect(plan.mergeHelpers, {MultipartMergeHelper.lists});
+        expect(
+          collapseWhitespace(emit(content)),
+          collapseWhitespace(format(expected)),
+        );
+      });
     });
 
     group('tuples', () {

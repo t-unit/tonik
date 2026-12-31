@@ -749,6 +749,54 @@ void main() {
     );
   });
 
+  group('Label style - Nested arrays', () {
+    test('array of number arrays returns an encoding error', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelArrayNestedNumber(
+        values: const [
+          [1.5, 2],
+          [3, 4.5],
+        ],
+      );
+
+      expect(response, isTonikError);
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (e) => e.message,
+          'message',
+          'Label encoding does not support nested arrays of non-string items '
+              'for path parameter values',
+        ),
+      );
+    });
+
+    test('array of integer arrays returns an encoding error', () async {
+      final api = buildLabelApi();
+      final response = await api.testLabelArrayNestedInteger(
+        values: const [
+          [72, 105],
+          [1, 2],
+        ],
+      );
+
+      expect(response, isTonikError);
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (e) => e.message,
+          'message',
+          'Label encoding does not support nested arrays of non-string items '
+              'for path parameter values',
+        ),
+      );
+    });
+  });
+
   group('Label style - Arrays whose items allow no value', () {
     test('empty array returns an encoding error', () async {
       final api = buildLabelApi();

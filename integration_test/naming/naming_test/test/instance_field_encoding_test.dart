@@ -165,6 +165,51 @@ void main() {
     );
   });
 
+  test('allOf members named after delimited encoding methods encode', () {
+    const model = DelimitedAllOf(
+      $toPipeDelimited: ToPipeDelimited(pipe: 'first'),
+      $toSpaceDelimited: ToSpaceDelimited(space: 'second'),
+    );
+
+    expect(model.toJson(), {'pipe': 'first', 'space': 'second'});
+    expect(model.toPipeDelimited('filter', allowEmpty: false), [
+      (name: 'filter', value: 'pipe|first|space|second'),
+    ]);
+    expect(model.toSpaceDelimited('filter', allowEmpty: false), [
+      (name: 'filter', value: 'pipe%20first%20space%20second'),
+    ]);
+  });
+
+  test('anyOf members named after delimited encoding methods encode', () {
+    const pipe = DelimitedAnyOf(
+      $toPipeDelimited: ToPipeDelimited(pipe: 'first'),
+    );
+    const space = DelimitedAnyOf(
+      $toSpaceDelimited: ToSpaceDelimited(space: 'second'),
+    );
+
+    expect(pipe.toPipeDelimited('filter', allowEmpty: false), [
+      (name: 'filter', value: 'pipe|first'),
+    ]);
+    expect(space.toSpaceDelimited('filter', allowEmpty: false), [
+      (name: 'filter', value: 'space%20second'),
+    ]);
+  });
+
+  test('oneOf variants named after delimited encoding methods encode', () {
+    const pipe = DelimitedOneOfToPipeDelimited(ToPipeDelimited(pipe: 'first'));
+    const space = DelimitedOneOfToSpaceDelimited(
+      ToSpaceDelimited(space: 'second'),
+    );
+
+    expect(pipe.toPipeDelimited('filter', allowEmpty: false), [
+      (name: 'filter', value: 'pipe|first'),
+    ]);
+    expect(space.toSpaceDelimited('filter', allowEmpty: false), [
+      (name: 'filter', value: 'space%20second'),
+    ]);
+  });
+
   test('anyOf flat decoders keep explode separate from decoded members', () {
     final simple = EncodingOptionAnyOf.fromSimple('sample', explode: false);
     final form = EncodingOptionAnyOf.fromForm('sample', explode: true);

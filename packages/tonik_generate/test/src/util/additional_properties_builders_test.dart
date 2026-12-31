@@ -55,6 +55,20 @@ void main() {
     isWriteOnly: false,
   );
 
+  PatternField readOnlyPattern(String fieldName, String pattern) =>
+      PatternField(
+        fieldName: fieldName,
+        property: PatternProperty(
+          pattern: pattern,
+          isUnicode: true,
+          model: IntegerModel(context: context),
+          isValueNullable: false,
+          isReadOnly: true,
+          isWriteOnly: false,
+          nameOverride: null,
+        ),
+      );
+
   group('buildApJsonCaptureLoop', () {
     test('typed enum values decode through fromJson with known-key '
         'exclusion', () {
@@ -236,6 +250,61 @@ void main() {
       expect(
         collapseWhitespace(formatCodes(result.codes)),
         contains(collapseWhitespace(expected)),
+      );
+    });
+
+    test('writes nothing for a read-only pattern', () {
+      final result = buildApJsonEncode(
+        AdditionalPropertiesPlan(
+          valueModel: null,
+          knownWireKeys: const {'name'},
+          patterns: [readOnlyPattern('statProperties', '^stat_')],
+        ),
+        targetMapVar: r'_$map',
+        apAccess: null,
+        nameManager: nameManager,
+        package: 'package:example/api.dart',
+        contextClass: 'Device',
+      );
+
+      const expected = '''
+        class Temp {
+          void run() {}
+        }
+      ''';
+
+      expect(
+        collapseWhitespace(formatCodes(result.codes)),
+        collapseWhitespace(expected),
+      );
+    });
+
+    test('writes nothing for several read-only patterns', () {
+      final result = buildApJsonEncode(
+        AdditionalPropertiesPlan(
+          valueModel: null,
+          knownWireKeys: const {'name'},
+          patterns: [
+            readOnlyPattern('statProperties', '^stat_'),
+            readOnlyPattern('logProperties', '^log_'),
+          ],
+        ),
+        targetMapVar: r'_$map',
+        apAccess: null,
+        nameManager: nameManager,
+        package: 'package:example/api.dart',
+        contextClass: 'Device',
+      );
+
+      const expected = '''
+        class Temp {
+          void run() {}
+        }
+      ''';
+
+      expect(
+        collapseWhitespace(formatCodes(result.codes)),
+        collapseWhitespace(expected),
       );
     });
   });

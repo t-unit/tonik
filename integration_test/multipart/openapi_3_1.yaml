@@ -58,6 +58,40 @@ paths:
       responses:
         '204':
           description: Accepted
+  /multipart31/part-header-names:
+    post:
+      operationId: postPartHeaderNames
+      tags: [multipart31]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PartHeaderNamesForm'
+            encoding:
+              metadata:
+                contentType: application/x-www-form-urlencoded
+                headers:
+                  X-Parts:
+                    schema:
+                      type: integer
+              address:
+                contentType: application/x-www-form-urlencoded
+                headers:
+                  X-Entries:
+                    schema:
+                      type: integer
+              contact:
+                style: form
+                headers:
+                  X-Raw-Parts:
+                    schema:
+                      type: integer
+              contactRaw:
+                contentType: application/x-www-form-urlencoded
+      responses:
+        '204':
+          description: Accepted
   /multipart31/timestamps/{timestamps}:
     get:
       operationId: getTimestampArray
@@ -741,6 +775,19 @@ paths:
       responses:
         '204':
           description: Accepted
+  /multipart31/merged-nested-arrays:
+    post:
+      operationId: postMergedNestedArrays
+      tags: [multipart31]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MergedNestedArrays'
+      responses:
+        '204':
+          description: Accepted
 
 components:
   schemas:
@@ -780,6 +827,28 @@ components:
         attrs:
           type: object
           additionalProperties: true
+    PartHeaderNamesForm:
+      type: object
+      required: [metadata, address, contact, contactRaw]
+      properties:
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+        address:
+          $ref: '#/components/schemas/PartHeaderNamesAddress'
+        contact:
+          $ref: '#/components/schemas/PartHeaderNamesAddress'
+        contactRaw:
+          type: object
+          additionalProperties:
+            type: string
+    PartHeaderNamesAddress:
+      type: object
+      required: [city]
+      properties:
+        city:
+          type: string
     NestedArrayForm:
       type: object
       required: [labels]
@@ -1304,3 +1373,27 @@ components:
       allOf:
         - $ref: '#/components/schemas/MergedArraysBase'
         - $ref: '#/components/schemas/MergedArraysExtension'
+    MergedNestedArraysTrack:
+      type: object
+      required: [coordinates]
+      properties:
+        coordinates:
+          type: array
+          items:
+            type: array
+            items:
+              type: integer
+    MergedNestedArraysArea:
+      type: object
+      required: [coordinates]
+      properties:
+        coordinates:
+          type: array
+          items:
+            type: array
+            items:
+              type: integer
+    MergedNestedArrays:
+      allOf:
+        - $ref: '#/components/schemas/MergedNestedArraysTrack'
+        - $ref: '#/components/schemas/MergedNestedArraysArea'

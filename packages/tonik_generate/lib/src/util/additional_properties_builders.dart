@@ -271,7 +271,8 @@ ApBuilderResult buildApJsonEncode(
 
   final valueModel = plan.valueModel;
   final codes = <Code>[
-    ..._knownKeysConst(plan),
+    if (valueModel != null || plan.patterns.any((p) => !p.property.isReadOnly))
+      ..._knownKeysConst(plan),
     for (final (index, pattern) in plan.patterns.indexed)
       if (!pattern.property.isReadOnly) ...[
         ..._keyGuard(
@@ -323,7 +324,13 @@ ApFlatCaptureResult buildApFlatCaptureLoop(
     refer(r'_$entry').property('value'),
     valueModel,
     format: format,
-    isRequired: !isValueNullable,
+    // Entry values are never null; only the other types map empty to null.
+    isRequired:
+        !isValueNullable ||
+        switch (valueModel.resolved) {
+          EnumModel() || BinaryModel() || Base64Model() => true,
+          _ => false,
+        },
     nameManager: nameManager,
     explode: refer('explode'),
     package: package,
@@ -605,7 +612,7 @@ List<Code> _captureEntry(
 Code skipKeyOf(PatternField pattern, Expression key) => Block.of([
   const Code('if ('),
   pattern.matches(key).code,
-  const Code(') continue;'),
+  const Code(') { continue; }'),
 ]);
 
 List<Code> _exclusionOpen(AdditionalPropertiesPlan plan) {

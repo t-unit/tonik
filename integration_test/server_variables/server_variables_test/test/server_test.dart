@@ -255,6 +255,53 @@ void main() {
     expect(PrimaryServer().baseUrl, 'https://named.example.com/api/v1');
   });
 
+  group('Server whose URL is one variable', () {
+    test('string variable is the base URL', () {
+      expect(EndpointServer().baseUrl, 'https://search.example.com');
+      expect(
+        EndpointServer(endpoint: 'https://eu.example.com').baseUrl,
+        'https://eu.example.com',
+      );
+    });
+
+    test('enum variable value is the base URL', () {
+      expect(FixedEndpointServer().baseUrl, 'https://search.example.com');
+      expect(
+        FixedEndpointServer(
+          endpoint: FixedEndpointServerEndpoint.httpsSlashSlashTestExampleCom,
+        ).baseUrl,
+        'https://test.example.com',
+      );
+    });
+
+    test('relative string variable resolves against the origin', () {
+      final origin = Uri.parse('https://api.example.com');
+      expect(
+        BasePathServer(origin: origin).baseUrl,
+        'https://api.example.com/v1',
+      );
+      expect(
+        BasePathServer(origin: origin, basePath: '/v2').baseUrl,
+        'https://api.example.com/v2',
+      );
+    });
+
+    test('relative enum variable value resolves against the origin', () {
+      final origin = Uri.parse('https://api.example.com');
+      expect(
+        FixedBasePathServer(origin: origin).baseUrl,
+        'https://api.example.com/v1',
+      );
+      expect(
+        FixedBasePathServer(
+          origin: origin,
+          basePath: FixedBasePathServerBasePath.slashV2,
+        ).baseUrl,
+        'https://api.example.com/v2',
+      );
+    });
+  });
+
   group('CustomServer', () {
     test('CustomServer can use any base URL', () {
       final server = CustomServer(baseUrl: 'https://custom.example.com/api');

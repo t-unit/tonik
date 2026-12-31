@@ -902,6 +902,280 @@ void main() {
       );
     });
 
+    test('throws for a required header with an aliased untyped list', () {
+      final listModel = ListModel(
+        context: context,
+        content: AnyModel(context: context),
+        examples: const [],
+        name: 'Labels',
+        nameOverride: null,
+        isNullable: false,
+        isContentNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final aliasModel = AliasModel(
+        model: listModel,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        name: 'ReportLabels',
+        nameOverride: null,
+        description: null,
+        isDeprecated: false,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final headerParam = RequestHeaderObject(
+        name: 'X-Labels',
+        rawName: 'X-Labels',
+        description: null,
+        isRequired: true,
+        isDeprecated: false,
+        allowEmptyValue: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
+        model: aliasModel,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+      final operation = Operation(
+        operationId: 'listReports',
+        context: context,
+        summary: null,
+        description: null,
+        tags: const {},
+        isDeprecated: false,
+        path: '/reports',
+        method: HttpMethod.get,
+        headers: {headerParam},
+        queryParameters: const {},
+        pathParameters: const {},
+        cookieParameters: const {},
+        responses: const {},
+        securitySchemes: const {},
+        servers: const [],
+        nameOverride: null,
+        requestBody: null,
+      );
+
+      const expectedMethod = r'''
+          Options _options({required ReportLabels labels}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            throw EncodingException(r'Simple encoding does not support list with complex elements for header X-Labels');
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        ''';
+
+      final method = generator.generateOptionsMethod(operation, [
+        (normalizedName: 'labels', parameter: headerParam),
+      ], []);
+
+      expect(
+        collapseWhitespace(format(method.accept(emitter).toString())),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
+    test('throws for a set optional header with an aliased untyped list', () {
+      final listModel = ListModel(
+        context: context,
+        content: AnyModel(context: context),
+        examples: const [],
+        name: 'Labels',
+        nameOverride: null,
+        isNullable: false,
+        isContentNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final aliasModel = AliasModel(
+        model: listModel,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        name: 'ReportLabels',
+        nameOverride: null,
+        description: null,
+        isDeprecated: false,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final headerParam = RequestHeaderObject(
+        name: 'X-Labels',
+        rawName: 'X-Labels',
+        description: null,
+        isRequired: false,
+        isDeprecated: false,
+        allowEmptyValue: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
+        model: aliasModel,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+      final operation = Operation(
+        operationId: 'listReports',
+        context: context,
+        summary: null,
+        description: null,
+        tags: const {},
+        isDeprecated: false,
+        path: '/reports',
+        method: HttpMethod.get,
+        headers: {headerParam},
+        queryParameters: const {},
+        pathParameters: const {},
+        cookieParameters: const {},
+        responses: const {},
+        securitySchemes: const {},
+        servers: const [],
+        nameOverride: null,
+        requestBody: null,
+      );
+
+      const expectedMethod = r'''
+          Options _options({ReportLabels? labels}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            if (labels != null) {
+              throw EncodingException(r'Simple encoding does not support list with complex elements for header X-Labels');
+            }
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        ''';
+
+      final method = generator.generateOptionsMethod(operation, [
+        (normalizedName: 'labels', parameter: headerParam),
+      ], []);
+
+      expect(
+        collapseWhitespace(format(method.accept(emitter).toString())),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
+    test('throws for a required header with an aliased list of objects', () {
+      final itemModel = ClassModel(
+        isDeprecated: false,
+        context: context,
+        properties: const [],
+        examples: const [],
+        name: 'Label',
+        nameOverride: null,
+        description: null,
+        patternProperties: const [],
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final listModel = ListModel(
+        context: context,
+        content: itemModel,
+        examples: const [],
+        name: 'Labels',
+        nameOverride: null,
+        isNullable: false,
+        isContentNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final aliasModel = AliasModel(
+        model: listModel,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        name: 'ReportLabels',
+        nameOverride: null,
+        description: null,
+        isDeprecated: false,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      final headerParam = RequestHeaderObject(
+        name: 'X-Labels',
+        rawName: 'X-Labels',
+        description: null,
+        isRequired: true,
+        isDeprecated: false,
+        allowEmptyValue: false,
+        serialization: const RequestHeaderStyle(
+          encoding: HeaderParameterEncoding.simple,
+          explode: false,
+        ),
+        model: aliasModel,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+      );
+      final operation = Operation(
+        operationId: 'listReports',
+        context: context,
+        summary: null,
+        description: null,
+        tags: const {},
+        isDeprecated: false,
+        path: '/reports',
+        method: HttpMethod.get,
+        headers: {headerParam},
+        queryParameters: const {},
+        pathParameters: const {},
+        cookieParameters: const {},
+        responses: const {},
+        securitySchemes: const {},
+        servers: const [],
+        nameOverride: null,
+        requestBody: null,
+      );
+
+      const expectedMethod = r'''
+          Options _options({required ReportLabels labels}) {
+            final _$headers = <String, dynamic>{};
+            _$headers['Accept'] = r'*/*';
+            throw EncodingException(r'Simple encoding does not support list with complex elements for header X-Labels');
+            return Options(
+              method: 'GET',
+              headers: _$headers,
+              responseType: ResponseType.bytes,
+              validateStatus: (_) => true,
+            );
+          }
+        ''';
+
+      final method = generator.generateOptionsMethod(operation, [
+        (normalizedName: 'labels', parameter: headerParam),
+      ], []);
+
+      expect(
+        collapseWhitespace(format(method.accept(emitter).toString())),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
     group('tuple request header', () {
       Method generate(Model second) {
         final pairModel = TupleModel(

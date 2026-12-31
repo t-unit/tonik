@@ -1,6 +1,7 @@
 import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
+import 'package:tonik_generate/src/util/additional_properties_helpers.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
 import 'package:tonik_generate/src/util/from_simple_value_expression_generator.dart';
@@ -475,6 +476,7 @@ Expression _buildListFromFormExpression(
     ListModel() => generateFormDecodingExceptionExpression(
       _nestedListFormDecodingMessage,
     ),
+    // Decodes to a plain list because the result is locked once below.
     AliasModel() => _buildListFromFormExpression(
       value,
       ListModel(
@@ -494,7 +496,6 @@ Expression _buildListFromFormExpression(
       contextClass: contextClass,
       contextProperty: contextProperty,
       explode: explode,
-      useImmutableCollections: useImmutableCollections,
     ),
     NeverModel() => _buildListNeverFormExpression(listDecode, isRequired),
     AnyModel() => listDecode,
@@ -504,8 +505,8 @@ Expression _buildListFromFormExpression(
   };
 
   // When using immutable collections, wrap with .lock to convert to IList.
-  if (useImmutableCollections) {
-    result = isRequired
+  if (useImmutableCollections && formDecodingPureThrowMessage(model) == null) {
+    result = isRequired || isListDecodedPerItem(content)
         ? result.property('lock')
         : result.nullSafeProperty('lock');
   }

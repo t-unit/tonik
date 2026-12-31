@@ -658,6 +658,7 @@ BuiltExpression _handleTupleExpressionBody(
         helperContext: helperContext,
         contextClass: contextClass,
         contextProperty: contextProperty,
+        receiverIsPromotedNonNull: !isNullable,
         useImmutableCollections: useImmutableCollections,
       );
       inlineFunctions.addAll(built.inlineFunctions);
@@ -787,6 +788,8 @@ BuiltExpression _buildNamedTypedefEncodeHelperCall({
                 paramType.code,
                 const Code(' raw) { if (raw is! '),
                 typedefType.code,
+                // A nullable typedef matches null, which the body can't handle.
+                if (model.isEffectivelyNullable) const Code(' || raw == null'),
                 const Code(') { throw '),
                 refer(
                   'EncodingException',

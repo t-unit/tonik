@@ -1591,6 +1591,10 @@ components:
           type: string
         toDeepObject:
           type: string
+        to_pipe_delimited:
+          type: string
+        to_space_delimited:
+          type: string
         currentEncodingShape:
           type: string
         parameterProperties:
@@ -2132,6 +2136,35 @@ components:
       properties:
         label:
           type: string
+
+    ToPipeDelimited:
+      type: object
+      required: [pipe]
+      properties:
+        pipe:
+          type: string
+
+    ToSpaceDelimited:
+      type: object
+      required: [space]
+      properties:
+        space:
+          type: string
+
+    DelimitedAllOf:
+      allOf:
+        - $ref: '#/components/schemas/ToPipeDelimited'
+        - $ref: '#/components/schemas/ToSpaceDelimited'
+
+    DelimitedAnyOf:
+      anyOf:
+        - $ref: '#/components/schemas/ToPipeDelimited'
+        - $ref: '#/components/schemas/ToSpaceDelimited'
+
+    DelimitedOneOf:
+      oneOf:
+        - $ref: '#/components/schemas/ToPipeDelimited'
+        - $ref: '#/components/schemas/ToSpaceDelimited'
 
     Json:
       type: string
