@@ -1253,8 +1253,16 @@ class const MultipartBodyPlanner({
           useImmutableCollections: useImmutableCollections,
         ),
       };
-      final headerStatement =
-          base64 && entry.key.toLowerCase() == 'content-transfer-encoding'
+      final throwReason = header.serialization is ResponseHeaderStyle
+          ? simpleEncodingThrowReason(header.model)
+          : null;
+      final headerStatement = throwReason != null
+          ? generateEncodingExceptionExpression(
+              'Simple encoding does not support $throwReason '
+              'for header ${entry.key}',
+              raw: true,
+            ).statement
+          : base64 && entry.key.toLowerCase() == 'content-transfer-encoding'
           ? Block.of([
               const Code('if ('),
               serialized.unsafeRawBody.parenthesized
