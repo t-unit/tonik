@@ -330,6 +330,30 @@ void main() {
       expect(model.$copyWith, 'cloner');
     });
 
+    test('fields named after delimited encoding methods encode as values', () {
+      const model = GeneratedMethodCollider(
+        $toPipeDelimited: 'pipe',
+        $toSpaceDelimited: 'space',
+      );
+
+      expect(model.toJson(), {
+        'to_pipe_delimited': 'pipe',
+        'to_space_delimited': 'space',
+      });
+      expect(model.toPipeDelimited('filter', allowEmpty: false), [
+        (
+          name: 'filter',
+          value: 'to_pipe_delimited|pipe|to_space_delimited|space',
+        ),
+      ]);
+      expect(model.toSpaceDelimited('filter', allowEmpty: false), [
+        (
+          name: 'filter',
+          value: 'to_pipe_delimited%20pipe%20to_space_delimited%20space',
+        ),
+      ]);
+    });
+
     test('GeneratedMethodCollider copyWith supports the call property', () {
       const model = GeneratedMethodCollider($call: 'before');
 

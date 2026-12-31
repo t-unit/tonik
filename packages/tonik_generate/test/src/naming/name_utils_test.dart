@@ -317,6 +317,11 @@ void main() {
       expect(ensureNotKeyword('hashCode'), r'$hashCode');
     });
 
+    test('prefixes delimited encoding methods with dollar sign', () {
+      expect(ensureNotKeyword('toPipeDelimited'), r'$toPipeDelimited');
+      expect(ensureNotKeyword('toSpaceDelimited'), r'$toSpaceDelimited');
+    });
+
     test('prefixes runtimeType and noSuchMethod with dollar sign', () {
       expect(ensureNotKeyword('runtimeType'), r'$runtimeType');
       expect(ensureNotKeyword('noSuchMethod'), r'$noSuchMethod');

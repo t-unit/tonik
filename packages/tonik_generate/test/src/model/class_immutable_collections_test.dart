@@ -891,6 +891,260 @@ factory Tags.fromSimple(
           contains(collapseWhitespace(expectedBody)),
         );
       });
+
+      test('fromSimple locks an optional string list with a default', () {
+        final model = ClassModel(
+          isDeprecated: false,
+          name: 'Article',
+          properties: [
+            Property(
+              name: 'items',
+              model: ListModel(
+                content: StringModel(context: context),
+                context: context,
+                examples: const [],
+                name: null,
+                nameOverride: null,
+                isNullable: false,
+                isContentNullable: false,
+                isReadOnly: false,
+                isWriteOnly: false,
+              ),
+              isRequired: false,
+              isNullable: false,
+              isDeprecated: false,
+              examples: const [],
+              defaultValue: const ['news'],
+              isReadOnly: false,
+              isWriteOnly: false,
+              nameOverride: null,
+              description: null,
+            ),
+          ],
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          patternProperties: const [],
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+
+        nameManager.prime(
+          models: {model},
+          responses: const {},
+          requestBodies: const {},
+          operations: const {},
+          tags: const [],
+          servers: const {},
+        );
+
+        final generatedClass = generator.generateClass(model);
+        final code = _formatClass(generatedClass);
+        const expectedBody = r'''
+factory Article.fromSimple(
+  String? value, {
+  required bool explode,
+  bool isHeader = false,
+}) {
+  final _$values = value.decodeObject(
+    explode: explode,
+    explodeSeparator: ',',
+    expectedKeys: {r'items'},
+    listKeys: {r'items'},
+    context: r'Article',
+    isHeader: isHeader,
+    percentDecodeKeys: false,
+  );
+  return Article(
+    items: _$values.containsKey(r'items')
+        ? _$values[r'items']
+              .decodeSimpleStringList(
+                context: r'Article.items',
+                isHeader: isHeader,
+              )
+              .lock
+        : itemsDefault,
+  );
+}
+''';
+        expect(
+          collapseWhitespace(code),
+          contains(collapseWhitespace(expectedBody)),
+        );
+      });
+
+      test('fromSimple locks an optional integer list with a default', () {
+        final model = ClassModel(
+          isDeprecated: false,
+          name: 'Article',
+          properties: [
+            Property(
+              name: 'items',
+              model: ListModel(
+                content: IntegerModel(context: context),
+                context: context,
+                examples: const [],
+                name: null,
+                nameOverride: null,
+                isNullable: false,
+                isContentNullable: false,
+                isReadOnly: false,
+                isWriteOnly: false,
+              ),
+              isRequired: false,
+              isNullable: false,
+              isDeprecated: false,
+              examples: const [],
+              defaultValue: const [1],
+              isReadOnly: false,
+              isWriteOnly: false,
+              nameOverride: null,
+              description: null,
+            ),
+          ],
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          patternProperties: const [],
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+
+        nameManager.prime(
+          models: {model},
+          responses: const {},
+          requestBodies: const {},
+          operations: const {},
+          tags: const [],
+          servers: const {},
+        );
+
+        final generatedClass = generator.generateClass(model);
+        final code = _formatClass(generatedClass);
+        const expectedBody = r'''
+factory Article.fromSimple(
+  String? value, {
+  required bool explode,
+  bool isHeader = false,
+}) {
+  final _$values = value.decodeObject(
+    explode: explode,
+    explodeSeparator: ',',
+    expectedKeys: {r'items'},
+    listKeys: {r'items'},
+    context: r'Article',
+    isHeader: isHeader,
+    percentDecodeKeys: false,
+  );
+  return Article(
+    items: _$values.containsKey(r'items')
+        ? _$values[r'items']
+              .decodeSimpleStringList(
+                context: r'Article.items',
+                isHeader: isHeader,
+              )
+              .map((e) => e.decodeSimpleInt(context: r'Article.items'))
+              .toList()
+              .lock
+        : itemsDefault,
+  );
+}
+''';
+        expect(
+          collapseWhitespace(code),
+          contains(collapseWhitespace(expectedBody)),
+        );
+      });
+
+      test('fromSimple keeps null for a nullable list with a default', () {
+        final model = ClassModel(
+          isDeprecated: false,
+          name: 'Article',
+          properties: [
+            Property(
+              name: 'items',
+              model: ListModel(
+                content: StringModel(context: context),
+                context: context,
+                examples: const [],
+                name: null,
+                nameOverride: null,
+                isNullable: false,
+                isContentNullable: false,
+                isReadOnly: false,
+                isWriteOnly: false,
+              ),
+              isRequired: false,
+              isNullable: true,
+              isDeprecated: false,
+              examples: const [],
+              defaultValue: const ['news'],
+              isReadOnly: false,
+              isWriteOnly: false,
+              nameOverride: null,
+              description: null,
+            ),
+          ],
+          context: context,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          patternProperties: const [],
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+
+        nameManager.prime(
+          models: {model},
+          responses: const {},
+          requestBodies: const {},
+          operations: const {},
+          tags: const [],
+          servers: const {},
+        );
+
+        final generatedClass = generator.generateClass(model);
+        final code = _formatClass(generatedClass);
+        const expectedBody = r'''
+factory Article.fromSimple(
+  String? value, {
+  required bool explode,
+  bool isHeader = false,
+}) {
+  final _$values = value.decodeObject(
+    explode: explode,
+    explodeSeparator: ',',
+    expectedKeys: {r'items'},
+    listKeys: {r'items'},
+    context: r'Article',
+    isHeader: isHeader,
+    percentDecodeKeys: false,
+  );
+  return Article(
+    items: _$values.containsKey(r'items')
+        ? _$values[r'items']
+              .decodeSimpleNullableStringList(
+                context: r'Article.items',
+                isHeader: isHeader,
+              )
+              ?.lock
+        : itemsDefault,
+  );
+}
+''';
+        expect(
+          collapseWhitespace(code),
+          contains(collapseWhitespace(expectedBody)),
+        );
+      });
     });
 
     group('fromForm with collection', () {

@@ -340,6 +340,11 @@ void main() {
       expect(wire.single('description').header('x-part-time'), isNull);
       expect(wire.single('description').header('x-part-times'), isNull);
       expect(wire.single('description').header('x-part-tags'), isNull);
+      expect(wire.single('description').header('x-part-labels'), isNull);
+      expect(
+        wire.single('description').header('x-part-aliased-labels'),
+        isNull,
+      );
     });
 
     test('rejects carriage returns in a part header before sending', () async {
@@ -376,6 +381,54 @@ void main() {
       final error = requireError(response);
       expect(error.type, TonikErrorType.encoding);
       expect(error.error, isA<EncodingException>());
+      expect(server.requestCount, 0);
+    });
+
+    test('rejects an untyped array part header before sending', () async {
+      final server = await RawRequestServer.start();
+
+      final response = await _rawApi(server).postWithHeaders(
+        body: HeaderPartsForm(
+          description: 'test desc',
+          file: TonikFileBytes(Uint8List.fromList([10, 20, 30])),
+        ),
+        descriptionPartMeta: 'meta-value',
+        descriptionPartLabels: ['a', 1],
+        fileFileHash: 'abc123',
+      );
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(error.error, isA<EncodingException>());
+      expect(
+        (error.error as EncodingException).message,
+        'Simple encoding does not support lists with unsupported element types '
+        'for header X-Part-Labels',
+      );
+      expect(server.requestCount, 0);
+    });
+
+    test('rejects an aliased untyped array header before sending', () async {
+      final server = await RawRequestServer.start();
+
+      final response = await _rawApi(server).postWithHeaders(
+        body: HeaderPartsForm(
+          description: 'test desc',
+          file: TonikFileBytes(Uint8List.fromList([10, 20, 30])),
+        ),
+        descriptionPartMeta: 'meta-value',
+        descriptionPartAliasedLabels: ['a', 1],
+        fileFileHash: 'abc123',
+      );
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(error.error, isA<EncodingException>());
+      expect(
+        (error.error as EncodingException).message,
+        'Simple encoding does not support lists with unsupported element types '
+        'for header X-Part-Aliased-Labels',
+      );
       expect(server.requestCount, 0);
     });
   });

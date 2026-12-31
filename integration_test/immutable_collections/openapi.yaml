@@ -1140,6 +1140,20 @@ components:
             any: "value"
             nested: [1, 2, 3]
 
+    DefaultedArrays:
+      type: object
+      properties:
+        tags:
+          type: array
+          items:
+            type: string
+          default: ["news"]
+        ratings:
+          type: array
+          items:
+            type: integer
+          default: [3, 5]
+
     BucketWithExtras:
       type: object
       properties:
@@ -1249,6 +1263,36 @@ components:
           items:
             type: string
             enum: [red, blue]
+
+    Label:
+      type: string
+
+    LabelAlias:
+      $ref: '#/components/schemas/Label'
+
+    Quantity:
+      type: integer
+
+    AliasItemLists:
+      type: object
+      required: [labels, aliasedLabels, quantities]
+      properties:
+        labels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Label'
+        aliasedLabels:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabelAlias'
+        quantities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Quantity'
+        optionalLabels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Label'
 
     StringValues:
       type: array
