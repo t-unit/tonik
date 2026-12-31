@@ -271,7 +271,8 @@ ApBuilderResult buildApJsonEncode(
 
   final valueModel = plan.valueModel;
   final codes = <Code>[
-    ..._knownKeysConst(plan),
+    if (valueModel != null || plan.patterns.any((p) => !p.property.isReadOnly))
+      ..._knownKeysConst(plan),
     for (final (index, pattern) in plan.patterns.indexed)
       if (!pattern.property.isReadOnly) ...[
         ..._keyGuard(
