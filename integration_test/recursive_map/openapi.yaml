@@ -255,3 +255,26 @@ components:
           $ref: '#/components/schemas/SparseForest'
         viaAlias:
           $ref: '#/components/schemas/AliasedSparseForest'
+
+    # Nullable schemas that refer to themselves.
+    NullableTree:
+      type: object
+      nullable: true
+      additionalProperties:
+        $ref: '#/components/schemas/NullableTree'
+    NullableForest:
+      type: array
+      nullable: true
+      items:
+        $ref: '#/components/schemas/NullableForest'
+
+    NullableRoots:
+      type: object
+      required:
+        - tree
+        - forest
+      properties:
+        tree:
+          $ref: '#/components/schemas/NullableTree'
+        forest:
+          $ref: '#/components/schemas/NullableForest'

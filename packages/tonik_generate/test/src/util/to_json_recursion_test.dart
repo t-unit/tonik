@@ -215,6 +215,230 @@ void main() {
 
       expect(collapseWhitespace(actual), collapseWhitespace(expected));
     });
+
+    test('nullable map that contains itself rejects null in the helper', () {
+      final tree = MapModel(
+        name: 'NullableTree',
+        valueModel: AnyModel(context: context),
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: true,
+        isValueNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      tree.valueModel = tree;
+
+      final property = Property(
+        name: 'body',
+        model: tree,
+        isRequired: true,
+        isNullable: false,
+        isDeprecated: false,
+        examples: const [],
+        defaultValue: null,
+        isReadOnly: false,
+        isWriteOnly: false,
+        nameOverride: null,
+        description: null,
+      );
+      final built = buildToJsonPropertyExpression(
+        refer('body'),
+        property,
+        nameManager: nameManager,
+        package: 'pkg',
+      );
+
+      final actual = emitMethod(built);
+      final expected = format(r'''
+        toJson() {
+          late final Object? Function(Object?) _$encodeNullableTree;
+          _$encodeNullableTree = (Object? raw) {
+            if (raw is! NullableTree || raw == null) {
+              throw EncodingException(
+                r'Cannot encode value as NullableTree; got: '
+                '${raw.runtimeType}',
+              );
+            }
+            final v = raw;
+            return v.map((k, v) => MapEntry(k, v == null ? null : _$encodeNullableTree(v)));
+          };
+          return body == null ? null : _$encodeNullableTree(body);
+        }
+      ''');
+
+      expect(collapseWhitespace(actual), collapseWhitespace(expected));
+    });
+
+    test('nullable immutable map that contains itself rejects null in the '
+        'helper', () {
+      final tree = MapModel(
+        name: 'NullableTree',
+        valueModel: AnyModel(context: context),
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: true,
+        isValueNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      tree.valueModel = tree;
+
+      final property = Property(
+        name: 'body',
+        model: tree,
+        isRequired: true,
+        isNullable: false,
+        isDeprecated: false,
+        examples: const [],
+        defaultValue: null,
+        isReadOnly: false,
+        isWriteOnly: false,
+        nameOverride: null,
+        description: null,
+      );
+      final built = buildToJsonPropertyExpression(
+        refer('body'),
+        property,
+        nameManager: nameManager,
+        package: 'pkg',
+        useImmutableCollections: true,
+      );
+
+      final actual = emitMethod(built);
+      final expected = format(r'''
+        toJson() {
+          late final Object? Function(Object?) _$encodeNullableTree;
+          _$encodeNullableTree = (Object? raw) {
+            if (raw is! NullableTree || raw == null) {
+              throw EncodingException(
+                r'Cannot encode value as NullableTree; got: '
+                '${raw.runtimeType}',
+              );
+            }
+            final v = raw;
+            return v.unlock.map((k, v) => MapEntry(k, v == null ? null : _$encodeNullableTree(v)));
+          };
+          return body == null ? null : _$encodeNullableTree(body);
+        }
+      ''');
+
+      expect(collapseWhitespace(actual), collapseWhitespace(expected));
+    });
+
+    test('nullable list that contains itself rejects null in the helper', () {
+      final forest = ListModel(
+        name: 'NullableForest',
+        content: AnyModel(context: context),
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: true,
+        isContentNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      forest.content = forest;
+
+      final property = Property(
+        name: 'body',
+        model: forest,
+        isRequired: true,
+        isNullable: false,
+        isDeprecated: false,
+        examples: const [],
+        defaultValue: null,
+        isReadOnly: false,
+        isWriteOnly: false,
+        nameOverride: null,
+        description: null,
+      );
+      final built = buildToJsonPropertyExpression(
+        refer('body'),
+        property,
+        nameManager: nameManager,
+        package: 'pkg',
+      );
+
+      final actual = emitMethod(built);
+      final expected = format(r'''
+        toJson() {
+          late final Object? Function(Object?) _$encodeNullableForest;
+          _$encodeNullableForest = (Object? raw) {
+            if (raw is! NullableForest || raw == null) {
+              throw EncodingException(
+                r'Cannot encode value as NullableForest; got: '
+                '${raw.runtimeType}',
+              );
+            }
+            final v = raw;
+            return v.map((e) => e == null ? null : _$encodeNullableForest(e)).toList();
+          };
+          return body == null ? null : _$encodeNullableForest(body);
+        }
+      ''');
+
+      expect(collapseWhitespace(actual), collapseWhitespace(expected));
+    });
+
+    test('nullable immutable list that contains itself rejects null in the '
+        'helper', () {
+      final forest = ListModel(
+        name: 'NullableForest',
+        content: AnyModel(context: context),
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        isNullable: true,
+        isContentNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+      forest.content = forest;
+
+      final property = Property(
+        name: 'body',
+        model: forest,
+        isRequired: true,
+        isNullable: false,
+        isDeprecated: false,
+        examples: const [],
+        defaultValue: null,
+        isReadOnly: false,
+        isWriteOnly: false,
+        nameOverride: null,
+        description: null,
+      );
+      final built = buildToJsonPropertyExpression(
+        refer('body'),
+        property,
+        nameManager: nameManager,
+        package: 'pkg',
+        useImmutableCollections: true,
+      );
+
+      final actual = emitMethod(built);
+      final expected = format(r'''
+        toJson() {
+          late final Object? Function(Object?) _$encodeNullableForest;
+          _$encodeNullableForest = (Object? raw) {
+            if (raw is! NullableForest || raw == null) {
+              throw EncodingException(
+                r'Cannot encode value as NullableForest; got: '
+                '${raw.runtimeType}',
+              );
+            }
+            final v = raw;
+            return v.unlock.map((e) => e == null ? null : _$encodeNullableForest(e)).toList();
+          };
+          return body == null ? null : _$encodeNullableForest(body);
+        }
+      ''');
+
+      expect(collapseWhitespace(actual), collapseWhitespace(expected));
+    });
   });
 
   group('dedup on to_json side', () {

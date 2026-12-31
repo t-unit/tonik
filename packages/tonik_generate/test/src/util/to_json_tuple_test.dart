@@ -434,6 +434,36 @@ void main() {
       ''');
     });
 
+    test('rejects null in the helper of a nullable tuple that contains '
+        'itself', () {
+      final node = tuple('Node', const [])..isNullable = true;
+      node.elements = [
+        required(IntegerModel(context: context)),
+        required(node),
+      ];
+
+      expectEncoder(encode(node), r'''
+        encode() {
+          late final Object? Function(Object?) _$encodeNode;
+          _$encodeNode = (Object? raw) {
+            if (raw is! Node || raw == null) {
+              throw EncodingException(
+                r'Cannot encode value as Node; got: ' '${raw.runtimeType}',
+              );
+            }
+            final v = raw;
+            return switch (v) {
+              (final e0, final e1) => [
+                e0,
+                e1 == null ? null : _$encodeNode(e1),
+              ],
+            };
+          };
+          return pair == null ? null : _$encodeNode(pair);
+        }
+      ''');
+    });
+
     test('uses a local helper for an unnamed tuple that contains itself', () {
       final node = tuple(null, const []);
       node.elements = [optional(node)];
