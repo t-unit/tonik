@@ -68,6 +68,38 @@ void main() {
     });
   });
 
+  group('String map encoding', () {
+    test('posts a string map with form encoding', () async {
+      final response = await api.postMapForm(body: const {'env': 'prod'});
+
+      expect(response, isTonikSuccess);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.body, 'env=prod');
+      expect(
+        recordedRequest.headers['content-type'],
+        'application/x-www-form-urlencoded',
+      );
+    });
+
+    test('percent-encodes keys and values of a string map', () async {
+      final response = await api.postMapForm(
+        body: const {'first name': 'a&b=c', 'city': 'New York'},
+      );
+
+      expect(response, isTonikSuccess);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.body, 'first+name=a%26b%3Dc&city=New+York');
+    });
+
+    test('posts an empty string map as an empty body', () async {
+      final response = await api.postMapForm(body: const {});
+
+      expect(response, isTonikSuccess);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.body, anyOf(isNull, isEmpty));
+    });
+  });
+
   group('Special characters encoding', () {
     test('encodes ampersand and equals correctly', () async {
       const form = SpecialCharsForm(

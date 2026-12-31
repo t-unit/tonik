@@ -207,18 +207,23 @@ void main() {
     },
   );
 
-  test('form content map before a literal returns an encoding error', () async {
-    final api = SimpleApi(
-      CustomServer(baseUrl: baseUrl, serverConfig: testServerConfig()),
-    );
+  test(
+    'form content map of lists before a literal returns an encoding error',
+    () async {
+      final api = SimpleApi(
+        CustomServer(baseUrl: baseUrl, serverConfig: testServerConfig()),
+      );
 
-    final response = await api.testFormContentMapBeforeLiteral(
-      filters: const {'period': 'daily'},
-    );
+      final response = await api.testFormContentMapOfListsBeforeLiteral(
+        filters: const {
+          'period': ['daily'],
+        },
+      );
 
-    expect(response, isTonikError);
-    final error = requireError(response);
-    expect(error.type, TonikErrorType.encoding);
-    expect(error.error, isA<EncodingException>());
-  });
+      expect(response, isTonikError);
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(error.error, isA<EncodingException>());
+    },
+  );
 }

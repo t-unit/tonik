@@ -259,7 +259,7 @@ paths:
 
   /content/form/{filters}.csv:
     get:
-      operationId: testFormContentMapBeforeLiteral
+      operationId: testFormContentMapOfListsBeforeLiteral
       tags: [simple]
       parameters:
         - name: filters
@@ -270,7 +270,9 @@ paths:
               schema:
                 type: object
                 additionalProperties:
-                  type: string
+                  type: array
+                  items:
+                    type: string
       responses:
         '204':
           description: No Content

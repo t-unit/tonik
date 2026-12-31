@@ -1,6 +1,7 @@
 import 'package:form_urlencoded_api/form_urlencoded_api.dart';
 import 'package:test/test.dart';
 import 'package:test_helpers/test_helpers.dart';
+import 'package:tonik_util/tonik_util.dart';
 
 void main() {
   late ImposterServer imposterServer;
@@ -44,6 +45,37 @@ void main() {
               .body;
       expect(formData.name, 'John Doe');
       expect(formData.age, 30);
+    });
+
+    test('sends the JSON variant next to an unsupported form schema', () async {
+      final response = await api.postUnsupportedVariantForm(
+        body: const FormUnsupportedVariantPostBodyRequestBodyJson(
+          SimpleForm(name: 'Form User', age: 25),
+        ),
+      );
+
+      expect(response, isTonikSuccess);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.body, '{"name":"Form User","age":25}');
+    });
+
+    test('a list of objects as a form body is an encoding error', () async {
+      final response = await api.postUnsupportedVariantForm(
+        body: const FormUnsupportedVariantPostBodyRequestBodyXWwwFormUrlencoded(
+          [SimpleForm(name: 'Form User', age: 25)],
+        ),
+      );
+
+      final error = requireError(response);
+      expect(error.type, TonikErrorType.encoding);
+      expect(
+        error.error,
+        isA<EncodingException>().having(
+          (exception) => exception.message,
+          'message',
+          'Unsupported model type for form encoding.',
+        ),
+      );
     });
   });
 

@@ -149,6 +149,45 @@ paths:
         '204':
           description: Form accepted
 
+  /form/map:
+    post:
+      operationId: postMapForm
+      tags:
+        - form
+      summary: Post a string map
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties:
+                type: string
+      responses:
+        '204':
+          description: Form accepted
+
+  /form/unsupported-variant:
+    post:
+      operationId: postUnsupportedVariantForm
+      tags:
+        - form
+      summary: Post JSON or a form with a schema that has no form encoding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimpleForm'
+          application/x-www-form-urlencoded:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/SimpleForm'
+      responses:
+        '204':
+          description: Form accepted
+
   /form/simple:
     post:
       operationId: postSimpleForm

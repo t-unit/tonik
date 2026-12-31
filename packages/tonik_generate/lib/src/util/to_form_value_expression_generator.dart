@@ -28,14 +28,6 @@ BuiltExpression buildToFormValueExpression(
     );
   }
 
-  if (resolved is MapModel) {
-    return BuiltExpression.simple(
-      generateEncodingExceptionExpression(
-        'Form encoding not supported for map types.',
-      ),
-    );
-  }
-
   if (isAnyModelFormValue(model)) {
     return BuiltExpression.simple(
       refer('encodeAnyToForm', 'package:tonik_util/tonik_util.dart').call(

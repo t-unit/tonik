@@ -372,7 +372,7 @@ void main() {
       isWriteOnly: false,
     );
 
-    test('throws for a map', () {
+    test('percent-encodes the form string of a string map', () {
       final actual = emitEncodeMethod(
         build(
           stringMap(),
@@ -385,10 +385,21 @@ void main() {
         ),
       );
 
-      const expected = '''
+      const expected = r'''
         class Temp {
           String encode() {
-            return (throw EncodingException('Form encoding not supported for map types.'));
+            return filter
+                .map((k, v) => MapEntry(k, PropertyValue.scalar(v)))
+                .toForm(
+                  '',
+                  explode: true,
+                  allowEmpty: true,
+                  useQueryComponent: true,
+                  textEncoding: utf8,
+                )
+                .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                .join('&')
+                .uriEncode(allowEmpty: true, textEncoding: utf8);
           }
         }
       ''';

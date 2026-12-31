@@ -1215,7 +1215,7 @@ void main() {
       expect(collapseWhitespace(bodyOf(result)), collapseWhitespace(expected));
     });
 
-    test('MapModel body throws an encoding exception', () {
+    test('string map body encodes each entry as a key=value pair', () {
       final model = MapModel(
         valueModel: StringModel(context: context),
         context: context,
@@ -1235,9 +1235,142 @@ void main() {
         textEncoding: TextEncoding.utf8,
       );
 
+      final expected = format(r'''
+        test() {
+          body
+              .map((k, v) => _i1.MapEntry(k, _i2.PropertyValue.scalar(v)))
+              .toForm(
+                '',
+                explode: true,
+                allowEmpty: true,
+                useQueryComponent: true,
+                textEncoding: _i3.utf8,
+              )
+              .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+              .join('&');
+        }
+      ''');
+
+      expect(collapseWhitespace(bodyOf(result)), collapseWhitespace(expected));
+    });
+
+    test('nullable string map body binds a non-null receiver before '
+        'encoding', () {
+      final model = MapModel(
+        valueModel: StringModel(context: context),
+        context: context,
+        examples: const [],
+        name: null,
+        nameOverride: null,
+        isNullable: true,
+        isValueNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      final result = buildToFormValueExpression(
+        refer('value').property('value'),
+        model,
+        useQueryComponent: true,
+        textEncoding: TextEncoding.utf8,
+      );
+
+      final expected = format(r"""
+        test() {
+          () {
+            final formValue = value.value;
+            if (formValue == null) return '';
+            return formValue
+                .map((k, v) => _i1.MapEntry(k, _i2.PropertyValue.scalar(v)))
+                .toForm(
+                  '',
+                  explode: true,
+                  allowEmpty: true,
+                  useQueryComponent: true,
+                  textEncoding: _i3.utf8,
+                )
+                .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+                .join('&');
+          }();
+        }
+      """);
+
+      expect(collapseWhitespace(bodyOf(result)), collapseWhitespace(expected));
+    });
+
+    test('immutable string map body is unlocked before encoding', () {
+      final model = MapModel(
+        valueModel: StringModel(context: context),
+        context: context,
+        examples: const [],
+        name: null,
+        nameOverride: null,
+        isNullable: false,
+        isValueNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      final result = buildToFormValueExpression(
+        refer('body'),
+        model,
+        useQueryComponent: true,
+        textEncoding: TextEncoding.utf8,
+        useImmutableCollections: true,
+      );
+
+      final expected = format(r'''
+        test() {
+          body.unlock
+              .map((k, v) => _i1.MapEntry(k, _i2.PropertyValue.scalar(v)))
+              .toForm(
+                '',
+                explode: true,
+                allowEmpty: true,
+                useQueryComponent: true,
+                textEncoding: _i3.utf8,
+              )
+              .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+              .join('&');
+        }
+      ''');
+
+      expect(collapseWhitespace(bodyOf(result)), collapseWhitespace(expected));
+    });
+
+    test('map of lists body throws an encoding exception', () {
+      final model = MapModel(
+        valueModel: ListModel(
+          content: StringModel(context: context),
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        context: context,
+        examples: const [],
+        name: null,
+        nameOverride: null,
+        isNullable: false,
+        isValueNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      final result = buildToFormValueExpression(
+        refer('body'),
+        model,
+        useQueryComponent: true,
+        textEncoding: TextEncoding.utf8,
+      );
+
       final expected = format('''
         test() {
-          throw _i1.EncodingException('Form encoding not supported for map types.');
+          throw _i1.EncodingException('Unsupported model type for form encoding.');
         }
       ''');
 

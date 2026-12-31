@@ -63,7 +63,7 @@ void main() {
     isWriteOnly: false,
   );
 
-  ClassModel pet() => ClassModel(
+  ClassModel pet({bool isNullable = false}) => ClassModel(
     name: 'Pet',
     properties: const [],
     context: context,
@@ -73,7 +73,36 @@ void main() {
     description: null,
     patternProperties: const [],
     additionalPropertiesPolicy: null,
-    isNullable: false,
+    isNullable: isNullable,
+    isReadOnly: false,
+    isWriteOnly: false,
+  );
+
+  AliasModel nullableAlias(Model model) => AliasModel(
+    name: 'Alias',
+    model: model,
+    context: context,
+    isNullable: true,
+    examples: const [],
+    defaultValue: null,
+    nameOverride: null,
+    description: null,
+    isDeprecated: false,
+    isReadOnly: false,
+    isWriteOnly: false,
+  );
+
+  EnumModel<String> nullableColor() => EnumModel<String>(
+    name: 'Color',
+    values: {const EnumEntry(value: 'red', nameOverride: null)},
+    context: context,
+    isDeprecated: false,
+    isNullable: true,
+    examples: const [],
+    nameOverride: null,
+    description: null,
+    defaultValue: null,
+    fallbackValue: null,
     isReadOnly: false,
     isWriteOnly: false,
   );
@@ -245,6 +274,124 @@ void main() {
         encode() {
           return switch (pair) {
             (final e0, final e1) => [if (e0 != null || e1 != null) e0, ?e1],
+          };
+        }
+      ''');
+    });
+
+    test('encodes a last position with a nullable alias', () {
+      final model = tuple('Single', [
+        optional(nullableAlias(DateTimeModel(context: context))),
+      ]);
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0,) => [if (e0 != null) e0.toTimeZonedIso8601String()],
+          };
+        }
+      ''');
+    });
+
+    test(
+      'encodes a last position with a nullable alias after a required one',
+      () {
+        final model = tuple('Pair', [
+          required(IntegerModel(context: context)),
+          optional(nullableAlias(DateTimeModel(context: context))),
+        ]);
+
+        expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0, final e1) => [
+              e0,
+              if (e1 != null) e1.toTimeZonedIso8601String(),
+            ],
+          };
+        }
+      ''');
+      },
+    );
+
+    test('encodes a last position with a nullable class', () {
+      final model = tuple('Single', [optional(pet(isNullable: true))]);
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0,) => [if (e0 != null) e0.toJson()],
+          };
+        }
+      ''');
+    });
+
+    test('encodes a last position with a nullable enum', () {
+      final model = tuple('Single', [optional(nullableColor())]);
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0,) => [if (e0 != null) e0.toJson()],
+          };
+        }
+      ''');
+    });
+
+    test('encodes a last position with a nullable alias of a list', () {
+      final model = tuple('Single', [
+        optional(nullableAlias(list(DateTimeModel(context: context)))),
+      ]);
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0,) => [
+              if (e0 != null)
+                e0.map((e) => e.toTimeZonedIso8601String()).toList(),
+            ],
+          };
+        }
+      ''');
+    });
+
+    test('encodes a last position with a nullable alias of a tuple', () {
+      final model = tuple('Outer', [
+        optional(
+          nullableAlias(
+            tuple('Inner', [required(IntegerModel(context: context))]),
+          ),
+        ),
+      ]);
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0,) => [
+              if (e0 != null)
+                switch (e0) {
+                  (final e0,) => [e0],
+                },
+            ],
+          };
+        }
+      ''');
+    });
+
+    test('sends null for a missing nullable alias when a later position is '
+        'present', () {
+      final model = tuple('Pair', [
+        optional(nullableAlias(DateTimeModel(context: context))),
+        optional(IntegerModel(context: context)),
+      ]);
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0, final e1) => [
+              if (e0 != null || e1 != null) e0?.toTimeZonedIso8601String(),
+              ?e1,
+            ],
           };
         }
       ''');
@@ -427,6 +574,33 @@ void main() {
                 e0,
                 if (e1 != null) e1.map((e) => _$encodeNode(e)).toList(),
               ],
+            };
+          };
+          return _$encodeNode(pair);
+        }
+      ''');
+    });
+
+    test('calls the local helper directly for a last position with a '
+        'nullable alias of the tuple itself', () {
+      final node = tuple('Node', const []);
+      node.elements = [
+        required(IntegerModel(context: context)),
+        optional(nullableAlias(node)),
+      ];
+
+      expectEncoder(encode(node), r'''
+        encode() {
+          late final Object? Function(Object?) _$encodeNode;
+          _$encodeNode = (Object? raw) {
+            if (raw is! Node) {
+              throw EncodingException(
+                r'Cannot encode value as Node; got: ' '${raw.runtimeType}',
+              );
+            }
+            final v = raw;
+            return switch (v) {
+              (final e0, final e1) => [e0, if (e1 != null) _$encodeNode(e1)],
             };
           };
           return _$encodeNode(pair);

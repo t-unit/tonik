@@ -114,6 +114,48 @@ void main() {
     });
   });
 
+  group('last position with a referenced nullable schema', () {
+    test('round-trips when it is present', () async {
+      final stop = Stop(
+        delivered: (DateTime.utc(2026, 1, 2, 3, 4, 5),),
+        visit: (1, DateTime.utc(2026, 1, 2, 3, 4, 5)),
+        driver: (const Driver(id: 7),),
+        status: (StopStatus.done,),
+      );
+
+      final result = await api.echoStop(body: stop);
+
+      expect(requireSuccess(result).value, stop);
+      expect(await sentJson(), {
+        'delivered': ['2026-01-02T03:04:05.000Z'],
+        'visit': [1, '2026-01-02T03:04:05.000Z'],
+        'driver': [
+          {'id': 7},
+        ],
+        'status': ['done'],
+      });
+    });
+
+    test('is left off when it is null', () async {
+      const stop = Stop(
+        delivered: (null,),
+        visit: (1, null),
+        driver: (null,),
+        status: (null,),
+      );
+
+      final result = await api.echoStop(body: stop);
+
+      expect(requireSuccess(result).value, stop);
+      expect(await sentJson(), {
+        'delivered': <Object?>[],
+        'visit': [1],
+        'driver': <Object?>[],
+        'status': <Object?>[],
+      });
+    });
+  });
+
   group('rest items', () {
     test('round-trip after the positions', () async {
       final result = await api.echoRow(
