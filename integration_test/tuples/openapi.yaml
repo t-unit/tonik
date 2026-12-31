@@ -120,6 +120,26 @@ paths:
               schema:
                 $ref: '#/components/schemas/Loose'
 
+  /stop:
+    post:
+      operationId: echoStop
+      tags:
+        - tuples
+      summary: Returns the stop that was sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Stop'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stop'
+
   /row:
     post:
       operationId: echoRow
@@ -391,6 +411,44 @@ components:
       prefixItems:
         - type: integer
         - type: [string, 'null']
+
+    DeliveredAt:
+      type: [string, 'null']
+      format: date-time
+
+    Driver:
+      type: [object, 'null']
+      required:
+        - id
+      properties:
+        id:
+          type: integer
+
+    StopStatus:
+      type: [string, 'null']
+      enum: [open, done, null]
+
+    Stop:
+      type: object
+      properties:
+        delivered:
+          type: array
+          prefixItems:
+            - $ref: '#/components/schemas/DeliveredAt'
+        visit:
+          type: array
+          prefixItems:
+            - type: integer
+            - $ref: '#/components/schemas/DeliveredAt'
+          minItems: 1
+        driver:
+          type: array
+          prefixItems:
+            - $ref: '#/components/schemas/Driver'
+        status:
+          type: array
+          prefixItems:
+            - $ref: '#/components/schemas/StopStatus'
 
     Row:
       type: array
