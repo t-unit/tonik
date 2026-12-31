@@ -144,17 +144,12 @@ class const PathGenerator({
         continue;
       }
 
-      Expression orEmptyWhenNull(Expression encoded, String emptyValue) =>
-          isNullableParameterType(param.parameter.model)
-          ? refer(param.normalizedName)
-                .equalTo(literalNull)
-                .conditional(specLiteralString(emptyValue), encoded)
-                .parenthesized
-          : encoded;
-
+      final bool guardNull;
+      final Expression encodedValue;
+      final String emptyValue;
       switch (param.parameter.serialization) {
         case final ContentSerialization content:
-          final guardNull = contentParameterGuardsNull(
+          guardNull = contentParameterGuardsNull(
             isRequired: true,
             model: param.parameter.model,
             content: content,
@@ -173,32 +168,21 @@ class const PathGenerator({
             useImmutableCollections: useImmutableCollections,
           );
           inlineHelpers.addAll(value.inlineFunctions);
-          currentConcatParts.add(
-            guardNull
-                ? orEmptyWhenNull(value.unsafeRawBody, '')
-                : value.unsafeRawBody,
-          );
+          encodedValue = value.unsafeRawBody;
+          emptyValue = '';
         case PathParameterStyle(:final encoding, :final explode):
-          late final Expression encodedValue;
-          late final String emptyValue;
+          guardNull = isNullableParameterType(param.parameter.model);
           switch (encoding) {
             case PathParameterEncoding.simple:
               final throwReason = simpleEncodingThrowReason(
                 param.parameter.model,
               );
               if (throwReason != null) {
-                final error = generateEncodingExceptionExpression(
+                encodedValue = generateEncodingExceptionExpression(
                   'Simple encoding does not support $throwReason '
                   'for path parameter ${param.parameter.rawName}',
                   raw: true,
                 );
-                if (!isNullableParameterType(param.parameter.model)) {
-                  // `throw X + literal` parses as `throw (X + literal)`.
-                  currentConcatParts.clear();
-                  body.add(error.statement);
-                  return;
-                }
-                encodedValue = error;
               } else {
                 encodedValue = buildToSimplePathParameterExpression(
                   param.normalizedName,
@@ -223,18 +207,12 @@ class const PathGenerator({
                   when content.resolved is! StringModel ||
                       isContentNullable ||
                       content.isEffectivelyNullable) {
-                final error = generateEncodingExceptionExpression(
+                encodedValue = generateEncodingExceptionExpression(
                   'Label encoding does not support nested arrays of '
                   'non-string items for path parameter '
                   '${param.parameter.rawName}',
                   raw: true,
                 );
-                if (!isNullableParameterType(param.parameter.model)) {
-                  currentConcatParts.clear();
-                  body.add(error.statement);
-                  return;
-                }
-                encodedValue = error;
               } else {
                 encodedValue = buildToLabelPathParameterExpression(
                   param.normalizedName,
@@ -251,18 +229,12 @@ class const PathGenerator({
               // handle aliases.
               final model = param.parameter.model.resolved;
               if (model is ListModel && model.content.resolved is ListModel) {
-                final error = generateEncodingExceptionExpression(
+                encodedValue = generateEncodingExceptionExpression(
                   'Matrix encoding does not support arrays of objects or '
                   'nested arrays for path parameter '
                   '${param.parameter.rawName}',
                   raw: true,
                 );
-                if (!isNullableParameterType(param.parameter.model)) {
-                  currentConcatParts.clear();
-                  body.add(error.statement);
-                  return;
-                }
-                encodedValue = error;
               } else {
                 encodedValue = buildMatrixParameterExpression(
                   refer(param.normalizedName),
@@ -275,12 +247,35 @@ class const PathGenerator({
               }
               emptyValue = ';${param.parameter.rawName}';
           }
-          currentConcatParts.add(orEmptyWhenNull(encodedValue, emptyValue));
       }
+
+      if (guardNull) {
+        currentConcatParts.add(
+          refer(param.normalizedName)
+              .equalTo(literalNull)
+              .conditional(specLiteralString(emptyValue), encodedValue)
+              .parenthesized,
+        );
+        continue;
+      }
+
+      // The analyzer rejects appending to a `throw`, so it needs its own
+      // statement.
+      if (_thrownExpression(encodedValue) case final error?) {
+        body.add(error.statement);
+        return;
+      }
+      currentConcatParts.add(encodedValue);
     }
 
     _flushConcatParts(currentConcatParts, pathPartExpressions);
   }
+
+  Expression? _thrownExpression(Expression expression) => switch (expression) {
+    ParenthesizedExpression(:final inner) => _thrownExpression(inner),
+    BinaryExpression(left: LiteralExpression(literal: 'throw')) => expression,
+    _ => null,
+  };
 
   void _flushConcatParts(List<Expression> parts, List<Expression> target) {
     if (parts.isEmpty) return;
@@ -293,12 +288,7 @@ class const PathGenerator({
         if (i > 0) {
           codes.add(const Code(' + '));
         }
-        // Encoders can emit `throw` expressions. Parentheses keep an adjacent
-        // literal from becoming part of the thrown expression.
-        final part = parts[i];
-        codes.add(
-          part is BinaryExpression ? part.parenthesized.code : part.code,
-        );
+        codes.add(parts[i].code);
       }
       target.add(CodeExpression(Block.of(codes)));
     }

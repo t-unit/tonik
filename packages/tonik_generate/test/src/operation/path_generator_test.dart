@@ -1706,7 +1706,8 @@ void main() {
 
       const expectedMethod = '''
         List<String> _path({required List<AnonymousModel> filters}) {
-          return [r'data' + (throw EncodingException('Lists with complex content cannot be matrix-encoded')), ];
+          throw EncodingException('Lists with complex content cannot be matrix-encoded');
+          return [];
         }
       ''';
 
@@ -5252,6 +5253,369 @@ void main() {
     });
   });
 
+  group('unsupported matrix and label values', () {
+    ClassModel filterModel() => ClassModel(
+      isDeprecated: false,
+      context: context,
+      properties: const [],
+      examples: const [],
+      name: 'Filter',
+      nameOverride: null,
+      description: null,
+      patternProperties: const [],
+      additionalPropertiesPolicy: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    ListModel listOf(Model content, {bool isNullable = false}) => ListModel(
+      context: context,
+      content: content,
+      examples: const [],
+      name: null,
+      nameOverride: null,
+      isNullable: isNullable,
+      isContentNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    MapModel mapOf(Model value) => MapModel(
+      context: context,
+      valueModel: value,
+      examples: const [],
+      name: null,
+      nameOverride: null,
+      isNullable: false,
+      isValueNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    TupleModel tupleOf(Model element) => TupleModel(
+      name: 'Pair',
+      elements: [
+        TupleElement(model: element, isNullable: false, isRequired: true),
+      ],
+      rest: null,
+      isRestNullable: false,
+      rejectsExtraItems: false,
+      context: context,
+      examples: const [],
+      nameOverride: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    PathParameterObject pathParam(
+      String name,
+      Model model,
+      PathParameterEncoding encoding,
+    ) => PathParameterObject(
+      name: name,
+      rawName: name,
+      description: null,
+      isRequired: true,
+      isDeprecated: false,
+      allowEmptyValue: false,
+      serialization: PathParameterStyle(encoding: encoding, explode: false),
+      model: model,
+      context: context,
+      examples: const [],
+      defaultValue: null,
+      nameOverride: null,
+    );
+
+    String generatePath(String path, List<PathParameterObject> params) {
+      final operation = Operation(
+        operationId: 'exportReport',
+        context: context,
+        summary: null,
+        description: null,
+        tags: const {},
+        isDeprecated: false,
+        path: path,
+        method: HttpMethod.get,
+        headers: const {},
+        queryParameters: const {},
+        pathParameters: params.toSet(),
+        responses: const {},
+        securitySchemes: const {},
+        servers: const [],
+        cookieParameters: const {},
+        nameOverride: null,
+        requestBody: null,
+      );
+      final method = generator.generatePathMethod(operation, [
+        for (final param in params)
+          (normalizedName: param.rawName, parameter: param),
+      ]);
+      final clazz = Class(
+        (b) => b
+          ..name = 'Temp'
+          ..methods.add(method),
+      );
+      final library = Library((b) => b..body.add(clazz));
+      return collapseWhitespace(format(library.accept(emitter).toString()));
+    }
+
+    test('matrix array of objects before a literal throws as a statement', () {
+      final filters = pathParam(
+        'filters',
+        listOf(filterModel()),
+        PathParameterEncoding.matrix,
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required List<Filter> filters}) {
+            throw EncodingException('Lists with complex content cannot be matrix-encoded');
+            return [r'reports'];
+          }
+        }
+      ''';
+      expect(
+        generatePath('/reports/{filters}.csv', [filters]),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('matrix alias of an array of objects before a literal throws as a '
+        'statement', () {
+      final filters = pathParam(
+        'filters',
+        AliasModel(
+          name: 'Filters',
+          model: listOf(filterModel()),
+          context: context,
+          examples: const [],
+          defaultValue: null,
+          nameOverride: null,
+          description: null,
+          isDeprecated: false,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        PathParameterEncoding.matrix,
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required Filters filters}) {
+            throw EncodingException('Lists with complex content cannot be matrix-encoded');
+            return [r'reports'];
+          }
+        }
+      ''';
+      expect(
+        generatePath('/reports/{filters}.csv', [filters]),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('matrix array of objects before another parameter throws as a '
+        'statement', () {
+      final filters = pathParam(
+        'filters',
+        listOf(filterModel()),
+        PathParameterEncoding.matrix,
+      );
+      final extension = pathParam(
+        'extension',
+        StringModel(context: context),
+        PathParameterEncoding.simple,
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required List<Filter> filters, required String extension}) {
+            throw EncodingException('Lists with complex content cannot be matrix-encoded');
+            return [r'reports', r'download'];
+          }
+        }
+      ''';
+      expect(
+        generatePath('/reports/{filters}{extension}/download', [
+          filters,
+          extension,
+        ]),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('nullable matrix array of objects before a literal throws only when '
+        'it is set', () {
+      final filters = pathParam(
+        'filters',
+        listOf(filterModel(), isNullable: true),
+        PathParameterEncoding.matrix,
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required List<Filter>? filters}) {
+            return [r'reports', (filters == null ? r';filters' : throw EncodingException('Lists with complex content cannot be matrix-encoded')) + r'.csv'];
+          }
+        }
+      ''';
+      expect(
+        generatePath('/reports/{filters}.csv', [filters]),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('matrix binary value before a literal throws as a statement', () {
+      final file = pathParam(
+        'file',
+        BinaryModel(context: context),
+        PathParameterEncoding.matrix,
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required TonikFile file}) {
+            throw EncodingException('Binary data cannot be matrix-encoded');
+            return [r'reports'];
+          }
+        }
+      ''';
+      expect(
+        generatePath('/reports/{file}.csv', [file]),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('matrix map of objects before a literal throws as a statement', () {
+      final filters = pathParam(
+        'filters',
+        mapOf(filterModel()),
+        PathParameterEncoding.matrix,
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required Map<String, Filter> filters}) {
+            throw EncodingException('Map with complex value types cannot be matrix-encoded.');
+            return [r'reports'];
+          }
+        }
+      ''';
+      expect(
+        generatePath('/reports/{filters}.csv', [filters]),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('matrix tuple with an object before a literal throws as a '
+        'statement', () {
+      final pair = pathParam(
+        'pair',
+        tupleOf(filterModel()),
+        PathParameterEncoding.matrix,
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required Pair pair}) {
+            throw EncodingException('Tuples with complex positions cannot be matrix-encoded');
+            return [r'reports'];
+          }
+        }
+      ''';
+      expect(
+        generatePath('/reports/{pair}.csv', [pair]),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('label array of objects before a literal throws as a statement', () {
+      final filters = pathParam(
+        'filters',
+        listOf(filterModel()),
+        PathParameterEncoding.label,
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required List<Filter> filters}) {
+            throw EncodingException('Label encoding does not support arrays of complex types');
+            return [r'reports'];
+          }
+        }
+      ''';
+      expect(
+        generatePath('/reports/{filters}.csv', [filters]),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('nullable label array of objects before a literal throws only when '
+        'it is set', () {
+      final filters = pathParam(
+        'filters',
+        listOf(filterModel(), isNullable: true),
+        PathParameterEncoding.label,
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required List<Filter>? filters}) {
+            return [r'reports', (filters == null ? r'.' : throw EncodingException('Label encoding does not support arrays of complex types')) + r'.csv'];
+          }
+        }
+      ''';
+      expect(
+        generatePath('/reports/{filters}.csv', [filters]),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('label binary value before a literal throws as a statement', () {
+      final file = pathParam(
+        'file',
+        BinaryModel(context: context),
+        PathParameterEncoding.label,
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required TonikFile file}) {
+            throw EncodingException('Binary data cannot be label-encoded');
+            return [r'reports'];
+          }
+        }
+      ''';
+      expect(
+        generatePath('/reports/{file}.csv', [file]),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('label map of objects before a literal throws as a statement', () {
+      final filters = pathParam(
+        'filters',
+        mapOf(filterModel()),
+        PathParameterEncoding.label,
+      );
+
+      const expected = '''
+        class Temp {
+          List<String> _path({required Map<String, Filter> filters}) {
+            throw EncodingException('Map with complex value types cannot be label-encoded.');
+            return [r'reports'];
+          }
+        }
+      ''';
+      expect(
+        generatePath('/reports/{filters}.csv', [filters]),
+        collapseWhitespace(format(expected)),
+      );
+    });
+  });
+
   group('content parameters', () {
     const jsonContent = ContentSerialization(
       contentType: ContentType.json,
@@ -5664,7 +6028,8 @@ void main() {
         const expected = '''
           class Temp {
             List<String> _path({required Map<String, List<String>> filter}) {
-              return [r'items', (throw EncodingException('Unsupported model type for form encoding.'))];
+              throw EncodingException('Unsupported model type for form encoding.');
+              return [r'items'];
             }
           }
         ''';
@@ -5689,7 +6054,8 @@ void main() {
         const expected = '''
           class Temp {
             List<String> _path({required Map<String, List<String>> filter}) {
-              return [r'items', r'a' + (throw EncodingException('Unsupported model type for form encoding.')) + r'.json'];
+              throw EncodingException('Unsupported model type for form encoding.');
+              return [r'items'];
             }
           }
         ''';
