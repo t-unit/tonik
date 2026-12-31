@@ -190,7 +190,15 @@ dart compile exe "$REPO_ROOT/packages/tonik/bin/tonik.dart" -o "$TONIK_BINARY"
 cd "$INTEGRATION_TEST_DIR"
 echo "Cleaning 57 generated API packages..."
 for directory in "${GENERATED_DIRS[@]}"; do
-  rm -rf "$directory"
+  # Finder can write a new .DS_Store while rm runs, so try again.
+  for attempt in 1 2 3 4 5; do
+    rm -rf "$directory" 2>/dev/null && break
+    sleep 0.2
+  done
+  if [ -e "$directory" ]; then
+    echo "Error: could not delete $directory" >&2
+    exit 1
+  fi
 done
 
 echo "Generating 57 API packages for $BACKEND (max $SETUP_JOBS jobs, TONIK_WORKERS=$TONIK_WORKERS)..."
