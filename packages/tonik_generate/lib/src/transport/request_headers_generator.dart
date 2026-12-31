@@ -12,7 +12,6 @@ import 'package:tonik_generate/src/util/source_file_url.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
 import 'package:tonik_generate/src/util/to_simple_value_expression_generator.dart';
 import 'package:tonik_generate/src/util/type_reference_generator.dart';
-import 'package:tonik_util/tonik_util.dart';
 
 class const GeneratedRequestHeaders({
   required final List<Code> statements,
@@ -363,17 +362,13 @@ class const RequestHeadersGenerator({
     }
   }
 
-  String? _simpleHeaderUnsupportedShape(Model model) {
-    if (model.resolved case final TupleModel tuple
-        when !hasTupleStrings(tuple)) {
-      return 'tuples with complex positions';
-    }
-    if (model is ListModel &&
-        model.content.encodingShape != EncodingShape.simple) {
-      return 'list with complex elements';
-    }
-    return null;
-  }
+  String? _simpleHeaderUnsupportedShape(Model model) =>
+      switch (model.resolved) {
+        final TupleModel tuple when !hasTupleStrings(tuple) =>
+          'tuples with complex positions',
+        ListModel(hasSimpleContent: false) => 'list with complex elements',
+        _ => null,
+      };
 
   void _generateCookieHeader(
     List<({String normalizedName, CookieParameterObject parameter})>
