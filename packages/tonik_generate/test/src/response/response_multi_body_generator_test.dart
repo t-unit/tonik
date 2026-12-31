@@ -1,4 +1,5 @@
 import 'package:code_builder/code_builder.dart';
+import 'package:dart_style/dart_style.dart';
 import 'package:test/test.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_generator.dart';
@@ -12,6 +13,10 @@ void main() {
   late Context testContext;
   late List<Spec> classesWithHeaders;
   late List<Spec> classesWithoutHeaders;
+
+  final format = DartFormatter(
+    languageVersion: DartFormatter.latestLanguageVersion,
+  ).format;
 
   setUp(() {
     emitter = DartEmitter(orderDirectives: true, useNullSafetySyntax: true);
@@ -340,6 +345,84 @@ void main() {
         });
       });
     });
+  });
+
+  test('leaves a NeverModel header out of implementation equality', () {
+    final response = ResponseObject(
+      name: 'NeverHeaderResponse',
+      context: testContext,
+      description: '',
+      headers: {
+        'X-Never-Header': ResponseHeaderObject(
+          name: 'X-Never-Header',
+          context: testContext,
+          description: '',
+          model: NeverModel(context: testContext, isNullable: false),
+          isRequired: true,
+          isDeprecated: false,
+          serialization: const ResponseHeaderStyle(
+            encoding: ResponseHeaderEncoding.simple,
+            explode: false,
+          ),
+          examples: const [],
+        ),
+      },
+      bodies: {
+        ResponseBody(
+          model: StringModel(context: testContext),
+          rawContentType: 'application/json',
+          contentType: ContentType.json,
+          examples: const [],
+          delivery: ResponseDelivery.complete,
+        ),
+        ResponseBody(
+          model: StringModel(context: testContext),
+          rawContentType: 'text/plain',
+          contentType: ContentType.text,
+          examples: const [],
+          delivery: ResponseDelivery.complete,
+        ),
+      },
+    );
+
+    const expectedClass = '''
+      @immutable
+      class NeverHeaderResponseJson extends NeverHeaderResponse {
+        const NeverHeaderResponseJson({
+          required super.xNeverHeader,
+          required this.body,
+        });
+
+        final String body;
+
+        @override
+        bool operator ==(Object other) {
+          if (identical(this, other)) return true;
+          return other is NeverHeaderResponseJson && other.body == this.body;
+        }
+
+        @override
+        int get hashCode => this.body.hashCode;
+
+        NeverHeaderResponseJson Function({Never? xNeverHeader, String? body})
+        get copyWith {
+          return ({Never? xNeverHeader, String? body}) =>
+              NeverHeaderResponseJson(
+                xNeverHeader: xNeverHeader ?? this.xNeverHeader,
+                body: body ?? this.body,
+              );
+        }
+      }
+    ''';
+
+    final jsonClass = generator
+        .generateMultiBodyResponseClasses(response)
+        .whereType<Class>()
+        .firstWhere((c) => c.name == 'NeverHeaderResponseJson');
+    expect(
+      collapseWhitespace(format(jsonClass.accept(emitter).toString())),
+      collapseWhitespace(format(expectedClass)),
+    );
   });
 
   group('response without headers', () {
