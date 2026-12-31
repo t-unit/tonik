@@ -66,6 +66,12 @@ if (context.request.path.endsWith('/echo')) {
     // Return response with never field (omitted as it's impossible to provide)
     response.withHeader('Content-Type', 'application/json')
           .withContent(JsonOutput.toJson([neverField: null]))
+} else if (context.request.path == '/response/required-never-header') {
+    response.withHeader('Content-Type', 'application/json')
+          .withHeader('X-Trace-Id', 'trace-1')
+          .withContent(JsonOutput.toJson('ok'))
+} else if (context.request.path == '/response/required-never-header-only') {
+    response.withEmpty()
 } else if (context.request.path == '/response/headers') {
     // Return response with custom headers containing any values
     // Note: X-Never-Header is NOT set, as NeverModel does not permit any value

@@ -1,6 +1,7 @@
 import 'package:boolean_schemas_api/boolean_schemas_api.dart';
 import 'package:test/test.dart';
 import 'package:test_helpers/test_helpers.dart';
+import 'package:tonik_util/tonik_util.dart';
 
 void main() {
   late ImposterServer imposterServer;
@@ -92,6 +93,28 @@ void main() {
       final anyHeader = success.response.headers.value('X-Any-Header');
       expect(anyHeader, isNotNull);
       expect(anyHeader, isNotEmpty);
+    });
+  });
+
+  group('Required response header that permits no value', () {
+    test('fails to decode a response with a body', () async {
+      final api = buildApi();
+      final error = requireError(await api.getResponseRequiredNeverHeader());
+
+      expect(error.type, TonikErrorType.decoding);
+      expect(error.error, isA<SimpleDecodingException>());
+      expect(error.response?.statusCode, 200);
+    });
+
+    test('fails to decode a response without a body', () async {
+      final api = buildApi();
+      final error = requireError(
+        await api.getResponseRequiredNeverHeaderOnly(),
+      );
+
+      expect(error.type, TonikErrorType.decoding);
+      expect(error.error, isA<SimpleDecodingException>());
+      expect(error.response?.statusCode, 200);
     });
   });
 }

@@ -851,13 +851,16 @@ class const ParseGenerator({
           const Code('if ('),
           headerValue.code,
           const Code(' != null) {'),
-          generateSimpleDecodingExceptionExpression(
-            'NeverModel does not permit any value at $headerName',
-            raw: true,
-          ).statement,
+          _neverHeaderException(headerName).statement,
           const Code('}'),
         ]);
       }).toList();
+
+  Expression _neverHeaderException(String headerName) =>
+      generateSimpleDecodingExceptionExpression(
+        'NeverModel does not permit any value at $headerName',
+        raw: true,
+      );
 
   String _normalizedBodyPropertyName(
     ResponseObject response,
@@ -898,7 +901,11 @@ class const ParseGenerator({
           .key;
 
       if (norm.property.model.resolved is NeverModel) {
-        neverHeaders.add(rawHeaderName);
+        if (norm.property.isRequired) {
+          unsupported.add(_neverHeaderException(rawHeaderName));
+        } else {
+          neverHeaders.add(rawHeaderName);
+        }
         continue;
       }
 

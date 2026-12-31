@@ -630,7 +630,7 @@ class Combined {
       const expectedGetter = r'''
         EncodingShape get currentEncodingShape {
           final _$shapes = <EncodingShape>{};
-          _$shapes.add(this.int.currentEncodingShape);
+          _$shapes.add(EncodingShape.simple);
           _$shapes.add(this.value.currentEncodingShape);
           if (_$shapes.length > 1) return EncodingShape.mixed;
           return _$shapes.first;
@@ -640,6 +640,377 @@ class Combined {
       expect(
         collapseWhitespace(generated),
         contains(collapseWhitespace(expectedGetter)),
+      );
+    });
+  });
+
+  group('with a oneOf of a string and an object', () {
+    late OneOfModel stringOrObject;
+
+    setUp(() {
+      stringOrObject = OneOfModel(
+        isDeprecated: false,
+        name: 'Value',
+        models: [
+          (discriminatorValue: null, model: StringModel(context: context)),
+          (
+            discriminatorValue: null,
+            model: ClassModel(
+              isDeprecated: false,
+              name: 'Data',
+              properties: const [],
+              context: context,
+              examples: const [],
+              nameOverride: null,
+              description: null,
+              patternProperties: const [],
+              additionalPropertiesPolicy: null,
+              isNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        discriminator: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+    });
+
+    test('currentEncodingShape is complex for a map member', () {
+      final model = AllOfModel(
+        isDeprecated: false,
+        name: 'Combined',
+        models: [
+          stringOrObject,
+          MapModel(
+            valueModel: StringModel(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isValueNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final combinedClass = generator.generateClass(model);
+      final generated = format(combinedClass.accept(emitter).toString());
+
+      const expectedGetter = r'''
+          EncodingShape get currentEncodingShape {
+            final _$shapes = <EncodingShape>{};
+            _$shapes.add(EncodingShape.complex);
+            _$shapes.add(this.value.currentEncodingShape);
+            if (_$shapes.length > 1) return EncodingShape.mixed;
+            return _$shapes.first;
+          }
+        ''';
+
+      expect(
+        collapseWhitespace(generated),
+        contains(collapseWhitespace(expectedGetter)),
+      );
+    });
+
+    test('currentEncodingShape is complex for a nullable map that is set', () {
+      final model = AllOfModel(
+        isDeprecated: false,
+        name: 'Combined',
+        models: [
+          stringOrObject,
+          MapModel(
+            valueModel: StringModel(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: true,
+            isValueNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final combinedClass = generator.generateClass(model);
+      final generated = format(combinedClass.accept(emitter).toString());
+
+      const expectedGetter = r'''
+          EncodingShape get currentEncodingShape {
+            final _$shapes = <EncodingShape>{};
+            if (this.map != null) {
+              _$shapes.add(EncodingShape.complex);
+            }
+            _$shapes.add(this.value.currentEncodingShape);
+            if (_$shapes.isEmpty) return EncodingShape.complex;
+            if (_$shapes.length > 1) return EncodingShape.mixed;
+            return _$shapes.first;
+          }
+        ''';
+
+      expect(
+        collapseWhitespace(generated),
+        contains(collapseWhitespace(expectedGetter)),
+      );
+    });
+
+    test('currentEncodingShape is complex for an alias of a map', () {
+      final model = AllOfModel(
+        isDeprecated: false,
+        name: 'Combined',
+        models: [
+          stringOrObject,
+          AliasModel(
+            model: MapModel(
+              valueModel: StringModel(context: context),
+              context: context,
+              examples: const [],
+              name: null,
+              nameOverride: null,
+              isNullable: false,
+              isValueNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+            context: context,
+            examples: const [],
+            defaultValue: null,
+            name: 'Labels',
+            nameOverride: null,
+            description: null,
+            isDeprecated: false,
+            isNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final combinedClass = generator.generateClass(model);
+      final generated = format(combinedClass.accept(emitter).toString());
+
+      const expectedGetter = r'''
+          EncodingShape get currentEncodingShape {
+            final _$shapes = <EncodingShape>{};
+            _$shapes.add(EncodingShape.complex);
+            _$shapes.add(this.value.currentEncodingShape);
+            if (_$shapes.length > 1) return EncodingShape.mixed;
+            return _$shapes.first;
+          }
+        ''';
+
+      expect(
+        collapseWhitespace(generated),
+        contains(collapseWhitespace(expectedGetter)),
+      );
+    });
+
+    test('currentEncodingShape is complex for a list member', () {
+      final model = AllOfModel(
+        isDeprecated: false,
+        name: 'Combined',
+        models: [
+          stringOrObject,
+          ListModel(
+            content: StringModel(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final combinedClass = generator.generateClass(model);
+      final generated = format(combinedClass.accept(emitter).toString());
+
+      const expectedGetter = r'''
+          EncodingShape get currentEncodingShape {
+            final _$shapes = <EncodingShape>{};
+            _$shapes.add(EncodingShape.complex);
+            _$shapes.add(this.value.currentEncodingShape);
+            if (_$shapes.length > 1) return EncodingShape.mixed;
+            return _$shapes.first;
+          }
+        ''';
+
+      expect(
+        collapseWhitespace(generated),
+        contains(collapseWhitespace(expectedGetter)),
+      );
+    });
+
+    test('currentEncodingShape is complex for a tuple member', () {
+      final model = AllOfModel(
+        isDeprecated: false,
+        name: 'Combined',
+        models: [
+          stringOrObject,
+          TupleModel(
+            elements: [
+              TupleElement(
+                model: StringModel(context: context),
+                isNullable: false,
+                isRequired: true,
+              ),
+            ],
+            rest: null,
+            isRestNullable: false,
+            rejectsExtraItems: false,
+            context: context,
+            examples: const [],
+            name: 'Pair',
+            nameOverride: null,
+            isNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final combinedClass = generator.generateClass(model);
+      final generated = format(combinedClass.accept(emitter).toString());
+
+      const expectedGetter = r'''
+          EncodingShape get currentEncodingShape {
+            final _$shapes = <EncodingShape>{};
+            _$shapes.add(this.value.currentEncodingShape);
+            _$shapes.add(EncodingShape.complex);
+            if (_$shapes.length > 1) return EncodingShape.mixed;
+            return _$shapes.first;
+          }
+        ''';
+
+      expect(
+        collapseWhitespace(generated),
+        contains(collapseWhitespace(expectedGetter)),
+      );
+    });
+
+    test('toJson adds an integer member without checking for a map', () {
+      final model = AllOfModel(
+        isDeprecated: false,
+        name: 'Combined',
+        models: [
+          stringOrObject,
+          IntegerModel(context: context),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final combinedClass = generator.generateClass(model);
+      final generated = format(combinedClass.accept(emitter).toString());
+
+      const expectedMethod = r'''
+          @override
+          Object? toJson() {
+            if (this.currentEncodingShape == EncodingShape.mixed) {
+              throw EncodingException(
+                r'Cannot encode Combined: mixing simple values (primitives/enums) and complex types is not supported',
+              );
+            }
+            final _$map = <String, Object?>{};
+            final _$values = <Object?>[];
+            var _$hasMap = false;
+            final _$intJson = this.int;
+            _$values.add(_$intJson);
+            final _$valueJson = this.value.toJson();
+            if (_$valueJson is Map<String, Object?>) {
+              _$hasMap = true;
+              mergeJsonObject(_$map, _$valueJson);
+            } else {
+              _$values.add(_$valueJson);
+            }
+            if (_$values.isNotEmpty) {
+              if (_$hasMap) {
+                throw EncodingException(
+                  r'Cannot encode Combined: mixing JSON objects with other values is not supported',
+                );
+              }
+              const deepEquals = DeepCollectionEquality();
+              for (var i = 1; i < _$values.length; i++) {
+                if (!deepEquals.equals(_$values.first, _$values[i])) {
+                  throw EncodingException(
+                    r'Inconsistent allOf JSON encoding: all values must encode to the same result',
+                  );
+                }
+              }
+              return _$values.first;
+            }
+            return _$map;
+          }
+        ''';
+
+      expect(
+        collapseWhitespace(generated),
+        contains(collapseWhitespace(expectedMethod)),
       );
     });
   });

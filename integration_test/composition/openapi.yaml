@@ -1707,3 +1707,46 @@ components:
             - type: string
             - $ref: '#/components/schemas/GivenNameDetails'
         - $ref: '#/components/schemas/FamilyNameDetails'
+
+    RegionChoice:
+      oneOf:
+        - type: string
+        - type: object
+          required: [region]
+          properties:
+            region:
+              type: string
+
+    AllOfUnionWithMap:
+      allOf:
+        - $ref: '#/components/schemas/RegionChoice'
+        - type: object
+          additionalProperties:
+            type: string
+
+    NullableTextMap:
+      type: [object, 'null']
+      additionalProperties:
+        type: string
+
+    AllOfUnionWithNullableMap:
+      allOf:
+        - $ref: '#/components/schemas/RegionChoice'
+        - $ref: '#/components/schemas/NullableTextMap'
+
+    AllOfUnionWithList:
+      allOf:
+        - $ref: '#/components/schemas/AllOfUnionTags'
+        - type: array
+          items:
+            type: string
+
+    AllOfUnionWithString:
+      allOf:
+        - $ref: '#/components/schemas/RegionChoice'
+        - type: string
+
+    AllOfUnionWithInteger:
+      allOf:
+        - $ref: '#/components/schemas/RegionChoice'
+        - type: integer
