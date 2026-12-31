@@ -19,6 +19,7 @@ import 'package:tonik_generate/src/util/hash_code_generator.dart';
 import 'package:tonik_generate/src/util/inline_helper_context.dart';
 import 'package:tonik_generate/src/util/known_keys_collector.dart';
 import 'package:tonik_generate/src/util/parameter_value_expression_builder.dart';
+import 'package:tonik_generate/src/util/recursion_detector.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
 import 'package:tonik_generate/src/util/to_json_value_expression_generator.dart';
 import 'package:tonik_generate/src/util/type_reference_generator.dart';
@@ -304,6 +305,12 @@ class const AllOfGenerator({
     return mapsFirst ? [...maps, ...others] : [...others, ...maps];
   }
 
+  /// Recursive maps are encoded by a local function that returns `Object?`.
+  bool _encodesToTypedMap(Model model) {
+    final resolved = model.resolved;
+    return resolved is MapModel && !isRecursive(resolved);
+  }
+
   Code _mergeMemberJson(
     Expression json,
     ({String normalizedName, Property property}) member,
@@ -464,25 +471,30 @@ class const AllOfGenerator({
             prop.property.isNullable ||
             !prop.property.isRequired ||
             prop.property.model.isEffectivelyNullable;
+        final field = refer('this').property(prop.normalizedName);
+        final memberModel = prop.property.model.resolved;
+        final shape = switch (memberModel) {
+          ListModel() ||
+          MapModel() ||
+          TupleModel() => encodingShapeType.property('complex'),
+          _ when memberModel.encodingShape == EncodingShape.simple =>
+            encodingShapeType.property('simple'),
+          _ => (isFieldNullable ? field.nullChecked : field).property(
+            'currentEncodingShape',
+          ),
+        };
+        final addShape = refer(r'_$shapes')
+            .property('add')
+            .call([shape])
+            .statement;
         if (isFieldNullable) {
           bodyCode.addAll([
             Code('if (this.${prop.normalizedName} != null) {'),
-            refer(r'_$shapes').property('add').call([
-              refer('this')
-                  .property(prop.normalizedName)
-                  .nullChecked
-                  .property('currentEncodingShape'),
-            ]).statement,
+            addShape,
             const Code('}'),
           ]);
         } else {
-          bodyCode.add(
-            refer(r'_$shapes').property('add').call([
-              refer('this')
-                  .property(prop.normalizedName)
-                  .property('currentEncodingShape'),
-            ]).statement,
-          );
+          bodyCode.add(addShape);
         }
       }
 
@@ -695,11 +707,7 @@ class const AllOfGenerator({
         );
         inlineHelpers.addAll(toJsonBuilt.inlineFunctions);
 
-        final isMapModel = normalized.property.model.resolved is MapModel;
-
-        if (isMapModel) {
-          // MapModel properties are already compile-time typed as Map,
-          // so no runtime type check is needed.
+        if (_encodesToTypedMap(normalized.property.model)) {
           bodyCode.addAll([
             Code('final $fieldNameJson = '),
             toJsonBuilt.unsafeRawBody.code,
@@ -709,6 +717,17 @@ class const AllOfGenerator({
             const Code(r'(_$map, '),
             refer(fieldNameJson).code,
             const Code(');'),
+          ]);
+        } else if (normalized.property.model.encodingShape ==
+            EncodingShape.simple) {
+          bodyCode.addAll([
+            Code('final $fieldNameJson = '),
+            toJsonBuilt.unsafeRawBody.code,
+            const Code(';'),
+            refer(r'_$values')
+                .property('add')
+                .call([refer(fieldNameJson)])
+                .statement,
           ]);
         } else {
           bodyCode.addAll([
@@ -880,11 +899,7 @@ class const AllOfGenerator({
           );
           inlineHelpers.addAll(toJsonBuilt.inlineFunctions);
 
-          final isMapModel = normalized.property.model.resolved is MapModel;
-
-          if (isMapModel) {
-            // MapModel properties are already compile-time typed as Map,
-            // so no runtime type check is needed.
+          if (_encodesToTypedMap(normalized.property.model)) {
             mapParts.addAll([
               Code('final $fieldNameJson = '),
               toJsonBuilt.unsafeRawBody.code,

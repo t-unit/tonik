@@ -200,9 +200,71 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NullableArrayValues'
+  /seating-plan-echo:
+    post:
+      operationId: echoSeatingPlan
+      tags: [type-arrays]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeatingPlan'
+      responses:
+        '200':
+          description: Echo seating plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeatingPlan'
+  /seating-rows:
+    get:
+      operationId: getSeatingRows
+      tags: [type-arrays]
+      responses:
+        '200':
+          description: Rows of seat labels, null for a missing row
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: [array, 'null']
+                  items:
+                    type: string
 
 components:
   schemas:
+    SeatingPlan:
+      type: object
+      properties:
+        rows:
+          type: array
+          items:
+            type: [array, 'null']
+            items:
+              type: string
+        datesByRow:
+          type: array
+          items:
+            type: [array, 'null']
+            items:
+              type: string
+              format: date
+        seatsByRow:
+          type: array
+          items:
+            type: [array, 'null']
+            items:
+              $ref: '#/components/schemas/Seat'
+
+    Seat:
+      type: object
+      required: [label]
+      properties:
+        label:
+          type: string
+
     NullableUnionProfile:
       type: object
       required: [externalId, referencedId]

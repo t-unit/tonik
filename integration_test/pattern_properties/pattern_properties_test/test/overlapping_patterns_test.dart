@@ -1,5 +1,6 @@
 import 'package:pattern_properties_api/pattern_properties_api.dart';
 import 'package:test/test.dart';
+import 'package:test_helpers/test_helpers.dart';
 import 'package:tonik_util/tonik_util.dart';
 
 void main() {
@@ -57,5 +58,35 @@ void main() {
 
     expect(value.xProperties, {'x-name': 'a'});
     expect(value.secretProperties, isEmpty);
+  });
+
+  test('a multipart body sends a key of two patterns once and leaves out '
+      'read-only keys', () async {
+    final server = await RawRequestServer.start();
+    final api = PatternsApi(CustomServer(baseUrl: server.baseUrl));
+
+    requireSuccess(
+      await api.uploadProvisioning(
+        body: const Provisioning(
+          provisioningCredentialsProperties: {
+            'provisioning-credentials-label': 'a',
+          },
+          provisioningCertificatesProperties: {
+            'provisioning-certificates-label': 'b',
+          },
+          labelProperties: {
+            'label': 'c',
+            'provisioning-credentials-label': 'a',
+            'provisioning-certificates-label': 'b',
+          },
+        ),
+      ),
+    );
+
+    final wire = MultipartWire(await server.takeRequest());
+    expect(wire.parts.map((part) => (part.name, part.bodyText)), [
+      ('provisioning-credentials-label', 'a'),
+      ('label', 'c'),
+    ]);
   });
 }

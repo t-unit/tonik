@@ -5025,9 +5025,19 @@ String? _queryParameters({required String? q}) {
           },
         );
 
-        MapModel stringMap() => MapModel(
+        MapModel mapOfLists() => MapModel(
           name: null,
-          valueModel: StringModel(context: context),
+          valueModel: ListModel(
+            content: StringModel(context: context),
+            context: context,
+            name: null,
+            examples: const [],
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
           context: context,
           examples: const [],
           nameOverride: null,
@@ -5037,10 +5047,10 @@ String? _queryParameters({required String? q}) {
           isWriteOnly: false,
         );
 
-        test('throws for a required map', () {
+        test('throws for a required map of lists', () {
           final param = contentParam(
             rawName: 'filter',
-            model: stringMap(),
+            model: mapOfLists(),
             content: formContent,
           );
 
@@ -5051,9 +5061,9 @@ String? _queryParameters({required String? q}) {
 
           const expected = r'''
             class Temp {
-              String? _queryParameters({required Map<String, String> filter}) {
+              String? _queryParameters({required Map<String, List<String>> filter}) {
                 final _$entries = <ParameterEntry>[];
-                _$entries.add((name: r'filter', value: (throw EncodingException('Form encoding not supported for map types.'))));
+                _$entries.add((name: r'filter', value: (throw EncodingException('Unsupported model type for form encoding.'))));
                 if (_$entries.isEmpty) {
                   return null;
                 }
@@ -5069,10 +5079,10 @@ String? _queryParameters({required String? q}) {
           );
         });
 
-        test('throws for an optional map only when it is set', () {
+        test('throws for an optional map of lists only when it is set', () {
           final param = contentParam(
             rawName: 'filter',
-            model: stringMap(),
+            model: mapOfLists(),
             content: formContent,
             isRequired: false,
           );
@@ -5084,9 +5094,9 @@ String? _queryParameters({required String? q}) {
 
           const expected = r'''
             class Temp {
-              String? _queryParameters({Map<String, String>? filter}) {
+              String? _queryParameters({Map<String, List<String>>? filter}) {
                 final _$entries = <ParameterEntry>[];
-                if (filter != null) { _$entries.add((name: r'filter', value: (throw EncodingException('Form encoding not supported for map types.')))); }
+                if (filter != null) { _$entries.add((name: r'filter', value: (throw EncodingException('Unsupported model type for form encoding.')))); }
                 if (_$entries.isEmpty) {
                   return null;
                 }
@@ -5102,10 +5112,11 @@ String? _queryParameters({required String? q}) {
           );
         });
 
-        test('throws for a required nullable map only when it is set', () {
+        test('throws for a required nullable map of lists only when it is '
+            'set', () {
           final param = contentParam(
             rawName: 'filter',
-            model: nullable(stringMap()),
+            model: nullable(mapOfLists()),
             content: formContent,
           );
 
@@ -5116,9 +5127,9 @@ String? _queryParameters({required String? q}) {
 
           const expected = r'''
             class Temp {
-              String? _queryParameters({required Map<String, String>? filter}) {
+              String? _queryParameters({required Map<String, List<String>>? filter}) {
                 final _$entries = <ParameterEntry>[];
-                if (filter != null) { _$entries.add((name: r'filter', value: (throw EncodingException('Form encoding not supported for map types.')))); }
+                if (filter != null) { _$entries.add((name: r'filter', value: (throw EncodingException('Unsupported model type for form encoding.')))); }
                 if (_$entries.isEmpty) {
                   return null;
                 }

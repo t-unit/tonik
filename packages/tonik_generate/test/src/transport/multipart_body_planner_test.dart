@@ -1354,7 +1354,7 @@ Object? test() {
           isWriteOnly: false,
         ),
         r'''
-  final valueParts = <String>[];
+  final _$valuePairs = <String>[];
   for (final entry in ((body.value as Map)).entries) {
     final value = entry.value;
     if (value == null) continue;
@@ -1365,7 +1365,7 @@ Object? test() {
         ', key: ${entry.key}). Only flat key=value pairs are allowed.',
       );
     }
-    valueParts.add([
+    _$valuePairs.add([
       entry.key.toString().uriEncode(
         allowEmpty: true,
         useQueryComponent: true,
@@ -1383,7 +1383,7 @@ Object? test() {
   _$multipartFiles.add(
     MultipartFile.fromBytes(
       (r'value').replaceAll(r'\', r'\\'),
-      utf8.encode(valueParts.join('&')),
+      utf8.encode(_$valuePairs.join('&')),
       contentType: MediaType.parse(r'application/x-www-form-urlencoded'),
     ),
   );''',

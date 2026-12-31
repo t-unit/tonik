@@ -77,15 +77,16 @@ class const HttpBodyGenerator({
                 receiverIsPromotedNonNull: false,
               );
         if (built != null) inlineHelpers.addAll(built.inlineFunctions);
+        // Unsupported models yield a `throw`, the only binary expression here.
+        // It never reads the value.
+        final bindsValue = isMultipart
+            ? multipartPlan!.emissions.isNotEmpty
+            : built!.unsafeRawBody is! BinaryExpression;
         cases.add(
           Block.of([
             const Code('final '),
             refer(variantName, requestBodyUrl).code,
-            Code(
-              multipartPlan?.emissions.isEmpty ?? false
-                  ? ' _ => '
-                  : ' value => ',
-            ),
+            Code(bindsValue ? ' value => ' : ' _ => '),
             if (isMultipart)
               Method(
                 (builder) => builder
@@ -237,6 +238,7 @@ class const HttpBodyGenerator({
           useImmutableCollections: useImmutableCollections,
           receiverIsPromotedNonNull: receiverIsPromotedNonNull,
         );
+        if (form.unsafeRawBody is BinaryExpression) return form;
         return BuiltExpression(
           body: refer(
             'utf8',

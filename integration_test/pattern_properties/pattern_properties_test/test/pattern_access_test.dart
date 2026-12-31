@@ -30,6 +30,19 @@ void main() {
     expect(session.toJson(), {'other': 'value'});
   });
 
+  test('read-only patterns next to a named property are not sent', () {
+    final device = Device.fromJson(const {
+      'name': 'sensor',
+      'stat_uptime': 5,
+      'log_boot': 'ok',
+    });
+
+    expect(device.name, 'sensor');
+    expect(device.statProperties, {'stat_uptime': 5});
+    expect(device.logProperties, {'log_boot': 'ok'});
+    expect(device.toJson(), {'name': 'sensor'});
+  });
+
   test('entries of a write-only pattern are sent but not read', () {
     const session = Session(secretProperties: {'secret_token': 'abc'});
 

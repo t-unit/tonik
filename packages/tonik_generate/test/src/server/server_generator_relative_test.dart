@@ -92,6 +92,78 @@ void main() {
     );
   });
 
+  test('resolves a string variable directly when it is the whole URL', () {
+    final serverClass = generator.generateClasses(const [
+      Server(
+        url: '{basePath}',
+        name: null,
+        description: null,
+        variables: [
+          ServerVariable(
+            name: 'basePath',
+            defaultValue: '/v1',
+            enumValues: null,
+            description: null,
+          ),
+        ],
+      ),
+    ])[1];
+
+    expect(
+      collapseWhitespace(format(serverClass.accept(emitter).toString())),
+      collapseWhitespace(
+        format('''
+        /// Server - {basePath}
+        class AnonymousServer extends Server {
+          AnonymousServer({
+            required Uri origin,
+            this.basePath = r'/v1',
+            super.serverConfig = const ServerConfig<Dio>(),
+          }) : super(baseUrl: origin.resolve(basePath).toString());
+
+          final String basePath;
+        }
+      '''),
+      ),
+    );
+  });
+
+  test('resolves an enum variable value directly when it is the whole URL', () {
+    final serverClass = generator.generateClasses(const [
+      Server(
+        url: '{basePath}',
+        name: null,
+        description: null,
+        variables: [
+          ServerVariable(
+            name: 'basePath',
+            defaultValue: '/v1',
+            enumValues: ['/v1', '/v2'],
+            description: null,
+          ),
+        ],
+      ),
+    ])[1];
+
+    expect(
+      collapseWhitespace(format(serverClass.accept(emitter).toString())),
+      collapseWhitespace(
+        format('''
+        /// Server - {basePath}
+        class AnonymousServer extends Server {
+          AnonymousServer({
+            required Uri origin,
+            this.basePath = AnonymousServerBasePath.slashV1,
+            super.serverConfig = const ServerConfig<Dio>(),
+          }) : super(baseUrl: origin.resolve(basePath.value).toString());
+
+          final AnonymousServerBasePath basePath;
+        }
+      '''),
+      ),
+    );
+  });
+
   test('absolute scheme variables keep existing constructor parameters', () {
     final serverClass = generator.generateClasses(const [
       Server(

@@ -1640,16 +1640,26 @@ void main() {
       );
     });
 
-    group('form content of a map', () {
+    group('form content of a map of lists', () {
       const formContent = ContentSerialization(
         contentType: ContentType.form,
         textEncoding: TextEncoding.utf8,
         formEncoding: null,
       );
 
-      MapModel stringMap() => MapModel(
+      MapModel mapOfLists() => MapModel(
         name: null,
-        valueModel: StringModel(context: context),
+        valueModel: ListModel(
+          content: StringModel(context: context),
+          context: context,
+          name: null,
+          examples: const [],
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
         context: context,
         examples: const [],
         nameOverride: null,
@@ -1662,17 +1672,17 @@ void main() {
       test('throws for a required cookie', () {
         final filter = contentCookie(
           rawName: 'filter',
-          model: stringMap(),
+          model: mapOfLists(),
           content: formContent,
         );
 
         const expected = r'''
         class Temp {
-          Options _options({required Map<String, String> filter}) {
+          Options _options({required Map<String, List<String>> filter}) {
             final _$headers = <String, dynamic>{};
             _$headers['Accept'] = r'*/*';
             final _$cookieParts = <String>[];
-            _$cookieParts.add(r'filter=' + (throw EncodingException('Form encoding not supported for map types.')));
+            _$cookieParts.add(r'filter=' + (throw EncodingException('Unsupported model type for form encoding.')));
             if (_$cookieParts.isNotEmpty) {
               _$headers[r'Cookie'] = _$cookieParts.join('; ');
             }
@@ -1696,18 +1706,18 @@ void main() {
       test('throws for an optional cookie only when it is set', () {
         final filter = contentCookie(
           rawName: 'filter',
-          model: stringMap(),
+          model: mapOfLists(),
           content: formContent,
           isRequired: false,
         );
 
         const expected = r'''
         class Temp {
-          Options _options({Map<String, String>? filter}) {
+          Options _options({Map<String, List<String>>? filter}) {
             final _$headers = <String, dynamic>{};
             _$headers['Accept'] = r'*/*';
             final _$cookieParts = <String>[];
-            if (filter != null) { _$cookieParts.add(r'filter=' + (throw EncodingException('Form encoding not supported for map types.'))); }
+            if (filter != null) { _$cookieParts.add(r'filter=' + (throw EncodingException('Unsupported model type for form encoding.'))); }
             if (_$cookieParts.isNotEmpty) {
               _$headers[r'Cookie'] = _$cookieParts.join('; ');
             }
@@ -1731,17 +1741,17 @@ void main() {
       test('throws for a required nullable cookie only when it is set', () {
         final filter = contentCookie(
           rawName: 'filter',
-          model: nullable(stringMap()),
+          model: nullable(mapOfLists()),
           content: formContent,
         );
 
         const expected = r'''
         class Temp {
-          Options _options({required Map<String, String>? filter}) {
+          Options _options({required Map<String, List<String>>? filter}) {
             final _$headers = <String, dynamic>{};
             _$headers['Accept'] = r'*/*';
             final _$cookieParts = <String>[];
-            if (filter != null) { _$cookieParts.add(r'filter=' + (throw EncodingException('Form encoding not supported for map types.'))); }
+            if (filter != null) { _$cookieParts.add(r'filter=' + (throw EncodingException('Unsupported model type for form encoding.'))); }
             if (_$cookieParts.isNotEmpty) {
               _$headers[r'Cookie'] = _$cookieParts.join('; ');
             }

@@ -1046,7 +1046,7 @@ class const MultipartBodyPlanner({
                 {'explode': literalBool(encoding.explode ?? true)},
               );
       final variable = _dio ? r'_$part' : 'entry';
-      final partsVariable = '${part.normalizedName}RawParts';
+      final partsVariable = '_\$${part.normalizedName}RawParts';
       return [
         if (_dio)
           MultipartCode(declareFinal(partsVariable).assign(entries).statement),
@@ -1073,7 +1073,7 @@ class const MultipartBodyPlanner({
               'textEncoding': textEncodingExpression(encoding.textEncoding),
             },
           );
-      final variable = '${part.normalizedName}Entries';
+      final variable = '_\$${part.normalizedName}Entries';
       final joined = (_dio ? refer(variable) : entries)
           .property('map')
           .call([
@@ -1111,7 +1111,7 @@ class const MultipartBodyPlanner({
 
   List<MultipartEmission> _urlEncodedMap(_Part part) {
     final encoding = textEncodingExpression(part.encoding.textEncoding);
-    final variable = '${part.normalizedName}Parts';
+    final variable = '_\$${part.normalizedName}Pairs';
     final mapValue = useImmutableCollections && !part.isMergedMap
         ? part.value.property('unlock')
         : part.value;
