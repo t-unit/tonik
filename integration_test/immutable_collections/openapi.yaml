@@ -1140,6 +1140,20 @@ components:
             any: "value"
             nested: [1, 2, 3]
 
+    DefaultedArrays:
+      type: object
+      properties:
+        tags:
+          type: array
+          items:
+            type: string
+          default: ["news"]
+        ratings:
+          type: array
+          items:
+            type: integer
+          default: [3, 5]
+
     BucketWithExtras:
       type: object
       properties:
