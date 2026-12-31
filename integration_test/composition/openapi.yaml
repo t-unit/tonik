@@ -1707,3 +1707,68 @@ components:
             - type: string
             - $ref: '#/components/schemas/GivenNameDetails'
         - $ref: '#/components/schemas/FamilyNameDetails'
+
+    DomesticTransfer:
+      type: object
+      required: [object, routingNumber]
+      properties:
+        object:
+          const: transfer
+        routingNumber:
+          type: string
+
+    InternationalTransfer:
+      type: object
+      required: [object, iban]
+      properties:
+        object:
+          const: transfer
+        iban:
+          type: string
+
+    Transfer:
+      oneOf:
+        - $ref: '#/components/schemas/DomesticTransfer'
+        - $ref: '#/components/schemas/InternationalTransfer'
+      discriminator:
+        propertyName: object
+
+    TransferAnyOf:
+      anyOf:
+        - $ref: '#/components/schemas/DomesticTransfer'
+        - $ref: '#/components/schemas/InternationalTransfer'
+      discriminator:
+        propertyName: object
+
+    CashDeposit:
+      type: object
+      required: [branch]
+      properties:
+        object:
+          const: deposit
+        branch:
+          type: string
+
+    ChequeDeposit:
+      type: object
+      required: [chequeNumber]
+      properties:
+        object:
+          const: deposit
+        chequeNumber:
+          type: string
+
+    Withdrawal:
+      type: object
+      required: [object]
+      properties:
+        object:
+          const: withdrawal
+
+    AccountMovement:
+      oneOf:
+        - $ref: '#/components/schemas/CashDeposit'
+        - $ref: '#/components/schemas/ChequeDeposit'
+        - $ref: '#/components/schemas/Withdrawal'
+      discriminator:
+        propertyName: object

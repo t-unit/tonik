@@ -373,6 +373,32 @@ class const OneOfGenerator({
         .map((entry) => entry.key);
   }
 
+  /// Members that share a discriminator value are left out, because the value
+  /// does not tell them apart. They are decoded by trying each one.
+  List<DiscriminatedModel> _membersSelectedByDiscriminator(OneOfModel model) {
+    if (model.discriminator == null) return const [];
+
+    final candidates = model.models.where(
+      (m) =>
+          m.discriminatorValue != null &&
+          m.model.resolved is! PrimitiveModel &&
+          m.model.resolved is! ListModel &&
+          m.model.resolved is! MapModel &&
+          m.model.resolved is! TupleModel &&
+          m.model.resolved is! AnyModel &&
+          m.model.resolved is! NeverModel,
+    );
+    return candidates
+        .where(
+          (m) =>
+              candidates
+                  .where((o) => o.discriminatorValue == m.discriminatorValue)
+                  .length ==
+              1,
+        )
+        .toList();
+  }
+
   Code _generateFromJsonBody(
     String className,
     OneOfModel model,
@@ -389,7 +415,8 @@ class const OneOfGenerator({
     final inlineHelpers = <InlineHelper>[];
     final blocks = <Code>[];
 
-    if (model.discriminator != null) {
+    final discriminatedMembers = _membersSelectedByDiscriminator(model);
+    if (discriminatedMembers.isNotEmpty) {
       final discriminatorCode = [
         const Code(r'final _$discriminator = json is '),
         buildMapStringObjectType().code,
@@ -400,16 +427,7 @@ class const OneOfGenerator({
 
       final resultCases = <Code>[];
 
-      for (final m in model.models.where(
-        (m) =>
-            m.discriminatorValue != null &&
-            m.model.resolved is! PrimitiveModel &&
-            m.model.resolved is! ListModel &&
-            m.model.resolved is! MapModel &&
-            m.model.resolved is! TupleModel &&
-            m.model.resolved is! AnyModel &&
-            m.model.resolved is! NeverModel,
-      )) {
+      for (final m in discriminatedMembers) {
         final variantName = variantNames[m]!;
 
         final pattern = _discriminatorValues(
@@ -628,119 +646,104 @@ class const OneOfGenerator({
       );
     }
 
-    if (model.discriminator != null) {
-      final discriminatedComplexTypes = model.models.where(
-        (m) =>
-            m.discriminatorValue != null &&
-            m.model.resolved is! PrimitiveModel &&
-            m.model.resolved is! ListModel &&
-            m.model.resolved is! MapModel &&
-            m.model.resolved is! TupleModel &&
-            m.model.resolved is! AnyModel &&
-            m.model.resolved is! NeverModel,
-      );
-
-      if (discriminatedComplexTypes.isNotEmpty) {
-        bodyBlocks.addAll([
-          const Code('if (explode && value != null && value.isNotEmpty) {'),
-          if (isForm) const Code(r"final _$pairs = value.split('&');"),
-          refer('String?', 'dart:core').code,
-          const Code(r' _$discriminator;'),
-          if (!isForm) ...[
-            const Code('if (isHeader) {'),
-            refer(r'_$discriminator')
-                .assign(
-                  refer('value').property('findHeaderDiscriminator').call([
-                    specLiteralString(model.discriminator!),
-                    literalSet(
-                      discriminatedComplexTypes.expand(
-                        (m) => _discriminatorValues(
-                          model,
-                          m,
-                        ).map(specLiteralString),
-                      ),
+    final discriminatedMembers = _membersSelectedByDiscriminator(model);
+    if (discriminatedMembers.isNotEmpty) {
+      bodyBlocks.addAll([
+        const Code('if (explode && value != null && value.isNotEmpty) {'),
+        if (isForm) const Code(r"final _$pairs = value.split('&');"),
+        refer('String?', 'dart:core').code,
+        const Code(r' _$discriminator;'),
+        if (!isForm) ...[
+          const Code('if (isHeader) {'),
+          refer(r'_$discriminator')
+              .assign(
+                refer('value').property('findHeaderDiscriminator').call([
+                  specLiteralString(model.discriminator!),
+                  literalSet(
+                    discriminatedMembers.expand(
+                      (m) =>
+                          _discriminatorValues(model, m).map(specLiteralString),
                     ),
-                  ]),
-                )
-                .statement,
-            const Code('} else {'),
-          ],
-          if (!isForm) const Code(r"final _$pairs = value.split(',');"),
-          const Code(r'for (final pair in _$pairs) {'),
-          const Code(r"final _$separator = pair.indexOf('=');"),
-          const Code(r'if (_$separator >= 0) {'),
-          if (isForm) ...[
-            const Code('final '),
-            refer('String', 'dart:core').code,
-            const Code(r' _$key;'),
-            const Code('try {'),
-            const Code(r'_$key = '),
-            refer('Uri', 'dart:core').property('decodeQueryComponent').call([
-              refer('pair')
-                  .property('substring')
-                  .call([literalNum(0), refer(r'_$separator')]),
-            ]).statement,
-            const Code('// ignore: avoid_catching_errors\n} on '),
-            refer('ArgumentError', 'dart:core').code,
-            const Code(' catch (_) { continue; } on '),
-            refer('FormatException', 'dart:core').code,
-            const Code(' catch (_) { continue; }'),
-          ] else
-            const Code(r'final _$key = pair.substring(0, _$separator);'),
-          Code(
-            r'if (_$key == '
-            '${specLiteralStringCode(model.discriminator!)}) {',
-          ),
-          const Code(r'_$discriminator = pair.substring(_$separator + 1);'),
-          const Code('break;'),
-          const Code('}'),
-          const Code('}'),
-          const Code('}'),
-          if (!isForm) const Code('}'),
-        ]);
-
-        for (final m in discriminatedComplexTypes) {
-          final variantName = variantNames[m]!;
-          final modelType = m.model;
-
-          final discriminatorCondition = _discriminatorValues(model, m)
-              .map(
-                (value) =>
-                    r'_$discriminator == ' + specLiteralStringCode(value),
-              )
-              .join(' || ');
-          bodyBlocks.addAll([
-            Code('if ($discriminatorCondition) {'),
-            const Code('return '),
-            refer(variantName).call([
-              refer(
-                    nameManager.modelName(modelType),
-                    sourceFileUrl(
-                      package,
-                      'model',
-                      nameManager.modelName(modelType),
-                    ),
-                  )
-                  .property(constructorName)
-                  .call(
-                    [refer('value')],
-                    {
-                      'explode': refer('explode'),
-                      if (!isForm &&
-                          (modelType.resolved is ClassModel ||
-                              modelType.resolved is AllOfModel ||
-                              modelType.resolved is OneOfModel ||
-                              modelType.resolved is AnyOfModel))
-                        'isHeader': refer('isHeader'),
-                    },
                   ),
-            ]).statement,
-            const Code('}'),
-          ]);
-        }
+                ]),
+              )
+              .statement,
+          const Code('} else {'),
+        ],
+        if (!isForm) const Code(r"final _$pairs = value.split(',');"),
+        const Code(r'for (final pair in _$pairs) {'),
+        const Code(r"final _$separator = pair.indexOf('=');"),
+        const Code(r'if (_$separator >= 0) {'),
+        if (isForm) ...[
+          const Code('final '),
+          refer('String', 'dart:core').code,
+          const Code(r' _$key;'),
+          const Code('try {'),
+          const Code(r'_$key = '),
+          refer('Uri', 'dart:core').property('decodeQueryComponent').call([
+            refer('pair')
+                .property('substring')
+                .call([literalNum(0), refer(r'_$separator')]),
+          ]).statement,
+          const Code('// ignore: avoid_catching_errors\n} on '),
+          refer('ArgumentError', 'dart:core').code,
+          const Code(' catch (_) { continue; } on '),
+          refer('FormatException', 'dart:core').code,
+          const Code(' catch (_) { continue; }'),
+        ] else
+          const Code(r'final _$key = pair.substring(0, _$separator);'),
+        Code(
+          r'if (_$key == '
+          '${specLiteralStringCode(model.discriminator!)}) {',
+        ),
+        const Code(r'_$discriminator = pair.substring(_$separator + 1);'),
+        const Code('break;'),
+        const Code('}'),
+        const Code('}'),
+        const Code('}'),
+        if (!isForm) const Code('}'),
+      ]);
 
-        bodyBlocks.add(const Code('}'));
+      for (final m in discriminatedMembers) {
+        final variantName = variantNames[m]!;
+        final modelType = m.model;
+
+        final discriminatorCondition = _discriminatorValues(model, m)
+            .map(
+              (value) => r'_$discriminator == ' + specLiteralStringCode(value),
+            )
+            .join(' || ');
+        bodyBlocks.addAll([
+          Code('if ($discriminatorCondition) {'),
+          const Code('return '),
+          refer(variantName).call([
+            refer(
+                  nameManager.modelName(modelType),
+                  sourceFileUrl(
+                    package,
+                    'model',
+                    nameManager.modelName(modelType),
+                  ),
+                )
+                .property(constructorName)
+                .call(
+                  [refer('value')],
+                  {
+                    'explode': refer('explode'),
+                    if (!isForm &&
+                        (modelType.resolved is ClassModel ||
+                            modelType.resolved is AllOfModel ||
+                            modelType.resolved is OneOfModel ||
+                            modelType.resolved is AnyOfModel))
+                      'isHeader': refer('isHeader'),
+                  },
+                ),
+          ]).statement,
+          const Code('}'),
+        ]);
       }
+
+      bodyBlocks.add(const Code('}'));
     }
 
     // Thrown only after every decodable variant failed, so that those stay
