@@ -3358,7 +3358,7 @@ $expectedPartCode
               format(r'''
               void test() {
                 final _$formData = FormData();
-                final addressEntries = body.address.toForm(
+                final _$addressEntries = body.address.toForm(
                   r'address',
                   explode: true,
                   allowEmpty: true,
@@ -3367,7 +3367,7 @@ $expectedPartCode
                 _$formData.files.add(MapEntry(
                   (r'address').replaceAll(r'\', r'\\'),
                   MultipartFile.fromString(
-                    addressEntries.map((e) => '${e.name}=${e.value}').join('&'),
+                    _$addressEntries.map((e) => '${e.name}=${e.value}').join('&'),
                     contentType: DioMediaType.parse(
                       r'application/x-www-form-urlencoded'),
                     ),
@@ -3432,7 +3432,7 @@ $expectedPartCode
             format(r'''
               void test() {
                 final _$formData = FormData();
-                final addressEntries = body.address.toForm(
+                final _$addressEntries = body.address.toForm(
                   r'address',
                   explode: true,
                   allowEmpty: true,
@@ -3441,7 +3441,7 @@ $expectedPartCode
                 _$formData.files.add(MapEntry(
                   (r'address').replaceAll(r'\', r'\\'),
                   MultipartFile.fromString(
-                    addressEntries.map((e) => '${e.name}=${e.value}').join('&'),
+                    _$addressEntries.map((e) => '${e.name}=${e.value}').join('&'),
                     contentType: DioMediaType.parse(
                       r'application/x-www-form-urlencoded'),
                     ),
@@ -3508,7 +3508,7 @@ $expectedPartCode
               format(r'''
               void test() {
                 final _$formData = FormData();
-                final itsFormEntries = body.itsForm.toForm(
+                final _$itsFormEntries = body.itsForm.toForm(
                   r"it's-form",
                   explode: true,
                   allowEmpty: true,
@@ -3517,7 +3517,7 @@ $expectedPartCode
                 _$formData.files.add(MapEntry(
                   (r"it's-form").replaceAll(r'\', r'\\'),
                   MultipartFile.fromString(
-                    itsFormEntries.map((e) => '${e.name}=${e.value}').join('&'),
+                    _$itsFormEntries.map((e) => '${e.name}=${e.value}').join('&'),
                     contentType: DioMediaType.parse(
                       r'application/x-www-form-urlencoded'),
                     ),
@@ -3583,7 +3583,7 @@ $expectedPartCode
             format(r'''
               void test() {
                 final _$formData = FormData();
-                final pathBackslashFormEntries = body.pathBackslashForm.toForm(
+                final _$pathBackslashFormEntries = body.pathBackslashForm.toForm(
                   r'path\form',
                   explode: true,
                   allowEmpty: true,
@@ -3592,7 +3592,7 @@ $expectedPartCode
                 _$formData.files.add(MapEntry(
                   (r'path\form').replaceAll(r'\', r'\\'),
                   MultipartFile.fromString(
-                    pathBackslashFormEntries
+                    _$pathBackslashFormEntries
                         .map((e) => '${e.name}=${e.value}')
                         .join('&'),
                     contentType: DioMediaType.parse(
@@ -3661,7 +3661,7 @@ $expectedPartCode
               format(r'''
               void test() {
                 final _$formData = FormData();
-                final $totalEntries = body.$total.toForm(
+                final _$$totalEntries = body.$total.toForm(
                   r'$total',
                   explode: true,
                   allowEmpty: true,
@@ -3670,7 +3670,7 @@ $expectedPartCode
                 _$formData.files.add(MapEntry(
                   (r'$total').replaceAll(r'\', r'\\'),
                   MultipartFile.fromString(
-                    $totalEntries.map((e) => '${e.name}=${e.value}').join('&'),
+                    _$$totalEntries.map((e) => '${e.name}=${e.value}').join('&'),
                     contentType: DioMediaType.parse(
                       r'application/x-www-form-urlencoded'),
                     ),
@@ -3737,7 +3737,7 @@ $expectedPartCode
             void test() {
               final _$formData = FormData();
               if (body.address != null) {
-                final addressEntries = body.address!.toForm(
+                final _$addressEntries = body.address!.toForm(
                   r'address',
                   explode: true,
                   allowEmpty: true,
@@ -3746,7 +3746,7 @@ $expectedPartCode
                 _$formData.files.add(MapEntry(
                   (r'address').replaceAll(r'\', r'\\'),
                   MultipartFile.fromString(
-                    addressEntries.map((e) => '${e.name}=${e.value}').join('&'),
+                    _$addressEntries.map((e) => '${e.name}=${e.value}').join('&'),
                     contentType: DioMediaType.parse(
                       r'application/x-www-form-urlencoded'),
                     ),
@@ -3813,10 +3813,10 @@ $expectedPartCode
               format(r'''
               void test() {
                 final _$formData = FormData();
-                final addressRawParts = body.address
+                final _$addressRawParts = body.address
                     .parameterProperties(allowEmpty: true)
                     .toRawStyleParts(r'address', explode: true);
-                for (final _$part in addressRawParts) {
+                for (final _$part in _$addressRawParts) {
                   _$formData.files.add(
                     MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
                   );
@@ -3903,10 +3903,10 @@ $expectedPartCode
                     throw EncodingException('Multipart header values must not contain line breaks.');
                   }
                 }
-                final addressRawParts = body.address
+                final _$addressRawParts = body.address
                     .parameterProperties(allowEmpty: true)
                     .toRawStyleParts(r'address', explode: true);
-                for (final _$part in addressRawParts) {
+                for (final _$part in _$addressRawParts) {
                   _$formData.files.add(
                     MapEntry(
                       (_$part.name).replaceAll(r'\', r'\\'),
@@ -4037,10 +4037,10 @@ $expectedPartCode
             format(r'''
               void test() {
                 final _$formData = FormData();
-                final addressRawParts = body.address
+                final _$addressRawParts = body.address
                     .parameterProperties(allowEmpty: true)
                     .toRawStyleParts(r'address', explode: false);
-                for (final _$part in addressRawParts) {
+                for (final _$part in _$addressRawParts) {
                   _$formData.files.add(
                     MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
                   );
@@ -4127,7 +4127,7 @@ $expectedPartCode
                     throw EncodingException('Multipart header values must not contain line breaks.');
                   }
                 }
-                final addressEntries = body.address.toForm(
+                final _$addressEntries = body.address.toForm(
                   r'address',
                   explode: true,
                   allowEmpty: true,
@@ -4136,7 +4136,7 @@ $expectedPartCode
                 _$formData.files.add(MapEntry(
                   (r'address').replaceAll(r'\', r'\\'),
                   MultipartFile.fromString(
-                    addressEntries.map((e) => '${e.name}=${e.value}').join('&'),
+                    _$addressEntries.map((e) => '${e.name}=${e.value}').join('&'),
                     contentType: DioMediaType.parse(
                       r'application/x-www-form-urlencoded'
                     ),
@@ -4551,7 +4551,7 @@ $expectedPartCode
           format(r'''
               void test() {
                 final _$formData = FormData();
-                final metadataParts = <String>[];
+                final _$metadataPairs = <String>[];
                 for (final entry in ((body.metadata as Map)).entries) {
                   final value = entry.value;
                   if (value == null) continue;
@@ -4562,7 +4562,7 @@ $expectedPartCode
                       ', key: ${entry.key}). Only flat key=value pairs are allowed.',
                     );
                   }
-                  metadataParts.add(
+                  _$metadataPairs.add(
                     [
                       entry.key.toString().uriEncode(
                         allowEmpty: true,
@@ -4583,7 +4583,7 @@ $expectedPartCode
                   MapEntry(
                     (r'metadata').replaceAll(r'\', r'\\'),
                     MultipartFile.fromString(
-                      metadataParts.join('&'),
+                      _$metadataPairs.join('&'),
                       contentType: DioMediaType.parse(r'application/x-www-form-urlencoded'),
                     ),
                   ),
@@ -4645,7 +4645,7 @@ $expectedPartCode
               void test() {
                 final _$formData = FormData();
                 if (body.metadata != null) {
-                  final metadataParts = <String>[];
+                  final _$metadataPairs = <String>[];
                   for (final entry in ((body.metadata! as Map)).entries) {
                     final value = entry.value;
                     if (value == null) continue;
@@ -4656,7 +4656,7 @@ $expectedPartCode
                         ', key: ${entry.key}). Only flat key=value pairs are allowed.',
                       );
                     }
-                    metadataParts.add(
+                    _$metadataPairs.add(
                       [
                         entry.key.toString().uriEncode(
                           allowEmpty: true,
@@ -4677,7 +4677,7 @@ $expectedPartCode
                     MapEntry(
                       (r'metadata').replaceAll(r'\', r'\\'),
                       MultipartFile.fromString(
-                        metadataParts.join('&'),
+                        _$metadataPairs.join('&'),
                         contentType: DioMediaType.parse(r'application/x-www-form-urlencoded'),
                       ),
                     ),
@@ -4739,7 +4739,7 @@ $expectedPartCode
           format(r'''
               void test() {
                 final _$formData = FormData();
-                final itsMetaParts = <String>[];
+                final _$itsMetaPairs = <String>[];
                 for (final entry in ((body.itsMeta as Map)).entries) {
                   final value = entry.value;
                   if (value == null) continue;
@@ -4750,7 +4750,7 @@ $expectedPartCode
                       ', key: ${entry.key}). Only flat key=value pairs are allowed.',
                     );
                   }
-                  itsMetaParts.add(
+                  _$itsMetaPairs.add(
                     [
                       entry.key.toString().uriEncode(
                         allowEmpty: true,
@@ -4771,7 +4771,7 @@ $expectedPartCode
                   MapEntry(
                     (r"it's-meta").replaceAll(r'\', r'\\'),
                     MultipartFile.fromString(
-                      itsMetaParts.join('&'),
+                      _$itsMetaPairs.join('&'),
                       contentType: DioMediaType.parse(r'application/x-www-form-urlencoded'),
                     ),
                   ),
@@ -4832,7 +4832,7 @@ $expectedPartCode
           format(r'''
               void test() {
                 final _$formData = FormData();
-                final pathBackslashToParts = <String>[];
+                final _$pathBackslashToPairs = <String>[];
                 for (final entry in ((body.pathBackslashTo as Map)).entries) {
                   final value = entry.value;
                   if (value == null) continue;
@@ -4843,7 +4843,7 @@ $expectedPartCode
                       ', key: ${entry.key}). Only flat key=value pairs are allowed.',
                     );
                   }
-                  pathBackslashToParts.add(
+                  _$pathBackslashToPairs.add(
                     [
                       entry.key.toString().uriEncode(
                         allowEmpty: true,
@@ -4864,7 +4864,7 @@ $expectedPartCode
                   MapEntry(
                     (r'path\to').replaceAll(r'\', r'\\'),
                     MultipartFile.fromString(
-                      pathBackslashToParts.join('&'),
+                      _$pathBackslashToPairs.join('&'),
                       contentType: DioMediaType.parse(r'application/x-www-form-urlencoded'),
                     ),
                   ),
@@ -4925,7 +4925,7 @@ $expectedPartCode
           format(r'''
               void test() {
                 final _$formData = FormData();
-                final $totalParts = <String>[];
+                final _$$totalPairs = <String>[];
                 for (final entry in ((body.$total as Map)).entries) {
                   final value = entry.value;
                   if (value == null) continue;
@@ -4936,7 +4936,7 @@ $expectedPartCode
                       ', key: ${entry.key}). Only flat key=value pairs are allowed.',
                     );
                   }
-                  $totalParts.add(
+                  _$$totalPairs.add(
                     [
                       entry.key.toString().uriEncode(
                         allowEmpty: true,
@@ -4957,7 +4957,7 @@ $expectedPartCode
                   MapEntry(
                     (r'$total').replaceAll(r'\', r'\\'),
                     MultipartFile.fromString(
-                      $totalParts.join('&'),
+                      _$$totalPairs.join('&'),
                       contentType: DioMediaType.parse(r'application/x-www-form-urlencoded'),
                     ),
                   ),
