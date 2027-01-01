@@ -137,6 +137,22 @@ paths:
       responses:
         '204':
           description: Accepted
+  /multipart31/empty-arrays:
+    post:
+      operationId: postEmptyArrays
+      tags: [multipart31]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmptyArraysForm'
+            encoding:
+              jsonLabels:
+                contentType: application/json
+      responses:
+        '204':
+          description: Accepted
   /multipart31/named-nullable-uri-array:
     post:
       operationId: postNamedNullableUriArray
@@ -1353,6 +1369,22 @@ components:
           type: array
           items:
             type: string
+    EmptyArraysForm:
+      type: object
+      required: [name, labels]
+      properties:
+        name:
+          type: string
+        labels:
+          type: array
+          items: false
+        jsonLabels:
+          type: array
+          items: false
+        nullLabels:
+          type: array
+          items:
+            type: 'null'
     MergedArraysBase:
       type: object
       properties:
