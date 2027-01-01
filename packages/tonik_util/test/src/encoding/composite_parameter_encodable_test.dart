@@ -172,28 +172,21 @@ void main() {
       expect(composite.toSpaceDelimited('p', allowEmpty: true), isEmpty);
     });
 
-    test('keeps empty elements in delimited styles when allowed', () {
+    test('keeps empty elements in delimited styles', () {
       const composite = _Composite(PropertyValue.array(['a', '', 'b']));
 
+      expect(composite.toPipeDelimited('p', allowEmpty: false), [
+        (name: 'p', value: 'a||b'),
+      ]);
       expect(composite.toPipeDelimited('p', allowEmpty: true), [
         (name: 'p', value: 'a||b'),
+      ]);
+      expect(composite.toSpaceDelimited('p', allowEmpty: false), [
+        (name: 'p', value: 'a%20%20b'),
       ]);
       expect(composite.toSpaceDelimited('p', allowEmpty: true), [
         (name: 'p', value: 'a%20%20b'),
       ]);
-    });
-
-    test('rejects empty elements in delimited styles when disallowed', () {
-      const composite = _Composite(PropertyValue.array(['a', '', 'b']));
-
-      expect(
-        () => composite.toPipeDelimited('p', allowEmpty: false),
-        throwsA(isA<EmptyValueException>()),
-      );
-      expect(
-        () => composite.toSpaceDelimited('p', allowEmpty: false),
-        throwsA(isA<EmptyValueException>()),
-      );
     });
 
     test('cannot be URI encoded', () {

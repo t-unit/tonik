@@ -8,11 +8,14 @@ import 'package:tonik_util/src/encoding/json_deep_object_encoder.dart';
 import 'package:tonik_util/src/encoding/label_encoder_extensions.dart';
 import 'package:tonik_util/src/encoding/matrix_encoder_extensions.dart';
 import 'package:tonik_util/src/encoding/parameter_entry.dart';
+import 'package:tonik_util/src/encoding/pipe_delimited_encoder_extensions.dart';
 import 'package:tonik_util/src/encoding/property_value.dart';
 import 'package:tonik_util/src/encoding/property_value_form_encoder.dart';
 import 'package:tonik_util/src/encoding/property_value_style_encoders.dart';
 import 'package:tonik_util/src/encoding/simple_encoder_extensions.dart';
+import 'package:tonik_util/src/encoding/space_delimited_encoder_extensions.dart';
 import 'package:tonik_util/src/encoding/uri_encoder_extensions.dart';
+import 'package:tonik_util/src/encoding/uri_value_encoder.dart';
 
 /// Shared parameter encoding for object models with typed property values.
 ///
@@ -263,6 +266,48 @@ abstract class const CompositeParameterEncodable(super._typeName)
       paramName,
       explode: explode,
       allowEmpty: allowEmpty,
+    ),
+  };
+
+  @override
+  List<ParameterEntry> toPipeDelimited(
+    String paramName, {
+    required bool allowEmpty,
+    bool allowReserved = false,
+  }) => switch (toParameterValue(allowEmpty: allowEmpty)) {
+    ArrayPropertyValue(:final values) => [
+      for (final value in values.toPipeDelimited(
+        explode: false,
+        allowEmpty: allowEmpty,
+        allowReserved: allowReserved,
+      ))
+        (name: encodeUriComponent(paramName), value: value),
+    ],
+    _ => super.toPipeDelimited(
+      paramName,
+      allowEmpty: allowEmpty,
+      allowReserved: allowReserved,
+    ),
+  };
+
+  @override
+  List<ParameterEntry> toSpaceDelimited(
+    String paramName, {
+    required bool allowEmpty,
+    bool allowReserved = false,
+  }) => switch (toParameterValue(allowEmpty: allowEmpty)) {
+    ArrayPropertyValue(:final values) => [
+      for (final value in values.toSpaceDelimited(
+        explode: false,
+        allowEmpty: allowEmpty,
+        allowReserved: allowReserved,
+      ))
+        (name: encodeUriComponent(paramName), value: value),
+    ],
+    _ => super.toSpaceDelimited(
+      paramName,
+      allowEmpty: allowEmpty,
+      allowReserved: allowReserved,
     ),
   };
 }

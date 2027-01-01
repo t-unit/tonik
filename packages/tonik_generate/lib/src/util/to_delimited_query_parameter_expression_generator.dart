@@ -210,9 +210,7 @@ List<Code> _buildObjectDelimitedCode(
       ? 'toSpaceDelimited'
       : 'toPipeDelimited';
 
-  final flattened = refer(parameterName)
-      .property('parameterProperties')
-      .call([], {'allowEmpty': literalBool(allowEmpty)})
+  final entries = refer(parameterName)
       .property(methodName)
       .call(
         [specLiteralString(rawName)],
@@ -223,7 +221,7 @@ List<Code> _buildObjectDelimitedCode(
       );
 
   return [
-    refer(r'_$entries').property('addAll').call([flattened]).statement,
+    refer(r'_$entries').property('addAll').call([entries]).statement,
   ];
 }
 
