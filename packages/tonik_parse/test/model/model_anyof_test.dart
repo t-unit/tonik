@@ -144,7 +144,11 @@ void main() {
       (model: zebra, discriminatorValue: 'z'),
     ]);
     expect(nested.discriminator, 'kind');
-    expect(nested.discriminatorAliases, {'zebraAlias': 'z'});
+    expect(nested.discriminatorAliases, {
+      'zebraAlias': 'z',
+      'Zebra': 'z',
+      'Alpha': 'a',
+    });
     expect(nested.models, [
       (model: zebra, discriminatorValue: 'z'),
       (model: alpha, discriminatorValue: 'a'),
@@ -204,7 +208,11 @@ void main() {
     expect(discriminator, isA<AnyOfModel>());
     expect((discriminator as AnyOfModel).models, hasLength(2));
     expect(discriminator.discriminator, 'disc');
-    expect(discriminator.discriminatorAliases, {'referenceAlias': 'ref'});
+    expect(discriminator.discriminatorAliases, {
+      'referenceAlias': 'ref',
+      'Reference': 'ref',
+      'InlineAnyOf': 'inline',
+    });
 
     final refModel = discriminator.models.first;
     expect(refModel.model, isA<ClassModel>());
