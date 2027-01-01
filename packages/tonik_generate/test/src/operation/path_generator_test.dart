@@ -3015,6 +3015,28 @@ void main() {
       );
     });
 
+    test('keeps an undeclared placeholder as text next to a parameter', () {
+      final nameParam = simpleParam('name', StringModel(context: context));
+
+      const expectedMethod = r"""
+        class Temp {
+          List<String> _path({required String name}) {
+            return ['it\'s"{missing}${name.toSimple(explode: false, allowEmpty: false)}'];
+          }
+        }
+      """;
+
+      final method = generator.generatePathMethod(
+        operationWithPath('''/it's"{missing}{name}''', {nameParam}),
+        [(normalizedName: 'name', parameter: nameParam)],
+      );
+
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
     test('keeps text with only dollars and backslashes in a raw string', () {
       final nameParam = simpleParam('name', StringModel(context: context));
 
