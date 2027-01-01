@@ -2606,8 +2606,81 @@ paths:
               schema:
                 $ref: '#/components/schemas/EchoResponse'
 
+  /simple/object/nested/{value}:
+    get:
+      operationId: testSimpleNestedFilter
+      tags: [simple]
+      summary: An object with optional nested properties
+      parameters:
+        - name: value
+          in: path
+          required: true
+          style: simple
+          explode: true
+          schema:
+            $ref: '#/components/schemas/NestedFilter'
+      responses:
+        '200':
+          description: OK
+
+  /label/object/nested/{value}:
+    get:
+      operationId: testLabelNestedFilter
+      tags: [label]
+      summary: An object with optional nested properties
+      parameters:
+        - name: value
+          in: path
+          required: true
+          style: label
+          explode: true
+          schema:
+            $ref: '#/components/schemas/NestedFilter'
+      responses:
+        '200':
+          description: OK
+
+  /matrix/object/nested/{value}:
+    get:
+      operationId: testMatrixNestedFilter
+      tags: [matrix]
+      summary: An object with optional nested properties
+      parameters:
+        - name: value
+          in: path
+          required: true
+          style: matrix
+          explode: true
+          schema:
+            $ref: '#/components/schemas/NestedFilter'
+      responses:
+        '200':
+          description: OK
+
 components:
   schemas:
+    NestedFilter:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+        range:
+          $ref: '#/components/schemas/NestedRange'
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+        ranges:
+          type: array
+          items:
+            $ref: '#/components/schemas/NestedRange'
+    NestedRange:
+      type: object
+      properties:
+        from:
+          type: integer
+
     AnyData: true
 
     Integers:

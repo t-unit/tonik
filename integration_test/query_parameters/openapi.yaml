@@ -2309,6 +2309,58 @@ paths:
                 schema:
                   type: string
 
+  /nested-properties:
+    get:
+      operationId: testNestedProperties
+      tags: [query]
+      summary: Objects with optional nested properties in every query style
+      parameters:
+        - name: exploded
+          in: query
+          style: form
+          explode: true
+          schema:
+            $ref: '#/components/schemas/OptionalNestedFilter'
+        - name: joined
+          in: query
+          style: form
+          explode: false
+          schema:
+            $ref: '#/components/schemas/OptionalNestedFilter'
+        - name: pipes
+          in: query
+          style: pipeDelimited
+          explode: false
+          schema:
+            $ref: '#/components/schemas/OptionalNestedFilter'
+        - name: spaces
+          in: query
+          style: spaceDelimited
+          explode: false
+          schema:
+            $ref: '#/components/schemas/OptionalNestedFilter'
+        - name: deep
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            $ref: '#/components/schemas/OptionalNestedFilter'
+        - name: extensible
+          in: query
+          style: form
+          explode: true
+          schema:
+            $ref: '#/components/schemas/ExtensibleNestedFilter'
+        - name: strict
+          in: query
+          style: form
+          explode: true
+          schema:
+            $ref: '#/components/schemas/RequiredNestedFilter'
+      responses:
+        '204':
+          description: OK
+
 components:
   parameters:
     SharedSortAlias:
@@ -2328,6 +2380,54 @@ components:
         type: string
         enum: [ready, pending]
   schemas:
+    OptionalNestedFilter:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+        range:
+          $ref: '#/components/schemas/NestedRange'
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+        ranges:
+          type: array
+          items:
+            $ref: '#/components/schemas/NestedRange'
+    ExtensibleNestedFilter:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+        range:
+          $ref: '#/components/schemas/NestedRange'
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+        ranges:
+          type: array
+          items:
+            $ref: '#/components/schemas/NestedRange'
+      additionalProperties:
+        type: string
+    RequiredNestedFilter:
+      type: object
+      required: [status, range]
+      properties:
+        status:
+          type: string
+        range:
+          $ref: '#/components/schemas/NestedRange'
+    NestedRange:
+      type: object
+      properties:
+        from:
+          type: integer
+
     PartialFilter:
       type: object
       required:
