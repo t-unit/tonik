@@ -1,3 +1,4 @@
+import 'package:logging/logging.dart';
 import 'package:test/test.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_parse/tonik_parse.dart';
@@ -306,6 +307,62 @@ void main() {
         serializedValue: null,
       ),
     ]);
+  });
+
+  test('skips a reference to a plain value and keeps the other examples', () {
+    final logs = <LogRecord>[];
+    final subscription = Logger.root.onRecord
+        .where((record) => record.loggerName == 'ExampleImporter')
+        .listen(logs.add);
+    addTearDown(subscription.cancel);
+
+    final document = Importer().import({
+      'openapi': '3.0.3',
+      'info': {'title': 'Orders', 'version': '1'},
+      'paths': {
+        '/orders': {
+          'get': {
+            'operationId': 'listOrders',
+            'parameters': [
+              {
+                'name': 'status',
+                'in': 'query',
+                'schema': {'type': 'string'},
+                'examples': {
+                  'paid': {'value': 'paid'},
+                  'plain': {
+                    r'$ref':
+                        '#/paths/~1orders/get/parameters/0/examples/paid/value',
+                  },
+                },
+              },
+            ],
+            'responses': {
+              '204': {'description': 'Nothing'},
+            },
+          },
+        },
+      },
+    });
+
+    final parameter = document.operations.single.queryParameters.single
+        .resolve();
+    expect(parameter.examples, const [
+      DataExample(
+        name: 'paid',
+        summary: null,
+        description: null,
+        value: 'paid',
+        serializedValue: null,
+      ),
+    ]);
+    expect(logs.single.level, Level.WARNING);
+    expect(
+      logs.single.message,
+      'Skipping example reference '
+      '#/paths/~1orders/get/parameters/0/examples/paid/value - '
+      'the target is not an Example Object.',
+    );
   });
 
   test('throws when the referenced operation has no such example', () {
