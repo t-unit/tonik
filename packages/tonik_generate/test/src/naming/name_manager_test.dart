@@ -1658,4 +1658,107 @@ void main() {
       });
     });
   });
+
+  group('operation names for paths that differ only by a dollar sign', () {
+    late NameManager manager;
+
+    setUp(() {
+      manager = NameManager(
+        generator: NameGenerator(),
+        stableModelSorter: StableModelSorter(),
+      );
+    });
+
+    Operation operationAt(String path) => Operation(
+      operationId: null,
+      context: Context.initial().pushAll(['paths', path, 'get']),
+      tags: const {},
+      isDeprecated: false,
+      path: path,
+      method: HttpMethod.get,
+      headers: const {},
+      queryParameters: const {},
+      pathParameters: const {},
+      cookieParameters: const {},
+      responses: const {},
+      securitySchemes: const {},
+      servers: const [],
+      nameOverride: null,
+      summary: null,
+      description: null,
+      requestBody: null,
+    );
+
+    void prime(List<Operation> operations) => manager.prime(
+      models: const [],
+      requestBodies: const [],
+      responses: const [],
+      operations: operations,
+      tags: const [],
+      servers: const [],
+    );
+
+    test('second operation gets a suffix when the dollar path comes first', () {
+      final dollar = operationAt(r'/gift-cards/$25');
+      final plain = operationAt('/gift-cards/25');
+      prime([dollar, plain]);
+
+      expect(manager.operationName(dollar), r'GiftCards$25Get');
+      expect(manager.operationMethodName(dollar), 'giftCards25Get');
+      expect(manager.operationName(plain), 'GiftCards25GetOperation');
+      expect(manager.operationMethodName(plain), 'giftCards25GetOperation');
+    });
+
+    test('second operation gets a suffix when the plain path comes first', () {
+      final plain = operationAt('/gift-cards/25');
+      final dollar = operationAt(r'/gift-cards/$25');
+      prime([plain, dollar]);
+
+      expect(manager.operationName(plain), 'GiftCards25Get');
+      expect(manager.operationMethodName(plain), 'giftCards25Get');
+      expect(manager.operationName(dollar), r'GiftCards$25GetOperation');
+      expect(manager.operationMethodName(dollar), 'giftCards25GetOperation');
+    });
+
+    test('third operation gets a number when the suffix is taken', () {
+      final nested = operationAt(r'/gift-cards/$25');
+      final flat = operationAt(r'/gift-cards-$25');
+      final plain = operationAt('/gift-cards/25');
+      prime([nested, flat, plain]);
+
+      expect(manager.operationMethodName(nested), 'giftCards25Get');
+      expect(manager.operationMethodName(flat), 'giftCards25GetOperation');
+      expect(manager.operationMethodName(plain), 'giftCards25GetOperation2');
+    });
+
+    test('second operation gets a suffix when the path starts with a dollar '
+        'sign', () {
+      final dollar = operationAt(r'/$batch/$25');
+      final plain = operationAt('/batch/25');
+      prime([dollar, plain]);
+
+      expect(manager.operationName(dollar), r'$Batch$25Get');
+      expect(manager.operationName(plain), 'Batch25GetOperation');
+    });
+
+    test('method names do not depend on the order they are requested in', () {
+      final dollar = operationAt(r'/gift-cards/$25');
+      final plain = operationAt('/gift-cards/25');
+      prime([dollar, plain]);
+
+      expect(manager.operationMethodName(plain), 'giftCards25GetOperation');
+      expect(manager.operationMethodName(dollar), 'giftCards25Get');
+    });
+
+    test('a dollar sign before a word keeps its current names', () {
+      final dollar = operationAt(r'/orders/$count');
+      final plain = operationAt('/orders/count');
+      prime([dollar, plain]);
+
+      expect(manager.operationName(dollar), r'Orders$CountGet');
+      expect(manager.operationMethodName(dollar), 'ordersCountGet');
+      expect(manager.operationName(plain), 'OrdersCountGetOperation');
+      expect(manager.operationMethodName(plain), 'ordersCountGetOperation');
+    });
+  });
 }
