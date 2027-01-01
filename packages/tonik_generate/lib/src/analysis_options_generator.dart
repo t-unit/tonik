@@ -22,6 +22,7 @@ analyzer:
     dead_code: ignore
     unnecessary_this: ignore
     unintended_html_in_doc_comment: ignore
+    doc_directive_unknown: ignore
 ''';
 
   writeGeneratedArtifact(
