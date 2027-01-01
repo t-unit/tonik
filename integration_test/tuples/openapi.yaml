@@ -629,3 +629,30 @@ components:
       properties:
         chain:
           $ref: '#/components/schemas/NullableChain'
+
+    Retired: false
+
+    Shipment:
+      type: object
+      properties:
+        id:
+          type: string
+        legacyRoute:
+          type: array
+          prefixItems:
+            - type: string
+            - false
+            - type: integer
+          minItems: 3
+        legacyStops:
+          type: array
+          prefixItems:
+            - $ref: '#/components/schemas/Retired'
+          minItems: 1
+        labels:
+          type: array
+          prefixItems:
+            - type: string
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Retired'

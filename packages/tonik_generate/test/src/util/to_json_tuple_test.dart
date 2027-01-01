@@ -78,11 +78,11 @@ void main() {
     isWriteOnly: false,
   );
 
-  AliasModel nullableAlias(Model model) => AliasModel(
+  AliasModel alias(Model model, {bool isNullable = false}) => AliasModel(
     name: 'Alias',
     model: model,
     context: context,
-    isNullable: true,
+    isNullable: isNullable,
     examples: const [],
     defaultValue: null,
     nameOverride: null,
@@ -91,6 +91,8 @@ void main() {
     isReadOnly: false,
     isWriteOnly: false,
   );
+
+  AliasModel nullableAlias(Model model) => alias(model, isNullable: true);
 
   EnumModel<String> nullableColor() => EnumModel<String>(
     name: 'Color',
@@ -397,6 +399,95 @@ void main() {
       ''');
     });
 
+    test('does not bind a required position with a false schema', () {
+      final model = tuple('Triple', [
+        required(StringModel(context: context)),
+        required(NeverModel(context: context, isNullable: false)),
+        required(IntegerModel(context: context)),
+      ]);
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0, _, final e2) => [
+              e0,
+              throw EncodingException(
+                'Cannot encode NeverModel - this type does not permit any value.',
+              ),
+              e2,
+            ],
+          };
+        }
+      ''');
+    });
+
+    test(
+      'does not bind a required position with an alias to a false schema',
+      () {
+        final model = tuple('Pair', [
+          required(alias(NeverModel(context: context, isNullable: false))),
+          required(StringModel(context: context)),
+        ]);
+
+        expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (_, final e1) => [
+              throw EncodingException(
+                'Cannot encode NeverModel - this type does not permit any value.',
+              ),
+              e1,
+            ],
+          };
+        }
+      ''');
+      },
+    );
+
+    test('binds a required position with a nullable alias to a false '
+        'schema', () {
+      final model = tuple('Single', [
+        required(
+          nullableAlias(NeverModel(context: context, isNullable: false)),
+        ),
+      ]);
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0,) => [
+              e0 == null
+                  ? null
+                  : throw EncodingException(
+                      'Cannot encode NeverModel - this type does not permit any value.',
+                    ),
+            ],
+          };
+        }
+      ''');
+    });
+
+    test('binds an optional position with a false schema', () {
+      final model = tuple('Pair', [
+        required(StringModel(context: context)),
+        optional(NeverModel(context: context, isNullable: false)),
+      ]);
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0, final e1) => [
+              e0,
+              if (e1 != null)
+                throw EncodingException(
+                  'Cannot encode NeverModel - this type does not permit any value.',
+                ),
+            ],
+          };
+        }
+      ''');
+    });
+
     test('encodes a tuple inside a tuple in place', () {
       final model = tuple('Outer', [
         required(tuple('Inner', [required(IntegerModel(context: context))])),
@@ -447,6 +538,26 @@ void main() {
             (final e0, rest: final rest) => [
               e0,
               for (final e in rest) e?.toTimeZonedIso8601String(),
+            ],
+          };
+        }
+      ''');
+    });
+
+    test('does not bind rest items with a false schema', () {
+      final model = tuple('Single', [
+        required(StringModel(context: context)),
+      ], rest: alias(NeverModel(context: context, isNullable: false)));
+
+      expectEncoder(encode(model), '''
+        encode() {
+          return switch (pair) {
+            (final e0, rest: final rest) => [
+              e0,
+              for (final _ in rest)
+                throw EncodingException(
+                  'Cannot encode NeverModel - this type does not permit any value.',
+                ),
             ],
           };
         }
