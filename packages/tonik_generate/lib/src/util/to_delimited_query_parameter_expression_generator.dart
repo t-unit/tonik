@@ -7,6 +7,7 @@ import 'package:tonik_generate/src/util/exception_code_generator.dart';
 import 'package:tonik_generate/src/util/flat_value_codec_plan.dart';
 import 'package:tonik_generate/src/util/map_property_value_expression_builder.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
+import 'package:tonik_generate/src/util/uri_encode_expression_generator.dart';
 import 'package:tonik_util/tonik_util.dart';
 
 BuiltStatements buildToDelimitedQueryParameterCode(
@@ -275,7 +276,10 @@ List<Code> _buildDelimitedCode(
       : encoded;
 
   final scalarItem = nullGuard(
-    refer('e').property('uriEncode').call([], {
+    uriEncodeReceiverExpression(
+      contentModel,
+      refer('e'),
+    ).property('uriEncode').call([], {
       'allowEmpty': literalBool(allowEmpty),
       'textEncoding': refer('utf8', 'dart:convert'),
       if (allowReserved) 'allowReserved': literalTrue,
@@ -303,7 +307,8 @@ List<Code> _buildDelimitedCode(
     DateTimeModel() ||
     DecimalModel() ||
     UriModel() ||
-    DateModel() => _buildForLoop(
+    DateModel() ||
+    Base64Model() => _buildForLoop(
       refer(parameterName),
       rawName,
       methodName,
