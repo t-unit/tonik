@@ -699,6 +699,107 @@ void main() {
       expect(identical(implementationNames, implementationNames2), isTrue);
     });
 
+    group('operationMethodName', () {
+      test(r'starts with a lowercase letter when the path starts with $', () {
+        final operation = Operation(
+          operationId: null,
+          context: context.pushAll(['paths', r'/$batch', 'post']),
+          tags: const {},
+          isDeprecated: false,
+          path: r'/$batch',
+          method: HttpMethod.post,
+          headers: const {},
+          queryParameters: const {},
+          pathParameters: const {},
+          cookieParameters: const {},
+          responses: const {},
+          securitySchemes: const {},
+          servers: const [],
+          nameOverride: null,
+          summary: null,
+          description: null,
+          requestBody: null,
+        );
+
+        expect(manager.operationMethodName(operation), 'batchPost');
+      });
+
+      test(
+        r'starts with a lowercase letter when the operationId starts with $',
+        () {
+          final operation = Operation(
+            operationId: r'$runBatch',
+            context: context,
+            tags: const {},
+            isDeprecated: false,
+            path: '/batch',
+            method: HttpMethod.post,
+            headers: const {},
+            queryParameters: const {},
+            pathParameters: const {},
+            cookieParameters: const {},
+            responses: const {},
+            securitySchemes: const {},
+            servers: const [],
+            nameOverride: null,
+            summary: null,
+            description: null,
+            requestBody: null,
+          );
+
+          expect(manager.operationMethodName(operation), 'runBatch');
+        },
+      );
+
+      test(r'escapes a keyword operationId that starts with $', () {
+        final operation = Operation(
+          operationId: r'$switch',
+          context: context,
+          tags: const {},
+          isDeprecated: false,
+          path: '/switch',
+          method: HttpMethod.get,
+          headers: const {},
+          queryParameters: const {},
+          pathParameters: const {},
+          cookieParameters: const {},
+          responses: const {},
+          securitySchemes: const {},
+          servers: const [],
+          nameOverride: null,
+          summary: null,
+          description: null,
+          requestBody: null,
+        );
+
+        expect(manager.operationMethodName(operation), r'$switch');
+      });
+
+      test('starts with a lowercase letter for the operationId Function', () {
+        final operation = Operation(
+          operationId: 'Function',
+          context: context,
+          tags: const {},
+          isDeprecated: false,
+          path: '/function',
+          method: HttpMethod.get,
+          headers: const {},
+          queryParameters: const {},
+          pathParameters: const {},
+          cookieParameters: const {},
+          responses: const {},
+          securitySchemes: const {},
+          servers: const [],
+          nameOverride: null,
+          summary: null,
+          description: null,
+          requestBody: null,
+        );
+
+        expect(manager.operationMethodName(operation), 'function');
+      });
+    });
+
     group('model naming behavior', () {
       late Context userContext;
 

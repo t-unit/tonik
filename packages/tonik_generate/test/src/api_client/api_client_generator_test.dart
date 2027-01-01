@@ -127,6 +127,56 @@ void main() {
         );
       });
 
+      test(r'generates lowercase member names when the path starts with $', () {
+        final operation = Operation(
+          operationId: null,
+          context: testContext.pushAll(['paths', r'/$batch', 'post']),
+          tags: const {},
+          isDeprecated: false,
+          path: r'/$batch',
+          method: HttpMethod.post,
+          headers: const {},
+          queryParameters: const {},
+          pathParameters: const {},
+          cookieParameters: const {},
+          responses: const {},
+          securitySchemes: const {},
+          servers: const [],
+          nameOverride: null,
+          summary: null,
+          description: null,
+          requestBody: null,
+        );
+
+        final generatedClass = generator.generateClass(
+          {operation},
+          Tag(
+            name: 'batch',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
+          testServers,
+        );
+
+        const expectedClass = r'''
+class BatchApi {
+  BatchApi(Server server)
+    : _batchPost = $BatchPost(server.baseUrl, () => server.dio);
+
+  final $BatchPost _batchPost;
+
+  Future<TonikResult<void, Response<Object?>>> batchPost({
+    TonikCancellation? cancellation,
+  }) async => this._batchPost(cancellation: cancellation);
+}
+''';
+        expect(
+          collapseWhitespace(format(generatedClass.accept(emitter).toString())),
+          collapseWhitespace(format(expectedClass)),
+        );
+      });
+
       test('generates API client class with server instead of Dio', () {
         final operation = Operation(
           operationId: 'getUser',
