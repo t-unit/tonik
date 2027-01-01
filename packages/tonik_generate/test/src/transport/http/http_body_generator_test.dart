@@ -1384,6 +1384,292 @@ Future<Object?> _data({required Payload body}) async {
     );
   });
 
+  test('does not bind the value of a multipart variant that rejects arrays of '
+      'arrays', () {
+    final operation = _operation(
+      context,
+      requestBody: _textOrMultipartBody(context, [
+        multipartPartFixture(
+          name: 'cells',
+          model: _listModel(
+            context,
+            _listModel(context, DoubleModel(context: context)),
+          ),
+        ),
+      ]),
+    );
+    final http = generator.generateBodyMethod(operation);
+    final dio = DioDataGenerator(
+      nameManager: generator.nameManager,
+      package: 'test_package',
+    ).generateDataMethod(operation);
+
+    const expectedHttp = r'''
+Future<Object?> _data({required Payload body}) async {
+  return switch (body) {
+    final PayloadPlain value => utf8.encode(value.value),
+    final PayloadFormData _ => await () async {
+      final _$multipartFiles = <MultipartFile>[];
+      throw EncodingException(r'Arrays of arrays are not supported for multipart encoding (property: cells).');
+      if (_$multipartFiles.isEmpty) {
+        throw EncodingException(r'Multipart request body must contain at least one part.');
+      }
+      return _$multipartFiles;
+    }(),
+  };
+}
+''';
+    const expectedDio = r'''
+Future<Object?> _data({required Payload body}) async {
+  return switch (body) {
+    final PayloadPlain value => utf8.encode(value.value),
+    final PayloadFormData _ => await () async {
+      final _$formData = FormData();
+      throw EncodingException(r'Arrays of arrays are not supported for multipart encoding (property: cells).');
+      if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
+        throw EncodingException(r'Multipart request body must contain at least one part.');
+      }
+      return _$formData;
+    }(),
+  };
+}
+''';
+
+    expect(
+      collapseWhitespace(format(http.accept(emitter).toString())),
+      collapseWhitespace(format(expectedHttp)),
+    );
+    expect(
+      collapseWhitespace(format(dio.accept(emitter).toString())),
+      collapseWhitespace(format(expectedDio)),
+    );
+  });
+
+  test('does not bind the value of a multipart variant that rejects arrays of '
+      'tuples', () {
+    final operation = _operation(
+      context,
+      requestBody: _textOrMultipartBody(context, [
+        multipartPartFixture(
+          name: 'cells',
+          model: _listModel(context, _pairModel(context)),
+        ),
+      ]),
+    );
+    final http = generator.generateBodyMethod(operation);
+    final dio = DioDataGenerator(
+      nameManager: generator.nameManager,
+      package: 'test_package',
+    ).generateDataMethod(operation);
+
+    const expectedHttp = r'''
+Future<Object?> _data({required Payload body}) async {
+  return switch (body) {
+    final PayloadPlain value => utf8.encode(value.value),
+    final PayloadFormData _ => await () async {
+      final _$multipartFiles = <MultipartFile>[];
+      throw EncodingException(r'Arrays of tuples are not supported for multipart encoding (property: cells).');
+      if (_$multipartFiles.isEmpty) {
+        throw EncodingException(r'Multipart request body must contain at least one part.');
+      }
+      return _$multipartFiles;
+    }(),
+  };
+}
+''';
+    const expectedDio = r'''
+Future<Object?> _data({required Payload body}) async {
+  return switch (body) {
+    final PayloadPlain value => utf8.encode(value.value),
+    final PayloadFormData _ => await () async {
+      final _$formData = FormData();
+      throw EncodingException(r'Arrays of tuples are not supported for multipart encoding (property: cells).');
+      if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
+        throw EncodingException(r'Multipart request body must contain at least one part.');
+      }
+      return _$formData;
+    }(),
+  };
+}
+''';
+
+    expect(
+      collapseWhitespace(format(http.accept(emitter).toString())),
+      collapseWhitespace(format(expectedHttp)),
+    );
+    expect(
+      collapseWhitespace(format(dio.accept(emitter).toString())),
+      collapseWhitespace(format(expectedDio)),
+    );
+  });
+
+  test('does not bind the value of a multipart variant that only reads part '
+      'headers', () {
+    final operation = _operation(
+      context,
+      requestBody: _textOrMultipartBody(context, [
+        multipartPartFixture(
+          name: 'cells',
+          model: _listModel(
+            context,
+            _listModel(context, DoubleModel(context: context)),
+          ),
+          encoding: PartEncoding(
+            contentType: null,
+            rawContentType: null,
+            headers: {
+              'X-Trace': ResponseHeaderObject(
+                name: 'X-Trace',
+                description: null,
+                isRequired: true,
+                isDeprecated: false,
+                serialization: const ResponseHeaderStyle(
+                  encoding: ResponseHeaderEncoding.simple,
+                  explode: false,
+                ),
+                model: IntegerModel(context: context),
+                context: context,
+                examples: const [],
+              ),
+            },
+            style: null,
+            explode: null,
+            allowReserved: null,
+            wireContentType: null,
+            textEncoding: TextEncoding.utf8,
+          ),
+        ),
+      ]),
+    );
+    final http = generator.generateBodyMethod(operation);
+    final dio = DioDataGenerator(
+      nameManager: generator.nameManager,
+      package: 'test_package',
+    ).generateDataMethod(operation);
+
+    const expectedHttp = r'''
+Future<Object?> _data({required Payload body, required int cellsTrace}) async {
+  return switch (body) {
+    final PayloadPlain value => utf8.encode(value.value),
+    final PayloadFormData _ => await () async {
+      final _$multipartParts = <TonikMultipartPart>[];
+      final _$cellsHeaders = <String, String>{};
+      _$cellsHeaders[r'X-Trace'] = cellsTrace.toSimple(explode: false, allowEmpty: true, literal: true);
+      for (final headerValue in _$cellsHeaders.values) {
+        if (headerValue.contains('\r') || headerValue.contains('\n')) {
+          throw EncodingException('Multipart header values must not contain line breaks.');
+        }
+      }
+      throw EncodingException(r'Arrays of arrays are not supported for multipart encoding (property: cells).');
+      if (_$multipartParts.isEmpty) {
+        throw EncodingException(r'Multipart request body must contain at least one part.');
+      }
+      return TonikMultipartBody(_$multipartParts);
+    }(),
+  };
+}
+''';
+    const expectedDio = r'''
+Future<Object?> _data({required Payload body, required int cellsTrace}) async {
+  return switch (body) {
+    final PayloadPlain value => utf8.encode(value.value),
+    final PayloadFormData _ => await () async {
+      final _$formData = FormData();
+      final _$cellsHeaders = <String, List<String>>{};
+      _$cellsHeaders[r'X-Trace'] = [
+        cellsTrace.toSimple(explode: false, allowEmpty: true, literal: true),
+      ];
+      for (final headerValue in _$cellsHeaders.values.expand((values) => values)) {
+        if (headerValue.contains('\r') || headerValue.contains('\n')) {
+          throw EncodingException('Multipart header values must not contain line breaks.');
+        }
+      }
+      throw EncodingException(r'Arrays of arrays are not supported for multipart encoding (property: cells).');
+      if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
+        throw EncodingException(r'Multipart request body must contain at least one part.');
+      }
+      return _$formData;
+    }(),
+  };
+}
+''';
+
+    expect(
+      collapseWhitespace(format(http.accept(emitter).toString())),
+      collapseWhitespace(format(expectedHttp)),
+    );
+    expect(
+      collapseWhitespace(format(dio.accept(emitter).toString())),
+      collapseWhitespace(format(expectedDio)),
+    );
+  });
+
+  test('binds the value of a multipart variant that checks an optional '
+      'property', () {
+    final operation = _operation(
+      context,
+      requestBody: _textOrMultipartBody(context, [
+        multipartPartFixture(
+          name: 'cells',
+          model: _listModel(
+            context,
+            _listModel(context, DoubleModel(context: context)),
+          ),
+          isRequired: false,
+        ),
+      ]),
+    );
+    final http = generator.generateBodyMethod(operation);
+    final dio = DioDataGenerator(
+      nameManager: generator.nameManager,
+      package: 'test_package',
+    ).generateDataMethod(operation);
+
+    const expectedHttp = r'''
+Future<Object?> _data({required Payload body}) async {
+  return switch (body) {
+    final PayloadPlain value => utf8.encode(value.value),
+    final PayloadFormData value => await () async {
+      final _$multipartFiles = <MultipartFile>[];
+      if (value.value.cells != null) {
+      throw EncodingException(r'Arrays of arrays are not supported for multipart encoding (property: cells).');
+      }
+      if (_$multipartFiles.isEmpty) {
+        throw EncodingException(r'Multipart request body must contain at least one part.');
+      }
+      return _$multipartFiles;
+    }(),
+  };
+}
+''';
+    const expectedDio = r'''
+Future<Object?> _data({required Payload body}) async {
+  return switch (body) {
+    final PayloadPlain value => utf8.encode(value.value),
+    final PayloadFormData value => await () async {
+      final _$formData = FormData();
+      if (value.value.cells != null) {
+      throw EncodingException(r'Arrays of arrays are not supported for multipart encoding (property: cells).');
+      }
+      if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
+        throw EncodingException(r'Multipart request body must contain at least one part.');
+      }
+      return _$formData;
+    }(),
+  };
+}
+''';
+
+    expect(
+      collapseWhitespace(format(http.accept(emitter).toString())),
+      collapseWhitespace(format(expectedHttp)),
+    );
+    expect(
+      collapseWhitespace(format(dio.accept(emitter).toString())),
+      collapseWhitespace(format(expectedDio)),
+    );
+  });
+
   test('lowers a runtime-selected JSON or multipart body', () {
     final requestBody = RequestBodyObject(
       name: 'payload',
@@ -1767,6 +2053,65 @@ RequestBodyObject _multipartBody(
   description: null,
   isRequired: isRequired,
   content: {multipartContentFixture(context, parts, name: name)},
+);
+
+RequestBodyObject _textOrMultipartBody(
+  Context context,
+  List<MultipartPartFixture> parts,
+) => RequestBodyObject(
+  name: 'payload',
+  context: context,
+  description: null,
+  isRequired: true,
+  content: {
+    ModelRequestContent(
+      model: StringModel(context: context),
+      contentType: ContentType.text,
+      rawContentType: 'text/plain',
+      examples: const [],
+      wireContentType: null,
+      textEncoding: TextEncoding.utf8,
+      formEncoding: null,
+    ),
+    multipartContentFixture(context, parts),
+  },
+);
+
+ListModel _listModel(Context context, Model content) => ListModel(
+  content: content,
+  context: context,
+  examples: const [],
+  name: null,
+  nameOverride: null,
+  isNullable: false,
+  isContentNullable: false,
+  isReadOnly: false,
+  isWriteOnly: false,
+);
+
+TupleModel _pairModel(Context context) => TupleModel(
+  name: null,
+  elements: [
+    TupleElement(
+      model: DoubleModel(context: context),
+      isNullable: false,
+      isRequired: true,
+    ),
+    TupleElement(
+      model: StringModel(context: context),
+      isNullable: false,
+      isRequired: true,
+    ),
+  ],
+  rest: null,
+  isRestNullable: false,
+  rejectsExtraItems: false,
+  context: context,
+  examples: const [],
+  nameOverride: null,
+  isNullable: false,
+  isReadOnly: false,
+  isWriteOnly: false,
 );
 
 typedef _ProfileForm = ({ClassModel model, Property callback, Property tags});
