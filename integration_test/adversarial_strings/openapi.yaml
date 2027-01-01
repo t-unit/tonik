@@ -527,6 +527,7 @@ components:
     # single quotes
     PersonModel:
       type: object
+      description: "{@link Person} with a name."
       required:
         - name
       properties:
