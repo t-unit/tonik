@@ -261,12 +261,50 @@ class ApiClientGenerator({
       docs.addAll(_generateServerDocs(operation.servers));
     }
 
-    final paramDocs = _generateParameterDocs(operation, nameManager);
-    if (paramDocs.isNotEmpty) {
-      docs.addAll(paramDocs);
+    final documentedParams = [
+      for (final (:normalizedName, :parameter)
+          in normalizedParams.pathParameters)
+        (
+          name: normalizedName,
+          description: parameter.description,
+          examples: parameter.examples,
+        ),
+      for (final (:normalizedName, :parameter)
+          in normalizedParams.queryParameters)
+        (
+          name: normalizedName,
+          description: parameter.description,
+          examples: parameter.examples,
+        ),
+      for (final (:normalizedName, :parameter) in normalizedParams.headers)
+        (
+          name: normalizedName,
+          description: parameter.description,
+          examples: parameter.examples,
+        ),
+      for (final (:normalizedName, :parameter)
+          in normalizedParams.cookieParameters)
+        (
+          name: normalizedName,
+          description: parameter.description,
+          examples: parameter.examples,
+        ),
+    ];
+
+    for (final (:name, :description, examples: _) in documentedParams) {
+      if (description == null || description.isEmpty) continue;
+      docs.addAll(formatDocCommentWithPrefix('[$name] ', description));
     }
 
-    final paramExampleDocs = _generateParameterExampleDocs(operation);
+    final paramExampleDocs = <String>[];
+    for (final (:name, description: _, :examples) in documentedParams) {
+      final exampleDocs = formatExamplesAsDocs(examples);
+      if (exampleDocs.isEmpty) continue;
+      if (paramExampleDocs.isNotEmpty) paramExampleDocs.add('///');
+      paramExampleDocs
+        ..add('/// [$name]:')
+        ..addAll(exampleDocs);
+    }
     if (paramExampleDocs.isNotEmpty) {
       docs
         ..add('///')
@@ -520,238 +558,6 @@ class ApiClientGenerator({
 
     return lines;
   }
-
-  /// Generates documentation for operation parameters.
-  ///
-  /// For alias parameters, uses the override description if present,
-  /// otherwise falls back to the resolved parameter's description.
-  List<String> _generateParameterDocs(
-    Operation operation,
-    NameManager nameManager,
-  ) {
-    final docs = <String>[];
-
-    final hasRequestBody =
-        operation.requestBody?.resolvedContent.isNotEmpty ?? false;
-
-    final normalizedParams = normalizeRequestParameters(
-      pathParameters: operation.pathParameters.map((p) => p.resolve()).toSet(),
-      queryParameters: operation.queryParameters
-          .map((p) => p.resolve())
-          .toSet(),
-      headers: operation.headers.map((p) => p.resolve()).toSet(),
-      cookieParameters: operation.cookieParameters
-          .map((p) => p.resolve())
-          .toSet(),
-      reservedNames: operationReservedParameterNames(
-        hasRequestBody: hasRequestBody,
-      ),
-    );
-
-    final paramDescriptionsByOriginalName = <String, String>{};
-
-    for (final param in operation.pathParameters) {
-      final description = _getPathParameterDescription(param);
-      if (description != null && description.isNotEmpty) {
-        final resolvedParam = param.resolve();
-        final name = resolvedParam.name;
-        if (name != null) {
-          paramDescriptionsByOriginalName[name] = description;
-        }
-      }
-    }
-
-    for (final param in operation.queryParameters) {
-      final description = _getQueryParameterDescription(param);
-      if (description != null && description.isNotEmpty) {
-        final resolvedParam = param.resolve();
-        final name = resolvedParam.name;
-        if (name != null) {
-          paramDescriptionsByOriginalName[name] = description;
-        }
-      }
-    }
-
-    for (final param in operation.headers) {
-      final description = _getHeaderDescription(param);
-      if (description != null && description.isNotEmpty) {
-        final resolvedParam = param.resolve();
-        final name = resolvedParam.name;
-        if (name != null) {
-          paramDescriptionsByOriginalName[name] = description;
-        }
-      }
-    }
-
-    for (final param in operation.cookieParameters) {
-      final description = switch (param) {
-        CookieParameterAlias(:final description, :final parameter) =>
-          description ?? _getCookieParameterDescription(parameter),
-        CookieParameterObject(:final description) => description,
-      };
-      if (description != null && description.isNotEmpty) {
-        final resolvedParam = param.resolve();
-        final name = resolvedParam.name;
-        if (name != null) {
-          paramDescriptionsByOriginalName[name] = description;
-        }
-      }
-    }
-
-    for (final pathParam in normalizedParams.pathParameters) {
-      final description =
-          paramDescriptionsByOriginalName[pathParam.parameter.name];
-      if (description != null && description.isNotEmpty) {
-        docs.addAll(
-          formatDocCommentWithPrefix(
-            '[${pathParam.normalizedName}] ',
-            description,
-          ),
-        );
-      }
-    }
-
-    for (final queryParam in normalizedParams.queryParameters) {
-      final description =
-          paramDescriptionsByOriginalName[queryParam.parameter.name];
-      if (description != null && description.isNotEmpty) {
-        docs.addAll(
-          formatDocCommentWithPrefix(
-            '[${queryParam.normalizedName}] ',
-            description,
-          ),
-        );
-      }
-    }
-
-    for (final headerParam in normalizedParams.headers) {
-      final description =
-          paramDescriptionsByOriginalName[headerParam.parameter.name];
-      if (description != null && description.isNotEmpty) {
-        docs.addAll(
-          formatDocCommentWithPrefix(
-            '[${headerParam.normalizedName}] ',
-            description,
-          ),
-        );
-      }
-    }
-
-    for (final cookieParam in normalizedParams.cookieParameters) {
-      final description =
-          paramDescriptionsByOriginalName[cookieParam.parameter.name];
-      if (description != null && description.isNotEmpty) {
-        docs.addAll(
-          formatDocCommentWithPrefix(
-            '[${cookieParam.normalizedName}] ',
-            description,
-          ),
-        );
-      }
-    }
-
-    return docs;
-  }
-
-  List<String> _generateParameterExampleDocs(Operation operation) {
-    final hasRequestBody =
-        operation.requestBody?.resolvedContent.isNotEmpty ?? false;
-
-    final normalizedParams = normalizeRequestParameters(
-      pathParameters: operation.pathParameters.map((p) => p.resolve()).toSet(),
-      queryParameters: operation.queryParameters
-          .map((p) => p.resolve())
-          .toSet(),
-      headers: operation.headers.map((p) => p.resolve()).toSet(),
-      cookieParameters: operation.cookieParameters
-          .map((p) => p.resolve())
-          .toSet(),
-      reservedNames: operationReservedParameterNames(
-        hasRequestBody: hasRequestBody,
-      ),
-    );
-
-    final paramExamplesByOriginalName = <String, List<Example>>{};
-    for (final param in operation.pathParameters) {
-      final resolved = param.resolve();
-      if (resolved.examples.isNotEmpty && resolved.name != null) {
-        paramExamplesByOriginalName[resolved.name!] = resolved.examples;
-      }
-    }
-    for (final param in operation.queryParameters) {
-      final resolved = param.resolve();
-      if (resolved.examples.isNotEmpty && resolved.name != null) {
-        paramExamplesByOriginalName[resolved.name!] = resolved.examples;
-      }
-    }
-    for (final param in operation.headers) {
-      final resolved = param.resolve();
-      if (resolved.examples.isNotEmpty && resolved.name != null) {
-        paramExamplesByOriginalName[resolved.name!] = resolved.examples;
-      }
-    }
-    for (final param in operation.cookieParameters) {
-      final resolved = param.resolve();
-      if (resolved.examples.isNotEmpty && resolved.name != null) {
-        paramExamplesByOriginalName[resolved.name!] = resolved.examples;
-      }
-    }
-
-    final result = <String>[];
-    var first = true;
-    void appendIfExamples(String? originalName, String normalizedName) {
-      if (originalName == null) return;
-      final examples = paramExamplesByOriginalName[originalName];
-      if (examples == null || examples.isEmpty) return;
-      final exampleDocs = formatExamplesAsDocs(examples);
-      if (exampleDocs.isEmpty) return;
-      if (!first) result.add('///');
-      first = false;
-      result
-        ..add('/// [$normalizedName]:')
-        ..addAll(exampleDocs);
-    }
-
-    for (final p in normalizedParams.pathParameters) {
-      appendIfExamples(p.parameter.name, p.normalizedName);
-    }
-    for (final p in normalizedParams.queryParameters) {
-      appendIfExamples(p.parameter.name, p.normalizedName);
-    }
-    for (final p in normalizedParams.headers) {
-      appendIfExamples(p.parameter.name, p.normalizedName);
-    }
-    for (final p in normalizedParams.cookieParameters) {
-      appendIfExamples(p.parameter.name, p.normalizedName);
-    }
-    return result;
-  }
-
-  String? _getPathParameterDescription(PathParameter param) => switch (param) {
-    PathParameterAlias(:final description, :final parameter) =>
-      description ?? _getPathParameterDescription(parameter),
-    PathParameterObject(:final description) => description,
-  };
-
-  String? _getQueryParameterDescription(QueryParameter param) =>
-      switch (param) {
-        QueryParameterAlias(:final description, :final parameter) =>
-          description ?? _getQueryParameterDescription(parameter),
-        QueryParameterObject(:final description) => description,
-      };
-
-  String? _getHeaderDescription(RequestHeader param) => switch (param) {
-    RequestHeaderAlias(:final description, :final header) =>
-      description ?? _getHeaderDescription(header),
-    RequestHeaderObject(:final description) => description,
-  };
-
-  String? _getCookieParameterDescription(CookieParameter param) =>
-      switch (param) {
-        CookieParameterAlias(:final description, :final parameter) =>
-          description ?? _getCookieParameterDescription(parameter),
-        CookieParameterObject(:final description) => description,
-      };
 
   String _formatStatus(ResponseStatus status) => switch (status) {
     ExplicitResponseStatus(:final statusCode) => '$statusCode',
