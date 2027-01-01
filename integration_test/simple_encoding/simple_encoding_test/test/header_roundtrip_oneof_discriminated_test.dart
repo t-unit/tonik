@@ -175,14 +175,12 @@ void main() {
       );
     });
 
-    // NOTE: SystemEntity cannot be serialized with simple encoding because
-    // the OpenAPI schema defines it with a nested 'config' object property.
-    // Per the OpenAPI spec, simple style only supports flat key-value pairs
-    // (RFC 6570 Section 3.2.2), so the generator correctly throws an
-    // EncodingException for any SystemEntity instance, even if config is null.
+    // NOTE: The request header is sent as long as the nested 'config' object
+    // is unset. The echoed response header cannot be decoded, because simple
+    // style has no format for nested objects.
     group('SystemEntity', () {
-      test('system entity fails encoding because schema has nested object '
-          '(simple encoding limitation per OpenAPI spec)', () async {
+      test('system entity with required fields only is sent, '
+          'but its response header cannot be decoded', () async {
         final api = buildApi(responseStatus: '200');
         final response = await api.testHeaderRoundtripOneOfDiscriminated(
           entity: const EntityTypeSystemEntity(
@@ -193,17 +191,15 @@ void main() {
           ),
         );
 
-        // Simple encoding does not support types with nested object
-        // properties.
-        // The generator correctly throws EncodingException because
-        // SystemEntity's schema includes a nested 'config' object.
-        expect(response, isTonikError);
+        final request = await imposterServer.takeRequest();
+        expect(request.headers['x-entity'], 'type,system,system_id,sys-001');
         final error = requireError(response);
-        expect(error.error, isA<EncodingException>());
+        expect(error.type, TonikErrorType.decoding);
+        expect(error.error, isA<SimpleDecodingException>());
       });
 
-      test('system entity with primitive fields also fails encoding '
-          '(schema-level limitation)', () async {
+      test('system entity with all primitive fields is sent, '
+          'but its response header cannot be decoded', () async {
         final api = buildApi(responseStatus: '200');
         final response = await api.testHeaderRoundtripOneOfDiscriminated(
           entity: const EntityTypeSystemEntity(
@@ -216,11 +212,14 @@ void main() {
           ),
         );
 
-        // Even without config set, the schema defines a nested object,
-        // so simple encoding is not supported for this type.
-        expect(response, isTonikError);
+        final request = await imposterServer.takeRequest();
+        expect(
+          request.headers['x-entity'],
+          'type,system,system_id,sys-main-002,version,2.5.0,active,true',
+        );
         final error = requireError(response);
-        expect(error.error, isA<EncodingException>());
+        expect(error.type, TonikErrorType.decoding);
+        expect(error.error, isA<SimpleDecodingException>());
       });
 
       test('system entity with nested config object fails encoding '
@@ -283,12 +282,10 @@ void main() {
       );
 
       test(
-        'system entity cannot be discriminated due to encoding limitation',
+        'system entity in a response header cannot be discriminated',
         () async {
           final api = buildApi(responseStatus: '200');
 
-          // Test system - fails at encoding stage due to nested object
-          // in schema
           final systemResponse = await api
               .testHeaderRoundtripOneOfDiscriminated(
                 entity: const EntityTypeSystemEntity(
