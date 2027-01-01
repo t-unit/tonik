@@ -93,6 +93,35 @@ paths:
         '200':
           $ref: '#/components/responses/QuotedMediaResponse'
 
+  # Numbers that Dart can only read as infinity
+  /limits:
+    post:
+      operationId: echoLimits
+      tags: [adversarial]
+      parameters:
+        - $ref: '#/components/parameters/Maximum'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Limits'
+            example:
+              maxAmount: 1.8e308
+              history: [-1.8e308, 1.5]
+      responses:
+        '200':
+          description: Echoed limits
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Limits'
+              examples:
+                unlimited:
+                  value:
+                    maxAmount: 1.8e308
+                    history: [-1.8e308, 1.5]
+
   # 1i. Multipart with adversarial field name
   /upload:
     post:
@@ -433,6 +462,14 @@ paths:
           description: Bad request
 
 components:
+  parameters:
+    Maximum:
+      name: X-Maximum
+      in: header
+      required: true
+      schema:
+        type: number
+      example: 1.8e308
   requestBodies:
     QuotedMediaBody:
       required: true
@@ -479,6 +516,18 @@ components:
           type: string
       additionalProperties:
         type: string
+    Limits:
+      type: object
+      required: [maxAmount, history]
+      properties:
+        maxAmount:
+          type: number
+          example: 1.8e308
+        history:
+          type: array
+          items:
+            type: number
+          example: [-1.8e308, 1.5]
     RecursiveMap:
       type: object
       additionalProperties:
