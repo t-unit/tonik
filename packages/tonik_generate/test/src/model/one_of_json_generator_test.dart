@@ -1684,4 +1684,189 @@ void main() {
       );
     });
   });
+
+  group('toJson when no oneOf member permits a value', () {
+    test('throws for a single member', () {
+      final model = OneOfModel(
+        isDeprecated: false,
+        name: 'Value',
+        models: [
+          (
+            discriminatorValue: null,
+            model: NeverModel(context: context, isNullable: false),
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        discriminator: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final generatedClasses = generator.generateClasses(model);
+      final baseClass = generatedClasses.firstWhere((c) => c.name == 'Value');
+      final generatedCode = format(baseClass.accept(emitter).toString());
+
+      const expectedMethod = '''
+  @override
+  Object? toJson() =>
+      throw EncodingException(r'Value has no variants and cannot be encoded.');
+      ''';
+
+      expect(
+        collapseWhitespace(generatedCode),
+        contains(collapseWhitespace(expectedMethod)),
+      );
+    });
+
+    test('throws for two members', () {
+      final model = OneOfModel(
+        isDeprecated: false,
+        name: 'Value',
+        models: [
+          (
+            discriminatorValue: null,
+            model: NeverModel(context: context, isNullable: false),
+          ),
+          (
+            discriminatorValue: null,
+            model: NeverModel(context: context, isNullable: false),
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        discriminator: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final generatedClasses = generator.generateClasses(model);
+      final baseClass = generatedClasses.firstWhere((c) => c.name == 'Value');
+      final generatedCode = format(baseClass.accept(emitter).toString());
+
+      const expectedMethod = '''
+  @override
+  Object? toJson() =>
+      throw EncodingException(r'Value has no variants and cannot be encoded.');
+      ''';
+
+      expect(
+        collapseWhitespace(generatedCode),
+        contains(collapseWhitespace(expectedMethod)),
+      );
+    });
+
+    test('throws for members with a discriminator', () {
+      final model = OneOfModel(
+        isDeprecated: false,
+        name: 'Value',
+        models: [
+          (
+            discriminatorValue: 'check',
+            model: AliasModel(
+              name: 'CheckPayout',
+              model: NeverModel(context: context, isNullable: false),
+              context: context,
+              examples: const [],
+              isNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+              defaultValue: null,
+              nameOverride: null,
+              description: null,
+              isDeprecated: false,
+            ),
+          ),
+          (
+            discriminatorValue: 'cash',
+            model: AliasModel(
+              name: 'CashPayout',
+              model: NeverModel(context: context, isNullable: false),
+              context: context,
+              examples: const [],
+              isNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+              defaultValue: null,
+              nameOverride: null,
+              description: null,
+              isDeprecated: false,
+            ),
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        discriminator: 'kind',
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final generatedClasses = generator.generateClasses(model);
+      final baseClass = generatedClasses.firstWhere((c) => c.name == 'Value');
+      final generatedCode = format(baseClass.accept(emitter).toString());
+
+      const expectedMethod = '''
+  @override
+  Object? toJson() =>
+      throw EncodingException(r'Value has no variants and cannot be encoded.');
+      ''';
+
+      expect(
+        collapseWhitespace(generatedCode),
+        contains(collapseWhitespace(expectedMethod)),
+      );
+    });
+
+    test('throws for a nullable oneOf', () {
+      final model = OneOfModel(
+        isDeprecated: false,
+        name: 'Value',
+        models: [
+          (
+            discriminatorValue: null,
+            model: NeverModel(context: context, isNullable: false),
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        discriminator: null,
+        isNullable: true,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final generatedClasses = generator.generateClasses(model, r'$RawValue');
+      final baseClass = generatedClasses.firstWhere(
+        (c) => c.name == r'$RawValue',
+      );
+      final generatedCode = format(baseClass.accept(emitter).toString());
+
+      const expectedMethod = r'''
+        @override
+        Object? toJson() => throw EncodingException(
+          r'$RawValue has no variants and cannot be encoded.',
+        );
+      ''';
+
+      expect(
+        collapseWhitespace(generatedCode),
+        contains(collapseWhitespace(expectedMethod)),
+      );
+    });
+  });
 }
