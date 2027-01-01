@@ -266,7 +266,7 @@ void main() {
       useImmutableCollections: true,
       '''
       decode() {
-        return value.decodeSimpleStringList(context: r'items').map((e) => e.decodeFormNullableInt(context: r'items')).toList().lock;
+        return IList(value.decodeSimpleStringList(context: r'items').map((e) => e.decodeFormNullableInt(context: r'items')).toList());
       }
     ''',
     );

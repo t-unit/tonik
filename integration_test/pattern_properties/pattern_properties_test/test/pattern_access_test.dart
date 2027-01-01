@@ -43,6 +43,15 @@ void main() {
     expect(device.toJson(), {'name': 'sensor'});
   });
 
+  test('a write-only object does not send a read-only pattern', () {
+    const credentials = Credentials(
+      clientId: 'client',
+      xProperties: {'x-issued': 'today'},
+    );
+
+    expect(credentials.toJson(), {'clientId': 'client'});
+  });
+
   test('entries of a write-only pattern are sent but not read', () {
     const session = Session(secretProperties: {'secret_token': 'abc'});
 

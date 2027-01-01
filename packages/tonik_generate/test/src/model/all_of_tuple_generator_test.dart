@@ -66,28 +66,73 @@ void main() {
     isWriteOnly: false,
   );
 
-  String generate(List<Model> models) {
-    final specs = generator.generateClasses(
-      AllOfModel(
-        name: 'Shape',
-        models: models,
-        additionalPropertiesPolicy: null,
-        defaultValue: null,
+  TupleModel optionalTuple(String name, {bool isNullable = false}) =>
+      TupleModel(
+        name: name,
+        elements: [
+          TupleElement(
+            model: IntegerModel(context: context),
+            isNullable: false,
+            isRequired: false,
+          ),
+        ],
+        rest: null,
+        isRestNullable: false,
+        rejectsExtraItems: false,
         context: context,
-        isDeprecated: false,
         examples: const [],
         nameOverride: null,
-        description: null,
-        isNullable: false,
+        isNullable: isNullable,
         isReadOnly: false,
         isWriteOnly: false,
+      );
+
+  TupleModel recursiveTuple(String name, {bool isNullable = false}) {
+    final node = optionalTuple(name, isNullable: isNullable);
+    node.elements = [
+      TupleElement(model: node, isNullable: false, isRequired: false),
+    ];
+    return node;
+  }
+
+  List<Spec> generateSpecs(List<Model> models) => generator.generateClasses(
+    AllOfModel(
+      name: 'Shape',
+      models: models,
+      additionalPropertiesPolicy: null,
+      defaultValue: null,
+      context: context,
+      isDeprecated: false,
+      examples: const [],
+      nameOverride: null,
+      description: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    ),
+  );
+
+  String formatSpecs(List<Spec> specs) => format(
+    Library((b) => b.body.addAll(specs))
+        .accept(DartEmitter(useNullSafetySyntax: true))
+        .toString(),
+  );
+
+  String generate(List<Model> models) => formatSpecs(generateSpecs(models));
+
+  String generateFromJson(List<Model> models) {
+    final shape = generateSpecs(models)
+        .whereType<Class>()
+        .firstWhere((c) => c.name == 'Shape');
+    return formatSpecs([
+      Class(
+        (b) => b
+          ..name = 'Shape'
+          ..constructors.add(
+            shape.constructors.firstWhere((c) => c.name == 'fromJson'),
+          ),
       ),
-    );
-    return format(
-      Library((b) => b.body.addAll(specs))
-          .accept(DartEmitter(useNullSafetySyntax: true))
-          .toString(),
-    );
+    ]);
   }
 
   test('requires all tuple members to encode to the same JSON array', () {
@@ -348,6 +393,292 @@ void main() {
     expect(
       collapseWhitespace(generate([tuple('Pair'), pet()])),
       collapseWhitespace(format(expected)),
+    );
+  });
+
+  group('fromJson with several tuples', () {
+    test('omits the fallback for a tuple that accepts any list after another '
+        'tuple', () {
+      const expected = '''
+        class Shape {
+          factory Shape.fromJson(Object? json) {
+            return Shape(
+            first: switch (json) {
+              final List<Object?> list => (
+                list.elementAtOrNull(0).decodeJsonNullableInt(context: r'Shape[0]'),
+              ),
+              _ => throw InvalidTypeException(
+                value: json.toString(),
+                targetType: First,
+                context: r'Shape',
+              ),
+            },
+            second: switch (json) {
+              final List<Object?> list => (
+                list.elementAtOrNull(0).decodeJsonNullableInt(context: r'Shape[0]'),
+              ),
+            },
+            );
+          }
+        }
+      ''';
+
+      expect(
+        collapseWhitespace(
+          generateFromJson([optionalTuple('First'), optionalTuple('Second')]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('omits the fallback for every later tuple that accepts any list', () {
+      const expected = '''
+        class Shape {
+          factory Shape.fromJson(Object? json) {
+            return Shape(
+            first: switch (json) {
+              [final e0, final e1, ...] => (
+                e0.decodeJsonInt(context: r'Shape[0]'),
+                e1.decodeJsonString(context: r'Shape[1]'),
+              ),
+              _ => throw InvalidTypeException(
+                value: json.toString(),
+                targetType: First,
+                context: r'Shape',
+              ),
+            },
+            second: switch (json) {
+              final List<Object?> list => (
+                list.elementAtOrNull(0).decodeJsonNullableInt(context: r'Shape[0]'),
+              ),
+            },
+            third: switch (json) {
+              final List<Object?> list => (
+                list.elementAtOrNull(0).decodeJsonNullableInt(context: r'Shape[0]'),
+              ),
+            },
+            );
+          }
+        }
+      ''';
+
+      expect(
+        collapseWhitespace(
+          generateFromJson([
+            tuple('First'),
+            optionalTuple('Second'),
+            optionalTuple('Third'),
+          ]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('keeps the fallback for a later tuple with required positions', () {
+      const expected = '''
+        class Shape {
+          factory Shape.fromJson(Object? json) {
+            return Shape(
+            first: switch (json) {
+              final List<Object?> list => (
+                list.elementAtOrNull(0).decodeJsonNullableInt(context: r'Shape[0]'),
+              ),
+              _ => throw InvalidTypeException(
+                value: json.toString(),
+                targetType: First,
+                context: r'Shape',
+              ),
+            },
+            second: switch (json) {
+              [final e0, final e1, ...] => (
+                e0.decodeJsonInt(context: r'Shape[0]'),
+                e1.decodeJsonString(context: r'Shape[1]'),
+              ),
+              _ => throw InvalidTypeException(
+                value: json.toString(),
+                targetType: Second,
+                context: r'Shape',
+              ),
+            },
+            );
+          }
+        }
+      ''';
+
+      expect(
+        collapseWhitespace(
+          generateFromJson([optionalTuple('First'), tuple('Second')]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('omits the null case for a nullable tuple after a tuple', () {
+      const expected = '''
+        class Shape {
+          factory Shape.fromJson(Object? json) {
+            return Shape(
+            first: switch (json) {
+              final List<Object?> list => (
+                list.elementAtOrNull(0).decodeJsonNullableInt(context: r'Shape[0]'),
+              ),
+              _ => throw InvalidTypeException(
+                value: json.toString(),
+                targetType: First,
+                context: r'Shape',
+              ),
+            },
+            second: switch (json) {
+              final List<Object?> list => (
+                list.elementAtOrNull(0).decodeJsonNullableInt(context: r'Shape[0]'),
+              ),
+            },
+            );
+          }
+        }
+      ''';
+
+      expect(
+        collapseWhitespace(
+          generateFromJson([
+            optionalTuple('First'),
+            optionalTuple('Second', isNullable: true),
+          ]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('keeps the fallback for a tuple after a nullable tuple', () {
+      const expected = '''
+        class Shape {
+          factory Shape.fromJson(Object? json) {
+            return Shape(
+            first: switch (json) {
+              null => null,
+              final List<Object?> list => (
+                list.elementAtOrNull(0).decodeJsonNullableInt(context: r'Shape[0]'),
+              ),
+              _ => throw InvalidTypeException(
+                value: json.toString(),
+                targetType: First,
+                context: r'Shape',
+              ),
+            },
+            second: switch (json) {
+              final List<Object?> list => (
+                list.elementAtOrNull(0).decodeJsonNullableInt(context: r'Shape[0]'),
+              ),
+              _ => throw InvalidTypeException(
+                value: json.toString(),
+                targetType: Second,
+                context: r'Shape',
+              ),
+            },
+            );
+          }
+        }
+      ''';
+
+      expect(
+        collapseWhitespace(
+          generateFromJson([
+            optionalTuple('First', isNullable: true),
+            optionalTuple('Second'),
+          ]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('keeps the fallback for a tuple after a recursive tuple', () {
+      const expected = r'''
+        class Shape {
+          factory Shape.fromJson(Object? json) {
+          late final First Function(Object?) _$decodeFirst;
+          _$decodeFirst = (Object? v) => switch (v) {
+            final List<Object?> list => (
+              list.elementAtOrNull(0) == null
+                  ? null
+                  : _$decodeFirst(list.elementAtOrNull(0)),
+            ),
+            _ => throw InvalidTypeException(
+              value: v.toString(),
+              targetType: First,
+              context: r"First (at 'Shape')",
+            ),
+          };
+            return Shape(
+            first: _$decodeFirst(json),
+            second: switch (json) {
+              final List<Object?> list => (
+                list.elementAtOrNull(0).decodeJsonNullableInt(context: r'Shape[0]'),
+              ),
+              _ => throw InvalidTypeException(
+                value: json.toString(),
+                targetType: Second,
+                context: r'Shape',
+              ),
+            },
+            );
+          }
+        }
+      ''';
+
+      expect(
+        collapseWhitespace(
+          generateFromJson([recursiveTuple('First'), optionalTuple('Second')]),
+        ),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test(
+      'omits the null check for a nullable recursive tuple after a tuple',
+      () {
+        const expected = r'''
+        class Shape {
+          factory Shape.fromJson(Object? json) {
+          late final Second Function(Object?) _$decodeSecond;
+          _$decodeSecond = (Object? v) => switch (v) {
+            final List<Object?> list => (
+              list.elementAtOrNull(0) == null
+                  ? null
+                  : _$decodeSecond(list.elementAtOrNull(0)),
+            ),
+            _ => throw InvalidTypeException(
+              value: v.toString(),
+              targetType: Second,
+              context: r"Second (at 'Shape')",
+            ),
+          };
+            return Shape(
+            first: switch (json) {
+              final List<Object?> list => (
+                list.elementAtOrNull(0).decodeJsonNullableInt(context: r'Shape[0]'),
+              ),
+              _ => throw InvalidTypeException(
+                value: json.toString(),
+                targetType: First,
+                context: r'Shape',
+              ),
+            },
+            second: _$decodeSecond(json),
+            );
+          }
+        }
+      ''';
+
+        expect(
+          collapseWhitespace(
+            generateFromJson([
+              optionalTuple('First'),
+              recursiveTuple('Second', isNullable: true),
+            ]),
+          ),
+          collapseWhitespace(format(expected)),
+        );
+      },
     );
   });
 }

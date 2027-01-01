@@ -1148,7 +1148,7 @@ factory Article.fromSimple(
     });
 
     group('fromForm with collection', () {
-      test('fromForm adds .lock for list property', () {
+      test('fromForm wraps a list property in IList', () {
         final model = ClassModel(
           isDeprecated: false,
           name: 'Tags',
@@ -1209,9 +1209,9 @@ factory Tags.fromForm(String? value, {required bool explode}) {
     context: r'Tags',
   );
   return Tags(
-    items: _$values[r'items']
-        .decodeFormStringList(context: r'Tags.items')
-        .lock,
+    items: IList(
+      _$values[r'items'].decodeFormStringList(context: r'Tags.items'),
+    ),
   );
 }
 ''';
@@ -1386,7 +1386,7 @@ factory Playlist.fromSimple(
         );
       });
 
-      test('fromForm locks optional lists of every item type', () {
+      test('fromForm wraps optional lists of every item type in IList', () {
         final generatedClass = generator.generateClass(model);
         final code = _formatClass(generatedClass);
         const expectedBody = r'''
@@ -1413,34 +1413,47 @@ factory Playlist.fromForm(String? value, {required bool explode}) {
     context: r'Playlist',
   );
   return Playlist(
-    tags: _$values[r'tags']
-        .decodeFormNullableStringList(context: r'Playlist.tags')
-        ?.lock,
-    trackIds: _$values[r'trackIds']
+    tags: switch (_$values[r'tags'].decodeFormNullableStringList(
+      context: r'Playlist.tags',
+    )) {
+      null => null,
+      final list => IList(list),
+    },
+    trackIds: switch (_$values[r'trackIds']
         .decodeSimpleNullableStringList(context: r'Playlist.trackIds')
         ?.map((e) => e.decodeFormInt(context: r'Playlist.trackIds'))
-        .toList()
-        .lock,
-    ratings: _$values[r'ratings']
+        .toList()) {
+      null => null,
+      final list => IList(list),
+    },
+    ratings: switch (_$values[r'ratings']
         .decodeSimpleNullableStringList(context: r'Playlist.ratings')
         ?.map((e) => e.decodeFormDouble(context: r'Playlist.ratings'))
-        .toList()
-        .lock,
-    flags: _$values[r'flags']
+        .toList()) {
+      null => null,
+      final list => IList(list),
+    },
+    flags: switch (_$values[r'flags']
         .decodeSimpleNullableStringList(context: r'Playlist.flags')
         ?.map((e) => e.decodeFormBool(context: r'Playlist.flags'))
-        .toList()
-        .lock,
-    releaseDates: _$values[r'releaseDates']
+        .toList()) {
+      null => null,
+      final list => IList(list),
+    },
+    releaseDates: switch (_$values[r'releaseDates']
         .decodeSimpleNullableStringList(context: r'Playlist.releaseDates')
         ?.map((e) => e.decodeFormDate(context: r'Playlist.releaseDates'))
-        .toList()
-        .lock,
-    moods: _$values[r'moods']
+        .toList()) {
+      null => null,
+      final list => IList(list),
+    },
+    moods: switch (_$values[r'moods']
         .decodeSimpleNullableStringList(context: r'Playlist.moods')
         ?.map((e) => Mood.fromForm(e, explode: explode))
-        .toList()
-        .lock,
+        .toList()) {
+      null => null,
+      final list => IList(list),
+    },
   );
 }
 ''';

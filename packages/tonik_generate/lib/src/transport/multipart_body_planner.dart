@@ -61,11 +61,7 @@ class const MultipartBodyPlanner({
     }
     final dynamicSources = normalization.dynamicSources;
     final reservedNames =
-        dynamicSources
-            .where((source) => source.limit == null)
-            .firstOrNull
-            ?.fields
-            .declaredWireNames ??
+        dynamicSources.where(_isSent).firstOrNull?.fields.declaredWireNames ??
         const <String>{};
     if (reservedNames.isNotEmpty) {
       emissions.add(
@@ -96,14 +92,22 @@ class const MultipartBodyPlanner({
       final mergedLists = mergePolicy == MultipartMergePolicy.lists;
       final mergedObjectProperties =
           mergePolicy == MultipartMergePolicy.objectProperties;
-      final nullable = property.part.isNullable || !property.part.isRequired;
+      final isNullable = property.accessPaths.indexed.every(
+        (entry) =>
+            entry.$2.any((segment) => segment.receiverNullable) ||
+            _occurrenceIsNullable(property.part.sources[entry.$1].property),
+      );
+      final nullable = isNullable || !property.part.isRequired;
       // A merged value is dynamic, so these get their type back.
       final hasMergedType =
           accesses.length > 1 &&
           (property.part.model.resolved is PrimitiveModel ||
               property.part.model.resolved is TupleModel);
-      final guardNullable =
-          nullable && !(hasMergedType && property.part.isRequired);
+      final isNullChecked =
+          property.part.isRequired &&
+          (hasMergedType ||
+              (accesses.length > 1 && (mergedLists || mergedObjectProperties)));
+      final guardNullable = nullable && !isNullChecked;
       final mergeIndex = emissions.length;
       MultipartCode? mergeDeclaration;
       MultipartMergeHelper? mergeHelper;
@@ -131,7 +135,6 @@ class const MultipartBodyPlanner({
                   _objectMergeValue(
                     accesses[i],
                     nullable: _occurrenceIsNullable(
-                      property.accessPaths[i],
                       property.part.sources[i].property,
                     ),
                     asProperties: mergedObjectProperties,
@@ -144,7 +147,6 @@ class const MultipartBodyPlanner({
                   _immutableMergeValue(
                     accesses[i],
                     nullable: _occurrenceIsNullable(
-                      property.accessPaths[i],
                       property.part.sources[i].property,
                     ),
                   )
@@ -177,7 +179,7 @@ class const MultipartBodyPlanner({
         );
         accessor = refer(variable);
       }
-      if (property.part.isRequired && property.part.isNullable) {
+      if (property.part.isRequired && isNullable) {
         emissions.add(
           MultipartCode(
             Block.of([
@@ -209,7 +211,8 @@ class const MultipartBodyPlanner({
         resolvedEncoding,
         property.normalizedName,
         parameters,
-        nullable,
+        // Header parameters are also optional when only the body is nullable.
+        property.part.isNullable || !property.part.isRequired,
         emissions,
         base64: switch (property.part.model.resolved) {
           Base64Model() => true,
@@ -284,6 +287,12 @@ class const MultipartBodyPlanner({
     );
   }
 
+  bool _isReadOnly(MultipartDynamicSource source) =>
+      source.fields.pattern?.isReadOnly ?? false;
+
+  bool _isSent(MultipartDynamicSource source) =>
+      source.limit == null && !_isReadOnly(source);
+
   List<MultipartEmission> _allDynamicParts(
     List<MultipartDynamicSource> sources,
     Expression body,
@@ -298,20 +307,16 @@ class const MultipartBodyPlanner({
             property: property,
           ),
     ];
-    bool isReadOnly(MultipartDynamicSource source) =>
-        source.fields.pattern?.isReadOnly ?? false;
-    bool isSent(MultipartDynamicSource source) =>
-        source.limit == null && !isReadOnly(source);
-    final sentCount = sources.where(isSent).length;
+    final sentCount = sources.where(_isSent).length;
 
     return [
       if (sentCount > 0)
         for (final pattern in patterns) MultipartCode(pattern.regexDeclaration),
       for (final source in sources)
-        if (source.limit case final error? when !isReadOnly(source))
+        if (source.limit case final error? when !_isReadOnly(source))
           _rejectEntries(source, body, error),
       for (final (index, source) in sources.indexed)
-        if (isSent(source)) ...[
+        if (_isSent(source)) ...[
           // Every loop declares the same local variables.
           if (sentCount > 1) const MultipartCode(Code('{')),
           ..._dynamicParts(
@@ -346,7 +351,7 @@ class const MultipartBodyPlanner({
   ) {
     final isNotEmpty = _access(body, source.accessPath).property('isNotEmpty');
     return _throwWhen(
-      source.fields.receiverNullable
+      source.receiverNullable
           ? isNotEmpty.ifNullThen(literalFalse)
           : isNotEmpty,
       error,
@@ -404,7 +409,7 @@ class const MultipartBodyPlanner({
         body,
         source.accessPath,
       ).property('containsKey').call([key]);
-      return (source.fields.receiverNullable
+      return (source.receiverNullable
               ? containsKey.ifNullThen(literalFalse).parenthesized
               : containsKey)
           .negate();
@@ -455,7 +460,7 @@ class const MultipartBodyPlanner({
             .assign(_access(body, source.accessPath))
             .statement,
       ),
-      if (source.fields.receiverNullable)
+      if (source.receiverNullable)
         MultipartCode(
           Block.of([
             const Code(r'if (_$multipartMap == null) {'),
@@ -901,11 +906,24 @@ class const MultipartBodyPlanner({
     _Part part,
     ListModel model,
     List<MultipartEmission> body,
-  ) => _loop('item', part.value, [
-    if (model.isContentNullable || multipartModelIsNullable(model.content))
-      const MultipartCode(Code('if (item == null) continue;')),
-    ...body,
-  ]);
+  ) {
+    final itemNullable =
+        model.isContentNullable || multipartModelIsNullable(model.content);
+    if (model.content.resolved is NeverModel) {
+      final items = itemNullable ? part.value.property('nonNulls') : part.value;
+      return [
+        _throwWhen(
+          items.property('isNotEmpty'),
+          'Multipart property "${part.name}" must be an empty array.',
+        ),
+      ];
+    }
+    return _loop('item', part.value, [
+      if (itemNullable)
+        const MultipartCode(Code('if (item == null) continue;')),
+      ...body,
+    ]);
+  }
 
   MultipartAppend _listText(_Part part, Expression text) => _text(
     part,
@@ -1390,11 +1408,7 @@ Expression _access(Expression root, List<MultipartAccessSegment> path) {
   return result;
 }
 
-bool _occurrenceIsNullable(
-  List<MultipartAccessSegment> path,
-  Property property,
-) =>
-    path.any((segment) => segment.receiverNullable) ||
+bool _occurrenceIsNullable(Property property) =>
     property.isNullable ||
     multipartModelIsNullable(property.model) ||
     !property.isRequired ||

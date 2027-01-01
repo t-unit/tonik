@@ -15,6 +15,9 @@ sealed class const RequestBody({
   Set<RequestContent> get resolvedContent;
 
   bool get isRequired;
+
+  /// Returns the resolved request body object.
+  RequestBodyObject get resolved;
 }
 
 @immutable
@@ -32,6 +35,9 @@ class const RequestBodyAlias({
 
   @override
   bool get isRequired => requestBody.isRequired;
+
+  @override
+  RequestBodyObject get resolved => requestBody.resolved;
 
   @override
   bool operator ==(Object other) =>
@@ -65,6 +71,9 @@ class const RequestBodyObject({
 
   @override
   Set<RequestContent> get resolvedContent => content;
+
+  @override
+  RequestBodyObject get resolved => this;
 
   @override
   bool operator ==(Object other) {

@@ -134,6 +134,12 @@ class const ClassGenerator({
       patternProperties: model.patternProperties,
     );
     final patterns = _patternFields(model);
+    // Decoding matches every pattern. Encoding matches them only to check the
+    // keys of a map it sends.
+    final usesPatternRegexes =
+        !model.isWriteOnly ||
+        (!model.isReadOnly &&
+            (hasAP || patterns.any((p) => !p.property.isReadOnly)));
     final defaultsByName = _resolveDefaults(
       normalizedProperties,
       className,
@@ -169,17 +175,17 @@ class const ClassGenerator({
 
     // Typed immutable collections provide value equality; free-form values
     // can still contain mutable collections in either collection mode.
-    final equalityProps = normalizedProperties
-        .map(
-          (prop) => (
+    final equalityProps = [
+      for (final prop in normalizedProperties)
+        if (prop.property.model.resolved is! NeverModel)
+          (
             normalizedName: prop.normalizedName,
             hasCollectionValue: usesDeepCollectionEquality(
               prop.property.model,
               useImmutableCollections: useImmutableCollections,
             ),
           ),
-        )
-        .toList();
+    ];
     for (final pattern in patterns) {
       equalityProps.add((
         normalizedName: pattern.fieldName,
@@ -283,7 +289,10 @@ class const ClassGenerator({
       }
 
       b.fields
-        ..addAll(patterns.map((pattern) => pattern.regexField))
+        ..addAll([
+          if (usesPatternRegexes)
+            for (final pattern in patterns) pattern.regexField,
+        ])
         ..addAll(
           normalizedProperties.map(
             (prop) => _generateField(
@@ -677,11 +686,14 @@ class const ClassGenerator({
     }
 
     final codes = <Code>[
-      declareFinal(r'_$values')
-          .assign(
-            refer('value').property('decodeObject').call([], decodeObjectArgs),
-          )
-          .statement,
+      if (hasMapFields || properties.any((p) => _isDecoded(p, defaultsByName)))
+        declareFinal(r'_$values')
+            .assign(
+              refer('value')
+                  .property('decodeObject')
+                  .call([], decodeObjectArgs),
+            )
+            .statement,
     ];
 
     if (hasMapFields) {
@@ -699,6 +711,18 @@ class const ClassGenerator({
 
     return Block.of(codes);
   }
+
+  /// Whether the decoders read the property. A required property that permits
+  /// no value only throws.
+  bool _isDecoded(
+    ({String normalizedName, Property property}) prop,
+    Map<String, DefaultBinding> defaultsByName,
+  ) =>
+      prop.property.model.resolved is! NeverModel ||
+      prop.property.model.isEffectivelyNullable ||
+      prop.property.isNullable ||
+      !prop.property.isRequired ||
+      defaultsByName.containsKey(prop.normalizedName);
 
   /// Sorts the entries of `_$values` into the pattern and additional maps.
   ({List<Code> codes, Map<String, Expression> constructorArgs})
@@ -818,10 +842,12 @@ class const ClassGenerator({
     }
 
     final codes = <Code>[
-      Code(
-        r"final _$map = json.decodeMap(context: r'"
-        "$className');",
-      ),
+      if (hasMapFields ||
+          normalizedProperties.any((p) => _isDecoded(p, defaultsByName)))
+        Code(
+          r"final _$map = json.decodeMap(context: r'"
+          "$className');",
+        ),
     ];
 
     final propertyAssignments = <Code>[];
@@ -1873,11 +1899,14 @@ class const ClassGenerator({
     }
 
     final codes = <Code>[
-      declareFinal(r'_$values')
-          .assign(
-            refer('value').property('decodeObject').call([], decodeObjectArgs),
-          )
-          .statement,
+      if (hasMapFields || properties.any((p) => _isDecoded(p, defaultsByName)))
+        declareFinal(r'_$values')
+            .assign(
+              refer('value')
+                  .property('decodeObject')
+                  .call([], decodeObjectArgs),
+            )
+            .statement,
     ];
 
     if (hasMapFields) {

@@ -1,7 +1,6 @@
 import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
-import 'package:tonik_generate/src/util/additional_properties_helpers.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
 import 'package:tonik_generate/src/util/from_simple_value_expression_generator.dart';
@@ -392,7 +391,7 @@ Expression _buildListFromFormExpression(
             .call([], contextParam)
       : listDecode;
 
-  var result = switch (content) {
+  final result = switch (content) {
     StringModel() => nullableItemListDecode,
     IntegerModel() => _buildPrimitiveList(
       listDecode,
@@ -504,14 +503,25 @@ Expression _buildListFromFormExpression(
     ),
   };
 
-  // When using immutable collections, wrap with .lock to convert to IList.
-  if (useImmutableCollections && formDecodingPureThrowMessage(model) == null) {
-    result = isRequired || isListDecodedPerItem(content)
-        ? result.property('lock')
-        : result.nullSafeProperty('lock');
+  if (!useImmutableCollections || formDecodingPureThrowMessage(model) != null) {
+    return result;
   }
 
-  return result;
+  // `.lock` is an extension getter, so using it would not add the import.
+  final immutableList = refer(
+    'IList',
+    'package:fast_immutable_collections/fast_immutable_collections.dart',
+  );
+  if (isRequired) return immutableList.call([result]);
+  return CodeExpression(
+    Block.of([
+      const Code('switch ('),
+      result.code,
+      const Code(') { null => null, final list => '),
+      immutableList.call([refer('list')]).code,
+      const Code(', }'),
+    ]),
+  );
 }
 
 Expression _buildPrimitiveList(

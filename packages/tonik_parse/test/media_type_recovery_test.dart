@@ -245,7 +245,7 @@ void main() {
   });
 
   test(
-    'unsupported local example references retain their resolution error',
+    'example references to a missing target retain their resolution error',
     () {
       expect(
         () => Importer().import({
@@ -260,7 +260,7 @@ void main() {
                   'application/x-ndjson': {
                     'itemSchema': {'type': 'integer'},
                     'examples': {
-                      'unsupported': {r'$ref': '#/paths/Example'},
+                      'missing': {r'$ref': '#/paths/Example'},
                     },
                   },
                 },
@@ -268,7 +268,7 @@ void main() {
             },
           },
         }),
-        throwsA(isA<UnimplementedError>()),
+        throwsArgumentError,
       );
     },
   );

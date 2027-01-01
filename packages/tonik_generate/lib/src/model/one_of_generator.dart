@@ -100,11 +100,14 @@ class const OneOfGenerator({
       raw: true,
     ).code;
 
-    // Empty `oneOf: []` produces `switch (this) {}` which the analyzer
-    // infers as `Object?` — toJson's record-destructuring then fails
+    // Without a member that permits a value, no case of `switch (this)`
+    // returns one. The analyzer then infers `Object?`, and toJson's
+    // record-destructuring fails
     // `pattern_type_mismatch_in_irrefutable_context`. Route every
     // encoder through a throwing body instead.
-    final useThrowBody = model.isReadOnly || model.models.isEmpty;
+    final useThrowBody =
+        model.isReadOnly ||
+        model.models.every((m) => m.model.resolved is NeverModel);
     final throwBody = model.isReadOnly
         ? encodingExceptionBody
         : generateEncodingExceptionExpression(
@@ -207,6 +210,10 @@ class const OneOfGenerator({
         discriminatedModel.model,
         useImmutableCollections: useImmutableCollections,
       );
+      final equalityProperties = [
+        if (discriminatedModel.model.resolved is! NeverModel)
+          (normalizedName: 'value', hasCollectionValue: hasCollectionValue),
+      ];
       final tuples = deepEqualityTuples([
         discriminatedModel.model,
       ], useImmutableCollections: useImmutableCollections);
@@ -237,15 +244,13 @@ class const OneOfGenerator({
             ..methods.addAll([
               generateEqualsMethod(
                 className: variantName,
-                properties: [
-                  (
-                    normalizedName: 'value',
-                    hasCollectionValue: hasCollectionValue,
-                  ),
-                ],
+                properties: equalityProperties,
                 tuples: tuples,
               ),
-              _buildHashCodeMethod(hasCollectionValue, tuples),
+              generateHashCodeMethod(
+                properties: equalityProperties,
+                tuples: tuples,
+              ),
             ]),
         ),
       );
@@ -948,16 +953,6 @@ class const OneOfGenerator({
       Block.of([const Code('switch (this) {'), ...caseCodes, const Code('}')]),
     );
   }
-
-  Method _buildHashCodeMethod(
-    bool hasCollectionValue,
-    List<TupleModel> tuples,
-  ) => generateHashCodeMethod(
-    properties: [
-      (normalizedName: 'value', hasCollectionValue: hasCollectionValue),
-    ],
-    tuples: tuples,
-  );
 
   Method _generateCurrentEncodingShapeGetter(
     OneOfModel model,

@@ -137,6 +137,22 @@ paths:
       responses:
         '204':
           description: Accepted
+  /multipart31/empty-arrays:
+    post:
+      operationId: postEmptyArrays
+      tags: [multipart31]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmptyArraysForm'
+            encoding:
+              jsonLabels:
+                contentType: application/json
+      responses:
+        '204':
+          description: Accepted
   /multipart31/named-nullable-uri-array:
     post:
       operationId: postNamedNullableUriArray
@@ -775,6 +791,22 @@ paths:
       responses:
         '204':
           description: Accepted
+  /multipart31/merged-nullable-values:
+    post:
+      operationId: postMergedNullableValues
+      tags: [multipart31]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MergedNullableValues'
+            encoding:
+              owner:
+                contentType: application/x-www-form-urlencoded
+      responses:
+        '204':
+          description: Accepted
   /multipart31/merged-nested-arrays:
     post:
       operationId: postMergedNestedArrays
@@ -1376,6 +1408,22 @@ components:
           type: array
           items:
             type: string
+    EmptyArraysForm:
+      type: object
+      required: [name, labels]
+      properties:
+        name:
+          type: string
+        labels:
+          type: array
+          items: false
+        jsonLabels:
+          type: array
+          items: false
+        nullLabels:
+          type: array
+          items:
+            type: 'null'
     MergedArraysBase:
       type: object
       properties:
@@ -1412,6 +1460,34 @@ components:
       allOf:
         - $ref: '#/components/schemas/MergedArraysBase'
         - $ref: '#/components/schemas/MergedArraysExtension'
+    MergedNullableValuesBase:
+      type: object
+      properties:
+        tags:
+          type: [array, 'null']
+          items:
+            type: string
+        owner:
+          $ref: '#/components/schemas/MergedNullableOwner'
+    MergedNullableValuesUpload:
+      type: object
+      required: [tags, owner]
+      properties:
+        tags:
+          type: [array, 'null']
+          items:
+            type: string
+        owner:
+          $ref: '#/components/schemas/MergedNullableOwner'
+    MergedNullableOwner:
+      type: [object, 'null']
+      properties:
+        name:
+          type: string
+    MergedNullableValues:
+      allOf:
+        - $ref: '#/components/schemas/MergedNullableValuesBase'
+        - $ref: '#/components/schemas/MergedNullableValuesUpload'
     MergedNestedArraysTrack:
       type: object
       required: [coordinates]

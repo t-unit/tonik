@@ -1,14 +1,21 @@
+import 'package:tonik_generate/src/util/spec_literal_string.dart';
+
+/// Removes characters that are unsafe in a doc comment.
+///
+/// Dart treats a lone CR as a line terminator, so any CR surviving into a
+/// doc-comment line lets the rest of the text escape the `///` prefix.
+/// The analyzer warns about [textDirectionCharacters].
+String sanitizeDocText(String text) =>
+    text.replaceAll('\r', '').replaceAll(textDirectionCharacters, '');
+
 /// Formats a single string as a doc comment.
 ///
 /// If the string is multiline, each line will be prefixed with '/// '.
 /// Returns an empty list if the input is null or empty.
 List<String> formatDocComment(String? text) {
-  // Dart treats a lone CR as a line terminator, so any CR surviving into a
-  // doc-comment line lets the rest of the text escape the `///` prefix.
-  final normalized = text?.replaceAll('\r', '');
-  if (normalized == null || normalized.isEmpty) {
-    return [];
-  }
+  if (text == null) return [];
+  final normalized = sanitizeDocText(text);
+  if (normalized.isEmpty) return [];
 
   return normalized.split('\n').map((line) => '/// $line').toList();
 }
@@ -19,8 +26,9 @@ List<String> formatDocComment(String? text) {
 /// multiline, continuation lines get the `/// ` prefix without [prefix].
 /// Returns an empty list if [text] is null or empty.
 List<String> formatDocCommentWithPrefix(String prefix, String? text) {
-  final normalized = text?.replaceAll('\r', '');
-  if (normalized == null || normalized.isEmpty) return [];
+  if (text == null) return [];
+  final normalized = sanitizeDocText(text);
+  if (normalized.isEmpty) return [];
   return formatDocComment('$prefix$normalized');
 }
 

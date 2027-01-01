@@ -120,14 +120,6 @@ class ExampleImporter({required final OpenApiObject openApiObject}) {
       case Reference<Example>():
         if (isExternalReference(wrapper.ref)) return null;
         final pointer = LocalJsonPointer.parse(wrapper.ref);
-        final refName = pointer.componentName('examples');
-        if (refName == null) {
-          throw UnimplementedError(
-            'Only local example references are supported, '
-            'found ${wrapper.ref}',
-          );
-        }
-
         if (chain.contains(pointer.reference)) {
           final cycleChain = [...chain, pointer.reference];
           throw ArgumentError(
@@ -135,15 +127,31 @@ class ExampleImporter({required final OpenApiObject openApiObject}) {
           );
         }
 
-        final refExample = openApiObject.components?.examples?[refName];
-        if (refExample == null) {
-          throw ArgumentError('Example $refName not found');
-        }
+        final refExample = _lookup(pointer);
+        if (refExample == null) return null;
         return _resolveExample(refExample, [...chain, pointer.reference]);
 
       case InlinedObject<Example>():
         return wrapper.object;
     }
+  }
+
+  ReferenceWrapper<Example>? _lookup(LocalJsonPointer pointer) {
+    final name = pointer.componentName('examples');
+    if (name != null) {
+      return openApiObject.components?.examples?[name] ??
+          (throw ArgumentError('Example $name not found'));
+    }
+
+    final target = pointer.resolve(openApiObject.source);
+    if (target is! Map<String, dynamic>) {
+      log.warning(
+        'Skipping example reference ${pointer.reference} - '
+        'the target is not an Example Object.',
+      );
+      return null;
+    }
+    return ReferenceWrapper<Example>.fromJson(target);
   }
 
   core.Example? _convert({
