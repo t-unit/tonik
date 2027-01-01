@@ -62,7 +62,7 @@ class const DioDataGenerator({
               (variant) => variant.rawContentType == item.rawContentType,
             ) as MultipartBodyPlan;
             built = buildMultipartBodyExpression(plan);
-            bindsValue = plan.emissions.isNotEmpty;
+            bindsValue = plan.readsBody;
           case ModelRequestContent():
             built = _bodyExpression(
               operation: operation,
