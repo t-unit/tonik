@@ -437,8 +437,10 @@ Expression _buildListFromSimpleExpression(
   final isItemNullable =
       model.isContentNullable || content.isEffectivelyNullable;
   final itemDecoder = isItemNullable ? 'decodeSimpleNullable' : 'decodeSimple';
+  // A list of NeverModel still decodes an empty list instead of only throwing.
   if (useImmutableCollections &&
-      getSimpleDecodingUnsupportedReason(model) == null) {
+      (content.resolved is NeverModel ||
+          getSimpleDecodingUnsupportedReason(model) == null)) {
     final list = _buildListFromSimpleExpression(
       value,
       model,
