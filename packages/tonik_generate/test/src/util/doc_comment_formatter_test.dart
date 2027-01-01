@@ -35,6 +35,14 @@ void main() {
       expect(result, ['/// first line', '/// second line']);
     });
 
+    test('removes characters that control the text direction', () {
+      final result = formatDocComment(
+        '\u202Aa\u202Bb\u202Cc\u202Dd\u202Ee\u2066f\u2067g\u2068h\u2069',
+      );
+
+      expect(result, ['/// abcdefgh']);
+    });
+
     test('returns empty list for carriage-return-only string', () {
       final result = formatDocComment('\r');
 
@@ -146,6 +154,12 @@ void main() {
       );
 
       expect(result, ['/// [param] first line', '/// second line']);
+    });
+
+    test('returns empty list for text with only text direction characters', () {
+      final result = formatDocCommentWithPrefix('Note: ', '\u202A\u202C');
+
+      expect(result, isEmpty);
     });
 
     test('returns empty list for carriage-return-only text', () {
