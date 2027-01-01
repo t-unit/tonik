@@ -93,10 +93,9 @@ class const MultipartBodyPlanner({
       final mergedObjectProperties =
           mergePolicy == MultipartMergePolicy.objectProperties;
       final isNullable = property.accessPaths.indexed.every(
-        (entry) => _occurrenceIsNullable(
-          entry.$2,
-          property.part.sources[entry.$1].property,
-        ),
+        (entry) =>
+            entry.$2.any((segment) => segment.receiverNullable) ||
+            _occurrenceIsNullable(property.part.sources[entry.$1].property),
       );
       final nullable = isNullable || !property.part.isRequired;
       // A merged value is dynamic, so these get their type back.
