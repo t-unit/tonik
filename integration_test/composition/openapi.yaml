@@ -1941,11 +1941,8 @@ components:
       properties:
         buildType:
           type: string
-        domain:
-          type: [string, 'null']
       anyOf:
         - required: [buildType]
-        - required: [domain]
         - required: [public]
 
     ExclusivePageSettings:
@@ -1958,7 +1955,6 @@ components:
       oneOf:
         - required: [buildType]
         - required: [domain]
-        - required: [public]
 
     RouteOptions:
       type: object

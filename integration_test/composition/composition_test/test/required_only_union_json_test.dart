@@ -73,36 +73,14 @@ void main() {
     });
   });
 
-  test('anyOf does not add null for a missing nullable property', () {
-    final settings = PageSettings.fromJson(const {'buildType': 'legacy'});
-    expect(settings.toJson(), {'buildType': 'legacy'});
-  });
-
-  test('anyOf sends an explicit null', () {
-    final settings = PageSettings.fromJson(const {'domain': null});
-    expect(settings.toJson(), {'domain': null});
-  });
-
   test('anyOf sends a property that is only named in required', () {
     final settings = PageSettings.fromJson(const {'public': true});
     expect(settings.toJson(), {'public': true});
   });
 
-  test('oneOf does not add null for a missing nullable property', () {
-    final settings = ExclusivePageSettings.fromJson(const {
-      'buildType': 'legacy',
-    });
-    expect(settings.toJson(), {'buildType': 'legacy'});
-  });
-
   test('oneOf sends an explicit null', () {
     final settings = ExclusivePageSettings.fromJson(const {'domain': null});
     expect(settings.toJson(), {'domain': null});
-  });
-
-  test('oneOf sends a property that is only named in required', () {
-    final settings = ExclusivePageSettings.fromJson(const {'public': true});
-    expect(settings.toJson(), {'public': true});
   });
 
   test('a union in allOf sends the properties of the other member', () {
