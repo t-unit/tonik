@@ -184,6 +184,28 @@ void main() {
       );
     });
 
+    test('escapes characters that control the text direction', () {
+      expect(
+        render(
+          Code(
+            specLiteralStringCode(
+              '\u202Aa\u202Bb\u202Cc\u202Dd\u202Ee\u2066f\u2067g\u2068h\u2069',
+            ),
+          ),
+        ),
+        expected(
+          r"value() => '\u202Aa\u202Bb\u202Cc\u202Dd\u202Ee\u2066f\u2067g\u2068h\u2069';",
+        ),
+      );
+    });
+
+    test('escapes quotes and dollars next to a text direction character', () {
+      expect(
+        render(Code(specLiteralStringCode("\u202A\$5 it's\u202C"))),
+        expected(r"value() => '\u202A\$5 it\'s\u202C';"),
+      );
+    });
+
     test('escapes newlines with dollars, backslashes, and quotes', () {
       expect(
         render(Code(specLiteralStringCode('\n\$5\\it\'s "here"\r\n'))),

@@ -914,6 +914,38 @@ paths:
                 nullable: true
                 items: false
 
+  /form-list-body:
+    get:
+      operationId: getFormListBody
+      tags: [items]
+      responses:
+        '200':
+          description: Form-encoded named list
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                $ref: '#/components/schemas/StringValues'
+
+  /form-list-headers:
+    get:
+      operationId: getFormListHeaders
+      tags: [items]
+      responses:
+        '204':
+          description: Form-encoded named lists in headers
+          headers:
+            X-Labels:
+              required: true
+              content:
+                application/x-www-form-urlencoded:
+                  schema:
+                    $ref: '#/components/schemas/LabelList'
+            X-Quantities:
+              content:
+                application/x-www-form-urlencoded:
+                  schema:
+                    $ref: '#/components/schemas/QuantityList'
+
   /streamed-tag-groups:
     get:
       operationId: getStreamedTagGroups
@@ -1273,6 +1305,16 @@ components:
     Quantity:
       type: integer
 
+    LabelList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Label'
+
+    QuantityList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Quantity'
+
     AliasItemLists:
       type: object
       required: [labels, aliasedLabels, quantities]
@@ -1357,6 +1399,43 @@ components:
             type: array
             items:
               type: string
+
+    EmptyList:
+      type: array
+      items: false
+
+    OneOfInlineEmptyList:
+      oneOf:
+        - type: string
+        - type: array
+          items: false
+
+    OneOfNamedEmptyList:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/EmptyList'
+
+    AnyOfInlineEmptyList:
+      anyOf:
+        - type: integer
+        - type: array
+          items: false
+
+    AnyOfNamedEmptyList:
+      anyOf:
+        - type: integer
+        - $ref: '#/components/schemas/EmptyList'
+
+    AllOfInlineEmptyList:
+      allOf:
+        - type: array
+          items: false
+        - $ref: '#/components/schemas/StringValues'
+
+    AllOfNamedEmptyList:
+      allOf:
+        - $ref: '#/components/schemas/EmptyList'
+        - $ref: '#/components/schemas/StringValues'
 
     StringDictionary:
       type: object

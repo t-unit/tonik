@@ -118,7 +118,9 @@ class const RequestHeadersGenerator({
       return refer(r'_$contentType');
     }
 
-    final (baseName, subclassNames) = nameManager.requestBodyNames(requestBody);
+    final (baseName, subclassNames) = nameManager.requestBodyNames(
+      requestBody.resolved,
+    );
     final requestBodyUrl = sourceFileUrl(package, 'request_body', baseName);
     parameters.add(
       Parameter(

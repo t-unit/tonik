@@ -353,6 +353,47 @@ void main() {
         ]);
       });
 
+      test('removes text direction characters from every part', () {
+        final result = formatExamplesAsDocs([
+          const DataExample(
+            name: '\u202Aphone\u202C',
+            summary: '\u202Bsummary\u202C',
+            description: '\u2066description\u2069',
+            serializedValue: '\u202D555\u202C',
+            value: {'number': '\u202A555\u202C'},
+          ),
+        ]);
+
+        expect(result, [
+          '/// **Example** "phone" — summary:',
+          '/// description',
+          '///',
+          '/// ```json',
+          '/// {',
+          '///   "number": "555"',
+          '/// }',
+          '/// ```',
+          '/// Serialized:',
+          '/// ```',
+          '/// 555',
+          '/// ```',
+        ]);
+      });
+
+      test('removes text direction characters from string values', () {
+        final result = formatExamplesAsDocs([
+          const DataExample(
+            name: null,
+            summary: null,
+            description: null,
+            serializedValue: null,
+            value: '\u202A555\u202C',
+          ),
+        ]);
+
+        expect(result, ['/// **Example**:', '/// ```', '/// 555', '/// ```']);
+      });
+
       test('renders int value as JSON', () {
         final result = formatExamplesAsDocs([
           const DataExample(

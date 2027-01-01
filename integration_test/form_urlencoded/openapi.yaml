@@ -490,6 +490,18 @@ paths:
         '204':
           description: Body accepted
 
+  /form/aliased-body:
+    post:
+      operationId: postAliasedBody
+      tags:
+        - form
+      summary: Post a request body that refers to another one
+      requestBody:
+        $ref: '#/components/requestBodies/AliasedBody'
+      responses:
+        '204':
+          description: Body accepted
+
   /form/multi-content-response:
     get:
       operationId: getMultiContentResponse
@@ -995,6 +1007,17 @@ paths:
 
 components:
   requestBodies:
+    AliasedBody:
+      $ref: '#/components/requestBodies/ReusableBody'
+    ReusableBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SimpleForm'
+        text/plain:
+          schema:
+            type: string
     Function:
       required: true
       content:

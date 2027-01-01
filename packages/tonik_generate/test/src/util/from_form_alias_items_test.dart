@@ -74,7 +74,7 @@ void main() {
   test('decodes string alias items into an immutable list', () {
     expectImmutableListDecoder(alias('Tag', StringModel(context: context)), '''
       decode() {
-        return value.decodeFormStringList(context: r'items').lock;
+        return IList(value.decodeFormStringList(context: r'items'));
       }
     ''');
   });
@@ -85,7 +85,7 @@ void main() {
       isRequired: false,
       '''
       decode() {
-        return value.decodeFormNullableStringList(context: r'items')?.lock;
+        return switch (value.decodeFormNullableStringList(context: r'items')) { null => null, final list => IList(list), };
       }
     ''',
     );
@@ -96,7 +96,7 @@ void main() {
       alias('TagAlias', alias('Tag', StringModel(context: context))),
       '''
       decode() {
-        return value.decodeFormStringList(context: r'items').lock;
+        return IList(value.decodeFormStringList(context: r'items'));
       }
     ''',
     );
@@ -107,7 +107,7 @@ void main() {
       alias('Count', IntegerModel(context: context)),
       '''
       decode() {
-        return value.decodeSimpleStringList(context: r'items').map((e) => e.decodeFormInt(context: r'items')).toList().lock;
+        return IList(value.decodeSimpleStringList(context: r'items').map((e) => e.decodeFormInt(context: r'items')).toList());
       }
     ''',
     );
@@ -116,7 +116,7 @@ void main() {
   test('decodes date alias items into an immutable list', () {
     expectImmutableListDecoder(alias('Day', DateModel(context: context)), '''
       decode() {
-        return value.decodeSimpleStringList(context: r'items').map((e) => e.decodeFormDate(context: r'items')).toList().lock;
+        return IList(value.decodeSimpleStringList(context: r'items').map((e) => e.decodeFormDate(context: r'items')).toList());
       }
     ''');
   });

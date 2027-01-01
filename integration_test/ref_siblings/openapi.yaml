@@ -26,6 +26,8 @@ tags:
     description: Tests for $ref with multiple sibling types combined
   - name: nested-siblings
     description: Tests for nested $ref with siblings
+  - name: referenced-examples
+    description: Tests for $ref into the examples of another operation
 
 paths:
   /health:
@@ -437,6 +439,94 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DeepNesting'
+
+  # ============================================================================
+  # REFERENCED EXAMPLES - $ref into the examples of another operation
+  # ============================================================================
+
+  /examples/source:
+    post:
+      operationId: createExampleSource
+      tags:
+        - referenced-examples
+      summary: Test operation that defines the examples
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+          examples:
+            paid:
+              value: paid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pet'
+            examples:
+              fluffy:
+                value:
+                  name: Fluffy
+      responses:
+        '200':
+          description: Echo response
+          headers:
+            X-Status:
+              schema:
+                type: string
+              examples:
+                paid:
+                  value: paid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+              examples:
+                fluffy:
+                  value:
+                    name: Fluffy
+
+  /examples/referencing:
+    post:
+      operationId: createExampleReferencing
+      tags:
+        - referenced-examples
+      summary: Test operation that references the examples of another operation
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+          examples:
+            paid:
+              $ref: '#/paths/~1examples~1source/post/parameters/0/examples/paid'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pet'
+            examples:
+              fluffy:
+                $ref: '#/paths/~1examples~1source/post/requestBody/content/application~1json/examples/fluffy'
+      responses:
+        '200':
+          description: Echo response
+          headers:
+            X-Status:
+              schema:
+                type: string
+              examples:
+                paid:
+                  $ref: '#/paths/~1examples~1source/post/responses/200/headers/X-Status/examples/paid'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+              examples:
+                fluffy:
+                  $ref: '#/paths/~1examples~1source/post/responses/200/content/application~1json/examples/fluffy'
 
 components:
   schemas:

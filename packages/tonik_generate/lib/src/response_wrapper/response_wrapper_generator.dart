@@ -68,6 +68,7 @@ class const ResponseWrapperGenerator({
       final response = operation.responses[status];
       Field? bodyField;
       var hasCollectionValue = false;
+      var hasNeverBody = false;
       var tuples = const <TupleModel>[];
 
       if (response != null && response.bodyCount == 1 && !response.hasHeaders) {
@@ -78,6 +79,9 @@ class const ResponseWrapperGenerator({
               body.model,
               useImmutableCollections: useImmutableCollections,
             );
+        hasNeverBody =
+            body.delivery == ResponseDelivery.complete &&
+            body.model.resolved is NeverModel;
         tuples = deepEqualityTuples([
           body.model,
         ], useImmutableCollections: useImmutableCollections);
@@ -110,7 +114,7 @@ class const ResponseWrapperGenerator({
         );
       }
 
-      final properties = bodyField == null
+      final properties = bodyField == null || hasNeverBody
           ? <({String normalizedName, bool hasCollectionValue})>[]
           : [
               (

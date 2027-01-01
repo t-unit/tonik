@@ -6293,6 +6293,197 @@ IList<String> _parseResponse(Response<List<int>> response) {
         );
       });
 
+      group('named list in form content', () {
+        late ListModel scopeList;
+
+        setUp(() {
+          scopeList = ListModel(
+            content: StringModel(context: context),
+            context: context,
+            examples: const [],
+            name: 'ScopeList',
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          );
+        });
+
+        String generateLibrary(ResponseStatus status, ResponseObject response) {
+          final method =
+              ParseGenerator(
+                nameManager: nameManager,
+                package: 'my_api',
+                backendGenerator: const DioBackendGenerator(),
+                useImmutableCollections: true,
+              ).generateParseResponseMethod(
+                Operation(
+                  operationId: 'listScopes',
+                  context: context,
+                  summary: '',
+                  description: '',
+                  tags: const {},
+                  isDeprecated: false,
+                  path: '/scopes',
+                  method: HttpMethod.get,
+                  headers: const {},
+                  queryParameters: const {},
+                  pathParameters: const {},
+                  cookieParameters: const {},
+                  responses: {status: response},
+                  securitySchemes: const {},
+                  servers: const [],
+                  nameOverride: null,
+                  requestBody: null,
+                ),
+              );
+          final clazz = Class(
+            (b) => b
+              ..name = 'Temp'
+              ..methods.add(method),
+          );
+          return format(
+            Library((b) => b..body.add(clazz)).accept(scopedEmitter).toString(),
+          );
+        }
+
+        test('imports IList for a response body', () {
+          final generated = generateLibrary(
+            const ExplicitResponseStatus(statusCode: 200),
+            ResponseObject(
+              name: null,
+              context: context,
+              headers: const {},
+              description: '',
+              bodies: {
+                ResponseBody(
+                  model: scopeList,
+                  rawContentType: 'application/x-www-form-urlencoded',
+                  contentType: ContentType.form,
+                  examples: const [],
+                  delivery: ResponseDelivery.complete,
+                ),
+              },
+            ),
+          );
+
+          const expected = r'''
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:my_api/src/model/scope_list.dart' as _i1;
+import 'package:dio/dio.dart' as _i2;
+import 'dart:core' as _i3;
+import 'package:tonik_util/tonik_util.dart' as _i4;
+import 'package:fast_immutable_collections/fast_immutable_collections.dart' as _i5;
+
+class Temp {
+  _i1.ScopeList _parseResponse(_i2.Response<_i3.List<_i3.int>> response) {
+    final _$mediaType = _i4.extractMediaType(response.headers.value('content-type'));
+    switch ((response.statusCode, _$mediaType)) {
+      case (200, r'application/x-www-form-urlencoded'):
+        final _$formString = _i4.decodeResponseText(response.data);
+        final _$body = _i5.IList(_$formString.decodeFormStringList());
+        return _$body;
+      default:
+        final _$content = response.headers.value('content-type') ?? 'not specified';
+        final _$matched = _$mediaType ?? 'none';
+        final _$status = response.statusCode;
+        throw _i4.ResponseDecodingException(
+          'Unexpected content type: ${_$content} (matched as: ${_$matched}) for status code: ${_$status}',
+        );
+    }
+  }
+}
+''';
+          expect(
+            collapseWhitespace(generated),
+            collapseWhitespace(format(expected)),
+          );
+        });
+
+        test('imports IList for required and optional response headers', () {
+          const formContent = ContentSerialization(
+            contentType: ContentType.form,
+            textEncoding: TextEncoding.utf8,
+            formEncoding: null,
+          );
+          final generated = generateLibrary(
+            const ExplicitResponseStatus(statusCode: 204),
+            ResponseObject(
+              name: null,
+              context: context,
+              headers: {
+                'X-Scopes': ResponseHeaderObject(
+                  name: 'X-Scopes',
+                  context: context,
+                  description: '',
+                  isRequired: true,
+                  isDeprecated: false,
+                  model: scopeList,
+                  serialization: formContent,
+                  examples: const [],
+                ),
+                'X-Denied': ResponseHeaderObject(
+                  name: 'X-Denied',
+                  context: context,
+                  description: '',
+                  isRequired: false,
+                  isDeprecated: false,
+                  model: scopeList,
+                  serialization: formContent,
+                  examples: const [],
+                ),
+              },
+              description: '',
+              bodies: const {},
+            ),
+          );
+
+          const expected = r'''
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:my_api/src/response/anonymous_response.dart' as _i1;
+import 'package:dio/dio.dart' as _i2;
+import 'dart:core' as _i3;
+import 'package:tonik_util/tonik_util.dart' as _i4;
+import 'package:fast_immutable_collections/fast_immutable_collections.dart' as _i5;
+
+class Temp {
+  _i1.AnonymousResponse _parseResponse(_i2.Response<_i3.List<_i3.int>> response) {
+    final _$mediaType = _i4.extractMediaType(response.headers.value('content-type'));
+    switch ((response.statusCode, _$mediaType)) {
+      case (204, _):
+        final _$xDeniedHeader = response.headers[r'X-Denied']?.join(',');
+        return _i1.AnonymousResponse(
+          xScopes: _i5.IList(
+            (response.headers[r'X-Scopes']?.join(','))
+                .decodeSimpleString(context: r'X-Scopes')
+                .decodeFormStringList(context: r'X-Scopes'),
+          ),
+          xDenied: switch (_$xDeniedHeader.decodeFormNullableStringList(
+            context: r'X-Denied',
+          )) {
+            null => null,
+            final list => _i5.IList(list),
+          },
+        );
+      default:
+        final _$content = response.headers.value('content-type') ?? 'not specified';
+        final _$matched = _$mediaType ?? 'none';
+        final _$status = response.statusCode;
+        throw _i4.ResponseDecodingException(
+          'Unexpected content type: ${_$content} (matched as: ${_$matched}) for status code: ${_$status}',
+        );
+    }
+  }
+}
+''';
+          expect(
+            collapseWhitespace(generated),
+            collapseWhitespace(format(expected)),
+          );
+        });
+      });
+
       test('generates IMap return type for direct map response body', () {
         final operation = Operation(
           operationId: 'getCountsOp',
