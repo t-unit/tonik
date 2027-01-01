@@ -20,7 +20,7 @@ class const OperationRequestPlanner({
   ) {
     final requestBody = operation.requestBody;
     final content = requestBody?.resolvedContent.toList() ?? const [];
-    final normalizations = _multipartNormalizations(content);
+    final normalizations = _multipartNormalizations(requestBody, content);
     final multipartHeaders = extractOperationMultipartHeaderParamInfo(
       operation,
       nameManager: nameManager,
@@ -136,7 +136,7 @@ class const OperationRequestPlanner({
   RequestBodyPlan planBody(Operation operation) {
     final requestBody = operation.requestBody;
     final content = requestBody?.resolvedContent.toList() ?? const [];
-    final normalizations = _multipartNormalizations(content);
+    final normalizations = _multipartNormalizations(requestBody, content);
     final headers = extractOperationMultipartHeaderParamInfo(
       operation,
       nameManager: nameManager,
@@ -147,13 +147,20 @@ class const OperationRequestPlanner({
   }
 
   Map<MultipartRequestContent, MultipartPropertyNormalizationResult>
-  _multipartNormalizations(List<RequestContent> content) => {
+  _multipartNormalizations(
+    RequestBody? requestBody,
+    List<RequestContent> content,
+  ) => {
     for (final item in content)
       if (item is MultipartRequestContent)
         item: normalizeMultipartProperties(
           item,
           nameManager: nameManager,
           package: package,
+          // The data method returns early when an optional body is null. The
+          // value inside a content type variant can still be null.
+          receiverIsPromotedNonNull:
+              content.length == 1 && requestBody?.isRequired == false,
         ),
   };
 
