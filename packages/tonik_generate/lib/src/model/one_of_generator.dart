@@ -438,10 +438,15 @@ class const OneOfGenerator({
       for (final m in discriminatedMembers) {
         final variantName = variantNames[m]!;
 
-        final pattern = _discriminatorValues(
-          model,
-          m,
-        ).map(specLiteralStringCode).join(' || ');
+        // Mapping keys are always strings, but the JSON value can be a boolean.
+        final pattern = _discriminatorValues(model, m)
+            .expand(
+              (value) => [
+                specLiteralStringCode(value),
+                if (value == 'true' || value == 'false') value,
+              ],
+            )
+            .join(' || ');
         resultCases.addAll([
           Code('$pattern => '),
           refer(variantName).call([
