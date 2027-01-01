@@ -134,6 +134,12 @@ class const ClassGenerator({
       patternProperties: model.patternProperties,
     );
     final patterns = _patternFields(model);
+    // Decoding matches every pattern. Encoding matches them only to check the
+    // keys of a map it sends.
+    final usesPatternRegexes =
+        !model.isWriteOnly ||
+        (!model.isReadOnly &&
+            (hasAP || patterns.any((p) => !p.property.isReadOnly)));
     final defaultsByName = _resolveDefaults(
       normalizedProperties,
       className,
@@ -283,7 +289,10 @@ class const ClassGenerator({
       }
 
       b.fields
-        ..addAll(patterns.map((pattern) => pattern.regexField))
+        ..addAll([
+          if (usesPatternRegexes)
+            for (final pattern in patterns) pattern.regexField,
+        ])
         ..addAll(
           normalizedProperties.map(
             (prop) => _generateField(
