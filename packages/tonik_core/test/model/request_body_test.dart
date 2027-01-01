@@ -25,6 +25,29 @@ void main() {
       );
     });
 
+    test('a chain of aliases resolves to the request body object', () {
+      final body = RequestBodyObject(
+        name: 'Pet',
+        context: context,
+        description: null,
+        isRequired: true,
+        content: const {},
+      );
+      final alias = RequestBodyAlias(
+        name: 'OuterPet',
+        context: context,
+        description: null,
+        requestBody: RequestBodyAlias(
+          name: 'InnerPet',
+          context: context,
+          description: null,
+          requestBody: body,
+        ),
+      );
+
+      expect(alias.resolved, same(body));
+    });
+
     group('contentCount', () {
       test('RequestBodyObject - returns number of content objects', () {
         final body = RequestBodyObject(

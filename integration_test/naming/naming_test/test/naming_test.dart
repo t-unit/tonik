@@ -43,6 +43,14 @@ void main() {
     });
   });
 
+  test('calls an operation whose path starts with a digit', () async {
+    final api = _api(baseUrl);
+
+    final response = await api.$20100401AccountsGet();
+
+    expect(response, isTonikSuccess);
+  });
+
   group('Object method property collisions', () {
     test('ObjectMethodCollider has escaped property names', () {
       const model = ObjectMethodCollider(

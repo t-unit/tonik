@@ -103,6 +103,11 @@ class const RequestBodyGenerator({
             content.model,
             useImmutableCollections: useImmutableCollections,
           );
+      final equalityProperties = [
+        if (content is! ModelRequestContent ||
+            content.model.resolved is! NeverModel)
+          (normalizedName: 'value', hasCollectionValue: hasCollectionValue),
+      ];
       final tuples = deepEqualityTuples([
         if (content is ModelRequestContent) content.model,
       ], useImmutableCollections: useImmutableCollections);
@@ -132,27 +137,15 @@ class const RequestBodyGenerator({
           ..methods.addAll([
             generateEqualsMethod(
               className: className,
-              properties: [
-                (
-                  normalizedName: 'value',
-                  hasCollectionValue: hasCollectionValue,
-                ),
-              ],
+              properties: equalityProperties,
               tuples: tuples,
             ),
-            _buildHashCodeMethod(hasCollectionValue, tuples),
+            generateHashCodeMethod(
+              properties: equalityProperties,
+              tuples: tuples,
+            ),
           ]),
       );
     }).toList();
   }
-
-  Method _buildHashCodeMethod(
-    bool hasCollectionValue,
-    List<TupleModel> tuples,
-  ) => generateHashCodeMethod(
-    properties: [
-      (normalizedName: 'value', hasCollectionValue: hasCollectionValue),
-    ],
-    tuples: tuples,
-  );
 }

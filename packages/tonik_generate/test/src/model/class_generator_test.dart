@@ -181,6 +181,88 @@ class User {
         isWriteOnly: false,
       );
 
+      test(
+        'throws without reading the input when no property permits a value',
+        () {
+          final model = ClassModel(
+            isDeprecated: false,
+            name: 'Coupon',
+            properties: [
+              Property(
+                name: 'barcode',
+                model: NeverModel(context: context, isNullable: false),
+                isRequired: true,
+                isNullable: false,
+                isDeprecated: false,
+                examples: const [],
+                defaultValue: null,
+                isReadOnly: false,
+                isWriteOnly: false,
+                nameOverride: null,
+                description: null,
+              ),
+            ],
+            context: context,
+            examples: const [],
+            nameOverride: null,
+            description: null,
+            patternProperties: const [],
+            additionalPropertiesPolicy: null,
+            isNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          );
+
+          final generatedClass = generator.generateClass(model);
+          final actual = format(
+            Class(
+              (b) => b
+                ..name = 'Coupon'
+                ..constructors.addAll(
+                  generatedClass.constructors.where((c) => c.factory),
+                ),
+            ).accept(emitter).toString(),
+          );
+
+          const expected = '''
+          class Coupon {
+            factory Coupon.fromSimple(
+              String? value, {
+              required bool explode,
+              bool isHeader = false,
+            }) {
+              return Coupon(
+                barcode: throw SimpleDecodingException(
+                  'Cannot decode NeverModel - this type does not permit any value.',
+                ),
+              );
+            }
+
+            factory Coupon.fromJson(Object? json) {
+              return Coupon(
+                barcode: throw JsonDecodingException(
+                  'Cannot decode NeverModel - this type does not permit any value.',
+                ),
+              );
+            }
+
+            factory Coupon.fromForm(String? value, {required bool explode}) {
+              return Coupon(
+                barcode: throw FormDecodingException(
+                  'Cannot decode NeverModel - this type does not permit any value.',
+                ),
+              );
+            }
+          }
+        ''';
+
+          expect(
+            collapseWhitespace(actual),
+            collapseWhitespace(format(expected)),
+          );
+        },
+      );
+
       test('validates List<Never> elements after decoding the list', () {
         final generatedClass = generator.generateClass(buildShape());
         final constructors = ['fromJson', 'fromSimple', 'fromForm'].map(

@@ -279,6 +279,78 @@ void main() {
     });
   });
 
+  test('subclass equality does not read a body that cannot exist', () {
+    final operation = Operation(
+      operationId: 'getOrder',
+      context: testContext,
+      tags: const {},
+      isDeprecated: false,
+      path: '/order',
+      method: HttpMethod.get,
+      headers: const {},
+      queryParameters: const {},
+      pathParameters: const {},
+      cookieParameters: const {},
+      securitySchemes: const {},
+      servers: const [],
+      responses: {
+        const ExplicitResponseStatus(statusCode: 200): ResponseObject(
+          name: 'Order',
+          description: '',
+          context: testContext,
+          headers: const {},
+          bodies: const {},
+        ),
+        const ExplicitResponseStatus(statusCode: 410): ResponseObject(
+          name: 'Removed',
+          description: '',
+          context: testContext,
+          headers: const {},
+          bodies: {
+            ResponseBody(
+              model: NeverModel(context: testContext, isNullable: false),
+              rawContentType: 'application/json',
+              contentType: ContentType.json,
+              examples: const [],
+              delivery: ResponseDelivery.complete,
+            ),
+          },
+        ),
+      },
+      nameOverride: null,
+      summary: null,
+      description: null,
+      requestBody: null,
+    );
+
+    const expected = '''
+      @immutable
+      class GetOrderResponse410 extends GetOrderResponse {
+        const GetOrderResponse410({required this.body});
+
+        final Never body;
+
+        @override
+        bool operator ==(Object other) {
+          if (identical(this, other)) return true;
+          return other is GetOrderResponse410;
+        }
+
+        @override
+        int get hashCode => this.runtimeType.hashCode;
+      }
+    ''';
+
+    final format = DartFormatter(
+      languageVersion: DartFormatter.latestLanguageVersion,
+    ).format;
+    final removed = generator.generateClasses(operation)[2];
+    expect(
+      collapseWhitespace(format(removed.accept(emitter).toString())),
+      collapseWhitespace(format(expected)),
+    );
+  });
+
   group('generate', () {
     late Operation operation;
 

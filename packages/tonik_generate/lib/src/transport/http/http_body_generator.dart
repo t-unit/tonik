@@ -55,7 +55,7 @@ class const HttpBodyGenerator({
 
     if (content.length > 1) {
       final (baseName, subclassNames) = nameManager.requestBodyNames(
-        requestBody,
+        requestBody.resolved,
       );
       final requestBodyUrl = sourceFileUrl(package, 'request_body', baseName);
       final cases = <Code>[];
@@ -205,6 +205,10 @@ class const HttpBodyGenerator({
           contextProperty: 'body',
           receiverIsPromotedNonNull: receiverIsPromotedNonNull,
         );
+        if (content.model.resolved is NeverModel &&
+            !content.model.isEffectivelyNullable) {
+          return json;
+        }
         return BuiltExpression(
           body: refer('utf8', 'dart:convert').property('encode').call([
             refer('jsonEncode', 'dart:convert').call([json.unsafeRawBody]),

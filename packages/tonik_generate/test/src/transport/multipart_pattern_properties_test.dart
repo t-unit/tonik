@@ -389,6 +389,42 @@ Object? encode() {
 ''');
   });
 
+  test('does not track sent names when every pattern is read-only', () {
+    final content = _content(
+      upload(
+        properties: [
+          multipartPartFixture(
+            name: 'id',
+            model: StringModel(context: context),
+          ).property,
+        ],
+        patternProperties: [
+          pattern('^x-', StringModel(context: context), isReadOnly: true),
+        ],
+        additionalPropertiesPolicy: const ForbiddenAdditionalProperties(),
+      ),
+    );
+
+    _expectMethod(content, TransportBackend.http, r'''
+Object? encode() {
+  final _$multipartFiles = <MultipartFile>[];
+  _$multipartFiles.add(
+    MultipartFile.fromBytes(
+      (r'id').replaceAll(r'\', r'\\'),
+      utf8.encode(body.id),
+      contentType: MediaType.parse(r'text/plain'),
+    ),
+  );
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''');
+  });
+
   test('rejects a key that has objects from two patterns', () {
     final content = _content(
       upload(

@@ -260,6 +260,60 @@ void main() {
         }
       });
 
+      test('subclass equality does not read a value that cannot exist', () {
+        final requestBody = RequestBodyObject(
+          name: 'MultiBody',
+          context: testContext,
+          description: null,
+          isRequired: true,
+          content: {
+            ModelRequestContent(
+              model: NeverModel(context: testContext, isNullable: false),
+              contentType: ContentType.json,
+              rawContentType: 'application/json',
+              examples: const [],
+              wireContentType: null,
+              textEncoding: TextEncoding.utf8,
+              formEncoding: null,
+            ),
+            ModelRequestContent(
+              model: StringModel(context: testContext),
+              contentType: ContentType.text,
+              rawContentType: 'text/plain',
+              examples: const [],
+              wireContentType: null,
+              textEncoding: TextEncoding.utf8,
+              formEncoding: null,
+            ),
+          },
+        );
+
+        const expected = '''
+          @immutable
+          class MultiBodyJson extends MultiBody {
+            const MultiBodyJson(this.value);
+
+            final Never value;
+
+            @override
+            bool operator ==(Object other) {
+              if (identical(this, other)) return true;
+              return other is MultiBodyJson;
+            }
+
+            @override
+            int get hashCode => this.runtimeType.hashCode;
+          }
+        ''';
+
+        final (name, _) = nameManager.requestBodyNames(requestBody);
+        final subClass = generator.generateClasses(requestBody, name)[1];
+        expect(
+          collapseWhitespace(format(subClass.accept(emitter).toString())),
+          collapseWhitespace(format(expected)),
+        );
+      });
+
       group('equals method generation', () {
         test('generates equals method with simple value', () {
           final requestBody = RequestBodyObject(

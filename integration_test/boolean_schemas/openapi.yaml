@@ -747,6 +747,21 @@ paths:
               required: true
               schema: false
 
+  /response/never-per-status:
+    get:
+      operationId: getResponseNeverPerStatus
+      tags:
+        - boolean-schemas
+      summary: Return a body that permits no value for one status
+      responses:
+        '200':
+          description: The order
+        '410':
+          description: The order was removed
+          content:
+            application/json:
+              schema: false
+
   /response/headers:
     get:
       operationId: getResponseHeaders
@@ -863,6 +878,30 @@ paths:
                 type: array
                 nullable: true
                 items: false
+
+  /multi-content/never:
+    post:
+      operationId: postMultiContentNever
+      tags:
+        - boolean-schemas
+      summary: Offer content types that permit no value
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema:
+              type: string
+          application/json:
+            schema: false
+          text/html:
+            schema: false
+          application/octet-stream:
+            schema: false
+          application/x-www-form-urlencoded:
+            schema: false
+      responses:
+        '204':
+          description: Accepted
 
   /query/list-any:
     get:
@@ -1282,6 +1321,12 @@ components:
       type: array
       items: {}
 
+    PaymentMethod:
+      oneOf:
+        - type: string
+        - false
+        - $ref: '#/components/schemas/NeverValid'
+
     ProfileFilter:
       type: object
       required:
@@ -1376,6 +1421,20 @@ components:
           type: string
         neverField:
           $ref: '#/components/schemas/NeverValid'
+
+    PaperCoupon:
+      type: object
+      required: [id, barcode]
+      properties:
+        id:
+          type: string
+        barcode: false
+
+    LegacyCoupon:
+      type: object
+      required: [barcode]
+      properties:
+        barcode: false
 
     CombinedResponse:
       type: object

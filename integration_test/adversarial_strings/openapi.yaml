@@ -41,6 +41,26 @@ paths:
         '200':
           description: OK
 
+  /tickets:
+    get:
+      operationId: getTicket
+      tags:
+        - adversarial
+      summary: "Call \u202A+1 555 010 0199\u202C"
+      description: "Or \u2067\u05E9\u05DC\u05D5\u05DD\u2069"
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+              examples:
+                phone:
+                  summary: "With \u202A+1 555 010 0199\u202C"
+                  value:
+                    supportNumber: "\u202A+1 555 010 0199\u202C"
+
   # 1c. Content-type with single quote in response
   /quoted-content-type:
     get:
@@ -441,6 +461,16 @@ components:
         JWT
         class BearerDocumentation {}
   schemas:
+    Ticket:
+      type: object
+      properties:
+        supportNumber:
+          type: string
+          description: "For example \u202A+1 555 010 0199\u202C"
+          default: "\u202A+1 555 010 0199\u202C"
+        "\u202Akey\u202C":
+          type: string
+
     ObjectWithNewlineProp:
       type: object
       required: ["\nk"]

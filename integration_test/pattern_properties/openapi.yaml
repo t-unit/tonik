@@ -224,6 +224,22 @@ paths:
         '204':
           description: No Content
 
+  /upload-zone:
+    post:
+      operationId: uploadZone
+      tags:
+        - patterns
+      summary: Takes nested arrays next to a read-only pattern.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Zone'
+      responses:
+        '204':
+          description: No Content
+
   /search:
     get:
       operationId: search
@@ -292,6 +308,20 @@ paths:
 
 components:
   schemas:
+    Zone:
+      type: object
+      properties:
+        coordinates:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+      patternProperties:
+        '^x-':
+          type: string
+          readOnly: true
+
     Labels:
       type: object
       patternProperties:

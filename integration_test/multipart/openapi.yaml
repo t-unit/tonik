@@ -188,6 +188,46 @@ paths:
         '204':
           description: Accepted
 
+  /multipart/optional-nullable-photo:
+    post:
+      operationId: postOptionalNullablePhoto
+      tags: [multipart]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NullablePhotoUpload'
+      responses:
+        '204':
+          description: Accepted
+
+  /multipart/required-nullable-photo:
+    post:
+      operationId: postRequiredNullablePhoto
+      tags: [multipart]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NullablePhotoUpload'
+      responses:
+        '204':
+          description: Accepted
+
+  /multipart/optional-nullable-map:
+    post:
+      operationId: postOptionalNullableMap
+      tags: [multipart]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DynamicNullableRoot'
+      responses:
+        '204':
+          description: Accepted
+
   /multipart/postDynamicNullableRoot:
     post:
       operationId: postDynamicNullableRoot
@@ -1722,6 +1762,17 @@ components:
       additionalProperties:
         type: string
         nullable: true
+    NullablePhotoUpload:
+      type: object
+      nullable: true
+      required: [title]
+      properties:
+        title:
+          type: string
+        caption:
+          type: string
+      additionalProperties:
+        type: string
     DynamicNullableRoot:
       type: object
       nullable: true

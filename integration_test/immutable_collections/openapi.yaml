@@ -1358,6 +1358,43 @@ components:
             items:
               type: string
 
+    EmptyList:
+      type: array
+      items: false
+
+    OneOfInlineEmptyList:
+      oneOf:
+        - type: string
+        - type: array
+          items: false
+
+    OneOfNamedEmptyList:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/EmptyList'
+
+    AnyOfInlineEmptyList:
+      anyOf:
+        - type: integer
+        - type: array
+          items: false
+
+    AnyOfNamedEmptyList:
+      anyOf:
+        - type: integer
+        - $ref: '#/components/schemas/EmptyList'
+
+    AllOfInlineEmptyList:
+      allOf:
+        - type: array
+          items: false
+        - $ref: '#/components/schemas/StringValues'
+
+    AllOfNamedEmptyList:
+      allOf:
+        - $ref: '#/components/schemas/EmptyList'
+        - $ref: '#/components/schemas/StringValues'
+
     StringDictionary:
       type: object
       additionalProperties:

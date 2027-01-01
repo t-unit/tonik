@@ -38,18 +38,20 @@ List<String> formatExamplesAsDocs(List<Example> examples) {
 }
 
 List<String>? _formatExample(Example example) {
-  // Lone CRs would let text escape the `///` prefix; see formatDocComment.
-  final name = example.name?.replaceAll('\r', '');
-  final summary = switch (example.summary?.replaceAll('\r', '')) {
+  String? sanitized(String? text) =>
+      text == null ? null : sanitizeDocText(text);
+
+  final name = sanitized(example.name);
+  final summary = switch (sanitized(example.summary)) {
     null || '' => null,
     final s => s,
   };
-  final description = switch (example.description?.replaceAll('\r', '')) {
+  final description = switch (sanitized(example.description)) {
     null || '' => null,
     final s => s,
   };
 
-  final serializedValue = example.serializedValue?.replaceAll('\r', '');
+  final serializedValue = sanitized(example.serializedValue);
 
   if (example case DataExample(value: null, serializedValue: null)
       when name == null && summary == null && description == null) {
@@ -96,8 +98,8 @@ String _heading({required String? name, required String? summary}) {
 }
 
 List<String> _renderValue(Object? value) => value is String
-    ? _renderFence(value.replaceAll('\r', ''), '')
-    : _renderFence(_jsonEncoder.convert(value), 'json');
+    ? _renderFence(sanitizeDocText(value), '')
+    : _renderFence(sanitizeDocText(_jsonEncoder.convert(value)), 'json');
 
 List<String> _renderFence(String payload, String fenceLang) {
   final fenceLen = _maxBacktickRun(payload) + 1;
