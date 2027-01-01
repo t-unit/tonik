@@ -616,6 +616,49 @@ components:
         - type: string
       minItems: 1
 
+    Range:
+      type: array
+      prefixItems:
+        - type: integer
+        - type: integer
+
+    PositiveRange:
+      allOf:
+        - $ref: '#/components/schemas/Range'
+        - type: array
+          prefixItems:
+            - type: integer
+              minimum: 0
+            - type: integer
+              minimum: 0
+
+    HalfOpenRange:
+      type: array
+      prefixItems:
+        - type: integer
+        - type: integer
+      minItems: 1
+
+    NullableRange:
+      type: [array, 'null']
+      prefixItems:
+        - type: integer
+        - type: integer
+
+    NestedRange:
+      type: [array, 'null']
+      prefixItems:
+        - type: integer
+        - type: integer
+        - $ref: '#/components/schemas/NestedRange'
+
+    CombinedRange:
+      allOf:
+        - $ref: '#/components/schemas/Range'
+        - $ref: '#/components/schemas/HalfOpenRange'
+        - $ref: '#/components/schemas/NullableRange'
+        - $ref: '#/components/schemas/NestedRange'
+
     NullableChain:
       type: [array, 'null']
       prefixItems:
