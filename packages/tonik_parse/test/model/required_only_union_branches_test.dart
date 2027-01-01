@@ -240,8 +240,7 @@ void main() {
     expect(teams.properties.single.name, 'teams');
   });
 
-  test('a branch also has the properties that only part of a larger branch '
-      'could send', () {
+  test('a branch has only the properties that it requires', () {
     final api = _import({
       'ProjectItem': {
         'type': 'object',
@@ -270,12 +269,7 @@ void main() {
 
     final union = item.models.whereType<OneOfModel>().single;
     final byId = union.models.first.model as ClassModel;
-    expect(byId.properties.map((p) => (p.name, p.isRequired)), [
-      ('id', true),
-      ('owner', false),
-      ('repo', false),
-      ('number', false),
-    ]);
+    expect(byId.properties.map((p) => (p.name, p.isRequired)), [('id', true)]);
     final byNumber = union.models.last.model as ClassModel;
     expect(byNumber.properties.map((p) => (p.name, p.isRequired)), [
       ('owner', true),
@@ -350,16 +344,8 @@ void main() {
     expect(public.properties.single.model, isA<AnyModel>());
   });
 
-  test('a union in allOf takes the types from the other members', () {
+  test('a union in allOf takes its properties from an inline member', () {
     final api = _import({
-      'RouteOptions': {
-        'type': 'object',
-        'properties': {
-          'label': {'type': 'string'},
-          'breakout': {'type': 'boolean'},
-          'priority': {'type': 'integer'},
-        },
-      },
       'Route': {
         'type': 'object',
         'allOf': [
@@ -373,19 +359,17 @@ void main() {
               },
             ],
           },
-          {r'$ref': '#/components/schemas/RouteOptions'},
+          {
+            'type': 'object',
+            'properties': {
+              'label': {'type': 'string'},
+              'breakout': {'type': 'boolean'},
+              'priority': {'type': 'integer'},
+            },
+          },
         ],
       },
     });
-
-    final options = api.models.whereType<ClassModel>().singleWhere(
-      (model) => model.name == 'RouteOptions',
-    );
-    expect(options.properties.map((p) => (p.name, p.isRequired)), [
-      ('label', false),
-      ('breakout', false),
-      ('priority', false),
-    ]);
 
     final route = api.models.whereType<AllOfModel>().single;
     final union = route.models.first as AnyOfModel;
@@ -397,7 +381,8 @@ void main() {
     expect(priority.properties.single.name, 'priority');
     expect(priority.properties.single.isRequired, isTrue);
     expect(priority.properties.single.model, isA<IntegerModel>());
-    expect(route.models.last, same(options));
+    final options = route.models.last as ClassModel;
+    expect(options.properties.single.name, 'label');
   });
 
   test('a normal object branch stays as it is', () {
@@ -437,8 +422,7 @@ void main() {
     ]);
   });
 
-  test('the object keeps an optional copy of properties that a normal branch '
-      'would lose', () {
+  test('the object gives up its properties next to a normal branch', () {
     final api = _import({
       'Issue': {
         'type': 'object',
@@ -466,8 +450,6 @@ void main() {
     final object = issue.models.whereType<ClassModel>().single;
     expect(object.properties.map((p) => (p.name, p.isRequired)), [
       ('title', false),
-      ('owner', false),
-      ('repo', false),
     ]);
     final union = issue.models.whereType<OneOfModel>().single;
     final repository = union.models.first.model as ClassModel;

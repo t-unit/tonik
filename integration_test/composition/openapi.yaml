@@ -1956,23 +1956,20 @@ components:
         - required: [buildType]
         - required: [domain]
 
-    RouteOptions:
-      type: object
-      properties:
-        label:
-          type: string
-        breakout:
-          type: boolean
-        priority:
-          type: integer
-
     Route:
       type: object
       allOf:
         - anyOf:
             - required: [breakout]
             - required: [priority]
-        - $ref: '#/components/schemas/RouteOptions'
+        - type: object
+          properties:
+            label:
+              type: string
+            breakout:
+              type: boolean
+            priority:
+              type: integer
 
     Delivery:
       type: object

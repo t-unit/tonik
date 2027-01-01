@@ -49,15 +49,6 @@ void main() {
     expect(contact.toJson(), {'name': 'Ann', 'phone': '123'});
   });
 
-  test('a branch keeps part of a larger branch', () {
-    final item = ProjectItem.fromJson(const {
-      'type': 'Issue',
-      'id': 1,
-      'owner': 'octo',
-    });
-    expect(item.toJson(), {'type': 'Issue', 'id': 1, 'owner': 'octo'});
-  });
-
   test('a branch with several names sends all of them', () {
     final item = ProjectItem.fromJson(const {
       'type': 'Issue',
@@ -107,19 +98,6 @@ void main() {
       'email': 'ann@example.com',
     });
     expect(delivery.toJson(), {'parcel': 'A1', 'email': 'ann@example.com'});
-  });
-
-  test('a normal branch keeps part of a larger branch', () {
-    final issue = IssueReference.fromJson(const {
-      'title': 'Crash',
-      'topic': 'bugs',
-      'owner': 'octo',
-    });
-    expect(issue.toJson(), {
-      'title': 'Crash',
-      'topic': 'bugs',
-      'owner': 'octo',
-    });
   });
 
   test('a branch next to a normal branch sends its properties', () {

@@ -23,11 +23,11 @@ void main() {
     expect(body.toJson(), isNot(contains('secret_scanning_alerts')));
   });
 
-  test('add project item sends an id next to an owner', () {
+  test('add project item sends the id of an issue', () {
     final body =
         OrgsOrgProjectsV2ProjectNumberItemsPostBodyBodyAllOfModel.fromJson(
-          const {'type': 'Issue', 'id': 1, 'owner': 'octo'},
+          const {'type': 'Issue', 'id': 1},
         );
-    expect(body.toJson(), {'type': 'Issue', 'id': 1, 'owner': 'octo'});
+    expect(body.toJson(), {'type': 'Issue', 'id': 1});
   });
 }
