@@ -270,7 +270,7 @@ class const ClassGenerator({
         ),
         generateHashCodeMethod(properties: equalityProps, tuples: tuples),
         _buildCurrentEncodingShapeGetter(),
-        ?_buildParameterPropertiesMethod(
+        _buildParameterPropertiesMethod(
           model,
           normalizedProperties.where((p) => !p.property.isReadOnly).toList(),
         ),
@@ -1231,7 +1231,7 @@ class const ClassGenerator({
     );
   }
 
-  Method? _buildParameterPropertiesMethod(
+  Method _buildParameterPropertiesMethod(
     ObjectDeclaration model,
     List<({String normalizedName, Property property})> properties,
   ) {
@@ -1270,27 +1270,7 @@ class const ClassGenerator({
     );
 
     if (hasComplexProperties) {
-      final allComplexAreFlatValues = properties
-          .where((p) => p.property.model.encodingShape == EncodingShape.complex)
-          .every((p) {
-            final resolved = p.property.model.resolved;
-            return (resolved is ListModel && resolved.hasSimpleContent) ||
-                (resolved is TupleModel && hasTupleStrings(resolved)) ||
-                resolved is OneOfModel ||
-                resolved is AnyOfModel ||
-                resolved is AllOfModel;
-          });
-
-      if (allComplexAreFlatValues) {
-        return _buildListParameterPropertiesMethod(
-          className,
-          properties,
-          model,
-        );
-      }
-
-      // The inherited parameterProperties throws for complex models.
-      return null;
+      return _buildListParameterPropertiesMethod(className, properties, model);
     }
 
     return _buildMixedParameterPropertiesMethod(className, properties, model);
@@ -1511,7 +1491,7 @@ class const ClassGenerator({
         );
       } else if ((resolvedModel is ListModel &&
               resolvedModel.hasSimpleContent) ||
-          resolvedModel is TupleModel) {
+          (resolvedModel is TupleModel && hasTupleStrings(resolvedModel))) {
         final valueRef = (isRequired && !isNullable)
             ? (isFieldNullable
                   ? refer('this').property(name).nullChecked
@@ -1569,6 +1549,17 @@ class const ClassGenerator({
             isNullable: isNullable,
             isFieldNullable: isFieldNullable,
           ),
+        );
+      } else {
+        final reject = generateEncodingExceptionExpression(
+          'Cannot encode $className.$propertyName: '
+          'nested values are not supported in this format.',
+          raw: true,
+        ).statement;
+        propertyAssignments.addAll(
+          isRequired && !isNullable
+              ? [reject]
+              : [Code('if (this.$name != null) {'), reject, const Code('}')],
         );
       }
     }
