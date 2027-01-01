@@ -750,6 +750,46 @@ void main() {
       expect(method, expected(expectedMethod));
     });
 
+    test('encodes an immutable pipe delimited base64 list', () {
+      final method = generateQuery(
+        listOf(Base64Model(context: context)),
+        serialization: const QueryParameterStyle(
+          encoding: QueryParameterEncoding.pipeDelimited,
+          explode: false,
+          allowReserved: false,
+        ),
+      );
+
+      const expectedMethod = r'''
+        String? _queryParameters({required IList<TonikFile> value}) {
+          final _$entries = <ParameterEntry>[];
+          for (final value in value
+              .map(
+                (e) => e.toBase64String().uriEncode(
+                  allowEmpty: false,
+                  textEncoding: utf8,
+                ),
+              )
+              .toList()
+              .toPipeDelimited(
+                explode: false,
+                allowEmpty: false,
+                alreadyEncoded: true,
+              )) {
+            _$entries.add((name: r'value', value: value));
+          }
+          if (_$entries.isEmpty) {
+            return null;
+          }
+          return _$entries
+              .map((e) => e.name.isEmpty ? e.value : '${e.name}=${e.value}')
+              .join('&');
+        }
+      ''';
+
+      expect(method, expected(expectedMethod));
+    });
+
     test('unlocks an immutable pipe delimited map', () {
       final method = generateQuery(
         mapOf(StringModel(context: context)),
