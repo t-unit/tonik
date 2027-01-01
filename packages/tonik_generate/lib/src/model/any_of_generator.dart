@@ -7,6 +7,7 @@ import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/composite_guard_builders.dart';
 import 'package:tonik_generate/src/util/composite_library_builder.dart';
 import 'package:tonik_generate/src/util/copy_with_method_generator.dart';
+import 'package:tonik_generate/src/util/discriminator_json_value.dart';
 import 'package:tonik_generate/src/util/equals_method_generator.dart';
 import 'package:tonik_generate/src/util/example_doc_formatter.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
@@ -455,11 +456,14 @@ class const AnyOfGenerator({
     final hasDiscriminator = model.discriminator != null;
     final discMap = _discriminatorMap(model);
     if (hasDiscriminator) {
+      final hasBooleanTag = model.models.any(
+        (m) => hasBooleanDiscriminator(m, model.discriminator),
+      );
       body
         ..add(
           TypeReference(
             (b) => b
-              ..symbol = 'String'
+              ..symbol = hasBooleanTag ? 'Object' : 'String'
               ..url = 'dart:core'
               ..isNullable = true,
           ).code,
@@ -483,6 +487,10 @@ class const AnyOfGenerator({
       inlineHelpers.addAll(valueBuilt.inlineFunctions);
 
       final discValue = discMap[n.property.model];
+      final discCode = discriminatorJsonCode((
+        discriminatorValue: discValue,
+        model: n.property.model,
+      ), model.discriminator);
 
       final openIf = Code('if (this.$name != null) {');
       final decl = Block.of([
@@ -506,7 +514,7 @@ class const AnyOfGenerator({
       final maybeDisc = hasDiscriminator && discValue != null
           ? Code(
               r'_$discriminatorValue ??= '
-              '${specLiteralStringCode(discValue)};',
+              '$discCode;',
             )
           : const Code('');
 

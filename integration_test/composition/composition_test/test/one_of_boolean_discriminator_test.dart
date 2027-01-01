@@ -31,4 +31,20 @@ void main() {
     expect(answer, isA<ConsentAnswerConsentGranted>());
     expect(answer.toJson(), {'granted': 'true', 'scope': 'email'});
   });
+
+  test('oneOf writes an unset boolean tag as a boolean and roundtrips', () {
+    const result = SyncResultSyncSuccess(
+      SyncSuccess(url: 'https://a.example/1'),
+    );
+
+    final json = result.toJson();
+
+    expect(json, {'success': true, 'url': 'https://a.example/1'});
+    expect(
+      SyncResult.fromJson(json),
+      const SyncResultSyncSuccess(
+        SyncSuccess(success: true, url: 'https://a.example/1'),
+      ),
+    );
+  });
 }

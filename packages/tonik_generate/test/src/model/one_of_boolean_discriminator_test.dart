@@ -17,13 +17,13 @@ void main() {
     languageVersion: DartFormatter.latestLanguageVersion,
   ).format;
 
-  ClassModel classWithBooleanTag(String name) => ClassModel(
+  ClassModel classWithTag(String name, Model tagModel) => ClassModel(
     name: name,
     properties: [
       Property(
         name: 'success',
-        model: BooleanModel(context: context),
-        isRequired: true,
+        model: tagModel,
+        isRequired: false,
         isNullable: false,
         isDeprecated: false,
         examples: const [],
@@ -83,8 +83,8 @@ void main() {
       stableModelSorter: sorter,
     );
     context = Context.initial();
-    failure = classWithBooleanTag('Failure');
-    success = classWithBooleanTag('Success');
+    failure = classWithTag('Failure', BooleanModel(context: context));
+    success = classWithTag('Success', BooleanModel(context: context));
   });
 
   test('fromJson matches true and false as text and as JSON booleans', () {
@@ -154,6 +154,163 @@ void main() {
           return ResultSuccess(Success.fromJson(json));
         } on Object catch (_) {}
         throw JsonDecodingException(r'Invalid JSON for Result');
+      }
+''';
+
+    expect(
+      collapseWhitespace(generatedCode),
+      contains(collapseWhitespace(expectedMethod)),
+    );
+  });
+
+  test('toJson adds the tag as a boolean when members declare a boolean', () {
+    final generatedCode = generateResult(
+      members: [
+        (discriminatorValue: 'false', model: failure),
+        (discriminatorValue: 'true', model: success),
+      ],
+      aliases: const {},
+    );
+
+    const expectedMethod = r'''
+      @override
+      Object? toJson() {
+        final (dynamic _$json, Object? _$discriminator) = switch (this) {
+          ResultFailure(:final value) => (value.toJson(), false),
+          ResultSuccess(:final value) => (value.toJson(), true),
+        };
+        if (_$discriminator != null && _$json is Map<String, Object?>) {
+          final _$map = <String, Object?>{..._$json};
+          _$map.putIfAbsent(r'success', () => _$discriminator);
+          return _$map;
+        }
+        return _$json;
+      }
+''';
+
+    expect(
+      collapseWhitespace(generatedCode),
+      contains(collapseWhitespace(expectedMethod)),
+    );
+  });
+
+  test('toJson adds the tag as text when members declare a string', () {
+    failure = classWithTag('Failure', StringModel(context: context));
+    success = classWithTag('Success', StringModel(context: context));
+    final generatedCode = generateResult(
+      members: [
+        (discriminatorValue: 'false', model: failure),
+        (discriminatorValue: 'true', model: success),
+      ],
+      aliases: const {},
+    );
+
+    const expectedMethod = r'''
+      @override
+      Object? toJson() {
+        final (dynamic _$json, String? _$discriminator) = switch (this) {
+          ResultFailure(:final value) => (value.toJson(), r'false'),
+          ResultSuccess(:final value) => (value.toJson(), r'true'),
+        };
+        if (_$discriminator != null && _$json is Map<String, Object?>) {
+          final _$map = <String, Object?>{..._$json};
+          _$map.putIfAbsent(r'success', () => _$discriminator);
+          return _$map;
+        }
+        return _$json;
+      }
+''';
+
+    expect(
+      collapseWhitespace(generatedCode),
+      contains(collapseWhitespace(expectedMethod)),
+    );
+  });
+
+  test('toJson picks the tag type of each member on its own', () {
+    failure = classWithTag('Failure', StringModel(context: context));
+    final generatedCode = generateResult(
+      members: [
+        (discriminatorValue: 'false', model: failure),
+        (discriminatorValue: 'true', model: success),
+      ],
+      aliases: const {},
+    );
+
+    const expectedMethod = r'''
+      @override
+      Object? toJson() {
+        final (dynamic _$json, Object? _$discriminator) = switch (this) {
+          ResultFailure(:final value) => (value.toJson(), r'false'),
+          ResultSuccess(:final value) => (value.toJson(), true),
+        };
+        if (_$discriminator != null && _$json is Map<String, Object?>) {
+          final _$map = <String, Object?>{..._$json};
+          _$map.putIfAbsent(r'success', () => _$discriminator);
+          return _$map;
+        }
+        return _$json;
+      }
+''';
+
+    expect(
+      collapseWhitespace(generatedCode),
+      contains(collapseWhitespace(expectedMethod)),
+    );
+  });
+
+  test('toJson finds a boolean tag behind an alias and inside an allOf', () {
+    failure = classWithTag(
+      'Failure',
+      AliasModel(
+        name: 'Flag',
+        model: BooleanModel(context: context),
+        context: context,
+        isDeprecated: false,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      ),
+    );
+    final inherited = AllOfModel(
+      name: 'Success',
+      models: [classWithTag('Base', BooleanModel(context: context))],
+      additionalPropertiesPolicy: null,
+      context: context,
+      isDeprecated: false,
+      examples: const [],
+      nameOverride: null,
+      description: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+      defaultValue: null,
+    );
+    final generatedCode = generateResult(
+      members: [
+        (discriminatorValue: 'false', model: failure),
+        (discriminatorValue: 'true', model: inherited),
+      ],
+      aliases: const {},
+    );
+
+    const expectedMethod = r'''
+      @override
+      Object? toJson() {
+        final (dynamic _$json, Object? _$discriminator) = switch (this) {
+          ResultFailure(:final value) => (value.toJson(), false),
+          ResultSuccess(:final value) => (value.toJson(), true),
+        };
+        if (_$discriminator != null && _$json is Map<String, Object?>) {
+          final _$map = <String, Object?>{..._$json};
+          _$map.putIfAbsent(r'success', () => _$discriminator);
+          return _$map;
+        }
+        return _$json;
       }
 ''';
 
