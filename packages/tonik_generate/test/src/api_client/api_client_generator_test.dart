@@ -2307,6 +2307,297 @@ void main() {
         },
       );
 
+      test('documents inline parameters of all four locations', () {
+        final operation = Operation(
+          operationId: 'getUser',
+          context: testContext,
+          summary: 'Get user',
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
+          isDeprecated: false,
+          path: '/users/{userId}',
+          method: HttpMethod.get,
+          headers: {
+            RequestHeaderObject(
+              name: null,
+              rawName: 'X-Trace',
+              description: 'The trace id.',
+              isRequired: true,
+              isDeprecated: false,
+              allowEmptyValue: false,
+              serialization: const RequestHeaderStyle(
+                encoding: HeaderParameterEncoding.simple,
+                explode: false,
+              ),
+              model: StringModel(context: testContext),
+              context: testContext,
+              examples: const [
+                DataExample(
+                  name: 'sample',
+                  summary: null,
+                  description: null,
+                  serializedValue: null,
+                  value: 'trace-1',
+                ),
+              ],
+              defaultValue: null,
+              nameOverride: null,
+            ),
+          },
+          queryParameters: {
+            QueryParameterObject(
+              name: null,
+              rawName: 'status',
+              description: 'The user status.',
+              isRequired: true,
+              isDeprecated: false,
+              allowEmptyValue: false,
+              serialization: const QueryParameterStyle(
+                encoding: QueryParameterEncoding.form,
+                explode: false,
+                allowReserved: false,
+              ),
+              model: StringModel(context: testContext),
+              context: testContext,
+              examples: const [
+                DataExample(
+                  name: 'sample',
+                  summary: null,
+                  description: null,
+                  serializedValue: null,
+                  value: 'active',
+                ),
+              ],
+              defaultValue: null,
+              nameOverride: null,
+            ),
+          },
+          pathParameters: {
+            PathParameterObject(
+              name: null,
+              rawName: 'userId',
+              description: 'The user id.',
+              isRequired: true,
+              isDeprecated: false,
+              allowEmptyValue: false,
+              serialization: const PathParameterStyle(
+                encoding: PathParameterEncoding.simple,
+                explode: false,
+              ),
+              model: StringModel(context: testContext),
+              context: testContext,
+              examples: const [
+                DataExample(
+                  name: 'sample',
+                  summary: null,
+                  description: null,
+                  serializedValue: null,
+                  value: 'abc-123',
+                ),
+              ],
+              defaultValue: null,
+              nameOverride: null,
+            ),
+          },
+          cookieParameters: {
+            CookieParameterObject(
+              name: null,
+              rawName: 'session',
+              description: 'The session id.',
+              isRequired: true,
+              isDeprecated: false,
+              serialization: const CookieParameterStyle(
+                encoding: CookieParameterEncoding.form,
+                explode: false,
+              ),
+              model: StringModel(context: testContext),
+              context: testContext,
+              examples: const [
+                DataExample(
+                  name: 'sample',
+                  summary: null,
+                  description: null,
+                  serializedValue: null,
+                  value: 'session-1',
+                ),
+              ],
+              defaultValue: null,
+              nameOverride: null,
+            ),
+          },
+          responses: const {},
+          securitySchemes: const {},
+          servers: const [],
+          nameOverride: null,
+          description: null,
+          requestBody: null,
+        );
+
+        final klass = generator.generateClass(
+          {operation},
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
+          testServers,
+        );
+        final method = klass.methods.first;
+
+        expect(method.docs, [
+          '/// Get user',
+          '/// [userId] The user id.',
+          '/// [status] The user status.',
+          '/// [trace] The trace id.',
+          '/// [session] The session id.',
+          '///',
+          '/// Parameter examples:',
+          '/// [userId]:',
+          '/// **Example** "sample":',
+          '/// ```',
+          '/// abc-123',
+          '/// ```',
+          '///',
+          '/// [status]:',
+          '/// **Example** "sample":',
+          '/// ```',
+          '/// active',
+          '/// ```',
+          '///',
+          '/// [trace]:',
+          '/// **Example** "sample":',
+          '/// ```',
+          '/// trace-1',
+          '/// ```',
+          '///',
+          '/// [session]:',
+          '/// **Example** "sample":',
+          '/// ```',
+          '/// session-1',
+          '/// ```',
+        ]);
+      });
+
+      test('keeps docs apart for inline parameters sharing a name', () {
+        final operation = Operation(
+          operationId: 'getUser',
+          context: testContext,
+          summary: 'Get user',
+          tags: {
+            Tag(
+              name: 'users',
+              summary: null,
+              description: null,
+              nameOverride: null,
+            ),
+          },
+          isDeprecated: false,
+          path: '/users/{id}',
+          method: HttpMethod.get,
+          headers: const {},
+          queryParameters: {
+            QueryParameterObject(
+              name: null,
+              rawName: 'id',
+              description: 'The request id.',
+              isRequired: true,
+              isDeprecated: false,
+              allowEmptyValue: false,
+              serialization: const QueryParameterStyle(
+                encoding: QueryParameterEncoding.form,
+                explode: false,
+                allowReserved: false,
+              ),
+              model: StringModel(context: testContext),
+              context: testContext,
+              examples: const [
+                DataExample(
+                  name: 'sample',
+                  summary: null,
+                  description: null,
+                  serializedValue: null,
+                  value: 'req-9',
+                ),
+              ],
+              defaultValue: null,
+              nameOverride: null,
+            ),
+          },
+          pathParameters: {
+            PathParameterObject(
+              name: null,
+              rawName: 'id',
+              description: 'The user id.',
+              isRequired: true,
+              isDeprecated: false,
+              allowEmptyValue: false,
+              serialization: const PathParameterStyle(
+                encoding: PathParameterEncoding.simple,
+                explode: false,
+              ),
+              model: StringModel(context: testContext),
+              context: testContext,
+              examples: const [
+                DataExample(
+                  name: 'sample',
+                  summary: null,
+                  description: null,
+                  serializedValue: null,
+                  value: 'abc-123',
+                ),
+              ],
+              defaultValue: null,
+              nameOverride: null,
+            ),
+          },
+          cookieParameters: const {},
+          responses: const {},
+          securitySchemes: const {},
+          servers: const [],
+          nameOverride: null,
+          description: null,
+          requestBody: null,
+        );
+
+        final klass = generator.generateClass(
+          {operation},
+          Tag(
+            name: 'users',
+            summary: null,
+            description: null,
+            nameOverride: null,
+          ),
+          testServers,
+        );
+        final method = klass.methods.first;
+
+        expect(method.docs, [
+          '/// Get user',
+          '/// [idPath] The user id.',
+          '/// [idQuery] The request id.',
+          '///',
+          '/// Parameter examples:',
+          '/// [idPath]:',
+          '/// **Example** "sample":',
+          '/// ```',
+          '/// abc-123',
+          '/// ```',
+          '///',
+          '/// [idQuery]:',
+          '/// **Example** "sample":',
+          '/// ```',
+          '/// req-9',
+          '/// ```',
+        ]);
+      });
+
       test(
         'omits the Parameter examples block when no params carry examples',
         () {
