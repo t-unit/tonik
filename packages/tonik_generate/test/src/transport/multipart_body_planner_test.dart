@@ -22,9 +22,11 @@ void main() {
   String emit(
     MultipartRequestContent content, {
     TransportBackend backend = TransportBackend.http,
+    bool useImmutableCollections = false,
   }) {
     final plan = MultipartBodyPlanner(
       backend: backend,
+      useImmutableCollections: useImmutableCollections,
       nameManager: _nameManager(),
       package: 'api',
     ).plan(content, bodyAccessor: 'body', isRequired: true);
@@ -2553,6 +2555,182 @@ Object? test() {
 ''';
       expect(
         collapseWhitespace(emit(_content(allOf))),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test(
+      'reads through a nullable nested allOf member with one null check',
+      () {
+        final inner = _classWithProperties(context, 'Inner', [
+          _property(context, 'value', StringModel(context: context)),
+        ]);
+        final outer = _allOf(context, 'Outer', [inner], isNullable: true);
+        final root = _allOf(context, 'Upload', [outer]);
+        const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  if (body.outer?.inner.value == null) {
+    throw EncodingException(r'Required multipart property "value" is null.');
+  }
+  if (body.outer?.inner.value != null) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (r'value').replaceAll(r'\', r'\\'),
+        utf8.encode((body.outer?.inner.value)!),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+''';
+        expect(
+          collapseWhitespace(emit(_content(root))),
+          collapseWhitespace(format(expected)),
+        );
+      },
+    );
+
+    test('reads through a nullable allOf root with one null check', () {
+      final inner = _classWithProperties(context, 'Inner', [
+        _property(context, 'value', StringModel(context: context)),
+      ]);
+      final outer = _allOf(context, 'Outer', [inner]);
+      final root = _allOf(context, 'Upload', [outer], isNullable: true);
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  if (body?.outer.inner.value == null) {
+    throw EncodingException(r'Required multipart property "value" is null.');
+  }
+  if (body?.outer.inner.value != null) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (r'value').replaceAll(r'\', r'\\'),
+        utf8.encode((body?.outer.inner.value)!),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+''';
+      expect(
+        collapseWhitespace(emit(_content(root))),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('null-checks each nullable step on the way to a nested property', () {
+      final inner = _classWithProperties(context, 'Inner', [
+        _property(context, 'value', StringModel(context: context)),
+      ], isNullable: true);
+      final outer = _allOf(context, 'Outer', [inner]);
+      final root = _allOf(context, 'Upload', [outer], isNullable: true);
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  if (body?.outer.inner?.value == null) {
+    throw EncodingException(r'Required multipart property "value" is null.');
+  }
+  if (body?.outer.inner?.value != null) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (r'value').replaceAll(r'\', r'\\'),
+        utf8.encode((body?.outer.inner?.value)!),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+''';
+      expect(
+        collapseWhitespace(emit(_content(root))),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('merges a required object of a nullable allOf member', () {
+      final root = _allOf(context, 'Upload', [
+        _classWithProperties(context, 'First', [
+          _property(context, 'info', _classModel(context, 'FirstInfo')),
+        ], isNullable: true),
+        _classWithProperties(context, 'Second', [
+          _property(context, 'info', _classModel(context, 'SecondInfo')),
+        ]),
+      ]);
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$infoMultipartValue = _mergeMultipartValues(
+    [body.first?.info.toJson(), body.second.info.toJson()],
+    propertyName: r'info',
+    mergeObjects: true,
+  );
+  _$multipartFiles.add(
+    MultipartFile.fromBytes(
+      (r'info').replaceAll(r'\', r'\\'),
+      utf8.encode(jsonEncode(encodeAnyToJson(_$infoMultipartValue))),
+      contentType: MediaType.parse(r'application/json'),
+    ),
+  );
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+''';
+      expect(
+        collapseWhitespace(emit(_content(root))),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('merges a required immutable list of a nullable allOf member', () {
+      final list = _list(context, StringModel(context: context));
+      final root = _allOf(context, 'Upload', [
+        _classWithProperties(context, 'First', [
+          _property(context, 'items', list),
+        ], isNullable: true),
+        _classWithProperties(context, 'Second', [
+          _property(context, 'items', list),
+        ]),
+      ]);
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$itemsMultipartValue = _mergeMultipartLists([
+    body.first?.items.unlock,
+    body.second.items.unlock,
+  ], propertyName: r'items')!;
+  for (final item in _$itemsMultipartValue) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (r'items').replaceAll(r'\', r'\\'),
+        utf8.encode(item),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+''';
+      expect(
+        collapseWhitespace(emit(_content(root), useImmutableCollections: true)),
         collapseWhitespace(format(expected)),
       );
     });
