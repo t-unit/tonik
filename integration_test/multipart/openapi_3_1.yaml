@@ -775,6 +775,22 @@ paths:
       responses:
         '204':
           description: Accepted
+  /multipart31/merged-nullable-values:
+    post:
+      operationId: postMergedNullableValues
+      tags: [multipart31]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MergedNullableValues'
+            encoding:
+              owner:
+                contentType: application/x-www-form-urlencoded
+      responses:
+        '204':
+          description: Accepted
   /multipart31/merged-nested-arrays:
     post:
       operationId: postMergedNestedArrays
@@ -1373,6 +1389,34 @@ components:
       allOf:
         - $ref: '#/components/schemas/MergedArraysBase'
         - $ref: '#/components/schemas/MergedArraysExtension'
+    MergedNullableValuesBase:
+      type: object
+      properties:
+        tags:
+          type: [array, 'null']
+          items:
+            type: string
+        owner:
+          $ref: '#/components/schemas/MergedNullableOwner'
+    MergedNullableValuesUpload:
+      type: object
+      required: [tags, owner]
+      properties:
+        tags:
+          type: [array, 'null']
+          items:
+            type: string
+        owner:
+          $ref: '#/components/schemas/MergedNullableOwner'
+    MergedNullableOwner:
+      type: [object, 'null']
+      properties:
+        name:
+          type: string
+    MergedNullableValues:
+      allOf:
+        - $ref: '#/components/schemas/MergedNullableValuesBase'
+        - $ref: '#/components/schemas/MergedNullableValuesUpload'
     MergedNestedArraysTrack:
       type: object
       required: [coordinates]

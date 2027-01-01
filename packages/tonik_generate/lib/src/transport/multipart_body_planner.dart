@@ -102,8 +102,11 @@ class const MultipartBodyPlanner({
           accesses.length > 1 &&
           (property.part.model.resolved is PrimitiveModel ||
               property.part.model.resolved is TupleModel);
-      final guardNullable =
-          nullable && !(hasMergedType && property.part.isRequired);
+      final isNullChecked =
+          property.part.isRequired &&
+          (hasMergedType ||
+              (accesses.length > 1 && (mergedLists || mergedObjectProperties)));
+      final guardNullable = nullable && !isNullChecked;
       final mergeIndex = emissions.length;
       MultipartCode? mergeDeclaration;
       MultipartMergeHelper? mergeHelper;

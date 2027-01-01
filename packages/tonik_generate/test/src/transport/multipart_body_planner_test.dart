@@ -2751,11 +2751,102 @@ Object? test() {
           isNullable: true,
         ),
       ]);
-      final code = emit(_content(_allOf(context, 'Upload', [member, member])));
+      final content = _content(_allOf(context, 'Upload', [member, member]));
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$tagsMultipartValue = _mergeMultipartLists([
+    body.shared.tags,
+    body.shared2.tags,
+  ], propertyName: r'tags');
+  if (_$tagsMultipartValue == null) {
+    throw EncodingException(r'Required multipart property "tags" is null.');
+  }
+  for (final item in _$tagsMultipartValue) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (r'tags').replaceAll(r'\', r'\\'),
+        utf8.encode(item),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(format(expected)),
+      );
+    });
 
-      expect(code, contains(r'if (_$tagsMultipartValue == null)'));
-      expect(code, contains('Required multipart property "tags" is null.'));
-      expect(code, contains(r'for (final item in _$tagsMultipartValue)'));
+    test('checks a required nullable merged form object once', () {
+      final member = _classWithProperties(context, 'Shared', [
+        _property(
+          context,
+          'metadata',
+          _classWithProperties(context, 'Metadata', [
+            _property(context, 'id', StringModel(context: context)),
+          ]),
+          isNullable: true,
+        ),
+      ]);
+      final content = _content(
+        _allOf(context, 'Upload', [member, member]),
+        encoding: {
+          'metadata': _encoding(
+            contentType: ContentType.form,
+            rawContentType: 'application/x-www-form-urlencoded',
+          ),
+        },
+      );
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$metadataMultipartValue = _mergeMultipartPropertyValues([
+    body.shared.metadata?.parameterProperties(allowEmpty: true),
+    body.shared2.metadata?.parameterProperties(allowEmpty: true),
+  ], propertyName: r'metadata');
+  if (_$metadataMultipartValue == null) {
+    throw EncodingException(
+      r'Required multipart property "metadata" is null.',
+    );
+  }
+  _$multipartFiles.add(
+    MultipartFile.fromBytes(
+      (r'metadata').replaceAll(r'\', r'\\'),
+      utf8.encode(
+        _$metadataMultipartValue
+            .toForm(
+              r'metadata',
+              explode: true,
+              allowEmpty: true,
+              useQueryComponent: true,
+              textEncoding: utf8,
+            )
+            .map((entry) => '${entry.name}=${entry.value}')
+            .join('&'),
+      ),
+      contentType: MediaType.parse(r'application/x-www-form-urlencoded'),
+    ),
+  );
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(format(expected)),
+      );
     });
 
     group('merged properties that cannot be encoded', () {
