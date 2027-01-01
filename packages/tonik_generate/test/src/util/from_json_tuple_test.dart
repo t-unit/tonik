@@ -84,6 +84,20 @@ void main() {
     isWriteOnly: false,
   );
 
+  AliasModel alias(Model model, {required bool isNullable}) => AliasModel(
+    name: 'Alias',
+    model: model,
+    context: context,
+    isNullable: isNullable,
+    examples: const [],
+    defaultValue: null,
+    nameOverride: null,
+    description: null,
+    isDeprecated: false,
+    isReadOnly: false,
+    isWriteOnly: false,
+  );
+
   BuiltExpression decode(
     Model model, {
     String? contextClass,
@@ -412,6 +426,122 @@ void main() {
               value: json.toString(),
               targetType: Pets,
               context: r'Pets',
+            ),
+          };
+        }
+      ''');
+    });
+
+    test('does not bind a required position with a false schema', () {
+      final model = tuple('Triple', [
+        required(StringModel(context: context)),
+        required(NeverModel(context: context, isNullable: false)),
+        required(IntegerModel(context: context)),
+      ]);
+
+      expectDecoder(decode(model), '''
+        decode() {
+          return switch (json) {
+            [final e0, _, final e2, ...] => (
+              e0.decodeJsonString(context: r'Triple[0]'),
+              throw JsonDecodingException(
+                'Cannot decode NeverModel - this type does not permit any value.',
+              ),
+              e2.decodeJsonInt(context: r'Triple[2]'),
+            ),
+            _ => throw InvalidTypeException(
+              value: json.toString(),
+              targetType: Triple,
+              context: r'Triple',
+            ),
+          };
+        }
+      ''');
+    });
+
+    test(
+      'does not bind a required position with an alias to a false schema',
+      () {
+        final model = tuple('Pair', [
+          required(
+            alias(
+              NeverModel(context: context, isNullable: false),
+              isNullable: false,
+            ),
+          ),
+          required(StringModel(context: context)),
+        ]);
+
+        expectDecoder(decode(model), '''
+        decode() {
+          return switch (json) {
+            [_, final e1, ...] => (
+              throw JsonDecodingException(
+                'Cannot decode NeverModel - this type does not permit any value.',
+              ),
+              e1.decodeJsonString(context: r'Pair[1]'),
+            ),
+            _ => throw InvalidTypeException(
+              value: json.toString(),
+              targetType: Pair,
+              context: r'Pair',
+            ),
+          };
+        }
+      ''');
+      },
+    );
+
+    test('binds a required position with a nullable alias to a false '
+        'schema', () {
+      final model = tuple('Single', [
+        required(
+          alias(
+            NeverModel(context: context, isNullable: false),
+            isNullable: true,
+          ),
+        ),
+      ]);
+
+      expectDecoder(decode(model), '''
+        decode() {
+          return switch (json) {
+            [final e0, ...] => (
+              e0 == null
+                  ? null
+                  : throw JsonDecodingException(
+                      'Cannot decode NeverModel - this type does not permit any value.',
+                    ),
+            ),
+            _ => throw InvalidTypeException(
+              value: json.toString(),
+              targetType: Single,
+              context: r'Single',
+            ),
+          };
+        }
+      ''');
+    });
+
+    test('does not bind a false position before optional positions', () {
+      final model = tuple('Pair', [
+        required(NeverModel(context: context, isNullable: false)),
+        optional(StringModel(context: context)),
+      ]);
+
+      expectDecoder(decode(model), '''
+        decode() {
+          return switch (json) {
+            [_, ...] && final List<Object?> list => (
+              throw JsonDecodingException(
+                'Cannot decode NeverModel - this type does not permit any value.',
+              ),
+              list.elementAtOrNull(1).decodeJsonNullableString(context: r'Pair[1]'),
+            ),
+            _ => throw InvalidTypeException(
+              value: json.toString(),
+              targetType: Pair,
+              context: r'Pair',
             ),
           };
         }
