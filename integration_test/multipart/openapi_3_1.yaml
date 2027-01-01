@@ -788,6 +788,45 @@ paths:
       responses:
         '204':
           description: Accepted
+  /multipart31/labels-nullable-in-one-member:
+    post:
+      operationId: postLabelsNullableInOneMember
+      tags: [multipart31]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LabelsNullableInOneMember'
+      responses:
+        '204':
+          description: Accepted
+  /multipart31/titles-nullable-in-one-member:
+    post:
+      operationId: postTitlesNullableInOneMember
+      tags: [multipart31]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TitlesNullableInOneMember'
+      responses:
+        '204':
+          description: Accepted
+  /multipart31/labels-nullable-in-both-members:
+    post:
+      operationId: postLabelsNullableInBothMembers
+      tags: [multipart31]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LabelsNullableInBothMembers'
+      responses:
+        '204':
+          description: Accepted
 
 components:
   schemas:
@@ -1397,3 +1436,57 @@ components:
       allOf:
         - $ref: '#/components/schemas/MergedNestedArraysTrack'
         - $ref: '#/components/schemas/MergedNestedArraysArea'
+    LegacyLabel:
+      type: [string, 'null']
+    DocumentLabels:
+      type: object
+      required: [labels]
+      properties:
+        labels:
+          type: array
+          items:
+            type: string
+    LegacyLabels:
+      type: object
+      required: [labels]
+      properties:
+        labels:
+          type: array
+          items:
+            $ref: '#/components/schemas/LegacyLabel'
+    InlineNullableLabels:
+      type: object
+      required: [labels]
+      properties:
+        labels:
+          type: array
+          items:
+            type: [string, 'null']
+    DocumentTitles:
+      type: object
+      required: [titles]
+      properties:
+        titles:
+          type: object
+          additionalProperties:
+            type: string
+    LegacyTitles:
+      type: object
+      required: [titles]
+      properties:
+        titles:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/LegacyLabel'
+    LabelsNullableInOneMember:
+      allOf:
+        - $ref: '#/components/schemas/DocumentLabels'
+        - $ref: '#/components/schemas/LegacyLabels'
+    TitlesNullableInOneMember:
+      allOf:
+        - $ref: '#/components/schemas/DocumentTitles'
+        - $ref: '#/components/schemas/LegacyTitles'
+    LabelsNullableInBothMembers:
+      allOf:
+        - $ref: '#/components/schemas/InlineNullableLabels'
+        - $ref: '#/components/schemas/LegacyLabels'
