@@ -2489,6 +2489,43 @@ Object? test() {
       );
     });
 
+    test('joins a non-exploded pipeDelimited oneOf object with pipes', () {
+      expectPropertyCode(
+        _objectOrStrings(context),
+        r'''
+  for (final entry in body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: false, delimiter: '|')) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''',
+        encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: false),
+      );
+    });
+
+    test('joins a non-exploded spaceDelimited oneOf object with spaces', () {
+      expectPropertyCode(
+        _objectOrStrings(context),
+        r'''
+  for (final entry in body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: false, delimiter: ' ')) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''',
+        encoding: _encoding(
+          style: EncodingStyle.spaceDelimited,
+          explode: false,
+        ),
+      );
+    });
+
     test('rejects an exploded pipeDelimited object', () {
       expectPropertyCode(
         _classModel(context, 'Nested'),
@@ -5089,6 +5126,37 @@ TupleModel _tuple(
   isNullable: false,
   isReadOnly: false,
   isWriteOnly: false,
+);
+
+OneOfModel _objectOrStrings(Context context) => OneOfModel(
+  name: 'OwnerOrNames',
+  models: [
+    (discriminatorValue: null, model: _classModel(context, 'Owner')),
+    (
+      discriminatorValue: null,
+      model: ListModel(
+        content: StringModel(context: context),
+        context: context,
+        examples: const [],
+        name: null,
+        nameOverride: null,
+        isNullable: false,
+        isContentNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      ),
+    ),
+  ],
+  context: context,
+  isDeprecated: false,
+  examples: const [],
+  nameOverride: null,
+  description: null,
+  discriminator: null,
+  isNullable: false,
+  isReadOnly: false,
+  isWriteOnly: false,
+  defaultValue: null,
 );
 
 MapModel _map(

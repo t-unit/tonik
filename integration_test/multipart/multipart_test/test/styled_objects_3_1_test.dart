@@ -279,6 +279,44 @@ void main() {
     },
   );
 
+  test('joins a pipeDelimited oneOf object with pipes', () async {
+    final response = await api.postStyledUnions(
+      body: const StyledUnionsForm(
+        pipesJoined: StyledOwnerOrNamesStyledOwner(
+          StyledOwner(env: 'prod', team: 'core'),
+        ),
+      ),
+    );
+
+    expect(response, isTonikSuccess);
+    final wire = MultipartWire(await server.takeRequest());
+    expect(wire.parts.map((part) => part.name), ['pipesJoined']);
+    expect(wire.parts.map((part) => part.bodyText), ['env|prod|team|core']);
+    expect(
+      wire.parts.map((part) => part.contentType),
+      everyElement(startsWith('text/plain')),
+    );
+  });
+
+  test('joins a spaceDelimited oneOf object with spaces', () async {
+    final response = await api.postStyledUnions(
+      body: const StyledUnionsForm(
+        spacesJoined: StyledOwnerOrNamesStyledOwner(
+          StyledOwner(env: 'prod', team: 'core'),
+        ),
+      ),
+    );
+
+    expect(response, isTonikSuccess);
+    final wire = MultipartWire(await server.takeRequest());
+    expect(wire.parts.map((part) => part.name), ['spacesJoined']);
+    expect(wire.parts.map((part) => part.bodyText), ['env prod team core']);
+    expect(
+      wire.parts.map((part) => part.contentType),
+      everyElement(startsWith('text/plain')),
+    );
+  });
+
   test('rejects a pipeDelimited object with explode: true', () async {
     final error = requireError(
       await api.postStyledObjects(

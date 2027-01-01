@@ -93,6 +93,26 @@ paths:
       responses:
         '204':
           description: Accepted
+  /styled-unions:
+    post:
+      operationId: postStyledUnions
+      tags: [versioned]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StyledUnionsForm'
+            encoding:
+              pipesJoined:
+                style: pipeDelimited
+                explode: false
+              spacesJoined:
+                style: spaceDelimited
+                explode: false
+      responses:
+        '204':
+          description: Accepted
   /styled-map-values:
     post:
       operationId: postStyledMapValues
@@ -1111,6 +1131,19 @@ components:
           $ref: '#/components/schemas/StyledOwner'
         deepObject:
           $ref: '#/components/schemas/StyledOwner'
+    StyledOwnerOrNames:
+      oneOf:
+        - $ref: '#/components/schemas/StyledOwner'
+        - type: array
+          items:
+            type: string
+    StyledUnionsForm:
+      type: object
+      properties:
+        pipesJoined:
+          $ref: '#/components/schemas/StyledOwnerOrNames'
+        spacesJoined:
+          $ref: '#/components/schemas/StyledOwnerOrNames'
     StyledLevel:
       type: string
       enum: [low, high]

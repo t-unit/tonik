@@ -5321,6 +5321,52 @@ $expectedPartCode
       );
     });
 
+    test('joins a non-exploded pipeDelimited oneOf object with pipes', () {
+      expectPropertyCode(
+        _objectOrStrings(testContext),
+        r'''
+  final _$valueRawParts = body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: false, delimiter: '|');
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.pipeDelimited,
+          explode: false,
+          allowReserved: false,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('joins a non-exploded spaceDelimited oneOf object with spaces', () {
+      expectPropertyCode(
+        _objectOrStrings(testContext),
+        r'''
+  final _$valueRawParts = body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: false, delimiter: ' ');
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.spaceDelimited,
+          explode: false,
+          allowReserved: false,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
     test('rejects an exploded pipeDelimited object', () {
       expectPropertyCode(
         ClassModel(
@@ -9690,6 +9736,37 @@ EnumModel<String> _testStringEnum(Context context) => EnumModel(
   fallbackValue: null,
   isReadOnly: false,
   isWriteOnly: false,
+);
+
+OneOfModel _objectOrStrings(Context context) => OneOfModel(
+  name: 'OwnerOrNames',
+  models: [
+    (discriminatorValue: null, model: _testClassModel(context)),
+    (
+      discriminatorValue: null,
+      model: ListModel(
+        content: StringModel(context: context),
+        context: context,
+        examples: const [],
+        name: null,
+        nameOverride: null,
+        isNullable: false,
+        isContentNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      ),
+    ),
+  ],
+  context: context,
+  isDeprecated: false,
+  examples: const [],
+  nameOverride: null,
+  description: null,
+  discriminator: null,
+  isNullable: false,
+  isReadOnly: false,
+  isWriteOnly: false,
+  defaultValue: null,
 );
 
 MapModel _map(Context context, Model valueModel) => MapModel(
