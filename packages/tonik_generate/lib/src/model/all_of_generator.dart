@@ -400,19 +400,30 @@ class const AllOfGenerator({
     final fromJsonParams = <Expression>[];
     final fieldNames = <String>[];
     final inlineHelpers = <InlineHelper>[];
+    // The switch of a tuple promotes `json` to a list for all later members.
+    var isJsonList = false;
     for (final normalized in normalizedProperties) {
       fieldNames.add(normalized.normalizedName);
+      final memberModel = normalized.property.model;
       final built = buildFromJsonValueExpression(
         'json',
-        model: normalized.property.model,
+        model: memberModel,
         nameManager: nameManager,
         package: package,
         helperContext: helperContext,
         contextClass: className,
         useImmutableCollections: useImmutableCollections,
+        receiverOverride: isJsonList ? refer('json') : null,
       );
       inlineHelpers.addAll(built.inlineFunctions);
       fromJsonParams.add(built.unsafeRawBody);
+
+      final resolved = memberModel.resolved;
+      // A recursive tuple is decoded in a helper, which promotes nothing.
+      isJsonList |=
+          resolved is TupleModel &&
+          !memberModel.isEffectivelyNullable &&
+          !isRecursive(resolved);
     }
 
     final returnStatement = refer(className)

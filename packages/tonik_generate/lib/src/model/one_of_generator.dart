@@ -100,11 +100,14 @@ class const OneOfGenerator({
       raw: true,
     ).code;
 
-    // Empty `oneOf: []` produces `switch (this) {}` which the analyzer
-    // infers as `Object?` — toJson's record-destructuring then fails
+    // Without a member that permits a value, no case of `switch (this)`
+    // returns one. The analyzer then infers `Object?`, and toJson's
+    // record-destructuring fails
     // `pattern_type_mismatch_in_irrefutable_context`. Route every
     // encoder through a throwing body instead.
-    final useThrowBody = model.isReadOnly || model.models.isEmpty;
+    final useThrowBody =
+        model.isReadOnly ||
+        model.models.every((m) => m.model.resolved is NeverModel);
     final throwBody = model.isReadOnly
         ? encodingExceptionBody
         : generateEncodingExceptionExpression(

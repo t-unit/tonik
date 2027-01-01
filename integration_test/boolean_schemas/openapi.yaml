@@ -1474,3 +1474,36 @@ components:
           items: true
         count:
           type: integer
+
+    CheckPayout: false
+
+    CashPayout: false
+
+    SinglePayout:
+      oneOf:
+        - $ref: '#/components/schemas/CheckPayout'
+
+    EitherPayout:
+      oneOf:
+        - $ref: '#/components/schemas/CheckPayout'
+        - $ref: '#/components/schemas/CashPayout'
+
+    DiscriminatedPayout:
+      oneOf:
+        - $ref: '#/components/schemas/CheckPayout'
+        - $ref: '#/components/schemas/CashPayout'
+      discriminator:
+        propertyName: kind
+
+    NullablePayout:
+      oneOf:
+        - $ref: '#/components/schemas/CheckPayout'
+        - type: 'null'
+
+    PayoutSettings:
+      type: object
+      required:
+        - payout
+      properties:
+        payout:
+          $ref: '#/components/schemas/NullablePayout'
