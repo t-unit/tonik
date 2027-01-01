@@ -505,4 +505,204 @@ void main() {
       );
     });
   });
+
+  group('item and value nullability in two allOf members', () {
+    final string = StringModel(context: context);
+    final nullableString = AliasModel(
+      name: 'LegacyLabel',
+      model: string,
+      context: context,
+      examples: const [],
+      defaultValue: null,
+      nameOverride: null,
+      description: null,
+      isDeprecated: false,
+      isNullable: true,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    ListModel list(Model content, {bool isContentNullable = false}) =>
+        ListModel(
+          content: content,
+          context: context,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: isContentNullable,
+          isReadOnly: false,
+          isWriteOnly: false,
+        );
+
+    MapModel map(Model value, {bool isValueNullable = false}) => MapModel(
+      valueModel: value,
+      context: context,
+      examples: const [],
+      name: null,
+      nameOverride: null,
+      isNullable: false,
+      isValueNullable: isValueNullable,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    TupleModel tuple(Model rest, {bool isRestNullable = false}) => TupleModel(
+      name: null,
+      elements: [
+        TupleElement(
+          model: IntegerModel(context: context),
+          isNullable: false,
+          isRequired: true,
+        ),
+      ],
+      rest: rest,
+      isRestNullable: isRestNullable,
+      rejectsExtraItems: false,
+      context: context,
+      examples: const [],
+      nameOverride: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+    );
+
+    String? mergeError(Model left, Model right) => content(
+      AllOfModel(
+        name: 'Combined',
+        models: [
+          object('Left', [field('labels', left)]),
+          object('Right', [field('labels', right)]),
+        ],
+        context: context,
+        description: null,
+        isDeprecated: false,
+        examples: const [],
+        nameOverride: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      ),
+    ).layout.definitionError;
+
+    test('rejects a list whose second member has a nullable item model', () {
+      expect(
+        mergeError(list(string), list(nullableString)),
+        'Multipart property "labels" has incompatible definitions '
+        '(ListModel and ListModel).',
+      );
+    });
+
+    test('rejects a list whose first member has a nullable item model', () {
+      expect(
+        mergeError(list(nullableString), list(string)),
+        'Multipart property "labels" has incompatible definitions '
+        '(ListModel and ListModel).',
+      );
+    });
+
+    test('merges lists that allow null inline and in the item model', () {
+      expect(
+        mergeError(list(string, isContentNullable: true), list(nullableString)),
+        isNull,
+      );
+    });
+
+    test('rejects a list of files with one nullable item model', () {
+      final file = BinaryModel(context: context);
+      final nullableFile = AliasModel(
+        name: 'LegacyFile',
+        model: file,
+        context: context,
+        examples: const [],
+        defaultValue: null,
+        nameOverride: null,
+        description: null,
+        isDeprecated: false,
+        isNullable: true,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      expect(
+        mergeError(list(file), list(nullableFile)),
+        'Multipart property "labels" has incompatible definitions '
+        '(ListModel and ListModel).',
+      );
+    });
+
+    test('rejects a list of objects with one nullable class', () {
+      final nullableObject = ClassModel(
+        name: 'LegacyAuthor',
+        properties: [field('name', string)],
+        context: context,
+        isDeprecated: false,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        patternProperties: const [],
+        additionalPropertiesPolicy: null,
+        isNullable: true,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      expect(
+        mergeError(
+          list(object('Author', [field('name', string)])),
+          list(nullableObject),
+        ),
+        'Multipart property "labels" has incompatible definitions '
+        '(ListModel and ListModel).',
+      );
+    });
+
+    test('rejects a map whose second member has a nullable value model', () {
+      expect(
+        mergeError(map(string), map(nullableString)),
+        'Multipart property "labels" has incompatible definitions '
+        '(MapModel and MapModel).',
+      );
+    });
+
+    test('rejects a map whose first member has a nullable value model', () {
+      expect(
+        mergeError(map(nullableString), map(string)),
+        'Multipart property "labels" has incompatible definitions '
+        '(MapModel and MapModel).',
+      );
+    });
+
+    test('merges maps that allow null inline and in the value model', () {
+      expect(
+        mergeError(map(string, isValueNullable: true), map(nullableString)),
+        isNull,
+      );
+    });
+
+    test('rejects a tuple whose second member has a nullable rest model', () {
+      expect(
+        mergeError(tuple(string), tuple(nullableString)),
+        'Multipart property "labels" has incompatible definitions '
+        '(TupleModel and TupleModel).',
+      );
+    });
+
+    test('rejects a tuple whose first member has a nullable rest model', () {
+      expect(
+        mergeError(tuple(nullableString), tuple(string)),
+        'Multipart property "labels" has incompatible definitions '
+        '(TupleModel and TupleModel).',
+      );
+    });
+
+    test('merges tuples that allow null inline and in the rest model', () {
+      expect(
+        mergeError(tuple(string, isRestNullable: true), tuple(nullableString)),
+        isNull,
+      );
+    });
+  });
 }

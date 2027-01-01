@@ -184,6 +184,7 @@ final class const MultipartBodyPlan._({
   required final bool usesCustomParts,
   required final Set<MultipartMergeHelper> mergeHelpers,
   required final String? runtimeEncodingError,
+  required final bool readsBody,
 }) extends PresentBodyPlan {
   new({
     required Expression value,
@@ -193,6 +194,7 @@ final class const MultipartBodyPlan._({
     bool usesCustomParts = false,
     Set<MultipartMergeHelper> mergeHelpers = const {},
     String? runtimeEncodingError,
+    bool readsBody = true,
   }) : this._(
          value: value,
          rawContentType: rawContentType,
@@ -201,6 +203,7 @@ final class const MultipartBodyPlan._({
          usesCustomParts: usesCustomParts,
          mergeHelpers: Set.unmodifiable(mergeHelpers),
          runtimeEncodingError: runtimeEncodingError,
+         readsBody: readsBody,
        );
 }
 

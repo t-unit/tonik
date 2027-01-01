@@ -18,6 +18,16 @@ List<String> tuplePresenceChecks(TupleModel model, int index) {
   ];
 }
 
+/// Code for an item that never has a value only throws, so a variable for it
+/// would be unused.
+bool _neverHasValue(Model model, {required bool isNullable}) =>
+    model.resolved is NeverModel && !isNullable;
+
+Pattern _itemPattern(int index, TupleElement element) =>
+    _neverHasValue(element.model, isNullable: element.isEffectivelyNullable)
+    ? Pattern.wildcard
+    : Pattern.declareFinal('e$index');
+
 /// Builds a list literal with the encoded items of a tuple record, such as
 /// `switch (pair) { (final e0, final e1) => [e0, e1.toJson()] }`.
 ///
@@ -67,10 +77,13 @@ Expression buildTupleItemsExpression(
     if (isSentAsIs(rest, isNullable: isRestNullable)) {
       return const CodeExpression(Code('...rest'));
     }
+    final variable = _neverHasValue(rest, isNullable: isRestNullable)
+        ? '_'
+        : 'e';
     return CodeExpression(
       Block.of([
-        const Code('for (final e in rest) '),
-        encodeItem('e', rest, isNullable: isRestNullable).code,
+        Code('for (final $variable in rest) '),
+        encodeItem(variable, rest, isNullable: isRestNullable).code,
       ]),
     );
   }
@@ -84,8 +97,8 @@ Expression buildTupleItemsExpression(
           (b) => b
             ..pattern = Pattern.record(
               positional: [
-                for (var index = 0; index < elements.length; index++)
-                  Pattern.declareFinal('e$index'),
+                for (final (index, element) in elements.indexed)
+                  _itemPattern(index, element),
               ],
               named: {if (rest != null) 'rest': Pattern.declareFinal('rest')},
             )
@@ -137,8 +150,8 @@ Expression buildTupleFromListExpression(
 
   final requiredItems = Pattern.list(
     [
-      for (var index = 0; index < requiredCount; index++)
-        Pattern.declareFinal('e$index'),
+      for (final (index, element) in elements.take(requiredCount).indexed)
+        _itemPattern(index, element),
     ],
     rest: rest != null && !hasOptionalElements
         ? Pattern.declareFinal('rest')

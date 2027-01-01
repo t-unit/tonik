@@ -2849,6 +2849,217 @@ void main() {
     });
   });
 
+  group('literal text that a raw string cannot hold', () {
+    PathParameterObject simpleParam(String name, Model model) =>
+        PathParameterObject(
+          name: name,
+          rawName: name,
+          description: null,
+          isRequired: true,
+          isDeprecated: false,
+          allowEmptyValue: false,
+          serialization: const PathParameterStyle(
+            encoding: PathParameterEncoding.simple,
+            explode: false,
+          ),
+          model: model,
+          context: context,
+          examples: const [],
+          defaultValue: null,
+          nameOverride: null,
+        );
+
+    Operation operationWithPath(
+      String path,
+      Set<PathParameterObject> pathParameters,
+    ) => Operation(
+      operationId: 'getInterface',
+      context: context,
+      summary: null,
+      description: null,
+      tags: const {},
+      isDeprecated: false,
+      path: path,
+      method: HttpMethod.get,
+      headers: const {},
+      queryParameters: const {},
+      pathParameters: pathParameters,
+      cookieParameters: const {},
+      responses: const {},
+      securitySchemes: const {},
+      servers: const [],
+      nameOverride: null,
+      requestBody: null,
+    );
+
+    String emitInClass(Method method) {
+      final clazz = Class(
+        (b) => b
+          ..name = 'Temp'
+          ..methods.add(method),
+      );
+      final library = Library((b) => b..body.add(clazz));
+      return format(library.accept(emitter).toString());
+    }
+
+    test('interpolates parameters into text with both quote kinds', () {
+      final nameParam = simpleParam('name', StringModel(context: context));
+      final typeParam = simpleParam('type', StringModel(context: context));
+
+      const expectedMethod = r"""
+        class Temp {
+          List<String> _path({required String name, required String type}) {
+            return [
+              'interfaces[name=\'${name.toSimple(explode: false, allowEmpty: false)}\'][type="${type.toSimple(explode: false, allowEmpty: false)}"]',
+              r'status',
+            ];
+          }
+        }
+      """;
+
+      final method = generator.generatePathMethod(
+        operationWithPath(
+          '''/interfaces[name='{name}'][type="{type}"]/status''',
+          {nameParam, typeParam},
+        ),
+        [
+          (normalizedName: 'name', parameter: nameParam),
+          (normalizedName: 'type', parameter: typeParam),
+        ],
+      );
+
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
+    test('interpolates a parameter into text with a line break', () {
+      final nameParam = simpleParam('name', StringModel(context: context));
+
+      const expectedMethod = r"""
+        class Temp {
+          List<String> _path({required String name}) {
+            return ['line\nbreak${name.toSimple(explode: false, allowEmpty: false)}'];
+          }
+        }
+      """;
+
+      final method = generator.generatePathMethod(
+        operationWithPath('/line\nbreak{name}', {nameParam}),
+        [(normalizedName: 'name', parameter: nameParam)],
+      );
+
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
+    test('escapes dollars and backslashes in text with both quote kinds', () {
+      final nameParam = simpleParam('name', StringModel(context: context));
+
+      const expectedMethod = r"""
+        class Temp {
+          List<String> _path({required String name}) {
+            return ['it\'s\$5\\"${name.toSimple(explode: false, allowEmpty: false)}\$a\\b'];
+          }
+        }
+      """;
+
+      final method = generator.generatePathMethod(
+        operationWithPath(r'''/it's$5\"{name}$a\b''', {nameParam}),
+        [(normalizedName: 'name', parameter: nameParam)],
+      );
+
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
+    test('interpolates the null check of a nullable parameter', () {
+      final nameParam = simpleParam(
+        'name',
+        AliasModel(
+          name: null,
+          model: StringModel(context: context),
+          context: context,
+          isNullable: true,
+          examples: const [],
+          defaultValue: null,
+          nameOverride: null,
+          description: null,
+          isDeprecated: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+      );
+
+      const expectedMethod = r"""
+        class Temp {
+          List<String> _path({required String? name}) {
+            return ['it\'s"${(name == null ? r'' : name.toSimple(explode: false, allowEmpty: false))}'];
+          }
+        }
+      """;
+
+      final method = generator.generatePathMethod(
+        operationWithPath('''/it's"{name}''', {nameParam}),
+        [(normalizedName: 'name', parameter: nameParam)],
+      );
+
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
+    test('keeps an undeclared placeholder as text next to a parameter', () {
+      final nameParam = simpleParam('name', StringModel(context: context));
+
+      const expectedMethod = r"""
+        class Temp {
+          List<String> _path({required String name}) {
+            return ['it\'s"{missing}${name.toSimple(explode: false, allowEmpty: false)}'];
+          }
+        }
+      """;
+
+      final method = generator.generatePathMethod(
+        operationWithPath('''/it's"{missing}{name}''', {nameParam}),
+        [(normalizedName: 'name', parameter: nameParam)],
+      );
+
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
+    test('keeps text with only dollars and backslashes in a raw string', () {
+      final nameParam = simpleParam('name', StringModel(context: context));
+
+      const expectedMethod = r"""
+        class Temp {
+          List<String> _path({required String name}) {
+            return [r'$5\' + name.toSimple(explode: false, allowEmpty: false)];
+          }
+        }
+      """;
+
+      final method = generator.generatePathMethod(
+        operationWithPath(r'/$5\{name}', {nameParam}),
+        [(normalizedName: 'name', parameter: nameParam)],
+      );
+
+      expect(
+        collapseWhitespace(emitInClass(method)),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+  });
+
   group('throw-producing simple parameter with literal suffix', () {
     void expectMethodMatches(Method method, String expected) {
       expect(

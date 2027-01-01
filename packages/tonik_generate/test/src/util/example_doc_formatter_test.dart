@@ -477,6 +477,119 @@ void main() {
         ]);
       });
 
+      test('renders infinity as a quoted JSON string', () {
+        final result = formatExamplesAsDocs([
+          const DataExample(
+            name: null,
+            summary: null,
+            description: null,
+            serializedValue: null,
+            value: double.infinity,
+          ),
+        ]);
+
+        expect(result, [
+          '/// **Example**:',
+          '/// ```json',
+          '/// "Infinity"',
+          '/// ```',
+        ]);
+      });
+
+      test('renders negative infinity as a quoted JSON string', () {
+        final result = formatExamplesAsDocs([
+          const DataExample(
+            name: null,
+            summary: null,
+            description: null,
+            serializedValue: null,
+            value: double.negativeInfinity,
+          ),
+        ]);
+
+        expect(result, [
+          '/// **Example**:',
+          '/// ```json',
+          '/// "-Infinity"',
+          '/// ```',
+        ]);
+      });
+
+      test('renders NaN as a quoted JSON string', () {
+        final result = formatExamplesAsDocs([
+          const DataExample(
+            name: null,
+            summary: null,
+            description: null,
+            serializedValue: null,
+            value: double.nan,
+          ),
+        ]);
+
+        expect(result, [
+          '/// **Example**:',
+          '/// ```json',
+          '/// "NaN"',
+          '/// ```',
+        ]);
+      });
+
+      test('renders non-finite numbers in a list next to finite ones', () {
+        final result = formatExamplesAsDocs([
+          const DataExample(
+            name: null,
+            summary: null,
+            description: null,
+            serializedValue: null,
+            value: [1.5, double.infinity, double.nan],
+          ),
+        ]);
+
+        expect(result, [
+          '/// **Example**:',
+          '/// ```json',
+          '/// [',
+          '///   1.5,',
+          '///   "Infinity",',
+          '///   "NaN"',
+          '/// ]',
+          '/// ```',
+        ]);
+      });
+
+      test('renders non-finite numbers in nested objects', () {
+        final result = formatExamplesAsDocs([
+          const DataExample(
+            name: null,
+            summary: null,
+            description: null,
+            serializedValue: null,
+            value: {
+              'id': 1,
+              'limits': {
+                'max': double.infinity,
+                'history': [double.negativeInfinity],
+              },
+            },
+          ),
+        ]);
+
+        expect(result, [
+          '/// **Example**:',
+          '/// ```json',
+          '/// {',
+          '///   "id": 1,',
+          '///   "limits": {',
+          '///     "max": "Infinity",',
+          '///     "history": [',
+          '///       "-Infinity"',
+          '///     ]',
+          '///   }',
+          '/// }',
+          '/// ```',
+        ]);
+      });
+
       test(
         'renders explicit-null value as JSON null when heading is present',
         () {

@@ -6,7 +6,8 @@ def tonikRecordedRequest = [
 ]
 stores.open('tonik').save('last', tonikRecordedRequest)
 
-if (context.request.uri.endsWith('/quoted-media-alternatives')) {
+if (context.request.uri.endsWith('/quoted-media-alternatives') ||
+    context.request.uri.endsWith('/limits')) {
     respond()
         .withStatusCode(200)
         .withHeader('Content-Type', context.request.normalisedHeaders['content-type'])

@@ -57,6 +57,7 @@ class const MultipartBodyPlanner({
         isRequired: isRequired,
         emissions: const [],
         runtimeEncodingError: runtimeEncodingError,
+        readsBody: false,
       );
     }
     final dynamicSources = normalization.dynamicSources;
@@ -78,6 +79,7 @@ class const MultipartBodyPlanner({
       );
     }
     final properties = normalization.properties;
+    var readsBody = false;
     for (final property in properties) {
       final resolvedEncoding = property.part.encoding;
       final accesses = [
@@ -243,9 +245,9 @@ class const MultipartBodyPlanner({
       );
       final parts = _part(input, property.part.model.resolved);
       // Without a null check, a part that only throws never reads the value.
-      if (mergeDeclaration != null &&
-          mergeHelper != null &&
-          (nullable || parts.first is! MultipartThrow)) {
+      final readsValue = nullable || parts.first is! MultipartThrow;
+      readsBody = readsBody || readsValue;
+      if (mergeDeclaration != null && mergeHelper != null && readsValue) {
         emissions.insert(mergeIndex, mergeDeclaration);
         mergeHelpers.add(mergeHelper);
       }
@@ -264,14 +266,13 @@ class const MultipartBodyPlanner({
       }
       if (guardNullable) emissions.add(const MultipartCode(Code('}')));
     }
-    emissions.addAll(
-      _allDynamicParts(
-        dynamicSources,
-        refer(bodyAccessor),
-        content.model,
-        checkCollisions: reservedNames.isNotEmpty,
-      ),
+    final dynamicParts = _allDynamicParts(
+      dynamicSources,
+      refer(bodyAccessor),
+      content.model,
+      checkCollisions: reservedNames.isNotEmpty,
     );
+    emissions.addAll(dynamicParts);
     return MultipartBodyPlan(
       value: refer(bodyAccessor),
       rawContentType: content.rawContentType,
@@ -284,6 +285,7 @@ class const MultipartBodyPlanner({
                 (part) => part.headers != null,
               )),
       mergeHelpers: mergeHelpers,
+      readsBody: readsBody || dynamicParts.isNotEmpty,
     );
   }
 

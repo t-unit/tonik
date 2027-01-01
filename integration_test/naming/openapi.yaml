@@ -1017,6 +1017,18 @@ paths:
               schema:
                 $ref: '#/components/schemas/SimpleResult'
 
+  /gift-cards/$25:
+    get:
+      responses:
+        '200':
+          description: OK
+
+  /gift-cards/25:
+    get:
+      responses:
+        '200':
+          description: OK
+
   /enum-reserved:
     get:
       operationId: getEnumReserved
@@ -1186,6 +1198,46 @@ paths:
         '200':
           description: OK
 
+  /imagery-bands/i1:
+    get:
+      operationId: I1
+      tags: [ImageryBands]
+      responses:
+        '200':
+          description: OK
+
+  /imagery-bands/i2:
+    get:
+      operationId: I2
+      tags: [ImageryBands]
+      responses:
+        '200':
+          description: OK
+
+  /imagery-bands/i3:
+    get:
+      operationId: I3
+      tags: [ImageryBands]
+      responses:
+        '200':
+          description: OK
+
+  /imagery-bands/i4:
+    get:
+      operationId: I4
+      tags: [ImageryBands]
+      responses:
+        '200':
+          description: OK
+
+  /imagery-bands/i5:
+    get:
+      operationId: I5
+      tags: [ImageryBands]
+      responses:
+        '200':
+          description: OK
+
 components:
   parameters:
     SharedIdentifier:
@@ -1218,6 +1270,65 @@ components:
         file:
           type: string
           format: binary
+
+    ScheduledWorkload:
+      type: object
+      properties:
+        clusterTemplate:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                releaseTemplate:
+                  type: object
+                  properties:
+                    spec:
+                      type: object
+                      properties:
+                        jobTemplate:
+                          type: object
+                          properties:
+                            spec:
+                              type: object
+                              properties:
+                                podTemplate:
+                                  type: object
+                                  properties:
+                                    spec:
+                                      type: object
+                                      properties:
+                                        affinity:
+                                          type: object
+                                          properties:
+                                            podAntiAffinity:
+                                              type: object
+                                              properties:
+                                                preferredDuringSchedulingIgnoredDuringExecution:
+                                                  type: array
+                                                  items:
+                                                    type: object
+                                                    properties:
+                                                      podAffinityTerm:
+                                                        type: object
+                                                        properties:
+                                                          namespaceSelector:
+                                                            type: object
+                                                            properties:
+                                                              matchExpressions:
+                                                                type: array
+                                                                items:
+                                                                  type: object
+                                                                  properties:
+                                                                    key:
+                                                                      type: string
+                                                              matchExpressionGroups:
+                                                                type: array
+                                                                items:
+                                                                  type: object
+                                                                  properties:
+                                                                    operator:
+                                                                      type: string
 
     SimpleResult:
       type: object

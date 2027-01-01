@@ -13,6 +13,9 @@ class NameGenerator() {
   static const _apiSuffix = 'Api';
   static const _requestBodySuffix = 'RequestBody';
 
+  /// File systems allow 255 bytes, including the `.dart` extension.
+  static const _maxFileNameLength = 250;
+
   /// Derives the generated file name for [className].
   ///
   /// `$` prefixes would otherwise leave a private-looking leading `_`;
@@ -20,10 +23,23 @@ class NameGenerator() {
   static String fileNameForClass(String className) {
     final snake = className.toSnakeCase();
     final stripped = snake.replaceFirst(RegExp('^_+'), '');
-    if (stripped.isEmpty || RegExp(r'^\d').hasMatch(stripped)) {
-      return '$snake.dart';
+    final name = stripped.isEmpty || RegExp(r'^\d').hasMatch(stripped)
+        ? snake
+        : stripped;
+    if (name.length <= _maxFileNameLength) return '$name.dart';
+
+    final hash = _stableHash(name);
+    final start = name.substring(0, _maxFileNameLength - hash.length - 1);
+    return '${start}_$hash.dart';
+  }
+
+  /// 32-bit FNV-1a, because `String.hashCode` may differ between Dart versions.
+  static String _stableHash(String value) {
+    var hash = 0x811c9dc5;
+    for (final unit in value.codeUnits) {
+      hash = ((hash ^ unit) * 0x01000193) & 0xffffffff;
     }
-    return '$stripped.dart';
+    return hash.toRadixString(16).padLeft(8, '0');
   }
 
   /// Uniqueness is tracked on the derived file name, not the class name:
