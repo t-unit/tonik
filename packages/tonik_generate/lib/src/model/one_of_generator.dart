@@ -52,7 +52,10 @@ class const OneOfGenerator({
     return [baseClass, ...subClasses];
   }
 
-  /// Generate a map of discriminated model to variant class name
+  /// Generate a map of discriminated model to variant class name.
+  ///
+  /// A document may list the same member twice. The keys hold it once, so
+  /// generate variants from them instead of from `model.models`.
   Map<DiscriminatedModel, String> _generateVariantNames(
     OneOfModel model,
     String parentClassName,
@@ -195,7 +198,7 @@ class const OneOfGenerator({
   ) {
     final classes = <Class>[];
 
-    for (final discriminatedModel in model.models) {
+    for (final discriminatedModel in variantNames.keys) {
       final variantName = variantNames[discriminatedModel]!;
 
       final typeRef = typeReference(
@@ -267,7 +270,7 @@ class const OneOfGenerator({
     final helperContext = InlineHelperContext(nameManager: nameManager);
     final inlineHelpers = <InlineHelper>[];
     final caseCodes = <Code>[];
-    final members = model.models;
+    final members = variantNames.keys.toList();
     for (var i = 0; i < members.length; i++) {
       final discriminatedModel = members[i];
       final variantName = variantNames[discriminatedModel]!;
@@ -383,7 +386,7 @@ class const OneOfGenerator({
   List<DiscriminatedModel> _membersSelectedByDiscriminator(OneOfModel model) {
     if (model.discriminator == null) return const [];
 
-    final candidates = model.models.where(
+    final candidates = model.models.toSet().where(
       (m) =>
           m.discriminatorValue != null &&
           m.model.resolved is! PrimitiveModel &&
@@ -477,7 +480,7 @@ class const OneOfGenerator({
     );
 
     final semanticMembers = stableModelSorter.sortDiscriminatedModels(
-      model.models,
+      variantNames.keys,
     );
 
     // int and double arrive as distinct Dart runtime types and the numeric
@@ -755,7 +758,9 @@ class const OneOfGenerator({
     // reachable.
     String? undecodableVariantMessage;
 
-    for (final m in stableModelSorter.sortDiscriminatedModels(model.models)) {
+    for (final m in stableModelSorter.sortDiscriminatedModels(
+      variantNames.keys,
+    )) {
       final variantName = variantNames[m]!;
       final modelType = m.model;
 
@@ -901,7 +906,7 @@ class const OneOfGenerator({
   ) {
     final caseCodes = <Code>[];
 
-    for (final m in model.models) {
+    for (final m in variantNames.keys) {
       final variantName = variantNames[m]!;
       final resolved = m.model.resolved;
       final isNullable = m.model.isEffectivelyNullable;
@@ -960,7 +965,7 @@ class const OneOfGenerator({
   ) {
     final caseCodes = <Code>[];
 
-    for (final m in model.models) {
+    for (final m in variantNames.keys) {
       final variantName = variantNames[m]!;
       final resolvedType = m.model.resolved;
       final isSimple = m.model.encodingShape == EncodingShape.simple;
