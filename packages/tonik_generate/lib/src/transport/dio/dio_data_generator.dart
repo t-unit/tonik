@@ -202,6 +202,10 @@ class const DioDataGenerator({
           contextProperty: 'body',
           receiverIsPromotedNonNull: receiverIsPromotedNonNull,
         );
+        if (content.model.resolved is NeverModel &&
+            !content.model.isEffectivelyNullable) {
+          return json;
+        }
         return BuiltExpression(
           body: refer('jsonEncode', 'dart:convert').call([json.unsafeRawBody]),
           inlineFunctions: json.inlineFunctions,
