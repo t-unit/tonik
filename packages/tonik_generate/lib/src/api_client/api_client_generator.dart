@@ -1,4 +1,3 @@
-import 'package:change_case/change_case.dart';
 import 'package:code_builder/code_builder.dart';
 import 'package:dart_style/dart_style.dart';
 import 'package:meta/meta.dart';
@@ -70,7 +69,7 @@ class ApiClientGenerator({
 
     final operationFields = operations.map((operation) {
       final operationName = nameManager.operationName(operation);
-      final fieldName = '_${operationName.toCamelCase()}';
+      final fieldName = nameManager.operationFieldName(operation);
       final operationUrl = sourceFileUrl(package, 'operation', operationName);
 
       return Field(
@@ -83,7 +82,7 @@ class ApiClientGenerator({
 
     final constructorInitializers = operations.map((operation) {
       final operationName = nameManager.operationName(operation);
-      final fieldName = '_${operationName.toCamelCase()}';
+      final fieldName = nameManager.operationFieldName(operation);
       final operationUrl = sourceFileUrl(package, 'operation', operationName);
 
       return refer(fieldName)
@@ -213,8 +212,7 @@ class ApiClientGenerator({
       backendGenerator,
       useImmutableCollections: useImmutableCollections,
     );
-    final operationFieldName =
-        '_${nameManager.operationName(operation).toCamelCase()}';
+    final operationFieldName = nameManager.operationFieldName(operation);
 
     final cancellationParameter = backendGenerator.cancellationParameter;
     final hasServers = operation.servers.isNotEmpty;
