@@ -2780,6 +2780,123 @@ void main() {
           'the name', () {
         expect(NameGenerator.fileNameForClass(r'$'), '_.dart');
       });
+
+      test('keeps a file name of exactly 255 bytes', () {
+        final fileName = NameGenerator.fileNameForClass(
+          'ApisMonitoringCoreosComV1NamespacesNamespacePrometheusesName'
+          'PutBodyBodySpecPodTemplateSpecAffinityPodAntiAffinity'
+          'PreferredDuringSchedulingIgnoredDuringExecutionArray'
+          'PodAffinityTermNamespaceSelectorMatchSelectorsModel',
+        );
+
+        expect(fileName, hasLength(255));
+        expect(
+          fileName,
+          'apis_monitoring_coreos_com_v1_namespaces_namespace_'
+          'prometheuses_name_put_body_body_spec_pod_template_spec_affinity_'
+          'pod_anti_affinity_preferred_during_scheduling_ignored_during_'
+          'execution_array_pod_affinity_term_namespace_selector_'
+          'match_selectors_model.dart',
+        );
+      });
+
+      test('shortens a file name of 256 bytes to 255 bytes', () {
+        final fileName = NameGenerator.fileNameForClass(
+          'ApisMonitoringCoreosComV1NamespacesNamespacePrometheusesName'
+          'PutBodyBodySpecPodTemplateSpecAffinityPodAntiAffinity'
+          'PreferredDuringSchedulingIgnoredDuringExecutionArray'
+          'PodAffinityTermNamespaceSelectorMatchExpressionModel',
+        );
+
+        expect(fileName, hasLength(255));
+        expect(
+          fileName,
+          'apis_monitoring_coreos_com_v1_namespaces_namespace_'
+          'prometheuses_name_put_body_body_spec_pod_template_spec_affinity_'
+          'pod_anti_affinity_preferred_during_scheduling_ignored_during_'
+          'execution_array_pod_affinity_term_namespace_selector_'
+          'match_expres_299f20cd.dart',
+        );
+      });
+
+      test(
+        'gives long class names with the same start different file names',
+        () {
+          final expression = NameGenerator.fileNameForClass(
+            'ApisMonitoringCoreosComV1NamespacesNamespacePrometheusesName'
+            'PutBodyBodySpecPodTemplateSpecAffinityPodAntiAffinity'
+            'PreferredDuringSchedulingIgnoredDuringExecutionArray'
+            'PodAffinityTermNamespaceSelectorMatchExpressionModel',
+          );
+          final expressions = NameGenerator.fileNameForClass(
+            'ApisMonitoringCoreosComV1NamespacesNamespacePrometheusesName'
+            'PutBodyBodySpecPodTemplateSpecAffinityPodAntiAffinity'
+            'PreferredDuringSchedulingIgnoredDuringExecutionArray'
+            'PodAffinityTermNamespaceSelectorMatchExpressionsArrayModel',
+          );
+
+          expect(
+            expression,
+            '''apis_monitoring_coreos_com_v1_namespaces_namespace_prometheuses_name_put_body_body_spec_pod_template_spec_affinity_pod_anti_affinity_preferred_during_scheduling_ignored_during_execution_array_pod_affinity_term_namespace_selector_match_expres_299f20cd.dart''',
+          );
+          expect(
+            expressions,
+            '''apis_monitoring_coreos_com_v1_namespaces_namespace_prometheuses_name_put_body_body_spec_pod_template_spec_affinity_pod_anti_affinity_preferred_during_scheduling_ignored_during_execution_array_pod_affinity_term_namespace_selector_match_expres_1140374c.dart''',
+          );
+        },
+      );
+
+      test('numbers a long class name whose file name is already taken', () {
+        final context = Context.initial().pushAll([
+          'paths',
+          'apis_monitoring.coreos.com_v1_namespaces_namespace',
+          'prometheuses_name',
+          'put',
+          'body',
+          'body',
+          'spec',
+          'podTemplate',
+          'spec',
+          'affinity',
+          'podAntiAffinity',
+          'preferredDuringSchedulingIgnoredDuringExecution',
+          'array',
+          'podAffinityTerm',
+          'namespaceSelector',
+          'matchExpressions',
+          'array',
+        ]);
+
+        final first = nameGenerator.generateObjectName(
+          name: null,
+          context: context,
+          usedFileNames: usedNames,
+        );
+        final second = nameGenerator.generateObjectName(
+          name: null,
+          context: context,
+          usedFileNames: usedNames,
+        );
+
+        expect(
+          first,
+          'ApisMonitoringCoreosComV1NamespacesNamespacePrometheusesName'
+          'PutBodyBodySpecPodTemplateSpecAffinityPodAntiAffinity'
+          'PreferredDuringSchedulingIgnoredDuringExecutionArray'
+          'PodAffinityTermNamespaceSelectorMatchExpressionsArrayModel',
+        );
+        expect(
+          second,
+          'ApisMonitoringCoreosComV1NamespacesNamespacePrometheusesName'
+          'PutBodyBodySpecPodTemplateSpecAffinityPodAntiAffinity'
+          'PreferredDuringSchedulingIgnoredDuringExecutionArray'
+          'PodAffinityTermNamespaceSelectorMatchExpressionsArrayModel2',
+        );
+        expect(usedNames, {
+          '''apis_monitoring_coreos_com_v1_namespaces_namespace_prometheuses_name_put_body_body_spec_pod_template_spec_affinity_pod_anti_affinity_preferred_during_scheduling_ignored_during_execution_array_pod_affinity_term_namespace_selector_match_expres_1140374c.dart''',
+          '''apis_monitoring_coreos_com_v1_namespaces_namespace_prometheuses_name_put_body_body_spec_pod_template_spec_affinity_pod_anti_affinity_preferred_during_scheduling_ignored_during_execution_array_pod_affinity_term_namespace_selector_match_expres_a6175b5a.dart''',
+        });
+      });
     });
 
     group('generateDefaultMemberName', () {

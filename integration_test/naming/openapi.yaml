@@ -1219,6 +1219,65 @@ components:
           type: string
           format: binary
 
+    ScheduledWorkload:
+      type: object
+      properties:
+        clusterTemplate:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                releaseTemplate:
+                  type: object
+                  properties:
+                    spec:
+                      type: object
+                      properties:
+                        jobTemplate:
+                          type: object
+                          properties:
+                            spec:
+                              type: object
+                              properties:
+                                podTemplate:
+                                  type: object
+                                  properties:
+                                    spec:
+                                      type: object
+                                      properties:
+                                        affinity:
+                                          type: object
+                                          properties:
+                                            podAntiAffinity:
+                                              type: object
+                                              properties:
+                                                preferredDuringSchedulingIgnoredDuringExecution:
+                                                  type: array
+                                                  items:
+                                                    type: object
+                                                    properties:
+                                                      podAffinityTerm:
+                                                        type: object
+                                                        properties:
+                                                          namespaceSelector:
+                                                            type: object
+                                                            properties:
+                                                              matchExpressions:
+                                                                type: array
+                                                                items:
+                                                                  type: object
+                                                                  properties:
+                                                                    key:
+                                                                      type: string
+                                                              matchExpressionGroups:
+                                                                type: array
+                                                                items:
+                                                                  type: object
+                                                                  properties:
+                                                                    operator:
+                                                                      type: string
+
     SimpleResult:
       type: object
       required:
