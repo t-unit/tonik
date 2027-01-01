@@ -282,8 +282,12 @@ class NameManager({
   }
 
   String _operationCamelCaseName(Operation operation) {
-    final camelName = operationName(operation).toCamelCase();
-    // toCamelCase drops the `$` that escapes a leading digit.
+    // toCamelCase treats a leading `$` as an empty first word and would keep
+    // the next word uppercase.
+    final camelName = operationName(operation)
+        .replaceFirst(RegExp(r'^\$+'), '')
+        .toCamelCase();
+    // A leading digit needs its `$` back.
     return camelName.startsWith(RegExp(r'\d')) ? '\$$camelName' : camelName;
   }
 

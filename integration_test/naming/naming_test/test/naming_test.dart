@@ -94,6 +94,12 @@ void main() {
     });
   });
 
+  test(r'calls an operation whose path starts with $', () async {
+    final response = await _api(baseUrl).batchPost();
+
+    expect(response, isTonikSuccess);
+  });
+
   group('Function schema name (built-in identifier)', () {
     test(r'Function schema generates as $Function', () {
       const fn = $Function(name: 'handler', arn: 'arn:aws:lambda:us-east-1');
