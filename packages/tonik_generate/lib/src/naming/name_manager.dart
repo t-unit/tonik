@@ -269,9 +269,17 @@ class NameManager({
   /// Converts the PascalCase [operationName] to camelCase and applies
   /// keyword escaping, since camelCase names like `switch` or `class`
   /// collide with Dart reserved words.
-  String operationMethodName(Operation operation) {
-    final pascalName = operationName(operation);
-    return ensureNotKeyword(pascalName.toCamelCase());
+  String operationMethodName(Operation operation) =>
+      ensureNotKeyword(_operationCamelCaseName(operation));
+
+  /// Gets the name of the private API client field that holds an operation.
+  String operationFieldName(Operation operation) =>
+      '_${_operationCamelCaseName(operation)}';
+
+  String _operationCamelCaseName(Operation operation) {
+    final camelName = operationName(operation).toCamelCase();
+    // toCamelCase drops the `$` that escapes a leading digit.
+    return camelName.startsWith(RegExp(r'\d')) ? '\$$camelName' : camelName;
   }
 
   /// Gets a cached or generates a new unique API class name for a tag.

@@ -859,6 +859,39 @@ void main() {
     });
   });
 
+  test('escapes operation names of a path that starts with a digit', () {
+    final manager = NameManager(
+      generator: NameGenerator(),
+      stableModelSorter: StableModelSorter(),
+    );
+    final operation = Operation(
+      operationId: null,
+      context: Context.initial().pushAll([
+        'paths',
+        '/2010-04-01/accounts',
+        'get',
+      ]),
+      tags: const {},
+      isDeprecated: false,
+      path: '/2010-04-01/accounts',
+      method: HttpMethod.get,
+      headers: const {},
+      queryParameters: const {},
+      pathParameters: const {},
+      cookieParameters: const {},
+      responses: const {},
+      securitySchemes: const {},
+      servers: const [],
+      nameOverride: null,
+      summary: null,
+      description: null,
+      requestBody: null,
+    );
+
+    expect(manager.operationMethodName(operation), r'$20100401AccountsGet');
+    expect(manager.operationFieldName(operation), r'_$20100401AccountsGet');
+  });
+
   group('Server names with list-based caching', () {
     late NameGenerator generator;
     late NameManager manager;
