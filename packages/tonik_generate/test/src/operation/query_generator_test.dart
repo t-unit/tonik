@@ -306,8 +306,7 @@ String? _queryParameters({required String? q}) {
       );
     });
 
-    test('encodes pipeDelimited object query parameter via '
-        'parameterProperties', () {
+    test('encodes pipeDelimited object query parameter', () {
       final queryParam = QueryParameterObject(
         name: 'color',
         rawName: 'color',
@@ -364,7 +363,7 @@ String? _queryParameters({required String? q}) {
         String? _queryParameters({required AnonymousModel color}) {
           final _$entries = <ParameterEntry>[];
           _$entries.addAll(
-            color.parameterProperties(allowEmpty: true).toPipeDelimited(r'color', allowEmpty: true),
+            color.toPipeDelimited(r'color', allowEmpty: true),
           );
           if (_$entries.isEmpty) {
             return null;
@@ -389,8 +388,7 @@ String? _queryParameters({required String? q}) {
       );
     });
 
-    test('encodes spaceDelimited object query parameter via '
-        'parameterProperties', () {
+    test('encodes spaceDelimited object query parameter', () {
       final queryParam = QueryParameterObject(
         name: 'coord',
         rawName: 'coord',
@@ -447,7 +445,7 @@ String? _queryParameters({required String? q}) {
         String? _queryParameters({required AnonymousModel coord}) {
           final _$entries = <ParameterEntry>[];
           _$entries.addAll(
-            coord.parameterProperties(allowEmpty: true).toSpaceDelimited(r'coord', allowEmpty: true),
+            coord.toSpaceDelimited(r'coord', allowEmpty: true),
           );
           if (_$entries.isEmpty) {
             return null;

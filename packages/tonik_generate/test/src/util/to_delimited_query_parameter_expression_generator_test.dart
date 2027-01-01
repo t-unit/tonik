@@ -1531,8 +1531,7 @@ void main() {
         isWriteOnly: false,
       );
 
-      test('pipeDelimited object (non-explode) flattens via '
-          'parameterProperties', () {
+      test('pipeDelimited object (non-explode) encodes itself', () {
         final parameter = createParameter(
           name: 'color',
           rawName: 'color',
@@ -1554,9 +1553,7 @@ void main() {
             format(r'''
               void test() {
                 _$entries.addAll(
-                  color
-                      .parameterProperties(allowEmpty: true)
-                      .toPipeDelimited(r'color', allowEmpty: true),
+                  color.toPipeDelimited(r'color', allowEmpty: true),
                 );
               }
             '''),
@@ -1564,8 +1561,7 @@ void main() {
         );
       });
 
-      test('spaceDelimited object (non-explode) flattens via '
-          'parameterProperties', () {
+      test('spaceDelimited object (non-explode) encodes itself', () {
         final parameter = createParameter(
           name: 'coord',
           rawName: 'coord',
@@ -1587,9 +1583,7 @@ void main() {
             format(r'''
               void test() {
                 _$entries.addAll(
-                  coord
-                      .parameterProperties(allowEmpty: true)
-                      .toSpaceDelimited(r'coord', allowEmpty: true),
+                  coord.toSpaceDelimited(r'coord', allowEmpty: true),
                 );
               }
             '''),
@@ -1597,7 +1591,7 @@ void main() {
         );
       });
 
-      test('object threads allowReserved into the flattening call', () {
+      test('object threads allowReserved into the encoding call', () {
         final parameter = createParameter(
           name: 'color',
           rawName: 'color',
@@ -1621,9 +1615,7 @@ void main() {
             format(r'''
               void test() {
                 _$entries.addAll(
-                  color
-                      .parameterProperties(allowEmpty: true)
-                      .toPipeDelimited(
+                  color.toPipeDelimited(
                         r'color',
                         allowEmpty: true,
                         allowReserved: true,
@@ -2241,8 +2233,7 @@ void main() {
         defaultValue: null,
       );
 
-      test('all-simple oneOf flattens via parameterProperties '
-          '(pipeDelimited)', () {
+      test('all-simple oneOf encodes itself (pipeDelimited)', () {
         final parameter = createParameter(
           name: 'variant',
           rawName: 'variant',
@@ -2264,9 +2255,7 @@ void main() {
             format(r'''
               void test() {
                 _$entries.addAll(
-                  variant
-                      .parameterProperties(allowEmpty: true)
-                      .toPipeDelimited(r'variant', allowEmpty: true),
+                  variant.toPipeDelimited(r'variant', allowEmpty: true),
                 );
               }
             '''),
@@ -2274,8 +2263,7 @@ void main() {
         );
       });
 
-      test('all-complex oneOf flattens via parameterProperties '
-          '(pipeDelimited)', () {
+      test('all-complex oneOf encodes itself (pipeDelimited)', () {
         final parameter = createParameter(
           name: 'variant',
           rawName: 'variant',
@@ -2297,9 +2285,7 @@ void main() {
             format(r'''
               void test() {
                 _$entries.addAll(
-                  variant
-                      .parameterProperties(allowEmpty: true)
-                      .toPipeDelimited(r'variant', allowEmpty: true),
+                  variant.toPipeDelimited(r'variant', allowEmpty: true),
                 );
               }
             '''),
@@ -2307,8 +2293,7 @@ void main() {
         );
       });
 
-      test('mixed oneOf flattens via parameterProperties '
-          '(spaceDelimited)', () {
+      test('mixed oneOf encodes itself (spaceDelimited)', () {
         final parameter = createParameter(
           name: 'variant',
           rawName: 'variant',
@@ -2330,9 +2315,7 @@ void main() {
             format(r'''
               void test() {
                 _$entries.addAll(
-                  variant
-                      .parameterProperties(allowEmpty: true)
-                      .toSpaceDelimited(r'variant', allowEmpty: true),
+                  variant.toSpaceDelimited(r'variant', allowEmpty: true),
                 );
               }
             '''),
