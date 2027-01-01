@@ -2292,6 +2292,54 @@ bool operator ==(Object other) {
       expect(fieldType, 'Never');
     });
 
+    test('subclass equality does not read a value that cannot exist', () {
+      final model = OneOfModel(
+        isDeprecated: false,
+        name: 'Value',
+        models: [
+          (
+            discriminatorValue: null,
+            model: NeverModel(context: context, isNullable: false),
+          ),
+          (discriminatorValue: null, model: StringModel(context: context)),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        discriminator: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final classes = generator.generateClasses(model);
+      final neverSubclass = classes.firstWhere((c) => c.name == 'ValueUnknown');
+
+      const expected = '''
+        @immutable
+        class ValueUnknown extends Value {
+          const ValueUnknown(this.value);
+
+          final Never value;
+
+          @override
+          bool operator ==(Object other) {
+            if (identical(this, other)) return true;
+            return other is ValueUnknown;
+          }
+
+          @override
+          int get hashCode => this.runtimeType.hashCode;
+        }
+      ''';
+      expect(
+        collapseWhitespace(format(neverSubclass.accept(emitter).toString())),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
     test('currentEncodingShape throws EncodingException for NeverModel', () {
       final model = OneOfModel(
         isDeprecated: false,
