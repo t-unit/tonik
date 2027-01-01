@@ -385,6 +385,170 @@ void main() {
     expect(options.properties.single.name, 'label');
   });
 
+  test('a union in allOf leaves a shared member as it is', () {
+    final api = _import({
+      'Options': {
+        'type': 'object',
+        'properties': {
+          'breakout': {'type': 'boolean'},
+          'priority': {'type': 'integer'},
+        },
+      },
+      'Route': {
+        'type': 'object',
+        'allOf': [
+          {
+            'anyOf': [
+              {
+                'required': ['breakout'],
+              },
+              {
+                'required': ['priority'],
+              },
+            ],
+          },
+          {r'$ref': '#/components/schemas/Options'},
+        ],
+      },
+    });
+
+    final route = api.models.whereType<AllOfModel>().single;
+    final union = route.models.first as AnyOfModel;
+    expect(union.models.first.model, isA<AnyModel>());
+    expect(union.models.last.model, isA<AnyModel>());
+    final options = route.models.last as ClassModel;
+    expect(options.name, 'Options');
+    expect(options.properties.map((p) => p.name), ['breakout', 'priority']);
+  });
+
+  test('a union in allOf replaces a member that has no other property', () {
+    final api = _import({
+      'Route': {
+        'type': 'object',
+        'allOf': [
+          {
+            'type': 'object',
+            'properties': {
+              'label': {'type': 'string'},
+            },
+          },
+          {
+            'anyOf': [
+              {
+                'required': ['priority'],
+              },
+            ],
+          },
+          {
+            'type': 'object',
+            'properties': {
+              'priority': {'type': 'integer'},
+            },
+          },
+        ],
+      },
+    });
+
+    final route = api.models.whereType<AllOfModel>().single;
+    expect(route.models, hasLength(2));
+    final label = route.models.first as ClassModel;
+    expect(label.properties.single.name, 'label');
+    final union = route.models.last as AnyOfModel;
+    final priority = union.models.single.model as ClassModel;
+    expect(priority.properties.single.name, 'priority');
+  });
+
+  test(r'properties next to $ref move into the branches', () {
+    final api = _import({
+      'Base': {
+        'type': 'object',
+        'properties': {
+          'id': {'type': 'integer'},
+        },
+      },
+      'Contact': {
+        r'$ref': '#/components/schemas/Base',
+        'properties': {
+          'name': {'type': 'string'},
+          'email': {'type': 'string'},
+        },
+        'anyOf': [
+          {
+            'required': ['email'],
+          },
+        ],
+      },
+    });
+
+    final contact = api.models.whereType<AllOfModel>().single;
+    final object = contact.models[1] as ClassModel;
+    expect(object.properties.single.name, 'name');
+    final union = contact.models.last as AnyOfModel;
+    final email = union.models.single.model as ClassModel;
+    expect(email.properties.single.name, 'email');
+  });
+
+  test(r'branches stay untyped when the $ref target may declare the name', () {
+    final api = _import({
+      'Base': {
+        'type': 'object',
+        'properties': {
+          'id': {'type': 'integer'},
+        },
+      },
+      'Contact': {
+        r'$ref': '#/components/schemas/Base',
+        'properties': {
+          'email': {'type': 'string'},
+        },
+        'anyOf': [
+          {
+            'required': ['email'],
+          },
+          {
+            'required': ['id'],
+          },
+        ],
+      },
+    });
+
+    final contact = api.models.whereType<AllOfModel>().single;
+    final object = contact.models[1] as ClassModel;
+    expect(object.properties.single.name, 'email');
+    final union = contact.models.last as AnyOfModel;
+    expect(union.models.first.model, isA<AnyModel>());
+    expect(union.models.last.model, isA<AnyModel>());
+  });
+
+  test('the object keeps what only an ignored anyOf requires', () {
+    final api = _import({
+      'Contact': {
+        'type': 'object',
+        'properties': {
+          'name': {'type': 'string'},
+          'email': {'type': 'string'},
+        },
+        'oneOf': [
+          {
+            'required': ['email'],
+          },
+        ],
+        'anyOf': [
+          {
+            'required': ['name'],
+          },
+        ],
+      },
+    });
+
+    final contact = api.models.whereType<AllOfModel>().single;
+    final object = contact.models.whereType<ClassModel>().single;
+    expect(object.properties.single.name, 'name');
+    final union = contact.models.whereType<OneOfModel>().single;
+    final email = union.models.single.model as ClassModel;
+    expect(email.properties.single.name, 'email');
+  });
+
   test('a normal object branch stays as it is', () {
     final api = _import({
       'Contact': {
@@ -549,6 +713,32 @@ void main() {
     final union = contact.models.whereType<AnyOfModel>().single;
     final email = union.models.single.model as ClassModel;
     expect(email.properties.single.name, 'email');
+  });
+
+  test('the map of the object leaves out the names of every branch', () {
+    final api = _import({
+      'Contact': {
+        'type': 'object',
+        'properties': {
+          'name': {'type': 'string'},
+          'email': {'type': 'string'},
+        },
+        'additionalProperties': {'type': 'integer'},
+        'anyOf': [
+          {
+            'required': ['email'],
+          },
+          {
+            'required': ['public'],
+          },
+        ],
+      },
+    });
+
+    final contact = api.models.whereType<AllOfModel>().single;
+    final object = contact.models.whereType<ClassModel>().single;
+    expect(object.properties.single.name, 'name');
+    expect(object.unionKeys, {'email', 'public'});
   });
 
   test('the object keeps its pattern properties', () {

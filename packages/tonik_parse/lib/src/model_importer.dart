@@ -48,6 +48,14 @@ class ModelImporter._(
 
   final _branchPropertiesBySchema = <Schema, Map<String, Schema>>{};
 
+  /// The names that only the branches of a union next to a schema have.
+  final _movedNames = <Schema, Set<String>>{};
+
+  /// The union branches that only list required names, with the properties they
+  /// get from the object that the union belongs to.
+  final _requiredBranches =
+      <Schema, ({Schema object, Map<String, Schema> properties})>{};
+
   final _unpopulatedAliases = Set<AliasModel>.identity();
 
   late Set<Model> models;
@@ -129,6 +137,8 @@ class ModelImporter._(
     _propertyModels.clear();
     _additionalProperties.clear();
     _branchPropertiesBySchema.clear();
+    _movedNames.clear();
+    _requiredBranches.clear();
     _unpopulatedAliases.clear();
     _schemaReferences.clear();
     _schemaAliases.clear();
@@ -473,13 +483,143 @@ class ModelImporter._(
       _hasPatterns(schema) ||
       schema.additionalProperties != null;
 
+  /// The properties that the model of [schema] has itself. Null if the branches
+  /// of a union took all of them.
+  Map<String, Schema>? _propertiesOf(Schema schema) {
+    final declared = _declaredPropertiesOf(schema);
+    final moved = _movedNamesOf(schema);
+    if (declared == null || moved.isEmpty) return declared;
+    final remaining = {...declared}
+      ..removeWhere((name, _) => moved.contains(name));
+    return remaining.isEmpty ? null : remaining;
+  }
+
   /// The properties of [schema], followed by those that only a branch of its
   /// condition declares.
-  Map<String, Schema>? _propertiesOf(Schema schema) {
+  Map<String, Schema>? _declaredPropertiesOf(Schema schema) {
     final branchProperties = _branchProperties(schema);
     if (branchProperties.isEmpty) return schema.properties;
     return {...?schema.properties, ...branchProperties};
   }
+
+  Set<String> _movedNamesOf(Schema schema) {
+    final canonical = _canonicalSchema(schema);
+    final known = _movedNames[canonical];
+    if (known != null) return known;
+
+    // Stored before it is filled, because a property can lead back to [schema].
+    final moved = _movedNames[canonical] = {};
+    final hasBase = schema.ref != null;
+    final isObject =
+        schema.nonNullTypes.singleOrNull == 'object' ||
+        (hasBase && schema.type.isEmpty);
+    if (isObject && (hasBase || _allOfMembers(schema) == null)) {
+      _moveIntoBranches(
+        schema,
+        object: schema,
+        sources: [schema],
+        // The base may declare the name.
+        allowUndeclared: !hasBase,
+      );
+    }
+    return moved;
+  }
+
+  /// Moves the properties of [sources] that the branches of [union] only list
+  /// in `required` into those branches.
+  void _moveIntoBranches(
+    Schema union, {
+    required Schema object,
+    required List<Schema> sources,
+    required bool allowUndeclared,
+  }) {
+    final members = union.ref == null
+        // Without a base, anyOf next to oneOf is ignored.
+        ? union.oneOf ?? union.anyOf ?? const <Schema>[]
+        : [...?union.oneOf, ...?union.anyOf];
+    final branches = [
+      for (final branch in members)
+        if (_isEmptySchema(branch) && (branch.required?.isNotEmpty ?? false))
+          branch,
+    ];
+    if (branches.isEmpty) return;
+
+    final declared = {
+      for (final source in sources.reversed) ...?_declaredPropertiesOf(source),
+    };
+    if (declared.isEmpty) return;
+
+    final alwaysRequired = sources
+        .expand(_requiredNamesOf)
+        .where(declared.containsKey)
+        .toSet();
+    final names = branches
+        .expand((branch) => branch.required!)
+        .toSet()
+        .difference(alwaysRequired);
+    if (!allowUndeclared && !names.every(declared.containsKey)) return;
+
+    for (final source in sources) {
+      final own = _declaredPropertiesOf(source) ?? const <String, Schema>{};
+      (_movedNames[_canonicalSchema(source)] ??= {}).addAll(
+        names.where(
+          // A map next to the union must also leave out undeclared names.
+          (name) => own.containsKey(name) || !declared.containsKey(name),
+        ),
+      );
+    }
+    for (final branch in branches) {
+      _requiredBranches[branch] = (
+        object: object,
+        properties: {
+          for (final name in branch.required!)
+            if (names.contains(name))
+              name: declared[name] ?? Schema.fromJson(true),
+        },
+      );
+    }
+  }
+
+  /// Moves properties into the branches of the unions among [members]. A member
+  /// behind a `$ref` keeps its properties, because other schemas share it.
+  void _moveIntoMemberBranches(Schema schema, List<Schema> members) {
+    bool isInlineObject(Schema member) =>
+        member.ref == null &&
+        member.type.every((type) => type == 'object') &&
+        _allOfMembers(member) == null;
+    bool isUnion(Schema member) => member.oneOf != null || member.anyOf != null;
+
+    final sources = [
+      schema,
+      ...members.where((m) => isInlineObject(m) && !isUnion(m)),
+    ];
+    for (final member in members) {
+      if (isInlineObject(member) &&
+          isUnion(member) &&
+          !_hasObjectKeywords(member)) {
+        _moveIntoBranches(
+          member,
+          object: schema,
+          sources: sources,
+          allowUndeclared: false,
+        );
+      }
+    }
+  }
+
+  /// Whether [schema] has a map left after its properties moved to a union.
+  bool _keepsMapOnly(Schema schema) =>
+      _movedNamesOf(schema).isNotEmpty &&
+      schema.additionalProperties != null &&
+      schema.additionalProperties != false;
+
+  bool _gaveUpEverything(Schema schema) =>
+      _movedNamesOf(schema).isNotEmpty &&
+      _propertiesOf(schema) == null &&
+      !_hasPatterns(schema) &&
+      !_keepsMapOnly(schema) &&
+      schema.oneOf == null &&
+      schema.anyOf == null;
 
   Map<String, Schema> _branchProperties(Schema schema) {
     final cached = _branchPropertiesBySchema[schema];
@@ -946,7 +1086,7 @@ class ModelImporter._(
       return false;
     }
 
-    if (_hasPatterns(schema)) {
+    if (_hasPatterns(schema) || _keepsMapOnly(schema)) {
       return true;
     }
 
@@ -996,9 +1136,12 @@ class ModelImporter._(
       return;
     }
 
+    _moveIntoMemberBranches(schema, alternatives);
+
     final modelContext = shell.context;
     final resolvedModels = <Model>[];
     for (final allOfSchema in alternatives) {
+      if (_gaveUpEverything(allOfSchema)) continue;
       final model = _resolveCompositeSubModel(allOfSchema, modelContext, shell);
       if (model != null) {
         resolvedModels.add(model);
@@ -1035,6 +1178,7 @@ class ModelImporter._(
         nameOverride: null,
         patternProperties: _importPatternProperties(null, schema, modelContext),
         additionalPropertiesPolicy: hasSiblingMap ? policy : null,
+        unionKeys: _movedNamesOf(schema),
       );
       _addModelToSet(siblings);
       resolvedModels.add(siblings);
@@ -1147,7 +1291,13 @@ class ModelImporter._(
         shell.isNullable = true;
         continue;
       }
-      final model = _resolveCompositeSubModel(oneOfSchema, modelContext, shell);
+      final model = _resolveUnionMember(
+        oneOfSchema,
+        modelContext,
+        shell,
+        objectContext: modelContext,
+        keyword: 'oneOf',
+      );
       if (model != null) {
         resolvedModels.add((
           discriminatorValue: _getDiscriminatorValue(
@@ -1194,10 +1344,17 @@ class ModelImporter._(
         shell.isNullable = true;
         continue;
       }
-      final model = _resolveCompositeSubModel(anyOfSchema, modelContext, shell);
+      final model = _resolveUnionMember(
+        anyOfSchema,
+        modelContext,
+        shell,
+        objectContext: modelContext,
+        keyword: 'anyOf',
+      );
       if (model != null) {
         shell.isNullable |=
             (anyOfSchema.isNullable ?? anyOfSchema.hasNullType) ||
+            _isNullableRequiredBranch(anyOfSchema) ||
             _hasNullableAnyOfMember(model, <Model>{});
         resolvedModels.add((
           discriminatorValue: _getDiscriminatorValue(
@@ -1210,6 +1367,57 @@ class ModelImporter._(
       }
     }
     shell.models = resolvedModels;
+  }
+
+  /// Resolves a member of a union. [objectContext] is the context of the object
+  /// that the union belongs to.
+  Model? _resolveUnionMember(
+    Schema schema,
+    Context context,
+    Model currentShell, {
+    required Context objectContext,
+    required String keyword,
+  }) {
+    final branch = _requiredBranches[schema];
+    if (branch == null) {
+      return _resolveCompositeSubModel(schema, context, currentShell);
+    }
+
+    final model = ClassModel(
+      name: null,
+      properties: [
+        for (final MapEntry(key: name, value: property)
+            in branch.properties.entries)
+          _importProperty(
+            name,
+            property,
+            // Branches that share a property must share its model.
+            objectContext,
+            isRequired: true,
+            isBranchProperty: true,
+          ),
+      ],
+      context: objectContext
+          .push(keyword)
+          .pushAll(schema.required!.toSet().map(_contextPropertyName)),
+      description: schema.description,
+      isDeprecated: schema.isDeprecated ?? false,
+      isNullable: false,
+      isReadOnly: schema.isReadOnly ?? false,
+      isWriteOnly: schema.isWriteOnly ?? false,
+      examples: exampleImporter.fromSchema(schema),
+      nameOverride: schema.xDartName,
+      patternProperties: const [],
+      additionalPropertiesPolicy: null,
+    );
+    _addModelToSet(model, schema);
+    return model;
+  }
+
+  /// A list of required names also accepts null, unless the object does not.
+  bool _isNullableRequiredBranch(Schema schema) {
+    final object = _requiredBranches[schema]?.object;
+    return object != null && _schemaAllowsNull(object, <Schema>{}) == true;
   }
 
   /// Resolves a sub-model for a composite (oneOf/allOf/anyOf) shell.
@@ -1344,6 +1552,7 @@ class ModelImporter._(
 
   // Bare objects need maps to preserve unknown members.
   bool isOpenMapSchema(Schema schema, List<String> types) {
+    if (_movedNamesOf(schema).isNotEmpty) return false;
     if (schema.type.isEmpty && schema.enumValues != null) return false;
     if (types.isNotEmpty && !types.contains('object')) return false;
     if (_propertiesOf(schema)?.isNotEmpty ?? false) return false;
@@ -1404,7 +1613,8 @@ class ModelImporter._(
     if (warnAboutNot) _warnAboutUnsupportedNot(name, schema);
     shell
       ..properties = _importProperties(name, schema, context)
-      ..patternProperties = _importPatternProperties(name, schema, context);
+      ..patternProperties = _importPatternProperties(name, schema, context)
+      ..unionKeys = _movedNamesOf(schema);
   }
 
   bool _hasPatterns(Schema schema) =>
@@ -1482,57 +1692,55 @@ class ModelImporter._(
     Schema schema,
     Context context,
   ) {
-    final schemaProperties = _propertiesOf(schema) ?? {};
     final branchProperties = _branchProperties(schema);
-    final requiredNames = {
-      ...?schema.required,
-      for (final condition in _allOfConditions(schema)) ...?condition.required,
-    };
-    final properties = <Property>[];
-
-    for (final MapEntry(key: propertyName, value: propertySchema)
-        in schemaProperties.entries) {
-      final isNullable =
-          propertySchema.isNullable ?? propertySchema.hasNullType;
-      final isDeprecated = propertySchema.isDeprecated ?? false;
-      final (:isReadOnly, :isWriteOnly) = _propertyAccessFlags(propertySchema);
-      final description = propertySchema.description;
-      final nameOverride = propertySchema.xDartName;
-
-      // Empty property names need a placeholder so the context path remains
-      // valid.
-      final contextPropertyName = propertyName.trim().isEmpty
-          ? 'property'
-          : propertyName;
-
-      final create = branchProperties.containsKey(propertyName)
-          ? BranchProperty.new
-          : Property.new;
-      final property = create(
-        name: propertyName,
-        model: importPropertySchema(
+    final requiredNames = _requiredNamesOf(schema);
+    return [
+      for (final MapEntry(key: propertyName, value: propertySchema)
+          in (_propertiesOf(schema) ?? const <String, Schema>{}).entries)
+        _importProperty(
+          propertyName,
           propertySchema,
-          context.pushAll([name, contextPropertyName].whereType<String>()),
+          name == null ? context : context.push(name),
+          isRequired: requiredNames.contains(propertyName),
+          isBranchProperty: branchProperties.containsKey(propertyName),
         ),
-        isRequired: requiredNames.contains(propertyName),
-        isNullable: isNullable,
-        isDeprecated: isDeprecated,
-        isReadOnly: isReadOnly,
-        isWriteOnly: isWriteOnly,
-        description: description,
-        defaultValue: propertySchema.rawDefault,
-        examples: exampleImporter.fromSchema(propertySchema),
-        nameOverride: null,
-      );
+    ];
+  }
 
-      if (nameOverride != null) {
-        property.nameOverride = nameOverride;
-      }
+  Set<String> _requiredNamesOf(Schema schema) => {
+    ...?schema.required,
+    for (final condition in _allOfConditions(schema)) ...?condition.required,
+  };
 
-      properties.add(property);
-    }
+  // Empty property names need a placeholder so the context path remains valid.
+  String _contextPropertyName(String name) =>
+      name.trim().isEmpty ? 'property' : name;
 
-    return properties;
+  Property _importProperty(
+    String name,
+    Schema schema,
+    Context context, {
+    required bool isRequired,
+    required bool isBranchProperty,
+  }) {
+    final (:isReadOnly, :isWriteOnly) = _propertyAccessFlags(schema);
+    final create = isBranchProperty ? BranchProperty.new : Property.new;
+    return create(
+      name: name,
+      model: importPropertySchema(
+        schema,
+        context.push(_contextPropertyName(name)),
+      ),
+      isRequired: isRequired,
+      isNullable: schema.isNullable ?? schema.hasNullType,
+      isDeprecated: schema.isDeprecated ?? false,
+      isReadOnly: isReadOnly,
+      isWriteOnly: isWriteOnly,
+      description: schema.description,
+      defaultValue: schema.rawDefault,
+      examples: exampleImporter.fromSchema(schema),
+      nameOverride: schema.xDartName,
+    );
   }
 
   /// Imports a schema from outside the components.schemas context.
@@ -1899,7 +2107,9 @@ class ModelImporter._(
       final resolved = _resolveCompositeSubModel(member, modelContext, model);
       if (resolved != null) members.add(resolved);
     }
-    if (_propertiesOf(schema) != null || _hasPatterns(schema)) {
+    if (_propertiesOf(schema) != null ||
+        _hasPatterns(schema) ||
+        _keepsMapOnly(schema)) {
       members.add(
         _parseClassModel(null, schema, modelContext, isCompositionMember: true),
       );
@@ -2317,10 +2527,12 @@ class ModelImporter._(
         oneOfModel.isNullable = true;
         continue;
       }
-      final member = _resolveCompositeSubModel(
+      final member = _resolveUnionMember(
         oneOfSchema,
         modelContext,
         enclosingModel ?? oneOfModel,
+        objectContext: name == null ? context : modelContext,
+        keyword: 'oneOf',
       );
       if (member != null) {
         resolvedModels.add((
@@ -2390,14 +2602,17 @@ class ModelImporter._(
         anyOfModel.isNullable = true;
         continue;
       }
-      final member = _resolveCompositeSubModel(
+      final member = _resolveUnionMember(
         anyOfSchema,
         modelContext,
         enclosingModel ?? anyOfModel,
+        objectContext: name == null ? context : modelContext,
+        keyword: 'anyOf',
       );
       if (member != null) {
         anyOfModel.isNullable |=
             (anyOfSchema.isNullable ?? anyOfSchema.hasNullType) ||
+            _isNullableRequiredBranch(anyOfSchema) ||
             _hasNullableAnyOfMember(member, <Model>{});
         resolvedModels.add((
           discriminatorValue: _getDiscriminatorValue(

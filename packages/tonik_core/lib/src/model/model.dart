@@ -345,6 +345,10 @@ class ClassModel({
   required var bool isNullable,
   required var bool isReadOnly,
   required var bool isWriteOnly,
+
+  /// Keys that the branches of a union next to this object declare. The maps
+  /// of this object must not hold them.
+  var Set<String> unionKeys = const {},
 }) extends Model with NamedModel {
   this {
     this.additionalPropertiesPolicy =
@@ -646,7 +650,8 @@ class Property({
       'examples: $examples}';
 }
 
-/// A property that a schema only declares in `then` or `else`.
+/// A property that belongs to a branch of the schema: one that only `then` or
+/// `else` declares, or one that a union branch lists in `required`.
 class BranchProperty({
   required super.name,
   required super.model,

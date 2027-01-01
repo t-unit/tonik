@@ -736,7 +736,7 @@ class const ClassGenerator({
       AdditionalPropertiesPlan(
         valueModel: activeApPolicy(model.additionalPropertiesPolicy)
             ?.valueModel,
-        knownWireKeys: model.properties.map((p) => p.name).toSet(),
+        knownWireKeys: model.knownWireKeys,
         patterns: _patternFields(model),
       ),
       format: format,
@@ -911,7 +911,7 @@ class const ClassGenerator({
       final capture = buildApJsonCaptureLoop(
         AdditionalPropertiesPlan(
           valueModel: apPolicy?.valueModel,
-          knownWireKeys: model.properties.map((p) => p.name).toSet(),
+          knownWireKeys: model.knownWireKeys,
           patterns: patterns,
         ),
         sourceMapVar: r'_$map',
@@ -1049,7 +1049,7 @@ class const ClassGenerator({
       final mapEncode = buildApJsonEncode(
         AdditionalPropertiesPlan(
           valueModel: toJsonApPolicy?.valueModel,
-          knownWireKeys: model.properties.map((p) => p.name).toSet(),
+          knownWireKeys: model.knownWireKeys,
           patterns: patterns,
         ),
         targetMapVar: r'_$map',
@@ -1309,7 +1309,7 @@ class const ClassGenerator({
     return buildApPropertyValueEntries(
       AdditionalPropertiesPlan(
         valueModel: apPolicy?.valueModel,
-        knownWireKeys: model.properties.map((p) => p.name).toSet(),
+        knownWireKeys: model.knownWireKeys,
         patterns: _patternFields(model),
       ),
       targetVar: r'_$result',

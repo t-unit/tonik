@@ -4,6 +4,7 @@ import 'package:tonik_core/tonik_core.dart';
 class ObjectDeclaration._({
   required final String name,
   required final List<Property> properties,
+  required final Set<String> unionKeys,
   required final List<PatternProperty> patternProperties,
   required final AdditionalPropertiesPolicy additionalPropertiesPolicy,
   required final List<Example> examples,
@@ -17,6 +18,7 @@ class ObjectDeclaration._({
     : this._(
         name: name,
         properties: model.properties,
+        unionKeys: model.unionKeys,
         patternProperties: model.patternProperties,
         additionalPropertiesPolicy: model.additionalPropertiesPolicy,
         examples: model.examples,
@@ -26,4 +28,10 @@ class ObjectDeclaration._({
         isReadOnly: model.isReadOnly,
         isWriteOnly: model.isWriteOnly,
       );
+
+  /// The keys that do not belong to the maps of this object.
+  Set<String> get knownWireKeys => {
+    ...properties.map((p) => p.name),
+    ...unionKeys,
+  };
 }
