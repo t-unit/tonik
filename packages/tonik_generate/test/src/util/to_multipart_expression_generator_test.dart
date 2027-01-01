@@ -3927,8 +3927,7 @@ $expectedPartCode
         );
       });
 
-      test('non-form styled object parts throw instead of rendering with '
-          'form semantics', () {
+      test('rejects an exploded pipeDelimited object', () {
         final innerClass = ClassModel(
           name: 'Address',
           isDeprecated: false,
@@ -3977,7 +3976,7 @@ $expectedPartCode
               void test() {
                 final _$formData = FormData();
                 throw EncodingException(
-                  r'pipeDelimited style is not supported for object multipart part address',
+                  r'pipeDelimited encoding of objects with explode: true is not defined by the specification (property: address).',
                 );
                 if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
                   throw EncodingException(r'Multipart request body must contain at least one part.');
@@ -4231,9 +4230,9 @@ $expectedPartCode
           encoding: const PartEncoding(
             contentType: ContentType.json,
             rawContentType: 'application/json',
-            style: EncodingStyle.form,
-            explode: true,
-            allowReserved: false,
+            style: null,
+            explode: null,
+            allowReserved: null,
             headers: null,
             wireContentType: null,
             textEncoding: TextEncoding.utf8,
@@ -4294,9 +4293,9 @@ $expectedPartCode
           encoding: const PartEncoding(
             contentType: ContentType.json,
             rawContentType: 'application/json',
-            style: EncodingStyle.form,
-            explode: true,
-            allowReserved: false,
+            style: null,
+            explode: null,
+            allowReserved: null,
             headers: null,
             wireContentType: null,
             textEncoding: TextEncoding.utf8,
@@ -5006,9 +5005,9 @@ $expectedPartCode
           encoding: const PartEncoding(
             contentType: ContentType.json,
             rawContentType: 'application/json',
-            style: EncodingStyle.form,
-            explode: true,
-            allowReserved: false,
+            style: null,
+            explode: null,
+            allowReserved: null,
             headers: null,
             wireContentType: null,
             textEncoding: TextEncoding.utf8,
@@ -5044,6 +5043,452 @@ $expectedPartCode
               return _$formData;
             }
           '''),
+        ),
+      );
+    });
+  });
+
+  group('style-based maps and objects', () {
+    test('sends an exploded form map as one part per entry', () {
+      expectPropertyCode(
+        _map(testContext, StringModel(context: testContext)),
+        r'''
+  final _$valueRawParts = body.value.map((k, v) => MapEntry(k, PropertyValue.scalar(v))).toRawStyleParts(r'value', explode: true);
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.form,
+          explode: true,
+          allowReserved: false,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('joins a non-exploded form map with commas', () {
+      expectPropertyCode(
+        _map(testContext, StringModel(context: testContext)),
+        r'''
+  final _$valueRawParts = body.value.map((k, v) => MapEntry(k, PropertyValue.scalar(v))).toRawStyleParts(r'value', explode: false);
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.form,
+          explode: false,
+          allowReserved: false,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('joins a non-exploded pipeDelimited map with pipes', () {
+      expectPropertyCode(
+        _map(testContext, StringModel(context: testContext)),
+        r'''
+  final _$valueRawParts = body.value.map((k, v) => MapEntry(k, PropertyValue.scalar(v))).toRawStyleParts(r'value', explode: false, delimiter: '|');
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.pipeDelimited,
+          explode: false,
+          allowReserved: false,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('joins a non-exploded spaceDelimited map with spaces', () {
+      expectPropertyCode(
+        _map(testContext, StringModel(context: testContext)),
+        r'''
+  final _$valueRawParts = body.value.map((k, v) => MapEntry(k, PropertyValue.scalar(v))).toRawStyleParts(r'value', explode: false, delimiter: ' ');
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.spaceDelimited,
+          explode: false,
+          allowReserved: false,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('rejects an exploded pipeDelimited map', () {
+      expectPropertyCode(
+        _map(testContext, StringModel(context: testContext)),
+        '''
+  throw EncodingException(r'pipeDelimited encoding of objects with explode: true is not defined by the specification (property: value).');''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.pipeDelimited,
+          explode: true,
+          allowReserved: false,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('rejects an exploded spaceDelimited map', () {
+      expectPropertyCode(
+        _map(testContext, StringModel(context: testContext)),
+        '''
+  throw EncodingException(r'spaceDelimited encoding of objects with explode: true is not defined by the specification (property: value).');''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.spaceDelimited,
+          explode: true,
+          allowReserved: false,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends an exploded form object as one part per entry', () {
+      expectPropertyCode(
+        ClassModel(
+          name: 'Address',
+          isDeprecated: false,
+          properties: const [],
+          context: testContext,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          patternProperties: const [],
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        r'''
+  final _$valueRawParts = body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: true);
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.form,
+          explode: true,
+          allowReserved: false,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('joins a non-exploded form object with commas', () {
+      expectPropertyCode(
+        ClassModel(
+          name: 'Address',
+          isDeprecated: false,
+          properties: const [],
+          context: testContext,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          patternProperties: const [],
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        r'''
+  final _$valueRawParts = body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: false);
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.form,
+          explode: false,
+          allowReserved: false,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('joins a non-exploded pipeDelimited object with pipes', () {
+      expectPropertyCode(
+        ClassModel(
+          name: 'Address',
+          isDeprecated: false,
+          properties: const [],
+          context: testContext,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          patternProperties: const [],
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        r'''
+  final _$valueRawParts = body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: false, delimiter: '|');
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.pipeDelimited,
+          explode: false,
+          allowReserved: false,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('joins a non-exploded spaceDelimited object with spaces', () {
+      expectPropertyCode(
+        ClassModel(
+          name: 'Address',
+          isDeprecated: false,
+          properties: const [],
+          context: testContext,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          patternProperties: const [],
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        r'''
+  final _$valueRawParts = body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: false, delimiter: ' ');
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.spaceDelimited,
+          explode: false,
+          allowReserved: false,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('rejects an exploded pipeDelimited object', () {
+      expectPropertyCode(
+        ClassModel(
+          name: 'Address',
+          isDeprecated: false,
+          properties: const [],
+          context: testContext,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          patternProperties: const [],
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        '''
+  throw EncodingException(r'pipeDelimited encoding of objects with explode: true is not defined by the specification (property: value).');''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.pipeDelimited,
+          explode: true,
+          allowReserved: false,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('rejects an exploded spaceDelimited object', () {
+      expectPropertyCode(
+        ClassModel(
+          name: 'Address',
+          isDeprecated: false,
+          properties: const [],
+          context: testContext,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          patternProperties: const [],
+          additionalPropertiesPolicy: null,
+          isNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        '''
+  throw EncodingException(r'spaceDelimited encoding of objects with explode: true is not defined by the specification (property: value).');''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.spaceDelimited,
+          explode: true,
+          allowReserved: false,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('rejects an exploded form map of objects', () {
+      expectPropertyCode(
+        _map(
+          testContext,
+          ClassModel(
+            name: 'Address',
+            isDeprecated: false,
+            properties: const [],
+            context: testContext,
+            examples: const [],
+            nameOverride: null,
+            description: null,
+            patternProperties: const [],
+            additionalPropertiesPolicy: null,
+            isNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+        ),
+        '''
+  throw EncodingException(r'ClassModel values have no flat representation for multipart property "value"');''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.form,
+          explode: true,
+          allowReserved: false,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends one JSON part per map of an exploded form array', () {
+      expectPropertyCode(
+        ListModel(
+          content: _map(testContext, StringModel(context: testContext)),
+          context: testContext,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        r'''
+  for (final item in body.value) {
+    _$formData.files.add(
+      MapEntry(
+        (r'value').replaceAll(r'\', r'\\'),
+        MultipartFile.fromString(
+          jsonEncode(item),
+          contentType: DioMediaType.parse(r'application/json'),
+        ),
+      ),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.form,
+          explode: true,
+          allowReserved: false,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends one JSON part per map of a non-exploded form array', () {
+      expectPropertyCode(
+        ListModel(
+          content: _map(testContext, StringModel(context: testContext)),
+          context: testContext,
+          examples: const [],
+          name: null,
+          nameOverride: null,
+          isNullable: false,
+          isContentNullable: false,
+          isReadOnly: false,
+          isWriteOnly: false,
+        ),
+        r'''
+  for (final item in body.value) {
+    _$formData.files.add(
+      MapEntry(
+        (r'value').replaceAll(r'\', r'\\'),
+        MultipartFile.fromString(
+          jsonEncode(item),
+          contentType: DioMediaType.parse(r'application/json'),
+        ),
+      ),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.form,
+          explode: false,
+          allowReserved: false,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
         ),
       );
     });
@@ -9243,6 +9688,18 @@ EnumModel<String> _testStringEnum(Context context) => EnumModel(
   description: null,
   defaultValue: null,
   fallbackValue: null,
+  isReadOnly: false,
+  isWriteOnly: false,
+);
+
+MapModel _map(Context context, Model valueModel) => MapModel(
+  valueModel: valueModel,
+  context: context,
+  examples: const [],
+  name: null,
+  nameOverride: null,
+  isNullable: false,
+  isValueNullable: false,
   isReadOnly: false,
   isWriteOnly: false,
 );

@@ -565,6 +565,43 @@ void main() {
         (name: 'obj', value: ''),
       ]);
     });
+
+    test('joins a non-exploded object with the given delimiter', () {
+      const value = {
+        'env': PropertyValue.scalar('prod'),
+        'team': PropertyValue.scalar('core'),
+      };
+      expect(value.toRawStyleParts('obj', explode: false, delimiter: '|'), [
+        (name: 'obj', value: 'env|prod|team|core'),
+      ]);
+      expect(value.toRawStyleParts('obj', explode: false, delimiter: ' '), [
+        (name: 'obj', value: 'env prod team core'),
+      ]);
+    });
+
+    test('joins array values with the given delimiter', () {
+      const value = {
+        'tags': PropertyValue.array(['x', 'y']),
+        'env': PropertyValue.scalar('prod'),
+      };
+      expect(value.toRawStyleParts('obj', explode: false, delimiter: '|'), [
+        (name: 'obj', value: 'tags|x|y|env|prod'),
+      ]);
+    });
+
+    test('keeps reserved characters raw around the given delimiter', () {
+      const value = {'a b': PropertyValue.scalar('c&d|e%20')};
+      expect(value.toRawStyleParts('obj', explode: false, delimiter: '|'), [
+        (name: 'obj', value: 'a b|c&d|e%20'),
+      ]);
+    });
+
+    test('joins a lone empty value with the given delimiter', () {
+      const value = {'note': PropertyValue.scalar('')};
+      expect(value.toRawStyleParts('obj', explode: false, delimiter: '|'), [
+        (name: 'obj', value: 'note|'),
+      ]);
+    });
   });
 
   group('PropertyValueStyleEncoders.toPipeDelimited', () {
