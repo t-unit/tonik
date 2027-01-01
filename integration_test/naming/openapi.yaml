@@ -1198,6 +1198,46 @@ paths:
         '200':
           description: OK
 
+  /imagery-bands/i1:
+    get:
+      operationId: I1
+      tags: [ImageryBands]
+      responses:
+        '200':
+          description: OK
+
+  /imagery-bands/i2:
+    get:
+      operationId: I2
+      tags: [ImageryBands]
+      responses:
+        '200':
+          description: OK
+
+  /imagery-bands/i3:
+    get:
+      operationId: I3
+      tags: [ImageryBands]
+      responses:
+        '200':
+          description: OK
+
+  /imagery-bands/i4:
+    get:
+      operationId: I4
+      tags: [ImageryBands]
+      responses:
+        '200':
+          description: OK
+
+  /imagery-bands/i5:
+    get:
+      operationId: I5
+      tags: [ImageryBands]
+      responses:
+        '200':
+          description: OK
+
 components:
   parameters:
     SharedIdentifier:
