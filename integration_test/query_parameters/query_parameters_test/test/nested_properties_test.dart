@@ -126,6 +126,45 @@ void main() {
       );
     });
 
+    test('empty object', () async {
+      final response = await api.testNestedProperties(
+        exploded: const OptionalNestedFilter(
+          status: 'open',
+          range: NestedRange(),
+        ),
+      );
+
+      expectEncodingError(
+        requireError(response),
+        'Cannot encode OptionalNestedFilter.range: '
+        'nested values are not supported in this format.',
+      );
+    });
+
+    test('empty map', () async {
+      final response = await api.testNestedProperties(
+        exploded: const OptionalNestedFilter(status: 'open', labels: {}),
+      );
+
+      expectEncodingError(
+        requireError(response),
+        'Cannot encode OptionalNestedFilter.labels: '
+        'nested values are not supported in this format.',
+      );
+    });
+
+    test('empty list of objects', () async {
+      final response = await api.testNestedProperties(
+        exploded: const OptionalNestedFilter(status: 'open', ranges: []),
+      );
+
+      expectEncodingError(
+        requireError(response),
+        'Cannot encode OptionalNestedFilter.ranges: '
+        'nested values are not supported in this format.',
+      );
+    });
+
     test('object in form without explode', () async {
       final response = await api.testNestedProperties(
         joined: const OptionalNestedFilter(
