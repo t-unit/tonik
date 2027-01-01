@@ -2760,6 +2760,68 @@ getUser({
       );
     });
 
+    test('generates separate members for paths that differ only by a dollar '
+        'sign', () {
+      Operation operationAt(String path) => Operation(
+        operationId: null,
+        context: Context.initial().pushAll(['paths', path, 'get']),
+        tags: const {},
+        isDeprecated: false,
+        path: path,
+        method: HttpMethod.get,
+        headers: const {},
+        queryParameters: const {},
+        pathParameters: const {},
+        cookieParameters: const {},
+        responses: const {},
+        securitySchemes: const {},
+        servers: const [],
+        nameOverride: null,
+        summary: null,
+        description: null,
+        requestBody: null,
+      );
+
+      final generatedClass = generator.generateClass(
+        {operationAt(r'/gift-cards/$25'), operationAt('/gift-cards/25')},
+        Tag(
+          name: 'default',
+          summary: null,
+          description: null,
+          nameOverride: null,
+        ),
+        testServers,
+      );
+
+      const expected = r'''
+class DefaultApi {
+  DefaultApi(Server server)
+    : _giftCards25Get = GiftCards$25Get(server.baseUrl, () => server.dio),
+      _giftCards25GetOperation = GiftCards25GetOperation(
+        server.baseUrl,
+        () => server.dio,
+      );
+
+  final GiftCards$25Get _giftCards25Get;
+
+  final GiftCards25GetOperation _giftCards25GetOperation;
+
+  Future<TonikResult<void, Response<Object?>>> giftCards25Get({
+    TonikCancellation? cancellation,
+  }) async => this._giftCards25Get(cancellation: cancellation);
+
+  Future<TonikResult<void, Response<Object?>>> giftCards25GetOperation({
+    TonikCancellation? cancellation,
+  }) async => this._giftCards25GetOperation(cancellation: cancellation);
+}
+''';
+      final library = Library((b) => b..body.add(generatedClass));
+      expect(
+        collapseWhitespace(format(library.accept(emitter).toString())),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
     group('keyword operationId method names', () {
       test('escapes keyword operationId in method name with dollar prefix', () {
         final operation = Operation(

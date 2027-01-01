@@ -397,6 +397,22 @@ void main() {
     });
   });
 
+  group('paths that differ only by a dollar sign', () {
+    test('each path has its own API method', () async {
+      final api = _api(baseUrl);
+
+      final dollarResponse = await api.giftCards25Get();
+      expect(dollarResponse, isTonikSuccess);
+      final dollarRequest = await imposterServer.takeRequest();
+      expect(dollarRequest.uri.path, r'/gift-cards/$25');
+
+      final plainResponse = await api.giftCards25GetOperation();
+      expect(plainResponse, isTonikSuccess);
+      final plainRequest = await imposterServer.takeRequest();
+      expect(plainRequest.uri.path, '/gift-cards/25');
+    });
+  });
+
   group('keyword enum values', () {
     test('KeywordEnum has escaped values', () {
       expect(KeywordEnum.$switch.toJson(), 'switch');
