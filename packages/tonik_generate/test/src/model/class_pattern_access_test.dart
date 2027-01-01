@@ -24,6 +24,7 @@ void main() {
         ClassModel(
           name: 'Resource',
           properties: const [],
+          unionKeys: const {},
           patternProperties: [pattern],
           context: context,
           additionalPropertiesPolicy: AllowedAdditionalProperties(
@@ -86,6 +87,7 @@ void main() {
         ClassModel(
           name: 'Resource',
           properties: const [],
+          unionKeys: const {},
           patternProperties: patterns,
           context: context,
           additionalPropertiesPolicy: additionalPropertiesPolicy,

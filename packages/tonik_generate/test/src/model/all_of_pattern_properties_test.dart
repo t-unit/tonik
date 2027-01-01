@@ -57,6 +57,7 @@ void main() {
           defaultValue: null,
         ),
     ],
+    unionKeys: const {},
     patternProperties: patternProperties,
     context: context,
     additionalPropertiesPolicy: additionalPropertiesPolicy,

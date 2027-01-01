@@ -654,6 +654,7 @@ ClassModel _upload(
   name: 'Upload',
   context: context,
   properties: properties,
+  unionKeys: const {},
   patternProperties: patternProperties,
   additionalPropertiesPolicy: additionalPropertiesPolicy,
   isNullable: isNullable,

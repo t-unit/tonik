@@ -1227,6 +1227,7 @@ Future<TonikResult<void, Response<Object?>>> call({TonikCancellation? cancellati
                         examples: const [],
                         nameOverride: null,
                         description: null,
+                        unionKeys: const {},
                         patternProperties: const [],
                         additionalPropertiesPolicy: null,
                         isNullable: false,

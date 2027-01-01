@@ -69,6 +69,7 @@ void main() {
   }) => ClassModel(
     name: name,
     properties: properties,
+    unionKeys: const {},
     patternProperties: patternProperties,
     context: context,
     additionalPropertiesPolicy: additionalPropertiesPolicy,

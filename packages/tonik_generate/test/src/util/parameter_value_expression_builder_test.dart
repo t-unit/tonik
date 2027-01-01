@@ -49,6 +49,7 @@ void main() {
   ClassModel object() => ClassModel(
     name: 'Cat',
     properties: const [],
+    unionKeys: const {},
     patternProperties: const [],
     additionalPropertiesPolicy: null,
     context: context,

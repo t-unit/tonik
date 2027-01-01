@@ -18,6 +18,7 @@ void main() {
     name: 'Upload',
     context: context,
     properties: const [],
+    unionKeys: const {},
     patternProperties: patternProperties,
     additionalPropertiesPolicy: additionalPropertiesPolicy,
     isDeprecated: false,

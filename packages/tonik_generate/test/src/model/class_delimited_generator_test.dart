@@ -38,6 +38,7 @@ void main() {
         examples: const [],
         nameOverride: null,
         description: null,
+        unionKeys: const {},
         patternProperties: const [],
         additionalPropertiesPolicy: null,
         isNullable: false,

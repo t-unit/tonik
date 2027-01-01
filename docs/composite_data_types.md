@@ -227,8 +227,8 @@ A property that the object itself requires stays in the object.
 
 **Limitations:**
 - Decoding fails when no branch matches, for example for `{"name": "Ann"}`
-- A missing property that can be `null` is read as `null`, so its branch always matches. Encoding then sends the `null`
-- Decoding drops a property when the object has only some of the properties that its branch requires
+- A value can be lost when the object has only some of the properties that a branch requires. With `oneOf` branches `[a, b]` and `[c]`, `{"c": "1", "a": "2"}` is sent back as `{"c": "1"}`
+- A missing property is read as `null` if it can be `null` or is not declared in `properties`, so its branch always matches. With `oneOf`, the value of another branch can be lost: if `cname` can be `null`, `{"source": "x"}` can be sent back as `{"cname": null}`
 
 ---
 

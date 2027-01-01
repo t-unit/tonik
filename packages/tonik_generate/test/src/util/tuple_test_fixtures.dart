@@ -93,6 +93,7 @@ List<Model> modelsWithoutText(Context context) => [
     examples: const [],
     nameOverride: null,
     description: null,
+    unionKeys: const {},
     patternProperties: const [],
     additionalPropertiesPolicy: null,
     isNullable: false,

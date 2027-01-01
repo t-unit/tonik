@@ -332,6 +332,7 @@ Object? encode() {
             model: StringModel(context: context),
           ).property,
         ],
+        unionKeys: const {},
         patternProperties: const [],
         additionalPropertiesPolicy: AllowedAdditionalProperties(
           valueModel: _impossibleTuple(context),
@@ -880,6 +881,7 @@ Object? encode() {
       isDeprecated: false,
       examples: const [],
       properties: [named, readOnly],
+      unionKeys: const {},
       patternProperties: const [],
       additionalPropertiesPolicy: AllowedAdditionalProperties(
         valueModel: StringModel(context: context),
@@ -1179,6 +1181,7 @@ Object? encode() {
       examples: const [],
       nameOverride: null,
       description: null,
+      unionKeys: const {},
       patternProperties: const [],
       additionalPropertiesPolicy: null,
       isNullable: false,
@@ -1220,6 +1223,7 @@ Object? encode() {
       isDeprecated: false,
       examples: const [],
       properties: [],
+      unionKeys: const {},
       patternProperties: const [],
       additionalPropertiesPolicy: const ForbiddenAdditionalProperties(),
       nameOverride: null,

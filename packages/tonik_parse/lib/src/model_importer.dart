@@ -441,6 +441,7 @@ class ModelImporter._(
       isWriteOnly: schema.isWriteOnly ?? false,
       examples: const [],
       nameOverride: null,
+      unionKeys: const {},
       patternProperties: const [],
       additionalPropertiesPolicy: null,
     );
@@ -1407,6 +1408,7 @@ class ModelImporter._(
       isWriteOnly: schema.isWriteOnly ?? false,
       examples: exampleImporter.fromSchema(schema),
       nameOverride: schema.xDartName,
+      unionKeys: const {},
       patternProperties: const [],
       additionalPropertiesPolicy: null,
     );
@@ -2901,6 +2903,7 @@ class ModelImporter._(
       properties: <Property>[],
       context: context,
       description: schema.description,
+      unionKeys: const {},
       patternProperties: const [],
       additionalPropertiesPolicy: null,
       isNullable:
