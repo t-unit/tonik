@@ -3104,6 +3104,68 @@ getUser({
       );
     });
 
+    test('generates separate members for paths that differ only by a dollar '
+        'sign', () {
+      Operation operationAt(String path) => Operation(
+        operationId: null,
+        context: Context.initial().pushAll(['paths', path, 'get']),
+        tags: const {},
+        isDeprecated: false,
+        path: path,
+        method: HttpMethod.get,
+        headers: const {},
+        queryParameters: const {},
+        pathParameters: const {},
+        cookieParameters: const {},
+        responses: const {},
+        securitySchemes: const {},
+        servers: const [],
+        nameOverride: null,
+        summary: null,
+        description: null,
+        requestBody: null,
+      );
+
+      final generatedClass = generator.generateClass(
+        {operationAt(r'/gift-cards/$25'), operationAt('/gift-cards/25')},
+        Tag(
+          name: 'default',
+          summary: null,
+          description: null,
+          nameOverride: null,
+        ),
+        testServers,
+      );
+
+      const expected = r'''
+class DefaultApi {
+  DefaultApi(Server server)
+    : _giftCards25Get = GiftCards$25Get(server.baseUrl, () => server.dio),
+      _giftCards25GetOperation = GiftCards25GetOperation(
+        server.baseUrl,
+        () => server.dio,
+      );
+
+  final GiftCards$25Get _giftCards25Get;
+
+  final GiftCards25GetOperation _giftCards25GetOperation;
+
+  Future<TonikResult<void, Response<Object?>>> giftCards25Get({
+    TonikCancellation? cancellation,
+  }) async => this._giftCards25Get(cancellation: cancellation);
+
+  Future<TonikResult<void, Response<Object?>>> giftCards25GetOperation({
+    TonikCancellation? cancellation,
+  }) async => this._giftCards25GetOperation(cancellation: cancellation);
+}
+''';
+      final library = Library((b) => b..body.add(generatedClass));
+      expect(
+        collapseWhitespace(format(library.accept(emitter).toString())),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
     group('keyword operationId method names', () {
       test('escapes keyword operationId in method name with dollar prefix', () {
         final operation = Operation(
@@ -3275,6 +3337,221 @@ getUser({
 
         final method = generatedClass.methods.first;
         expect(method.name, r'$class');
+      });
+    });
+
+    group('operations named like an import prefix', () {
+      final bandsTag = Tag(
+        name: 'bands',
+        summary: null,
+        description: null,
+        nameOverride: null,
+      );
+
+      Operation bandOperation(String operationId) => Operation(
+        operationId: operationId,
+        context: testContext,
+        tags: {bandsTag},
+        isDeprecated: false,
+        path: '/bands/$operationId',
+        method: HttpMethod.get,
+        headers: const {},
+        queryParameters: const {},
+        pathParameters: const {},
+        cookieParameters: const {},
+        responses: const {},
+        securitySchemes: const {},
+        servers: const [],
+        nameOverride: null,
+        summary: null,
+        description: null,
+        requestBody: null,
+      );
+
+      test('escapes the field of a single operation', () {
+        final result = generator.generate(
+          {bandOperation('I1')},
+          bandsTag,
+          testServers,
+        );
+
+        const expected = r'''
+// Generated code - do not modify by hand
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+
+import 'dart:core' as _i3;
+
+import 'package:dio/dio.dart' as _i5;
+import 'package:test_package/src/operation/i1.dart' as _i2;
+import 'package:test_package/src/server/server.dart' as _i1;
+import 'package:tonik_util/tonik_util.dart' as _i4;
+
+class BandsApi {
+  BandsApi(_i1.Server server)
+    : _$i1 = _i2.I1(server.baseUrl, () => server.dio);
+
+  final _i2.I1 _$i1;
+
+  _i3.Future<_i4.TonikResult<void, _i5.Response<_i3.Object?>>> i1({
+    _i4.TonikCancellation? cancellation,
+  }) async => this._$i1(cancellation: cancellation);
+}
+''';
+        expect(collapseWhitespace(result.code), collapseWhitespace(expected));
+      });
+
+      test('escapes the fields of several operations', () {
+        final result = generator.generate(
+          {
+            bandOperation('I1'),
+            bandOperation('I2'),
+            bandOperation('I3'),
+            bandOperation('I4'),
+            bandOperation('I5'),
+          },
+          bandsTag,
+          testServers,
+        );
+
+        const expected = r'''
+// Generated code - do not modify by hand
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+
+import 'dart:core' as _i7;
+
+import 'package:dio/dio.dart' as _i9;
+import 'package:test_package/src/operation/i1.dart' as _i2;
+import 'package:test_package/src/operation/i2.dart' as _i3;
+import 'package:test_package/src/operation/i3.dart' as _i4;
+import 'package:test_package/src/operation/i4.dart' as _i5;
+import 'package:test_package/src/operation/i5.dart' as _i6;
+import 'package:test_package/src/server/server.dart' as _i1;
+import 'package:tonik_util/tonik_util.dart' as _i8;
+
+class BandsApi {
+  BandsApi(_i1.Server server)
+    : _$i1 = _i2.I1(server.baseUrl, () => server.dio),
+      _$i2 = _i3.I2(server.baseUrl, () => server.dio),
+      _$i3 = _i4.I3(server.baseUrl, () => server.dio),
+      _$i4 = _i5.I4(server.baseUrl, () => server.dio),
+      _$i5 = _i6.I5(server.baseUrl, () => server.dio);
+
+  final _i2.I1 _$i1;
+
+  final _i3.I2 _$i2;
+
+  final _i4.I3 _$i3;
+
+  final _i5.I4 _$i4;
+
+  final _i6.I5 _$i5;
+
+  _i7.Future<_i8.TonikResult<void, _i9.Response<_i7.Object?>>> i1({
+    _i8.TonikCancellation? cancellation,
+  }) async => this._$i1(cancellation: cancellation);
+
+  _i7.Future<_i8.TonikResult<void, _i9.Response<_i7.Object?>>> i2({
+    _i8.TonikCancellation? cancellation,
+  }) async => this._$i2(cancellation: cancellation);
+
+  _i7.Future<_i8.TonikResult<void, _i9.Response<_i7.Object?>>> i3({
+    _i8.TonikCancellation? cancellation,
+  }) async => this._$i3(cancellation: cancellation);
+
+  _i7.Future<_i8.TonikResult<void, _i9.Response<_i7.Object?>>> i4({
+    _i8.TonikCancellation? cancellation,
+  }) async => this._$i4(cancellation: cancellation);
+
+  _i7.Future<_i8.TonikResult<void, _i9.Response<_i7.Object?>>> i5({
+    _i8.TonikCancellation? cancellation,
+  }) async => this._$i5(cancellation: cancellation);
+}
+''';
+        expect(collapseWhitespace(result.code), collapseWhitespace(expected));
+      });
+
+      test('escapes the field for a number with several digits', () {
+        final result = generator.generate(
+          {bandOperation('I120')},
+          bandsTag,
+          testServers,
+        );
+
+        const expected = r'''
+// Generated code - do not modify by hand
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+
+import 'dart:core' as _i3;
+
+import 'package:dio/dio.dart' as _i5;
+import 'package:test_package/src/operation/i120.dart' as _i2;
+import 'package:test_package/src/server/server.dart' as _i1;
+import 'package:tonik_util/tonik_util.dart' as _i4;
+
+class BandsApi {
+  BandsApi(_i1.Server server)
+    : _$i120 = _i2.I120(server.baseUrl, () => server.dio);
+
+  final _i2.I120 _$i120;
+
+  _i3.Future<_i4.TonikResult<void, _i5.Response<_i3.Object?>>> i120({
+    _i4.TonikCancellation? cancellation,
+  }) async => this._$i120(cancellation: cancellation);
+}
+''';
+        expect(collapseWhitespace(result.code), collapseWhitespace(expected));
+      });
+
+      test('keeps the fields of similar names', () {
+        final result = generator.generate(
+          {bandOperation('I01'), bandOperation('I1Band'), bandOperation('Ii1')},
+          bandsTag,
+          testServers,
+        );
+
+        const expected = '''
+// Generated code - do not modify by hand
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+
+import 'dart:core' as _i5;
+
+import 'package:dio/dio.dart' as _i7;
+import 'package:test_package/src/operation/i01.dart' as _i2;
+import 'package:test_package/src/operation/i1_band.dart' as _i3;
+import 'package:test_package/src/operation/ii1.dart' as _i4;
+import 'package:test_package/src/server/server.dart' as _i1;
+import 'package:tonik_util/tonik_util.dart' as _i6;
+
+class BandsApi {
+  BandsApi(_i1.Server server)
+    : _i01 = _i2.I01(server.baseUrl, () => server.dio),
+      _i1Band = _i3.I1Band(server.baseUrl, () => server.dio),
+      _ii1 = _i4.Ii1(server.baseUrl, () => server.dio);
+
+  final _i2.I01 _i01;
+
+  final _i3.I1Band _i1Band;
+
+  final _i4.Ii1 _ii1;
+
+  _i5.Future<_i6.TonikResult<void, _i7.Response<_i5.Object?>>> i01({
+    _i6.TonikCancellation? cancellation,
+  }) async => this._i01(cancellation: cancellation);
+
+  _i5.Future<_i6.TonikResult<void, _i7.Response<_i5.Object?>>> i1Band({
+    _i6.TonikCancellation? cancellation,
+  }) async => this._i1Band(cancellation: cancellation);
+
+  _i5.Future<_i6.TonikResult<void, _i7.Response<_i5.Object?>>> ii1({
+    _i6.TonikCancellation? cancellation,
+  }) async => this._ii1(cancellation: cancellation);
+}
+''';
+        expect(collapseWhitespace(result.code), collapseWhitespace(expected));
       });
     });
 

@@ -56,11 +56,11 @@ String specLiteralStringCode(String value) {
     }
   }
 
-  final escaped = _escapeForSingleQuotedDartString(value);
+  final escaped = escapeForSingleQuotedDartString(value);
   return "'$escaped'";
 }
 
-String _escapeForSingleQuotedDartString(String value) => value
+String escapeForSingleQuotedDartString(String value) => value
     .replaceAll(r'\', r'\\')
     .replaceAll("'", r"\'")
     .replaceAll(r'$', r'\$')

@@ -454,11 +454,13 @@ bool _compatibleModels(Model left, Model right, Set<(Model, Model)> active) {
       return _compatibleModels(left, right.model, active);
     }
     if (left is ListModel && right is ListModel) {
-      return left.isContentNullable == right.isContentNullable &&
+      return (left.isContentNullable || _isNullable(left.content)) ==
+              (right.isContentNullable || _isNullable(right.content)) &&
           _compatibleModels(left.content, right.content, active);
     }
     if (left is MapModel && right is MapModel) {
-      return left.isValueNullable == right.isValueNullable &&
+      return (left.isValueNullable || _isNullable(left.valueModel)) ==
+              (right.isValueNullable || _isNullable(right.valueModel)) &&
           _compatibleModels(left.valueModel, right.valueModel, active);
     }
     if (left is TupleModel && right is TupleModel) {
@@ -525,7 +527,8 @@ bool _compatibleTuples(
   final leftRest = left.rest;
   final rightRest = right.rest;
   if (leftRest == null || rightRest == null) return leftRest == rightRest;
-  return left.isRestNullable == right.isRestNullable &&
+  return (left.isRestNullable || _isNullable(leftRest)) ==
+          (right.isRestNullable || _isNullable(rightRest)) &&
       _compatibleModels(leftRest, rightRest, active);
 }
 

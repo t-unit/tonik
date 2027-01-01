@@ -133,7 +133,10 @@ void main() {
 
     expect(shape.models.first.discriminatorValue, isNull);
     expect(shape.models.last.discriminatorValue, 'square');
-    expect(shape.discriminatorAliases, {'Circle': 'square'});
+    expect(shape.discriminatorAliases, {
+      'Circle': 'square',
+      'Square': 'square',
+    });
   });
 
   test(
@@ -146,7 +149,10 @@ void main() {
 
       expect(shape.models.first.discriminatorValue, 'square');
       expect(shape.models.last.discriminatorValue, isNull);
-      expect(shape.discriminatorAliases, {'Circle': 'square'});
+      expect(shape.discriminatorAliases, {
+        'Circle': 'square',
+        'Square': 'square',
+      });
     },
   );
 
@@ -158,7 +164,7 @@ void main() {
 
     expect(shape.models.first.discriminatorValue, isNull);
     expect(shape.models.last.discriminatorValue, 'Circle');
-    expect(shape.discriminatorAliases, isEmpty);
+    expect(shape.discriminatorAliases, {'Square': 'Circle'});
   });
 
   test('anyOf does not inject an implicitly shadowed discriminator value', () {
@@ -169,7 +175,10 @@ void main() {
 
     expect(shape.models.first.discriminatorValue, isNull);
     expect(shape.models.last.discriminatorValue, 'square');
-    expect(shape.discriminatorAliases, {'Circle': 'square'});
+    expect(shape.discriminatorAliases, {
+      'Circle': 'square',
+      'Square': 'square',
+    });
   });
 
   test('named oneOf retains aliases for equivalent mapping targets', () {
@@ -179,7 +188,11 @@ void main() {
     );
 
     expect(shape.models.last.discriminatorValue, 'square');
-    expect(shape.discriminatorAliases, {'box': 'square', 'crate': 'square'});
+    expect(shape.discriminatorAliases, {
+      'box': 'square',
+      'crate': 'square',
+      'Square': 'square',
+    });
   });
 
   test('named anyOf retains aliases for a bare component target', () {
@@ -189,7 +202,11 @@ void main() {
     );
 
     expect(shape.models.last.discriminatorValue, 'square');
-    expect(shape.discriminatorAliases, {'box': 'square', 'crate': 'square'});
+    expect(shape.discriminatorAliases, {
+      'box': 'square',
+      'crate': 'square',
+      'Square': 'square',
+    });
   });
 
   test('inline oneOf retains aliases for a bare component target', () {
@@ -204,7 +221,11 @@ void main() {
             as OneOfModel;
 
     expect(shape.models.last.discriminatorValue, 'square');
-    expect(shape.discriminatorAliases, {'box': 'square', 'crate': 'square'});
+    expect(shape.discriminatorAliases, {
+      'box': 'square',
+      'crate': 'square',
+      'Square': 'square',
+    });
   });
 
   test('inline anyOf retains aliases for equivalent mapping targets', () {
@@ -219,6 +240,10 @@ void main() {
             as AnyOfModel;
 
     expect(shape.models.last.discriminatorValue, 'square');
-    expect(shape.discriminatorAliases, {'box': 'square', 'crate': 'square'});
+    expect(shape.discriminatorAliases, {
+      'box': 'square',
+      'crate': 'square',
+      'Square': 'square',
+    });
   });
 }

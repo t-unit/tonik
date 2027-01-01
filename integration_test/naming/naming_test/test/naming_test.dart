@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:naming_api/src/api_client/default_api2.dart';
+import 'package:naming_api/src/api_client/imagery_bands_api.dart';
 import 'package:naming_api/src/model/camel_case_collider.dart';
 import 'package:naming_api/src/model/dollar_holder.dart';
 import 'package:naming_api/src/model/duration.dart' as naming;
@@ -403,6 +404,22 @@ void main() {
     });
   });
 
+  group('paths that differ only by a dollar sign', () {
+    test('each path has its own API method', () async {
+      final api = _api(baseUrl);
+
+      final dollarResponse = await api.giftCards25Get();
+      expect(dollarResponse, isTonikSuccess);
+      final dollarRequest = await imposterServer.takeRequest();
+      expect(dollarRequest.uri.path, r'/gift-cards/$25');
+
+      final plainResponse = await api.giftCards25GetOperation();
+      expect(plainResponse, isTonikSuccess);
+      final plainRequest = await imposterServer.takeRequest();
+      expect(plainRequest.uri.path, '/gift-cards/25');
+    });
+  });
+
   group('keyword enum values', () {
     test('KeywordEnum has escaped values', () {
       expect(KeywordEnum.$switch.toJson(), 'switch');
@@ -609,6 +626,20 @@ void main() {
       expect(request.bodyText, contains('name="file"'));
       expect(request.bodyBytes, containsAllInOrder([1, 2, 3]));
     });
+  });
+
+  test('calls operations named like an import prefix', () async {
+    final api = ImageryBandsApi(CustomServer(baseUrl: baseUrl));
+
+    final first = await api.i1();
+    final firstRequest = await imposterServer.takeRequest();
+    final last = await api.i5();
+    final lastRequest = await imposterServer.takeRequest();
+
+    expect(first, isTonikSuccess);
+    expect(firstRequest.uri.path, '/imagery-bands/i1');
+    expect(last, isTonikSuccess);
+    expect(lastRequest.uri.path, '/imagery-bands/i5');
   });
 }
 

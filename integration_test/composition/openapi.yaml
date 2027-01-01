@@ -1424,6 +1424,41 @@ components:
           box: '#/components/schemas/MixedTargetSquare'
           crate: MixedTargetSquare
 
+    UnmappedCat:
+      type: object
+      required: [petType]
+      properties:
+        petType:
+          type: string
+
+    MappedDog:
+      type: object
+      required: [petType]
+      properties:
+        petType:
+          type: string
+        breed:
+          type: string
+
+    PartlyMappedPet:
+      oneOf:
+        - $ref: '#/components/schemas/UnmappedCat'
+        - $ref: '#/components/schemas/MappedDog'
+      discriminator:
+        propertyName: petType
+        mapping:
+          dog: '#/components/schemas/MappedDog'
+
+    SwappedNamePet:
+      oneOf:
+        - $ref: '#/components/schemas/MappedDog'
+        - $ref: '#/components/schemas/UnmappedCat'
+      discriminator:
+        propertyName: petType
+        mapping:
+          Canine: '#/components/schemas/MappedDog'
+          MappedDog: '#/components/schemas/UnmappedCat'
+
     ColorLabels:
       type: object
       additionalProperties:

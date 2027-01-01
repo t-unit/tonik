@@ -427,6 +427,39 @@ paths:
         '204':
           description: Empty
 
+  /interfaces[name='{name}'][type="{type}"]:
+    get:
+      operationId: getInterface
+      tags: [adversarial]
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Empty
+
+  "/line\nbreak/it's\n{name}":
+    get:
+      operationId: getLineBreakPath
+      tags: [adversarial]
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Empty
+
   /error-response-header:
     get:
       operationId: rejectResponseHeader

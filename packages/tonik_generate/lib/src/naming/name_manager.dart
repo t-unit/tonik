@@ -22,6 +22,7 @@ class NameManager({
   final operationNames = <Operation, String>{};
   final _operationFilenames = <String>{};
   final _operationBaseFilenames = <String, String>{};
+  final _usedOperationMemberNames = <String>{};
 
   /// File names for all cached operation names.
   late final Set<String> operationFilenames = UnmodifiableSetView(
@@ -245,7 +246,14 @@ class NameManager({
   /// For API client method names, use [operationMethodName] instead.
   String operationName(Operation operation) =>
       operationNames.putIfAbsent(operation, () {
-        final name = generator.generateOperationName(operation, _usedFileNames);
+        var name = generator.generateOperationName(operation, _usedFileNames);
+        // `A$1` and `A1` have different file names but share a method name.
+        // A rejected name stays claimed, so the next call picks a new one.
+        while (!_usedOperationMemberNames.add(
+          name.replaceFirst(RegExp(r'^\$+'), '').toCamelCase(),
+        )) {
+          name = generator.generateOperationName(operation, _usedFileNames);
+        }
         _operationFilenames.add(fileNameForClass(name));
         return name;
       });
@@ -273,8 +281,13 @@ class NameManager({
       ensureNotKeyword(_operationCamelCaseName(operation));
 
   /// Gets the name of the private API client field that holds an operation.
-  String operationFieldName(Operation operation) =>
-      '_${_operationCamelCaseName(operation)}';
+  String operationFieldName(Operation operation) {
+    final camelName = _operationCamelCaseName(operation);
+    // Generated files use `_i1`, `_i2`, ... as import prefixes.
+    return RegExp(r'^i[1-9]\d*$').hasMatch(camelName)
+        ? '_\$$camelName'
+        : '_$camelName';
+  }
 
   String _operationCamelCaseName(Operation operation) {
     // toCamelCase treats a leading `$` as an empty first word and would keep

@@ -1284,7 +1284,10 @@ class ModelImporter._(
 
     shell
       ..discriminator = effectiveDiscriminator?.propertyName
-      ..discriminatorAliases = _getDiscriminatorAliases(effectiveDiscriminator);
+      ..discriminatorAliases = _getDiscriminatorAliases(
+        effectiveDiscriminator,
+        alternatives,
+      );
 
     final resolvedModels = <DiscriminatedModel>[];
     for (final oneOfSchema in alternatives) {
@@ -1337,7 +1340,10 @@ class ModelImporter._(
 
     shell
       ..discriminator = effectiveDiscriminator?.propertyName
-      ..discriminatorAliases = _getDiscriminatorAliases(effectiveDiscriminator);
+      ..discriminatorAliases = _getDiscriminatorAliases(
+        effectiveDiscriminator,
+        alternatives,
+      );
 
     final resolvedModels = <DiscriminatedModel>[];
     for (final anyOfSchema in alternatives) {
@@ -2509,7 +2515,10 @@ class ModelImporter._(
       context: context,
       name: name,
       discriminator: effectiveDiscriminator?.propertyName,
-      discriminatorAliases: _getDiscriminatorAliases(effectiveDiscriminator),
+      discriminatorAliases: _getDiscriminatorAliases(
+        effectiveDiscriminator,
+        alternatives,
+      ),
       description: schema.description,
       isNullable: schema.isNullable ?? false,
       isReadOnly: schema.isReadOnly ?? false,
@@ -2584,7 +2593,10 @@ class ModelImporter._(
       context: context,
       name: name,
       discriminator: effectiveDiscriminator?.propertyName,
-      discriminatorAliases: _getDiscriminatorAliases(effectiveDiscriminator),
+      discriminatorAliases: _getDiscriminatorAliases(
+        effectiveDiscriminator,
+        alternatives,
+      ),
       description: schema.description,
       isNullable: schema.isNullable ?? false,
       isReadOnly: schema.isReadOnly ?? false,
@@ -2646,18 +2658,47 @@ class ModelImporter._(
 
   Map<String, String> _getDiscriminatorAliases(
     parse.Discriminator? discriminator,
+    List<Schema> alternatives,
   ) {
+    final mapping = discriminator?.mapping;
+    if (discriminator == null || mapping == null) return const {};
+
     final canonicalValues = <String, String>{};
     final aliases = <String, String>{};
-    for (final entry
-        in discriminator?.mapping?.entries ?? <MapEntry<String, String>>[]) {
+    for (final entry in mapping.entries) {
       final canonical = canonicalValues.putIfAbsent(
         _discriminatorTarget(entry.value),
         () => entry.key,
       );
       if (entry.key != canonical) aliases[entry.key] = canonical;
     }
+
+    final schemaNames = <String, String>{};
+    final implicitValues = <String?>{};
+    for (final alternative in alternatives) {
+      final ref = alternative.ref;
+      final pointer = ref == null ? null : LocalJsonPointer.parse(ref);
+      final canonical = canonicalValues[pointer?.reference];
+      if (canonical == null) {
+        implicitValues.add(
+          _implicitDiscriminatorValue(alternative, discriminator.propertyName),
+        );
+      } else if (pointer?.componentName('schemas') case final name?) {
+        schemaNames[name] = canonical;
+      }
+    }
+    for (final MapEntry(key: name, value: canonical) in schemaNames.entries) {
+      if (!mapping.containsKey(name) && !implicitValues.contains(name)) {
+        aliases[name] = canonical;
+      }
+    }
     return aliases;
+  }
+
+  String? _implicitDiscriminatorValue(Schema schema, String propertyName) {
+    final ref = schema.ref;
+    return _constDiscriminatorValue(schema, propertyName, <Schema>{}) ??
+        (ref == null ? null : LocalJsonPointer.parse(ref).tokens.lastOrNull);
   }
 
   String? _getDiscriminatorValue({
@@ -2676,9 +2717,10 @@ class ModelImporter._(
           );
       if (discriminatorEntry != null) return discriminatorEntry.key;
     }
-    final implicitValue =
-        _constDiscriminatorValue(innerSchema, propertyName, <Schema>{}) ??
-        pointer?.tokens.lastOrNull;
+    final implicitValue = _implicitDiscriminatorValue(
+      innerSchema,
+      propertyName,
+    );
     // Explicit mappings take precedence over implicit values.
     if (discriminator?.mapping?.containsKey(implicitValue) ?? false) {
       log.warning(

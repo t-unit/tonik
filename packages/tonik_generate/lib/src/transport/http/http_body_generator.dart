@@ -80,7 +80,7 @@ class const HttpBodyGenerator({
         // Unsupported models yield a `throw`, the only binary expression here.
         // It never reads the value.
         final bindsValue = isMultipart
-            ? multipartPlan!.emissions.isNotEmpty
+            ? multipartPlan!.readsBody
             : built!.unsafeRawBody is! BinaryExpression;
         cases.add(
           Block.of([
