@@ -1542,6 +1542,86 @@ void main() {
       },
     );
 
+    test('selects the content type of an aliased request body', () {
+      final operation = Operation(
+        operationId: 'createPet',
+        context: context,
+        summary: null,
+        description: null,
+        tags: const {},
+        isDeprecated: false,
+        path: '/pets',
+        method: HttpMethod.post,
+        headers: const {},
+        queryParameters: const {},
+        pathParameters: const {},
+        cookieParameters: const {},
+        responses: const {},
+        requestBody: RequestBodyAlias(
+          name: 'NewPet',
+          context: context,
+          description: null,
+          requestBody: RequestBodyObject(
+            name: 'Pet',
+            context: context,
+            description: null,
+            isRequired: true,
+            content: {
+              ModelRequestContent(
+                model: StringModel(context: context),
+                contentType: ContentType.json,
+                rawContentType: 'application/json',
+                examples: const [],
+                wireContentType: null,
+                textEncoding: TextEncoding.utf8,
+                formEncoding: null,
+              ),
+              ModelRequestContent(
+                model: StringModel(context: context),
+                contentType: ContentType.text,
+                rawContentType: 'text/plain',
+                examples: const [],
+                wireContentType: null,
+                textEncoding: TextEncoding.utf8,
+                formEncoding: null,
+              ),
+            },
+          ),
+        ),
+        securitySchemes: const {},
+        servers: const [],
+        nameOverride: null,
+      );
+
+      const expectedMethod = r'''
+        Options _options({required Pet body}) {
+          final _$contentType = switch (body) {
+            PetJson _ => r'application/json',
+            PetPlain _ => r'text/plain',
+          };
+          final _$headers = <String, dynamic>{};
+          _$headers['Accept'] = r'*/*';
+          return Options(
+            method: 'POST',
+            headers: _$headers,
+            contentType: _$contentType,
+            responseType: ResponseType.bytes,
+            validateStatus: (_) => true,
+          );
+        }
+      ''';
+
+      final method = generator.generateOptionsMethod(
+        operation,
+        const [],
+        const [],
+      );
+      expect(
+        collapseWhitespace(format(method.accept(emitter).toString())),
+        collapseWhitespace(format(expectedMethod)),
+      );
+    });
+
     test('collects distinct media from chained and inline responses', () {
       final referencedResponse = ResponseAlias(
         name: 'ResponseAlias',

@@ -217,6 +217,74 @@ Object? _data({required Payload body}) {
     );
   });
 
+  test('selects the variants of an aliased request body', () {
+    final operation = _operation(
+      context,
+      requestBody: RequestBodyAlias(
+        name: 'NewPet',
+        context: context,
+        description: null,
+        requestBody: RequestBodyObject(
+          name: 'Pet',
+          context: context,
+          description: null,
+          isRequired: true,
+          content: {
+            ModelRequestContent(
+              model: StringModel(context: context),
+              contentType: ContentType.json,
+              rawContentType: 'application/json',
+              examples: const [],
+              wireContentType: null,
+              textEncoding: TextEncoding.utf8,
+              formEncoding: null,
+            ),
+            ModelRequestContent(
+              model: StringModel(context: context),
+              contentType: ContentType.text,
+              rawContentType: 'text/plain',
+              examples: const [],
+              wireContentType: null,
+              textEncoding: TextEncoding.utf8,
+              formEncoding: null,
+            ),
+          },
+        ),
+      ),
+    );
+    final http = generator.generateBodyMethod(operation);
+    final dio = DioDataGenerator(
+      nameManager: generator.nameManager,
+      package: 'test_package',
+    ).generateDataMethod(operation);
+    expect(
+      collapseWhitespace(format(http.accept(emitter).toString())),
+      collapseWhitespace(
+        format('''
+Object? _data({required Pet body}) {
+  return switch (body) {
+    final PetJson value => utf8.encode(jsonEncode(value.value)),
+    final PetPlain value => utf8.encode(value.value),
+  };
+}
+'''),
+      ),
+    );
+    expect(
+      collapseWhitespace(format(dio.accept(emitter).toString())),
+      collapseWhitespace(
+        format('''
+Object? _data({required Pet body}) {
+  return switch (body) {
+    final PetJson value => jsonEncode(value.value),
+    final PetPlain value => utf8.encode(value.value),
+  };
+}
+'''),
+      ),
+    );
+  });
+
   test('JSON encodes a scalar exactly once before UTF-8 encoding', () {
     final method = generator.generateBodyMethod(
       _operation(
