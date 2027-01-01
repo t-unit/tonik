@@ -747,6 +747,21 @@ paths:
               required: true
               schema: false
 
+  /response/never-per-status:
+    get:
+      operationId: getResponseNeverPerStatus
+      tags:
+        - boolean-schemas
+      summary: Return a body that permits no value for one status
+      responses:
+        '200':
+          description: The order
+        '410':
+          description: The order was removed
+          content:
+            application/json:
+              schema: false
+
   /response/headers:
     get:
       operationId: getResponseHeaders
