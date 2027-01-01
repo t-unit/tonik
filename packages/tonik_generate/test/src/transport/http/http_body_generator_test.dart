@@ -1219,6 +1219,61 @@ Object? _data({required Payload body}) {
     );
   });
 
+  test('does not bind the value of a JSON variant that permits no value', () {
+    final operation = _operation(
+      context,
+      requestBody: RequestBodyObject(
+        name: 'payload',
+        context: context,
+        description: null,
+        isRequired: true,
+        content: {
+          ModelRequestContent(
+            model: NeverModel(context: context, isNullable: false),
+            contentType: ContentType.json,
+            rawContentType: 'application/json',
+            examples: const [],
+            wireContentType: null,
+            textEncoding: TextEncoding.utf8,
+            formEncoding: null,
+          ),
+          ModelRequestContent(
+            model: StringModel(context: context),
+            contentType: ContentType.text,
+            rawContentType: 'text/plain',
+            examples: const [],
+            wireContentType: null,
+            textEncoding: TextEncoding.utf8,
+            formEncoding: null,
+          ),
+        },
+      ),
+    );
+    final http = generator.generateBodyMethod(operation);
+    final dio = DioDataGenerator(
+      nameManager: generator.nameManager,
+      package: 'test_package',
+    ).generateDataMethod(operation);
+    const expected = '''
+Object? _data({required Payload body}) {
+  return switch (body) {
+    final PayloadJson _ => throw EncodingException(
+      'Cannot encode NeverModel - this type does not permit any value.',
+    ),
+    final PayloadPlain value => utf8.encode(value.value),
+  };
+}
+''';
+    expect(
+      collapseWhitespace(format(http.accept(emitter).toString())),
+      collapseWhitespace(format(expected)),
+    );
+    expect(
+      collapseWhitespace(format(dio.accept(emitter).toString())),
+      collapseWhitespace(format(expected)),
+    );
+  });
+
   test('does not bind the value of an empty multipart variant', () {
     final requestBody = RequestBodyObject(
       name: 'payload',

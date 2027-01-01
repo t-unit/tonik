@@ -864,6 +864,30 @@ paths:
                 nullable: true
                 items: false
 
+  /multi-content/never:
+    post:
+      operationId: postMultiContentNever
+      tags:
+        - boolean-schemas
+      summary: Offer content types that permit no value
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema:
+              type: string
+          application/json:
+            schema: false
+          text/html:
+            schema: false
+          application/octet-stream:
+            schema: false
+          application/x-www-form-urlencoded:
+            schema: false
+      responses:
+        '204':
+          description: Accepted
+
   /query/list-any:
     get:
       operationId: getQueryListAny
