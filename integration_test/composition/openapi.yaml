@@ -1773,6 +1773,38 @@ components:
       discriminator:
         propertyName: object
 
+    GiftCard:
+      type: object
+      required: [code]
+      properties:
+        kind:
+          type: string
+        code:
+          type: string
+
+    BankDebit:
+      type: object
+      required: [iban]
+      properties:
+        kind:
+          type: string
+        iban:
+          type: string
+
+    RepeatedMemberChoice:
+      oneOf:
+        - $ref: '#/components/schemas/GiftCard'
+        - $ref: '#/components/schemas/BankDebit'
+        - $ref: '#/components/schemas/GiftCard'
+
+    RepeatedMemberChoiceWithDiscriminator:
+      oneOf:
+        - $ref: '#/components/schemas/GiftCard'
+        - $ref: '#/components/schemas/BankDebit'
+        - $ref: '#/components/schemas/GiftCard'
+      discriminator:
+        propertyName: kind
+
     RegionChoice:
       oneOf:
         - type: string
