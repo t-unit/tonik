@@ -126,11 +126,11 @@ class const PathGenerator({
 
     // Every expansion belongs to its original slash-delimited segment,
     // including label and matrix prefixes (. or ;) and adjacent literals.
-    final currentConcatParts = <Expression>[];
+    final currentConcatParts = <_SegmentPart>[];
 
     for (final part in parts.where((p) => p.isNotEmpty)) {
       if (!part.startsWith('{') || !part.endsWith('}')) {
-        currentConcatParts.add(specLiteralString(part));
+        currentConcatParts.add(_literalPart(part));
         continue;
       }
 
@@ -140,7 +140,7 @@ class const PathGenerator({
       );
 
       if (param == null) {
-        currentConcatParts.add(specLiteralString(part));
+        currentConcatParts.add(_literalPart(part));
         continue;
       }
 
@@ -250,12 +250,13 @@ class const PathGenerator({
       }
 
       if (guardNull) {
-        currentConcatParts.add(
-          refer(param.normalizedName)
+        currentConcatParts.add((
+          literal: null,
+          expression: refer(param.normalizedName)
               .equalTo(literalNull)
               .conditional(specLiteralString(emptyValue), encodedValue)
               .parenthesized,
-        );
+        ));
         continue;
       }
 
@@ -265,7 +266,7 @@ class const PathGenerator({
         body.add(error.statement);
         return;
       }
-      currentConcatParts.add(encodedValue);
+      currentConcatParts.add((literal: null, expression: encodedValue));
     }
 
     _flushConcatParts(currentConcatParts, pathPartExpressions);
@@ -277,25 +278,56 @@ class const PathGenerator({
     _ => null,
   };
 
-  void _flushConcatParts(List<Expression> parts, List<Expression> target) {
+  _SegmentPart _literalPart(String text) =>
+      (literal: text, expression: specLiteralString(text));
+
+  void _flushConcatParts(List<_SegmentPart> parts, List<Expression> target) {
     if (parts.isEmpty) return;
 
     if (parts.length == 1) {
-      target.add(parts.first);
+      target.add(parts.first.expression);
+    } else if (parts.any(_isEscapedLiteral)) {
+      target.add(_interpolate(parts));
     } else {
       final codes = <Code>[];
       for (var i = 0; i < parts.length; i++) {
         if (i > 0) {
           codes.add(const Code(' + '));
         }
-        codes.add(parts[i].code);
+        codes.add(parts[i].expression.code);
       }
       target.add(CodeExpression(Block.of(codes)));
     }
 
     parts.clear();
   }
+
+  // The analyzer accepts `+` only next to raw strings.
+  bool _isEscapedLiteral(_SegmentPart part) => switch (part.literal) {
+    final literal? => !specLiteralStringCode(literal).startsWith('r'),
+    null => false,
+  };
+
+  Expression _interpolate(List<_SegmentPart> parts) {
+    final codes = <Code>[];
+    var text = "'";
+    for (final (:literal, :expression) in parts) {
+      if (literal != null) {
+        text += escapeForSingleQuotedDartString(literal);
+        continue;
+      }
+      codes
+        ..add(Code('$text\${'))
+        ..add(expression.code);
+      text = '}';
+    }
+    codes.add(Code("$text'"));
+    return CodeExpression(Block.of(codes));
+  }
 }
+
+/// One piece of a path segment. [literal] is null for parameter values.
+typedef _SegmentPart = ({String? literal, Expression expression});
 
 extension on String {
   /// Slash-delimited segments after the leading `/`. Empty segments are
