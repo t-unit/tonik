@@ -273,8 +273,13 @@ class NameManager({
       ensureNotKeyword(_operationCamelCaseName(operation));
 
   /// Gets the name of the private API client field that holds an operation.
-  String operationFieldName(Operation operation) =>
-      '_${_operationCamelCaseName(operation)}';
+  String operationFieldName(Operation operation) {
+    final camelName = _operationCamelCaseName(operation);
+    // Generated files use `_i1`, `_i2`, ... as import prefixes.
+    return RegExp(r'^i[1-9]\d*$').hasMatch(camelName)
+        ? '_\$$camelName'
+        : '_$camelName';
+  }
 
   String _operationCamelCaseName(Operation operation) {
     final camelName = operationName(operation).toCamelCase();
