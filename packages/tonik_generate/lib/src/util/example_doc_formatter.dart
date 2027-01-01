@@ -3,7 +3,11 @@ import 'dart:convert';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/util/doc_comment_formatter.dart';
 
-const _jsonEncoder = JsonEncoder.withIndent('  ');
+const _jsonEncoder = JsonEncoder.withIndent('  ', _encodeNonFinite);
+
+// JSON has no infinity or NaN, so JsonEncoder passes them on to this callback.
+Object? _encodeNonFinite(Object? value) =>
+    value is double ? value.toString() : value;
 
 List<String> formatDocsWithExamples(
   String? description,

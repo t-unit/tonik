@@ -304,6 +304,24 @@ void main() {
     });
   });
 
+  test('operation with examples beyond the double range works', () async {
+    final result = await _api(baseUrl).echoLimits(
+      maximum: 99.5,
+      body: const Limits(maxAmount: 12.5, history: [1.5, 2.5]),
+    );
+
+    expect(result, isTonikSuccess);
+    final success = requireSuccess(result);
+    expect(success.value, const Limits(maxAmount: 12.5, history: [1.5, 2.5]));
+
+    final recordedRequest = await imposterServer.takeRequest();
+    expect(recordedRequest.headers['x-maximum'], '99.5');
+    expect(jsonDecode(recordedRequest.body!), {
+      'maxAmount': 12.5,
+      'history': [1.5, 2.5],
+    });
+  });
+
   group('root JSON string request bodies', () {
     test('alias body is sent as a quoted JSON string', () async {
       await _api(baseUrl).sendRootAlias(body: 'alias-body');
