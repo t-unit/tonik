@@ -1377,6 +1377,20 @@ components:
         neverField:
           $ref: '#/components/schemas/NeverValid'
 
+    PaperCoupon:
+      type: object
+      required: [id, barcode]
+      properties:
+        id:
+          type: string
+        barcode: false
+
+    LegacyCoupon:
+      type: object
+      required: [barcode]
+      properties:
+        barcode: false
+
     CombinedResponse:
       type: object
       properties:
