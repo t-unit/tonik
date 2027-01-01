@@ -49,7 +49,7 @@ class const DioDataGenerator({
 
     if (content.length > 1) {
       final (baseName, subclassNames) = nameManager.requestBodyNames(
-        requestBody,
+        requestBody.resolved,
       );
       final requestBodyUrl = sourceFileUrl(package, 'request_body', baseName);
       final cases = <Code>[];
