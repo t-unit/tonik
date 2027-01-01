@@ -1991,6 +1991,22 @@ Object? test() {
       );
     });
 
+    test('sends nothing for a JSON array that must stay empty', () {
+      expectPropertyCode(
+        _list(context, NeverModel(context: context, isNullable: false)),
+        '''
+  if (body.value.isNotEmpty) {
+    throw EncodingException(
+      r'Multipart property "value" must be an empty array.',
+    );
+  }''',
+        encoding: _encoding(
+          contentType: ContentType.json,
+          rawContentType: 'application/json',
+        ),
+      );
+    });
+
     test('rejects unsupported content types', () {
       expectPropertyCode(
         _list(context, StringModel(context: context)),
@@ -2207,6 +2223,30 @@ Object? test() {
   }''', encoding: _encoding(style: EncodingStyle.form, explode: true));
       });
     }
+
+    test('sends nothing for an array that must stay empty', () {
+      expectPropertyCode(
+        _list(context, NeverModel(context: context, isNullable: false)),
+        '''
+  if (body.value.isNotEmpty) {
+    throw EncodingException(
+      r'Multipart property "value" must be an empty array.',
+    );
+  }''',
+      );
+    });
+
+    test('skips the items of an array that allows only null', () {
+      expectPropertyCode(
+        _list(context, NeverModel(context: context, isNullable: true)),
+        '''
+  if (body.value.nonNulls.isNotEmpty) {
+    throw EncodingException(
+      r'Multipart property "value" must be an empty array.',
+    );
+  }''',
+      );
+    });
 
     test('joins a non-exploded string array into one part', () {
       expectPropertyCode(

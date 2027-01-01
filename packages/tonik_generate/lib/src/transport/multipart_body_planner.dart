@@ -901,11 +901,24 @@ class const MultipartBodyPlanner({
     _Part part,
     ListModel model,
     List<MultipartEmission> body,
-  ) => _loop('item', part.value, [
-    if (model.isContentNullable || multipartModelIsNullable(model.content))
-      const MultipartCode(Code('if (item == null) continue;')),
-    ...body,
-  ]);
+  ) {
+    final itemNullable =
+        model.isContentNullable || multipartModelIsNullable(model.content);
+    if (model.content.resolved is NeverModel) {
+      final items = itemNullable ? part.value.property('nonNulls') : part.value;
+      return [
+        _throwWhen(
+          items.property('isNotEmpty'),
+          'Multipart property "${part.name}" must be an empty array.',
+        ),
+      ];
+    }
+    return _loop('item', part.value, [
+      if (itemNullable)
+        const MultipartCode(Code('if (item == null) continue;')),
+      ...body,
+    ]);
+  }
 
   MultipartAppend _listText(_Part part, Expression text) => _text(
     part,
