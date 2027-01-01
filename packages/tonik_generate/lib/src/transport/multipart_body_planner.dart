@@ -92,7 +92,13 @@ class const MultipartBodyPlanner({
       final mergedLists = mergePolicy == MultipartMergePolicy.lists;
       final mergedObjectProperties =
           mergePolicy == MultipartMergePolicy.objectProperties;
-      final nullable = property.part.isNullable || !property.part.isRequired;
+      final isNullable = property.accessPaths.indexed.every(
+        (entry) => _occurrenceIsNullable(
+          entry.$2,
+          property.part.sources[entry.$1].property,
+        ),
+      );
+      final nullable = isNullable || !property.part.isRequired;
       // A merged value is dynamic, so these get their type back.
       final hasMergedType =
           accesses.length > 1 &&
@@ -176,7 +182,7 @@ class const MultipartBodyPlanner({
         );
         accessor = refer(variable);
       }
-      if (property.part.isRequired && property.part.isNullable) {
+      if (property.part.isRequired && isNullable) {
         emissions.add(
           MultipartCode(
             Block.of([
@@ -208,7 +214,8 @@ class const MultipartBodyPlanner({
         resolvedEncoding,
         property.normalizedName,
         parameters,
-        nullable,
+        // Header parameters are also optional when only the body is nullable.
+        property.part.isNullable || !property.part.isRequired,
         emissions,
         base64: switch (property.part.model.resolved) {
           Base64Model() => true,
@@ -347,7 +354,7 @@ class const MultipartBodyPlanner({
   ) {
     final isNotEmpty = _access(body, source.accessPath).property('isNotEmpty');
     return _throwWhen(
-      source.fields.receiverNullable
+      source.receiverNullable
           ? isNotEmpty.ifNullThen(literalFalse)
           : isNotEmpty,
       error,
@@ -405,7 +412,7 @@ class const MultipartBodyPlanner({
         body,
         source.accessPath,
       ).property('containsKey').call([key]);
-      return (source.fields.receiverNullable
+      return (source.receiverNullable
               ? containsKey.ifNullThen(literalFalse).parenthesized
               : containsKey)
           .negate();
@@ -456,7 +463,7 @@ class const MultipartBodyPlanner({
             .assign(_access(body, source.accessPath))
             .statement,
       ),
-      if (source.fields.receiverNullable)
+      if (source.receiverNullable)
         MultipartCode(
           Block.of([
             const Code(r'if (_$multipartMap == null) {'),

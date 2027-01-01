@@ -150,6 +150,7 @@ final class const MultipartDynamicSource({
   /// Why entries of this map cannot be sent, or null if they can.
   required final String? limit,
   required final List<MultipartAccessSegment> accessPath,
+  required final bool receiverNullable,
 });
 
 final class const MultipartPropertyNormalizationResult({
@@ -162,9 +163,16 @@ MultipartPropertyNormalizationResult normalizeMultipartProperties(
   MultipartRequestContent content, {
   required NameManager nameManager,
   required String package,
+  bool receiverIsPromotedNonNull = false,
 }) {
   final layout = content.layout;
-  final dynamicSources = _dynamicSources(content, nameManager);
+  final bodyNullable =
+      !receiverIsPromotedNonNull && multipartModelIsNullable(content.model);
+  final dynamicSources = _dynamicSources(
+    content,
+    nameManager,
+    receiverNullable: bodyNullable,
+  );
   // An object with only patterns also has an untyped map for all other keys.
   // It must not block the body while it is empty.
   final hasPatterns = dynamicSources.any(
@@ -199,7 +207,13 @@ MultipartPropertyNormalizationResult normalizeMultipartProperties(
           normalizedName: item.normalizedName,
           accessPaths: [
             for (final source in item.originalValue.sources)
-              _accessPath(content.model, source, nameManager, package),
+              _accessPath(
+                content.model,
+                source,
+                nameManager,
+                package,
+                rootNullable: bodyNullable,
+              ),
           ],
         ),
     ],
@@ -208,8 +222,9 @@ MultipartPropertyNormalizationResult normalizeMultipartProperties(
 
 List<MultipartDynamicSource> _dynamicSources(
   MultipartRequestContent content,
-  NameManager nameManager,
-) {
+  NameManager nameManager, {
+  required bool receiverNullable,
+}) {
   final dynamicFields = content.layout.dynamicFields.where(
     (fields) => fields.members.isEmpty,
   );
@@ -221,6 +236,7 @@ List<MultipartDynamicSource> _dynamicSources(
           fields: fields,
           limit: multipartDynamicValueLimit(fields.valueModel),
           accessPath: const [],
+          receiverNullable: receiverNullable,
         ),
     ];
   }
@@ -241,9 +257,8 @@ List<MultipartDynamicSource> _dynamicSources(
       MultipartDynamicSource(
         fields: fields,
         limit: multipartDynamicValueLimit(fields.valueModel),
-        accessPath: [
-          (name: names[index], receiverNullable: fields.receiverNullable),
-        ],
+        accessPath: [(name: names[index], receiverNullable: receiverNullable)],
+        receiverNullable: receiverNullable,
       ),
   ];
 }
@@ -252,11 +267,12 @@ List<MultipartAccessSegment> _accessPath(
   Model root,
   MultipartPartSource source,
   NameManager nameManager,
-  String package,
-) {
+  String package, {
+  required bool rootNullable,
+}) {
   final path = <MultipartAccessSegment>[];
   var current = root;
-  var receiverNullable = multipartModelIsNullable(current);
+  var receiverNullable = rootNullable;
   for (final member in source.members) {
     final resolved = current.resolved;
     if (resolved is! AllOfModel) {
