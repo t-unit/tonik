@@ -165,6 +165,61 @@ void main() {
       );
     });
 
+    test('does not hash a property that permits no value', () {
+      final model = ClassModel(
+        isDeprecated: false,
+        name: 'Coupon',
+        properties: [
+          Property(
+            name: 'id',
+            model: StringModel(context: context),
+            isRequired: true,
+            isNullable: false,
+            isDeprecated: false,
+            examples: const [],
+            defaultValue: null,
+            isReadOnly: false,
+            isWriteOnly: false,
+            nameOverride: null,
+            description: null,
+          ),
+          Property(
+            name: 'barcode',
+            model: NeverModel(context: context, isNullable: false),
+            isRequired: true,
+            isNullable: false,
+            isDeprecated: false,
+            examples: const [],
+            defaultValue: null,
+            isReadOnly: false,
+            isWriteOnly: false,
+            nameOverride: null,
+            description: null,
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        patternProperties: const [],
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      const expectedMethod = '''
+        @override
+        int get hashCode => this.id.hashCode;
+        ''';
+
+      final generatedClass = generator.generateClass(model);
+      expect(
+        collapseWhitespace(format(generatedClass.accept(emitter).toString())),
+        contains(collapseWhitespace(expectedMethod)),
+      );
+    });
+
     test('generates hashCode method with nullable properties', () {
       final model = ClassModel(
         isDeprecated: false,
