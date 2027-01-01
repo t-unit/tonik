@@ -60,6 +60,57 @@ void main() {
     nameOverride: null,
   );
 
+  final normalPattern = PatternProperty(
+    pattern: '^y-',
+    isUnicode: true,
+    model: StringModel(context: context),
+    isValueNullable: false,
+    isReadOnly: false,
+    isWriteOnly: false,
+    nameOverride: null,
+  );
+
+  Class generateWithAccess(
+    List<PatternProperty> patterns, {
+    required bool isReadOnly,
+    required bool isWriteOnly,
+    AdditionalPropertiesPolicy? additionalPropertiesPolicy,
+  }) =>
+      ClassGenerator(
+        nameManager: NameManager(
+          generator: NameGenerator(),
+          stableModelSorter: StableModelSorter(),
+        ),
+        package: 'example',
+      ).generateClass(
+        ClassModel(
+          name: 'Resource',
+          properties: const [],
+          patternProperties: patterns,
+          context: context,
+          additionalPropertiesPolicy: additionalPropertiesPolicy,
+          isDeprecated: false,
+          examples: const [],
+          nameOverride: null,
+          description: null,
+          isNullable: false,
+          isReadOnly: isReadOnly,
+          isWriteOnly: isWriteOnly,
+        ),
+      );
+
+  void expectFields(Class generated, String expected) {
+    final actual = Class(
+      (b) => b
+        ..name = generated.name
+        ..fields.addAll(generated.fields),
+    ).accept(DartEmitter(useNullSafetySyntax: true)).toString();
+    expect(
+      collapseWhitespace(format(actual)),
+      collapseWhitespace(format('class Resource { $expected }')),
+    );
+  }
+
   void expectConstructor(Class generated, String name, String expected) {
     final actual = Class(
       (b) => b
@@ -249,6 +300,100 @@ void main() {
         }
         return Resource(additionalProperties: _$additional);
       }
+    ''');
+  });
+
+  test('a write-only object has no regex when all patterns are read-only', () {
+    final generated = generateWithAccess(
+      [readOnlyPattern],
+      isReadOnly: false,
+      isWriteOnly: true,
+    );
+
+    expectFields(generated, '''
+      /// Entries whose key matches `^x-`.
+      final Map<String, String> xProperties;
+    ''');
+  });
+
+  test('a read-only and write-only object has no regex', () {
+    final generated = generateWithAccess(
+      [normalPattern],
+      isReadOnly: true,
+      isWriteOnly: true,
+      additionalPropertiesPolicy: AllowedAdditionalProperties(
+        valueModel: BooleanModel(context: context),
+        origin: AdditionalPropertiesOrigin.explicit,
+      ),
+    );
+
+    expectFields(generated, '''
+      /// Entries whose key matches `^y-`.
+      final Map<String, String> yProperties;
+      final Map<String, bool> additionalProperties;
+    ''');
+  });
+
+  test('a write-only object keeps every regex when one pattern is sent', () {
+    final generated = generateWithAccess(
+      [readOnlyPattern, normalPattern],
+      isReadOnly: false,
+      isWriteOnly: true,
+    );
+
+    expectFields(generated, r'''
+      static final RegExp _$xPropertiesPattern = RegExp(
+        r'^x-',
+        unicode: true,
+      );
+      static final RegExp _$yPropertiesPattern = RegExp(
+        r'^y-',
+        unicode: true,
+      );
+      /// Entries whose key matches `^x-`.
+      final Map<String, String> xProperties;
+      /// Entries whose key matches `^y-`.
+      final Map<String, String> yProperties;
+    ''');
+  });
+
+  test('a write-only object with additional properties keeps the regex of a '
+      'read-only pattern', () {
+    final generated = generateWithAccess(
+      [readOnlyPattern],
+      isReadOnly: false,
+      isWriteOnly: true,
+      additionalPropertiesPolicy: AllowedAdditionalProperties(
+        valueModel: BooleanModel(context: context),
+        origin: AdditionalPropertiesOrigin.explicit,
+      ),
+    );
+
+    expectFields(generated, r'''
+      static final RegExp _$xPropertiesPattern = RegExp(
+        r'^x-',
+        unicode: true,
+      );
+      /// Entries whose key matches `^x-`.
+      final Map<String, String> xProperties;
+      final Map<String, bool> additionalProperties;
+    ''');
+  });
+
+  test('a read-only object keeps the regex of a write-only pattern', () {
+    final generated = generateWithAccess(
+      [writeOnlyPattern],
+      isReadOnly: true,
+      isWriteOnly: false,
+    );
+
+    expectFields(generated, r'''
+      static final RegExp _$xPropertiesPattern = RegExp(
+        r'^x-',
+        unicode: true,
+      );
+      /// Entries whose key matches `^x-`.
+      final Map<String, String> xProperties;
     ''');
   });
 }

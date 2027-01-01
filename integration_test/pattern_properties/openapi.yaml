@@ -625,6 +625,17 @@ components:
         - $ref: '#/components/schemas/Account'
         - $ref: '#/components/schemas/Labels'
 
+    Credentials:
+      type: object
+      writeOnly: true
+      properties:
+        clientId:
+          type: string
+      patternProperties:
+        '^x-':
+          type: string
+          readOnly: true
+
     Session:
       type: object
       patternProperties:
