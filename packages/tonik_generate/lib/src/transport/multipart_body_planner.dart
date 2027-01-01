@@ -61,11 +61,7 @@ class const MultipartBodyPlanner({
     }
     final dynamicSources = normalization.dynamicSources;
     final reservedNames =
-        dynamicSources
-            .where((source) => source.limit == null)
-            .firstOrNull
-            ?.fields
-            .declaredWireNames ??
+        dynamicSources.where(_isSent).firstOrNull?.fields.declaredWireNames ??
         const <String>{};
     if (reservedNames.isNotEmpty) {
       emissions.add(
@@ -287,6 +283,12 @@ class const MultipartBodyPlanner({
     );
   }
 
+  bool _isReadOnly(MultipartDynamicSource source) =>
+      source.fields.pattern?.isReadOnly ?? false;
+
+  bool _isSent(MultipartDynamicSource source) =>
+      source.limit == null && !_isReadOnly(source);
+
   List<MultipartEmission> _allDynamicParts(
     List<MultipartDynamicSource> sources,
     Expression body,
@@ -301,20 +303,16 @@ class const MultipartBodyPlanner({
             property: property,
           ),
     ];
-    bool isReadOnly(MultipartDynamicSource source) =>
-        source.fields.pattern?.isReadOnly ?? false;
-    bool isSent(MultipartDynamicSource source) =>
-        source.limit == null && !isReadOnly(source);
-    final sentCount = sources.where(isSent).length;
+    final sentCount = sources.where(_isSent).length;
 
     return [
       if (sentCount > 0)
         for (final pattern in patterns) MultipartCode(pattern.regexDeclaration),
       for (final source in sources)
-        if (source.limit case final error? when !isReadOnly(source))
+        if (source.limit case final error? when !_isReadOnly(source))
           _rejectEntries(source, body, error),
       for (final (index, source) in sources.indexed)
-        if (isSent(source)) ...[
+        if (_isSent(source)) ...[
           // Every loop declares the same local variables.
           if (sentCount > 1) const MultipartCode(Code('{')),
           ..._dynamicParts(
