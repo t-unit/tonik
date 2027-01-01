@@ -163,6 +163,27 @@ components:
       discriminator:
         propertyName: petType
 
+    IdentityDocument:
+      oneOf:
+        - type: object
+          required: [type, number]
+          properties:
+            type:
+              type: string
+              const: driver's license
+            number:
+              type: string
+        - type: object
+          required: [type, country]
+          properties:
+            type:
+              type: string
+              const: passport
+            country:
+              type: string
+      discriminator:
+        propertyName: type
+
     SizeSetting:
       oneOf:
         - const: auto

@@ -62,7 +62,7 @@ class NameGenerator() {
     }
 
     final rawName = discriminatorValue ?? _generateDiscriminatorName(model);
-    final variantName = '$parentClassName${rawName.toPascalCase()}';
+    final variantName = '$parentClassName${_toClassNamePart(rawName)}';
     return _makeUnique(variantName, '', usedFileNames);
   }
 
@@ -259,7 +259,7 @@ class NameGenerator() {
     final subclassNames = <String, String>{};
     if (requestBody is RequestBodyObject && requestBody.contentCount > 1) {
       for (final content in requestBody.resolvedContent) {
-        final suffix = _sanitizeContentTypeSuffix(
+        final suffix = _toClassNamePart(
           content.rawContentType.split('/').lastOrNull ?? 'Default',
         );
         final subclassBaseName = '$uniqueBaseName$suffix';
@@ -340,16 +340,14 @@ class NameGenerator() {
     final baseContentType = parts.first;
     final version = parts.length > 1 ? parts.last : null;
 
-    final suffix = _sanitizeContentTypeSuffix(baseContentType);
-    final versionSuffix = version != null
-        ? _sanitizeContentTypeSuffix(version)
-        : '';
+    final suffix = _toClassNamePart(baseContentType);
+    final versionSuffix = version != null ? _toClassNamePart(version) : '';
     final fullSuffix = '$suffix$versionSuffix';
 
     return _makeUnique(baseName, fullSuffix, usedFileNames);
   }
 
-  String _sanitizeContentTypeSuffix(String value) =>
+  String _toClassNamePart(String value) =>
       value.toPascalCase().replaceAll(RegExp(r'[^\w$]'), '');
 
   /// Generates a base name using the following priority:
