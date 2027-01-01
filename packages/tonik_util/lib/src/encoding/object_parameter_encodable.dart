@@ -274,15 +274,20 @@ abstract class const CompositeParameterEncodable(super._typeName)
     String paramName, {
     required bool allowEmpty,
     bool allowReserved = false,
+    bool explode = false,
   }) => switch (toParameterValue(allowEmpty: allowEmpty)) {
     ArrayPropertyValue(:final values) => [
       for (final value in values.toPipeDelimited(
-        explode: false,
+        explode: explode,
         allowEmpty: allowEmpty,
         allowReserved: allowReserved,
       ))
         (name: encodeUriComponent(paramName), value: value),
     ],
+    ObjectParameterValue() when explode => throw EncodingException(
+      '$_typeName: pipeDelimited encoding of objects with explode: true is '
+      'not defined by the specification',
+    ),
     _ => super.toPipeDelimited(
       paramName,
       allowEmpty: allowEmpty,
@@ -295,15 +300,20 @@ abstract class const CompositeParameterEncodable(super._typeName)
     String paramName, {
     required bool allowEmpty,
     bool allowReserved = false,
+    bool explode = false,
   }) => switch (toParameterValue(allowEmpty: allowEmpty)) {
     ArrayPropertyValue(:final values) => [
       for (final value in values.toSpaceDelimited(
-        explode: false,
+        explode: explode,
         allowEmpty: allowEmpty,
         allowReserved: allowReserved,
       ))
         (name: encodeUriComponent(paramName), value: value),
     ],
+    ObjectParameterValue() when explode => throw EncodingException(
+      '$_typeName: spaceDelimited encoding of objects with explode: true is '
+      'not defined by the specification',
+    ),
     _ => super.toSpaceDelimited(
       paramName,
       allowEmpty: allowEmpty,

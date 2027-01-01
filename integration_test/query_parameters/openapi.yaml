@@ -2214,6 +2214,54 @@ paths:
         '204':
           description: OK
 
+  /delimited-composite-arrays-explode:
+    get:
+      operationId: testDelimitedCompositeArraysExplode
+      tags:
+        - query
+      summary: Test exploded delimited oneOf, anyOf and allOf arrays
+      description: Demonstrates exploded arrays inside oneOf, anyOf and allOf
+      parameters:
+        - name: pipeOneOf
+          in: query
+          style: pipeDelimited
+          explode: true
+          schema:
+            $ref: '#/components/schemas/StringOrTags'
+        - name: pipeAnyOf
+          in: query
+          style: pipeDelimited
+          explode: true
+          schema:
+            $ref: '#/components/schemas/AnyOfTags'
+        - name: pipeAllOf
+          in: query
+          style: pipeDelimited
+          explode: true
+          schema:
+            $ref: '#/components/schemas/AllOfTags'
+        - name: spaceOneOf
+          in: query
+          style: spaceDelimited
+          explode: true
+          schema:
+            $ref: '#/components/schemas/StringOrTags'
+        - name: spaceAnyOf
+          in: query
+          style: spaceDelimited
+          explode: true
+          schema:
+            $ref: '#/components/schemas/AnyOfTags'
+        - name: spaceAllOf
+          in: query
+          style: spaceDelimited
+          explode: true
+          schema:
+            $ref: '#/components/schemas/AllOfTags'
+      responses:
+        '204':
+          description: OK
+
   /parameter-override:
     parameters:
       - name: status

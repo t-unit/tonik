@@ -67,12 +67,7 @@ List<Code> _buildToDelimitedQueryParameterCode(
       allowEmpty: allowEmpty,
       allowReserved: allowReserved,
     ),
-    MapModel() ||
-    ClassModel() ||
-    AllOfModel() ||
-    OneOfModel() ||
-    AnyOfModel() ||
-    AnyModel() when explode => [
+    MapModel() || ClassModel() || AnyModel() when explode => [
       generateEncodingExceptionExpression(
         'Parameter $parameterName: $encodingName encoding of objects with '
         'explode: true is not defined by the specification',
@@ -96,6 +91,7 @@ List<Code> _buildToDelimitedQueryParameterCode(
       parameterName,
       parameter.rawName,
       encoding: encoding,
+      explode: explode,
       allowEmpty: allowEmpty,
       allowReserved: allowReserved,
     ),
@@ -203,6 +199,7 @@ List<Code> _buildObjectDelimitedCode(
   String parameterName,
   String rawName, {
   required QueryParameterEncoding encoding,
+  required bool explode,
   required bool allowEmpty,
   required bool allowReserved,
 }) {
@@ -217,6 +214,7 @@ List<Code> _buildObjectDelimitedCode(
         {
           'allowEmpty': literalBool(allowEmpty),
           if (allowReserved) 'allowReserved': literalBool(true),
+          if (explode) 'explode': literalBool(true),
         },
       );
 

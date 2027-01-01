@@ -100,4 +100,88 @@ void main() {
       expect(error.error, isA<EncodingException>());
     });
   });
+
+  group('pipeDelimited with explode', () {
+    test('oneOf array repeats the name for each item', () async {
+      final response = await api.testDelimitedCompositeArraysExplode(
+        pipeOneOf: const StringOrTagsList(['red', 'light blue']),
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.query, 'pipeOneOf=red&pipeOneOf=light%20blue');
+    });
+
+    test('anyOf array repeats the name for each item', () async {
+      final response = await api.testDelimitedCompositeArraysExplode(
+        pipeAnyOf: const AnyOfTags(list: ['red', 'light blue']),
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.query, 'pipeAnyOf=red&pipeAnyOf=light%20blue');
+    });
+
+    test('allOf array repeats the name for each item', () async {
+      final response = await api.testDelimitedCompositeArraysExplode(
+        pipeAllOf: const AllOfTags(tagList: ['red', 'light blue']),
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.query, 'pipeAllOf=red&pipeAllOf=light%20blue');
+    });
+
+    test('empty array is omitted', () async {
+      final response = await api.testDelimitedCompositeArraysExplode(
+        pipeOneOf: const StringOrTagsList([]),
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.query, '');
+    });
+  });
+
+  group('spaceDelimited with explode', () {
+    test('oneOf array repeats the name for each item', () async {
+      final response = await api.testDelimitedCompositeArraysExplode(
+        spaceOneOf: const StringOrTagsList(['red', 'light blue']),
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.query, 'spaceOneOf=red&spaceOneOf=light%20blue');
+    });
+
+    test('anyOf array repeats the name for each item', () async {
+      final response = await api.testDelimitedCompositeArraysExplode(
+        spaceAnyOf: const AnyOfTags(list: ['red', 'light blue']),
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.query, 'spaceAnyOf=red&spaceAnyOf=light%20blue');
+    });
+
+    test('allOf array repeats the name for each item', () async {
+      final response = await api.testDelimitedCompositeArraysExplode(
+        spaceAllOf: const AllOfTags(tagList: ['red', 'light blue']),
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.query, 'spaceAllOf=red&spaceAllOf=light%20blue');
+    });
+
+    test('empty array is omitted', () async {
+      final response = await api.testDelimitedCompositeArraysExplode(
+        spaceOneOf: const StringOrTagsList([]),
+      );
+
+      requireSuccess(response);
+      final request = await imposterServer.takeRequest();
+      expect(request.uri.query, '');
+    });
+  });
 }
