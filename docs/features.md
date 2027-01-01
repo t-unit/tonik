@@ -301,7 +301,7 @@ Validation constraints such as `minimum`, `maximum`, `pattern`, and `minLength` 
 
 ### Examples
 
-Tonik renders OpenAPI examples into dartdoc so they surface in the IDE and in `dart doc` output. Coverage: schema-level `example` (3.0) and `examples` (3.1 array), the named `examples` map at MediaType / Parameter / Header level, `$ref` into `components.examples` with OAS 3.1+ Reference-sibling overrides, and OAS 3.2's `dataValue` and `serializedValue`.
+Tonik renders OpenAPI examples into dartdoc so they surface in the IDE and in `dart doc` output. Coverage: schema-level `example` (3.0) and `examples` (3.1 array), the named `examples` map at MediaType / Parameter / Header level, `$ref` to examples anywhere in the same document with OAS 3.1+ Reference-sibling overrides, and OAS 3.2's `dataValue` and `serializedValue`.
 
 Examples render on every class, enum, typedef, composite, and property, and on api_client method docs as `Parameter examples`, `Request body`, and `Response NNN` sections. A `serializedValue` shows under a `Serialized:` label, after the data value. `externalValue` URLs are not fetched.
 

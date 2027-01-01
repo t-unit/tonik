@@ -92,7 +92,7 @@ void main() {
   );
 
   test(
-    'rejects unsupported deep example refs instead of a last-name match',
+    'throws for a missing deep example ref instead of a last-name match',
     () {
       expect(
         () => Importer().import({
@@ -125,7 +125,7 @@ void main() {
             },
           },
         }),
-        throwsA(isA<UnimplementedError>()),
+        throwsArgumentError,
       );
     },
   );
