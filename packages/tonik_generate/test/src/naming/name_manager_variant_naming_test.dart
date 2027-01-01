@@ -96,6 +96,21 @@ void main() {
       expect(variantName, 'MixedTypeCustom');
     });
 
+    test('removes apostrophes of discriminator values', () {
+      final nameManager = NameManager(
+        generator: NameGenerator(),
+        stableModelSorter: StableModelSorter(),
+      );
+
+      final variantName = nameManager.generateVariantName(
+        parentClassName: 'Document',
+        model: StringModel(context: Context.initial()),
+        discriminatorValue: "driver's license",
+      );
+
+      expect(variantName, 'DocumentDriversLicense');
+    });
+
     test('generates variant names using generated discriminator names', () {
       final nameGenerator = NameGenerator();
       final nameManager = NameManager(
