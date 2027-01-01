@@ -24,7 +24,8 @@ import 'package:tonik_generate/src/util/type_reference_generator.dart';
 /// builders — every builder pass independently emits its own helpers.
 /// [receiverOverride], when provided, replaces `refer(value)` at the
 /// top-level receiver position only — nested element closures (`e` / `v`)
-/// keep their identifiers.
+/// keep their identifiers. It must never be null, and for a [TupleModel] its
+/// static type must be a list.
 BuiltExpression buildFromJsonValueExpression(
   String value, {
   required Model model,
@@ -65,8 +66,8 @@ BuiltExpression _buildFromJson(
   Expression? receiverOverride,
 }) {
   final contextParam = _buildContextParam(contextClass, contextProperty);
-  // The override is always a const literal, so the `receiver == null ? ...`
-  // guards below would be dead.
+  // The override is never null, so the `receiver == null ? ...` guards below
+  // would be dead.
   final nullable =
       receiverOverride == null && (isNullable || model.isEffectivelyNullable);
   final receiver = receiverOverride ?? refer(value);
@@ -690,7 +691,6 @@ BuiltExpression _buildTupleFromJsonExpression(
     package: package,
     location: location,
     itemLocation: location,
-    // The override is always a const literal of the default.
     isAlwaysList: receiverOverride != null,
     isNullable: isNullable,
     useImmutableCollections: useImmutableCollections,
