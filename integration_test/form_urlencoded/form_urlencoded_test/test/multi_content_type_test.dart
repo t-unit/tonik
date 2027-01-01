@@ -77,6 +77,28 @@ void main() {
         ),
       );
     });
+
+    test('sends the JSON variant of a body named Function', () async {
+      final response = await api.postFunctionBody(
+        body: const $FunctionJson(SimpleForm(name: 'Form User', age: 25)),
+      );
+
+      expect(response, isTonikSuccess);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.headers['content-type'], 'application/json');
+      expect(recordedRequest.body, '{"name":"Form User","age":25}');
+    });
+
+    test('sends the text variant of a body named Function', () async {
+      final response = await api.postFunctionBody(
+        body: const $FunctionPlain('plain text'),
+      );
+
+      expect(response, isTonikSuccess);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.headers['content-type'], 'text/plain');
+      expect(recordedRequest.body, 'plain text');
+    });
   });
 
   group('Multiple content types - response', () {

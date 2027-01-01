@@ -478,6 +478,18 @@ paths:
               schema:
                 $ref: '#/components/schemas/SimpleForm'
 
+  /form/function-body:
+    post:
+      operationId: postFunctionBody
+      tags:
+        - form
+      summary: Post a reusable request body named Function
+      requestBody:
+        $ref: '#/components/requestBodies/Function'
+      responses:
+        '204':
+          description: Body accepted
+
   /form/multi-content-response:
     get:
       operationId: getMultiContentResponse
@@ -982,6 +994,16 @@ paths:
                 $ref: '#/components/schemas/CustomForm'
 
 components:
+  requestBodies:
+    Function:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SimpleForm'
+        text/plain:
+          schema:
+            type: string
   schemas:
     UnknownUnionArrayForm:
       type: object

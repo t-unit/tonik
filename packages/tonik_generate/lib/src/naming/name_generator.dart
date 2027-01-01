@@ -251,7 +251,7 @@ class NameGenerator() {
         requestBody.name == null || (requestBody.name?.isEmpty ?? false)
         ? _makeUnique(baseName, _requestBodySuffix, usedFileNames)
         : _makeUniqueWithTypeSuffix(
-            baseName,
+            ensureValidClassName(baseName),
             _requestBodySuffix,
             usedFileNames,
           );

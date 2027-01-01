@@ -1557,6 +1557,82 @@ void main() {
         expect(baseName, 'UserAlias');
         expect(subclassNames, isEmpty);
       });
+
+      test('escapes Function request body name with dollar prefix', () {
+        final requestBody = RequestBodyObject(
+          name: 'Function',
+          context: Context.initial(),
+          description: null,
+          isRequired: true,
+          content: {
+            ModelRequestContent(
+              model: StringModel(context: Context.initial()),
+              contentType: ContentType.json,
+              rawContentType: 'application/json',
+              examples: const [],
+              wireContentType: null,
+              textEncoding: TextEncoding.utf8,
+              formEncoding: null,
+            ),
+            ModelRequestContent(
+              model: StringModel(context: Context.initial()),
+              contentType: ContentType.text,
+              rawContentType: 'text/plain',
+              examples: const [],
+              wireContentType: null,
+              textEncoding: TextEncoding.utf8,
+              formEncoding: null,
+            ),
+          },
+        );
+
+        final (baseName, subclassNames) = nameGenerator
+            .generateRequestBodyNames(requestBody, usedNames);
+
+        expect(baseName, r'$Function');
+        expect(subclassNames, {
+          'application/json': r'$FunctionJson',
+          'text/plain': r'$FunctionPlain',
+        });
+      });
+
+      test('escapes lowercase function request body name', () {
+        final requestBody = RequestBodyObject(
+          name: 'function',
+          context: Context.initial(),
+          description: null,
+          isRequired: true,
+          content: {
+            ModelRequestContent(
+              model: StringModel(context: Context.initial()),
+              contentType: ContentType.json,
+              rawContentType: 'application/json',
+              examples: const [],
+              wireContentType: null,
+              textEncoding: TextEncoding.utf8,
+              formEncoding: null,
+            ),
+            ModelRequestContent(
+              model: StringModel(context: Context.initial()),
+              contentType: ContentType.text,
+              rawContentType: 'text/plain',
+              examples: const [],
+              wireContentType: null,
+              textEncoding: TextEncoding.utf8,
+              formEncoding: null,
+            ),
+          },
+        );
+
+        final (baseName, subclassNames) = nameGenerator
+            .generateRequestBodyNames(requestBody, usedNames);
+
+        expect(baseName, r'$Function');
+        expect(subclassNames, {
+          'application/json': r'$FunctionJson',
+          'text/plain': r'$FunctionPlain',
+        });
+      });
     });
 
     group('generateResponseWrapperNames', () {
