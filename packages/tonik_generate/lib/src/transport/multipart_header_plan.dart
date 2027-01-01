@@ -278,8 +278,7 @@ List<MultipartAccessSegment> _accessPath(
     }
     path.add((name: named.normalizedName, receiverNullable: receiverNullable));
     current = member.model;
-    receiverNullable =
-        receiverNullable || multipartModelIsNullable(member.model);
+    receiverNullable = multipartModelIsNullable(member.model);
   }
   final resolved = current.resolved;
   if (resolved is! ClassModel) {

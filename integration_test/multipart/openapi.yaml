@@ -453,6 +453,51 @@ paths:
         '204':
           description: Accepted
 
+  /multipart/nullable-nested-member:
+    post:
+      operationId: postNullableNestedMember
+      tags:
+        - multipart
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NullableNestedMemberUpload'
+      responses:
+        '204':
+          description: Accepted
+
+  /multipart/nullable-composite:
+    post:
+      operationId: postNullableComposite
+      tags:
+        - multipart
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NullableCompositeUpload'
+      responses:
+        '204':
+          description: Accepted
+
+  /multipart/merged-nullable-member:
+    post:
+      operationId: postMergedNullableMember
+      tags:
+        - multipart
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MergedNullableMemberUpload'
+      responses:
+        '204':
+          description: Accepted
+
   /multipart/read-only:
     post:
       operationId: postReadOnlyFields
@@ -1704,6 +1749,76 @@ components:
       allOf:
         - $ref: '#/components/schemas/MergedScalarsBase'
         - $ref: '#/components/schemas/MergedScalarsExtension'
+
+    DocumentTitle:
+      type: object
+      properties:
+        title:
+          type: string
+
+    DocumentOwner:
+      type: object
+      properties:
+        owner:
+          type: string
+
+    DocumentNote:
+      type: object
+      properties:
+        note:
+          type: string
+
+    DocumentDetails:
+      allOf:
+        - $ref: '#/components/schemas/DocumentTitle'
+        - $ref: '#/components/schemas/DocumentOwner'
+
+    NullableDocumentDetails:
+      type: object
+      nullable: true
+      allOf:
+        - $ref: '#/components/schemas/DocumentTitle'
+        - $ref: '#/components/schemas/DocumentOwner'
+
+    NullableNestedMemberUpload:
+      allOf:
+        - $ref: '#/components/schemas/NullableDocumentDetails'
+        - $ref: '#/components/schemas/DocumentNote'
+
+    NullableCompositeUpload:
+      type: object
+      nullable: true
+      allOf:
+        - $ref: '#/components/schemas/DocumentDetails'
+        - $ref: '#/components/schemas/DocumentNote'
+
+    NullableDocumentSource:
+      type: object
+      nullable: true
+      required: [info, tags]
+      properties:
+        info:
+          $ref: '#/components/schemas/DocumentTitle'
+        tags:
+          type: array
+          items:
+            type: string
+
+    DocumentSource:
+      type: object
+      required: [info, tags]
+      properties:
+        info:
+          $ref: '#/components/schemas/DocumentOwner'
+        tags:
+          type: array
+          items:
+            type: string
+
+    MergedNullableMemberUpload:
+      allOf:
+        - $ref: '#/components/schemas/NullableDocumentSource'
+        - $ref: '#/components/schemas/DocumentSource'
 
     GenericResponse:
       type: object

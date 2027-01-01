@@ -131,7 +131,6 @@ class const MultipartBodyPlanner({
                   _objectMergeValue(
                     accesses[i],
                     nullable: _occurrenceIsNullable(
-                      property.accessPaths[i],
                       property.part.sources[i].property,
                     ),
                     asProperties: mergedObjectProperties,
@@ -144,7 +143,6 @@ class const MultipartBodyPlanner({
                   _immutableMergeValue(
                     accesses[i],
                     nullable: _occurrenceIsNullable(
-                      property.accessPaths[i],
                       property.part.sources[i].property,
                     ),
                   )
@@ -1390,11 +1388,7 @@ Expression _access(Expression root, List<MultipartAccessSegment> path) {
   return result;
 }
 
-bool _occurrenceIsNullable(
-  List<MultipartAccessSegment> path,
-  Property property,
-) =>
-    path.any((segment) => segment.receiverNullable) ||
+bool _occurrenceIsNullable(Property property) =>
     property.isNullable ||
     multipartModelIsNullable(property.model) ||
     !property.isRequired ||
