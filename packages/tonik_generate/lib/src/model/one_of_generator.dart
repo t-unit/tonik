@@ -207,6 +207,10 @@ class const OneOfGenerator({
         discriminatedModel.model,
         useImmutableCollections: useImmutableCollections,
       );
+      final equalityProperties = [
+        if (discriminatedModel.model.resolved is! NeverModel)
+          (normalizedName: 'value', hasCollectionValue: hasCollectionValue),
+      ];
       final tuples = deepEqualityTuples([
         discriminatedModel.model,
       ], useImmutableCollections: useImmutableCollections);
@@ -237,15 +241,13 @@ class const OneOfGenerator({
             ..methods.addAll([
               generateEqualsMethod(
                 className: variantName,
-                properties: [
-                  (
-                    normalizedName: 'value',
-                    hasCollectionValue: hasCollectionValue,
-                  ),
-                ],
+                properties: equalityProperties,
                 tuples: tuples,
               ),
-              _buildHashCodeMethod(hasCollectionValue, tuples),
+              generateHashCodeMethod(
+                properties: equalityProperties,
+                tuples: tuples,
+              ),
             ]),
         ),
       );
@@ -948,16 +950,6 @@ class const OneOfGenerator({
       Block.of([const Code('switch (this) {'), ...caseCodes, const Code('}')]),
     );
   }
-
-  Method _buildHashCodeMethod(
-    bool hasCollectionValue,
-    List<TupleModel> tuples,
-  ) => generateHashCodeMethod(
-    properties: [
-      (normalizedName: 'value', hasCollectionValue: hasCollectionValue),
-    ],
-    tuples: tuples,
-  );
 
   Method _generateCurrentEncodingShapeGetter(
     OneOfModel model,

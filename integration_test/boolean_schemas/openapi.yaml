@@ -1282,6 +1282,12 @@ components:
       type: array
       items: {}
 
+    PaymentMethod:
+      oneOf:
+        - type: string
+        - false
+        - $ref: '#/components/schemas/NeverValid'
+
     ProfileFilter:
       type: object
       required:
