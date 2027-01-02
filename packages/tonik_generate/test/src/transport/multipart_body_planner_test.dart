@@ -3892,6 +3892,991 @@ Object? test() {
     );
   });
 
+  group('scalars and files with a style', () {
+    test('sends a non-exploded form integer as one text part', () {
+      expectPropertyCode(
+        IntegerModel(context: context),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(body.value.toString()), contentType: MediaType.parse(r'text/plain')));''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('sends an exploded pipeDelimited integer as one text part', () {
+      expectPropertyCode(
+        IntegerModel(context: context),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(body.value.toString()), contentType: MediaType.parse(r'text/plain')));''',
+        encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: true),
+      );
+    });
+
+    test('sends a deepObject string as one text part under its own name', () {
+      expectPropertyCode(
+        StringModel(context: context),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(body.value), contentType: MediaType.parse(r'text/plain')));''',
+        encoding: _encoding(style: EncodingStyle.deepObject, explode: true),
+      );
+    });
+
+    test('sends a non-exploded form string enum as one text part', () {
+      expectPropertyCode(
+        _stringEnum(context),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(body.value.toJson()), contentType: MediaType.parse(r'text/plain')));''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('sends a deepObject integer enum as one text part', () {
+      expectPropertyCode(
+        _integerEnum(context),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(body.value.toJson().toString()), contentType: MediaType.parse(r'text/plain')));''',
+        encoding: _encoding(style: EncodingStyle.deepObject, explode: true),
+      );
+    });
+
+    test('sends a non-exploded form untyped value as JSON', () {
+      expectPropertyCode(
+        AnyModel(context: context),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(encodeAnyToJson(body.value))), contentType: MediaType.parse(r'application/json')));''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('sends a deepObject untyped value as JSON', () {
+      expectPropertyCode(
+        AnyModel(context: context),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(encodeAnyToJson(body.value))), contentType: MediaType.parse(r'application/json')));''',
+        encoding: _encoding(style: EncodingStyle.deepObject, explode: true),
+      );
+    });
+
+    test('sends an exploded form file as one file part', () {
+      expectPropertyCode(
+        BinaryModel(context: context),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), body.value.toBytes(), filename: (body.value.fileName ?? r'value').replaceAll(r'\', r'\\'), contentType: MediaType.parse(r'application/octet-stream')));''',
+        encoding: _encoding(style: EncodingStyle.form, explode: true),
+      );
+    });
+
+    test('sends a deepObject file as one file part', () {
+      expectPropertyCode(
+        BinaryModel(context: context),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), body.value.toBytes(), filename: (body.value.fileName ?? r'value').replaceAll(r'\', r'\\'), contentType: MediaType.parse(r'application/octet-stream')));''',
+        encoding: _encoding(style: EncodingStyle.deepObject, explode: true),
+      );
+    });
+
+    test('sends a deepObject base64 file as one base64 part', () {
+      final content = multipartContentFixture(context, [
+        multipartPartFixture(
+          name: 'value',
+          model: Base64Model(context: context),
+          encoding: _encoding(style: EncodingStyle.deepObject, explode: true),
+        ),
+      ]);
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(
+          format(r'''
+Object? test() {
+  final _$multipartParts = <TonikMultipartPart>[];
+  final _$valueHeaders = <String, String>{r'Content-Transfer-Encoding': r'base64'};
+  _$multipartParts.add(
+    TonikMultipartPart(
+      name: r'value',
+      bytes: ascii.encode(body.value.toBase64String()),
+      contentType: r'application/octet-stream',
+      filename: body.value.fileName ?? r'value',
+      headers: _$valueHeaders,
+    ),
+  );
+  if (_$multipartParts.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return TonikMultipartBody(_$multipartParts);
+}
+'''),
+        ),
+      );
+    });
+  });
+
+  group('scalars with a content type', () {
+    test('sends an integer enum with a JSON content type as JSON', () {
+      expectPropertyCode(
+        _integerEnum(context),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(body.value.toJson())), contentType: MediaType.parse(r'application/json')));''',
+        encoding: _encoding(
+          contentType: ContentType.json,
+          rawContentType: 'application/json',
+        ),
+      );
+    });
+
+    test('sends a decimal with a JSON content type as a JSON string', () {
+      expectPropertyCode(
+        DecimalModel(context: context),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(body.value.toPlainString())), contentType: MediaType.parse(r'application/json')));''',
+        encoding: _encoding(
+          contentType: ContentType.json,
+          rawContentType: 'application/json',
+        ),
+      );
+    });
+
+    test('sends an integer with a binary content type as plain text', () {
+      expectPropertyCode(
+        IntegerModel(context: context),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(body.value.toString()), contentType: MediaType.parse(r'application/octet-stream')));''',
+        encoding: _encoding(
+          contentType: ContentType.bytes,
+          rawContentType: 'application/octet-stream',
+        ),
+      );
+    });
+
+    test('sends an integer with a form content type as plain text', () {
+      expectPropertyCode(
+        IntegerModel(context: context),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(body.value.toString()), contentType: MediaType.parse(r'application/x-www-form-urlencoded')));''',
+        encoding: _encoding(
+          contentType: ContentType.form,
+          rawContentType: 'application/x-www-form-urlencoded',
+        ),
+      );
+    });
+  });
+
+  group('objects and maps with a content type', () {
+    test('sends a text/plain object as JSON', () {
+      expectPropertyCode(
+        _classModel(context, 'Nested'),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(body.value.toJson())), contentType: MediaType.parse(r'text/plain')));''',
+        encoding: _encoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+        ),
+      );
+    });
+
+    test('sends an object with a binary content type as JSON', () {
+      expectPropertyCode(
+        _classModel(context, 'Nested'),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(body.value.toJson())), contentType: MediaType.parse(r'application/octet-stream')));''',
+        encoding: _encoding(
+          contentType: ContentType.bytes,
+          rawContentType: 'application/octet-stream',
+        ),
+      );
+    });
+
+    test('sends a text/plain map as JSON', () {
+      expectPropertyCode(
+        _map(context, StringModel(context: context)),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(body.value)), contentType: MediaType.parse(r'text/plain')));''',
+        encoding: _encoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+        ),
+      );
+    });
+
+    test('sends a map with a binary content type as JSON', () {
+      expectPropertyCode(
+        _map(context, StringModel(context: context)),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(body.value)), contentType: MediaType.parse(r'application/octet-stream')));''',
+        encoding: _encoding(
+          contentType: ContentType.bytes,
+          rawContentType: 'application/octet-stream',
+        ),
+      );
+    });
+
+    test('form-encodes an allOf object', () {
+      expectPropertyCode(
+        _allOfObject(context),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(body.value.toForm(r'value', explode: true, allowEmpty: true, useQueryComponent: true, textEncoding: utf8).map((entry) => '${entry.name}=${entry.value}').join('&')), contentType: MediaType.parse(r'application/x-www-form-urlencoded')));''',
+        encoding: _encoding(
+          contentType: ContentType.form,
+          rawContentType: 'application/x-www-form-urlencoded',
+        ),
+      );
+    });
+
+    test('form-encodes a oneOf object', () {
+      expectPropertyCode(
+        _oneOfObjects(context),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(body.value.toForm(r'value', explode: true, allowEmpty: true, useQueryComponent: true, textEncoding: utf8).map((entry) => '${entry.name}=${entry.value}').join('&')), contentType: MediaType.parse(r'application/x-www-form-urlencoded')));''',
+        encoding: _encoding(
+          contentType: ContentType.form,
+          rawContentType: 'application/x-www-form-urlencoded',
+        ),
+      );
+    });
+
+    test('sends a oneOf with a binary content type as JSON', () {
+      expectPropertyCode(
+        _oneOfObjects(context),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(body.value.toJson())), contentType: MediaType.parse(r'application/octet-stream')));''',
+        encoding: _encoding(
+          contentType: ContentType.bytes,
+          rawContentType: 'application/octet-stream',
+        ),
+      );
+    });
+  });
+
+  group('allOf objects and unions with a style', () {
+    test('sends an exploded form allOf object as one part per property', () {
+      expectPropertyCode(
+        _allOfObject(context),
+        r'''
+for (final entry in body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: true)) { _$multipartFiles.add(MultipartFile.fromBytes((entry.name).replaceAll(r'\', r'\\'), utf8.encode(entry.value), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(style: EncodingStyle.form, explode: true),
+      );
+    });
+
+    test('joins a non-exploded form allOf object with commas', () {
+      expectPropertyCode(
+        _allOfObject(context),
+        r'''
+for (final entry in body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: false)) { _$multipartFiles.add(MultipartFile.fromBytes((entry.name).replaceAll(r'\', r'\\'), utf8.encode(entry.value), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('joins a non-exploded pipeDelimited allOf object with pipes', () {
+      expectPropertyCode(
+        _allOfObject(context),
+        r'''
+for (final entry in body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: false, delimiter: '|')) { _$multipartFiles.add(MultipartFile.fromBytes((entry.name).replaceAll(r'\', r'\\'), utf8.encode(entry.value), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: false),
+      );
+    });
+
+    test('rejects an exploded spaceDelimited allOf object', () {
+      expectPropertyCode(
+        _allOfObject(context),
+        "  throw EncodingException(r'spaceDelimited encoding of objects with "
+        'explode: true is not defined by the specification '
+        "(property: value).');",
+        encoding: _encoding(style: EncodingStyle.spaceDelimited, explode: true),
+      );
+    });
+
+    test('sends a deepObject allOf object as bracket-named parts', () {
+      expectPropertyCode(
+        _allOfObject(context),
+        r'''
+for (final entry in encodeAnyToDeepObjectParts(body.value.toJson(), r'value')) { _$multipartFiles.add(MultipartFile.fromBytes((entry.name).replaceAll(r'\', r'\\'), utf8.encode(entry.value), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(style: EncodingStyle.deepObject, explode: true),
+      );
+    });
+
+    test('sends a deepObject oneOf object as bracket-named parts', () {
+      expectPropertyCode(
+        _oneOfObjects(context),
+        r'''
+for (final entry in encodeAnyToDeepObjectParts(body.value.toJson(), r'value')) { _$multipartFiles.add(MultipartFile.fromBytes((entry.name).replaceAll(r'\', r'\\'), utf8.encode(entry.value), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(style: EncodingStyle.deepObject, explode: true),
+      );
+    });
+
+    test('checks at runtime whether an exploded pipeDelimited oneOf is an '
+        'object', () {
+      expectPropertyCode(
+        _objectOrStrings(context),
+        r'''
+for (final entry in encodeParameterValueToParts(body.value.toParameterValue(), r'value', explode: true, delimiter: '|')) { _$multipartFiles.add(MultipartFile.fromBytes((entry.name).replaceAll(r'\', r'\\'), utf8.encode(entry.value), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: true),
+      );
+    });
+
+    test('checks at runtime whether an exploded spaceDelimited anyOf is an '
+        'object', () {
+      expectPropertyCode(
+        _anyOfText(context),
+        r'''
+for (final entry in encodeParameterValueToParts(body.value.toParameterValue(), r'value', explode: true, delimiter: ' ')) { _$multipartFiles.add(MultipartFile.fromBytes((entry.name).replaceAll(r'\', r'\\'), utf8.encode(entry.value), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(style: EncodingStyle.spaceDelimited, explode: true),
+      );
+    });
+
+    test('sends a non-exploded form allOf string as text', () {
+      expectPropertyCode(
+        _allOfText(context),
+        r'''
+for (final entry in encodeParameterValueToParts(body.value.toParameterValue(), r'value', explode: false)) { _$multipartFiles.add(MultipartFile.fromBytes((entry.name).replaceAll(r'\', r'\\'), utf8.encode(entry.value), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+  });
+
+  group('arrays with every style', () {
+    test('sends one part per item of an exploded pipeDelimited array', () {
+      expectPropertyCode(
+        _list(context, StringModel(context: context)),
+        r'''
+for (final item in body.value) { _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(item), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: true),
+      );
+    });
+
+    test('sends one part per item of an exploded spaceDelimited array', () {
+      expectPropertyCode(
+        _list(context, StringModel(context: context)),
+        r'''
+for (final item in body.value) { _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(item), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(style: EncodingStyle.spaceDelimited, explode: true),
+      );
+    });
+
+    test('joins a non-exploded form integer array with commas', () {
+      expectPropertyCode(
+        _list(context, IntegerModel(context: context)),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(body.value.map((item) => item.toString()).toList().join(',')), contentType: MediaType.parse(r'text/plain')));''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('joins a non-exploded pipeDelimited decimal array with pipes', () {
+      expectPropertyCode(
+        _list(context, DecimalModel(context: context)),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(body.value.map((item) => item.toPlainString()).toList().join('|')), contentType: MediaType.parse(r'text/plain')));''',
+        encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: false),
+      );
+    });
+
+    test('joins a non-exploded spaceDelimited enum array with spaces', () {
+      expectPropertyCode(
+        _list(context, _stringEnum(context)),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(body.value.map((item) => item.toJson()).toList().join(' ')), contentType: MediaType.parse(r'text/plain')));''',
+        encoding: _encoding(
+          style: EncodingStyle.spaceDelimited,
+          explode: false,
+        ),
+      );
+    });
+
+    test('joins the null items of a string array as empty text', () {
+      expectPropertyCode(
+        _list(context, StringModel(context: context), isContentNullable: true),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(body.value.map((item) => item ?? '').toList().join(',')), contentType: MediaType.parse(r'text/plain')));''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('joins the null items of an integer array as empty text', () {
+      expectPropertyCode(
+        _list(context, IntegerModel(context: context), isContentNullable: true),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(body.value.map((item) => item == null ? '' : item.toString()).toList().join(',')), contentType: MediaType.parse(r'text/plain')));''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('skips the null items of an exploded form array', () {
+      expectPropertyCode(
+        _list(context, IntegerModel(context: context), isContentNullable: true),
+        r'''
+for (final item in body.value) { if (item == null) continue; _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(item.toString()), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(style: EncodingStyle.form, explode: true),
+      );
+    });
+
+    test('sends one file part per item of a non-exploded form array', () {
+      expectPropertyCode(
+        _list(context, BinaryModel(context: context)),
+        r'''
+for (final item in body.value) { _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), item.toBytes(), filename: (item.fileName ?? r'value').replaceAll(r'\', r'\\'), contentType: MediaType.parse(r'application/octet-stream'))); }''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('sends one JSON part per object of a non-exploded form array', () {
+      expectPropertyCode(
+        _list(context, _classModel(context, 'ListItem')),
+        r'''
+for (final item in body.value) { _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(item.toJson())), contentType: MediaType.parse(r'application/json'))); }''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('sends one JSON part per object of a pipeDelimited array', () {
+      expectPropertyCode(
+        _list(context, _classModel(context, 'ListItem')),
+        r'''
+for (final item in body.value) { _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(item.toJson())), contentType: MediaType.parse(r'application/json'))); }''',
+        encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: false),
+      );
+    });
+
+    test('sends one JSON part per allOf object of an exploded form array', () {
+      expectPropertyCode(
+        _list(context, _allOfObject(context)),
+        r'''
+for (final item in body.value) { _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(item.toJson())), contentType: MediaType.parse(r'application/json'))); }''',
+        encoding: _encoding(style: EncodingStyle.form, explode: true),
+      );
+    });
+
+    test('sends the nested parts of a deepObject oneOf array', () {
+      expectPropertyCode(
+        _list(context, _oneOfText(context)),
+        r'''
+for (final entry in encodeAnyToDeepObjectParts(body.value.map((e) => e.toJson()).toList(), r'value')) { _$multipartFiles.add(MultipartFile.fromBytes((entry.name).replaceAll(r'\', r'\\'), utf8.encode(entry.value), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(style: EncodingStyle.deepObject, explode: true),
+      );
+    });
+
+    test('sends the nested parts of a deepObject array of arrays', () {
+      expectPropertyCode(
+        _list(context, _list(context, StringModel(context: context))),
+        r'''
+for (final entry in encodeAnyToDeepObjectParts(body.value, r'value')) { _$multipartFiles.add(MultipartFile.fromBytes((entry.name).replaceAll(r'\', r'\\'), utf8.encode(entry.value), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(style: EncodingStyle.deepObject, explode: true),
+      );
+    });
+
+    test('sends the nested parts of a deepObject array of tuples', () {
+      expectPropertyCode(
+        _list(context, _tuple(context, [IntegerModel(context: context)])),
+        r'''
+for (final entry in encodeAnyToDeepObjectParts(body.value.map((e) => switch (e) { (final e0,) => [e0] }).toList(), r'value')) { _$multipartFiles.add(MultipartFile.fromBytes((entry.name).replaceAll(r'\', r'\\'), utf8.encode(entry.value), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(style: EncodingStyle.deepObject, explode: true),
+      );
+    });
+
+    test('sends one base64 part per item of a non-exploded form array', () {
+      final content = multipartContentFixture(context, [
+        multipartPartFixture(
+          name: 'value',
+          model: _list(context, Base64Model(context: context)),
+          encoding: _encoding(style: EncodingStyle.form, explode: false),
+        ),
+      ]);
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(
+          format(r'''
+Object? test() {
+  final _$multipartParts = <TonikMultipartPart>[];
+  final _$valueHeaders = <String, String>{r'Content-Transfer-Encoding': r'base64'};
+  for (final item in body.value) {
+    _$multipartParts.add(
+      TonikMultipartPart(
+        name: r'value',
+        bytes: ascii.encode(item.toBase64String()),
+        contentType: r'application/octet-stream',
+        filename: item.fileName ?? r'value',
+        headers: _$valueHeaders,
+      ),
+    );
+  }
+  if (_$multipartParts.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return TonikMultipartBody(_$multipartParts);
+}
+'''),
+        ),
+      );
+    });
+  });
+
+  group('arrays with a content type', () {
+    test('sends each object of a text/plain array as JSON', () {
+      expectPropertyCode(
+        _list(context, _classModel(context, 'ListItem')),
+        r'''
+for (final item in body.value) { _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(item.toJson())), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+        ),
+      );
+    });
+
+    test('sends each map of a text/plain array as JSON', () {
+      expectPropertyCode(
+        _list(context, _map(context, StringModel(context: context))),
+        r'''
+for (final item in body.value) { _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(item)), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+        ),
+      );
+    });
+
+    test('rejects a form content type for an array of objects', () {
+      expectPropertyCode(
+        _list(context, _classModel(context, 'ListItem')),
+        "  throw EncodingException(r'Unsupported contentType "
+        '"application/x-www-form-urlencoded" for array multipart property '
+        '"value". Only application/json is supported for content-based array '
+        "serialization.');",
+        encoding: _encoding(
+          contentType: ContentType.form,
+          rawContentType: 'application/x-www-form-urlencoded',
+        ),
+      );
+    });
+
+    test('rejects a multipart content type for an array', () {
+      expectPropertyCode(
+        _list(context, StringModel(context: context)),
+        "  throw EncodingException(r'Unsupported contentType "
+        '"multipart/mixed" for array multipart property "value". Only '
+        'application/json is supported for content-based array '
+        "serialization.');",
+        encoding: _encoding(
+          contentType: ContentType.multipart,
+          rawContentType: 'multipart/mixed',
+        ),
+      );
+    });
+  });
+
+  group('tuples with every encoding', () {
+    test('joins a non-exploded form tuple with commas', () {
+      expectPropertyCode(
+        _tuple(context, [
+          IntegerModel(context: context),
+          StringModel(context: context),
+        ]),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(switch (body.value) { (final e0, final e1) => [e0.toString(), e1] }.join(',')), contentType: MediaType.parse(r'text/plain')));''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('joins a non-exploded spaceDelimited tuple with spaces', () {
+      expectPropertyCode(
+        _tuple(context, [
+          IntegerModel(context: context),
+          StringModel(context: context),
+        ]),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(switch (body.value) { (final e0, final e1) => [e0.toString(), e1] }.join(' ')), contentType: MediaType.parse(r'text/plain')));''',
+        encoding: _encoding(
+          style: EncodingStyle.spaceDelimited,
+          explode: false,
+        ),
+      );
+    });
+
+    test('joins only the positions of a tuple that are set', () {
+      expectPropertyCode(
+        _tuple(context, [
+          IntegerModel(context: context),
+          StringModel(context: context),
+        ], requiredCount: 1),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(switch (body.value) { (final e0, final e1) => [e0.toString(), ?e1] }.join(',')), contentType: MediaType.parse(r'text/plain')));''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('joins the rest items of a tuple after its positions', () {
+      expectPropertyCode(
+        _tuple(context, [
+          StringModel(context: context),
+        ], rest: IntegerModel(context: context)),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(switch (body.value) { (final e0, rest: final rest) => [e0, for (final e in rest) e.toString()] }.join(',')), contentType: MediaType.parse(r'text/plain')));''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('sends every position of an exploded pipeDelimited tuple', () {
+      expectPropertyCode(
+        _tuple(context, [
+          IntegerModel(context: context),
+          StringModel(context: context),
+        ]),
+        r'''
+for (final item in switch (body.value) { (final e0, final e1) => [e0.toString(), e1] }) { _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(item), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: true),
+      );
+    });
+
+    test('checks an untyped position of an exploded form tuple at runtime', () {
+      expectPropertyCode(
+        _tuple(context, [AnyModel(context: context)]),
+        r'''
+for (final item in switch (body.value) { (final e0,) => [e0 == null ? '' : encodeUnknownFlatScalar(e0, context: r'value')] }) { _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(item), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(style: EncodingStyle.form, explode: true),
+      );
+    });
+
+    test('sends a file position of an exploded form tuple as a file', () {
+      expectPropertyCode(
+        _tuple(context, [
+          IntegerModel(context: context),
+          BinaryModel(context: context),
+        ]),
+        r'''
+{ final (e0, e1) = body.value; _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(e0.toString()), contentType: MediaType.parse(r'text/plain'))); _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), e1.toBytes(), filename: (e1.fileName ?? r'value').replaceAll(r'\', r'\\'), contentType: MediaType.parse(r'application/octet-stream'))); }''',
+        encoding: _encoding(style: EncodingStyle.form, explode: true),
+      );
+    });
+
+    test('sends the object of a text/plain tuple as JSON', () {
+      expectPropertyCode(
+        _tuple(context, [_stringEnum(context), _classModel(context, 'Pet')]),
+        r'''
+{ final (e0, e1) = body.value; _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(e0.toJson()), contentType: MediaType.parse(r'text/plain'))); _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(e1.toJson())), contentType: MediaType.parse(r'text/plain'))); }''',
+        encoding: _encoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+        ),
+      );
+    });
+
+    test('sends every position of a tuple with a binary content type as '
+        'JSON', () {
+      expectPropertyCode(
+        _tuple(context, [
+          IntegerModel(context: context),
+          StringModel(context: context),
+        ]),
+        r'''
+{ final (e0, e1) = body.value; _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(e0)), contentType: MediaType.parse(r'application/octet-stream'))); _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(e1)), contentType: MediaType.parse(r'application/octet-stream'))); }''',
+        encoding: _encoding(
+          contentType: ContentType.bytes,
+          rawContentType: 'application/octet-stream',
+        ),
+      );
+    });
+
+    test('rejects a multipart content type for a tuple', () {
+      expectPropertyCode(
+        _tuple(context, [IntegerModel(context: context)]),
+        "  throw EncodingException(r'Unsupported contentType "
+        '"multipart/mixed" for tuple multipart property '
+        '''"value".');''',
+        encoding: _encoding(
+          contentType: ContentType.multipart,
+          rawContentType: 'multipart/mixed',
+        ),
+      );
+    });
+  });
+
+  group('properties that two allOf members share', () {
+    test('sends each item of a merged exploded form list', () {
+      final content = _sharedContent(
+        context,
+        _list(context, StringModel(context: context)),
+        _encoding(style: EncodingStyle.form, explode: true),
+      );
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(
+          format(r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$valueMultipartValue = _mergeMultipartLists([body.left.value, body.right.value], propertyName: r'value')!;
+  for (final item in _$valueMultipartValue) {
+    _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(item), contentType: MediaType.parse(r'text/plain')));
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+'''),
+        ),
+      );
+    });
+
+    test('sends the nested parts of a merged deepObject list', () {
+      final content = _sharedContent(
+        context,
+        _list(context, IntegerModel(context: context)),
+        _encoding(style: EncodingStyle.deepObject, explode: true),
+      );
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(
+          format(r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$valueMultipartValue = _mergeMultipartLists([body.left.value, body.right.value], propertyName: r'value')!;
+  for (final entry in encodeAnyToDeepObjectParts(_$valueMultipartValue, r'value')) {
+    _$multipartFiles.add(MultipartFile.fromBytes((entry.name).replaceAll(r'\', r'\\'), utf8.encode(entry.value), contentType: MediaType.parse(r'text/plain')));
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+'''),
+        ),
+      );
+    });
+
+    test('sends the nested parts of a merged deepObject map', () {
+      final content = _sharedContent(
+        context,
+        _map(context, StringModel(context: context)),
+        _encoding(style: EncodingStyle.deepObject, explode: true),
+      );
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(
+          format(r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$valueMultipartValue = _mergeMultipartValues([body.left.value, body.right.value], propertyName: r'value', mergeObjects: true);
+  for (final entry in encodeAnyToDeepObjectParts(_$valueMultipartValue, r'value')) {
+    _$multipartFiles.add(MultipartFile.fromBytes((entry.name).replaceAll(r'\', r'\\'), utf8.encode(entry.value), contentType: MediaType.parse(r'text/plain')));
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+'''),
+        ),
+      );
+    });
+
+    test('form-encodes a merged map', () {
+      final content = _sharedContent(
+        context,
+        _map(context, StringModel(context: context)),
+        _encoding(
+          contentType: ContentType.form,
+          rawContentType: 'application/x-www-form-urlencoded',
+        ),
+      );
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(
+          format(r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$valueMultipartValue = _mergeMultipartValues([body.left.value, body.right.value], propertyName: r'value', mergeObjects: true);
+  final _$valuePairs = <String>[];
+  for (final entry in ((_$valueMultipartValue as Map)).entries) {
+    final value = entry.value;
+    if (value == null) continue;
+    if (value is Map || value is List) {
+      throw EncodingException('Standard URL encoding does not support nested values (property: ' r'value' ', key: ${entry.key}). Only flat key=value pairs are allowed.');
+    }
+    _$valuePairs.add([
+      entry.key.toString().uriEncode(allowEmpty: true, useQueryComponent: true, textEncoding: utf8),
+      encodeAnyToForm(value, explode: true, allowEmpty: true, useQueryComponent: true, textEncoding: utf8),
+    ].join('='));
+  }
+  _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(_$valuePairs.join('&')), contentType: MediaType.parse(r'application/x-www-form-urlencoded')));
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+'''),
+        ),
+      );
+    });
+
+    test('sends a merged text/plain object as JSON', () {
+      final content = _sharedContent(
+        context,
+        _classModel(context, 'Nested'),
+        _encoding(contentType: ContentType.text, rawContentType: 'text/plain'),
+      );
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(
+          format(r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$valueMultipartValue = _mergeMultipartValues([body.left.value.toJson(), body.right.value.toJson()], propertyName: r'value', mergeObjects: true);
+  _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(encodeAnyToJson(_$valueMultipartValue))), contentType: MediaType.parse(r'text/plain')));
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+'''),
+        ),
+      );
+    });
+
+    test('sends a shared exploded form oneOf as text', () {
+      final content = _sharedContent(
+        context,
+        _oneOfText(context),
+        _encoding(style: EncodingStyle.form, explode: true),
+      );
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(
+          format(r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$valueMultipartValue = _mergeMultipartValues([body.left.value, body.right.value], propertyName: r'value');
+  for (final entry in encodeParameterValueToParts(_$valueMultipartValue.toParameterValue(), r'value', explode: true)) {
+    _$multipartFiles.add(MultipartFile.fromBytes((entry.name).replaceAll(r'\', r'\\'), utf8.encode(entry.value), contentType: MediaType.parse(r'text/plain')));
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+'''),
+        ),
+      );
+    });
+  });
+
+  group('map entries as parts', () {
+    test('sends each enum value as text', () {
+      expect(
+        collapseWhitespace(emit(_content(_map(context, _stringEnum(context))))),
+        collapseWhitespace(
+          format(r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$multipartMap = body;
+  for (final _$multipartEntry in _$multipartMap.entries) {
+    final _$multipartValue = _$multipartEntry.value;
+    _$multipartFiles.add(MultipartFile.fromBytes((_$multipartEntry.key).replaceAll(r'\', r'\\'), utf8.encode(_$multipartValue.toJson()), contentType: MediaType.parse(r'text/plain')));
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+'''),
+        ),
+      );
+    });
+
+    test('sends each file value as a file', () {
+      expect(
+        collapseWhitespace(
+          emit(_content(_map(context, BinaryModel(context: context)))),
+        ),
+        collapseWhitespace(
+          format(r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$multipartMap = body;
+  for (final _$multipartEntry in _$multipartMap.entries) {
+    final _$multipartValue = _$multipartEntry.value;
+    _$multipartFiles.add(MultipartFile.fromBytes((_$multipartEntry.key).replaceAll(r'\', r'\\'), _$multipartValue.toBytes(), filename: (_$multipartValue.fileName ?? _$multipartEntry.key).replaceAll(r'\', r'\\'), contentType: MediaType.parse(r'application/octet-stream')));
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+'''),
+        ),
+      );
+    });
+
+    test('sends each map value as JSON', () {
+      expect(
+        collapseWhitespace(
+          emit(
+            _content(
+              _map(context, _map(context, DateTimeModel(context: context))),
+            ),
+          ),
+        ),
+        collapseWhitespace(
+          format(r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$multipartMap = body;
+  for (final _$multipartEntry in _$multipartMap.entries) {
+    final _$multipartValue = _$multipartEntry.value;
+    _$multipartFiles.add(MultipartFile.fromBytes((_$multipartEntry.key).replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(_$multipartValue.map((k, v) => MapEntry(k, v.toTimeZonedIso8601String())))), contentType: MediaType.parse(r'application/json')));
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+'''),
+        ),
+      );
+    });
+
+    test('sends each position of a tuple value with its own content type', () {
+      final model = _map(
+        context,
+        _tuple(context, [
+          IntegerModel(context: context),
+          StringModel(context: context),
+        ], rest: _classModel(context, 'Pet')),
+      );
+
+      expect(
+        collapseWhitespace(emit(_content(model))),
+        collapseWhitespace(
+          format(r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$multipartMap = body;
+  for (final _$multipartEntry in _$multipartMap.entries) {
+    final _$multipartValue = _$multipartEntry.value;
+    {
+      final (e0, e1, rest: rest) = _$multipartValue;
+      _$multipartFiles.add(MultipartFile.fromBytes((_$multipartEntry.key).replaceAll(r'\', r'\\'), utf8.encode(e0.toString()), contentType: MediaType.parse(r'text/plain')));
+      _$multipartFiles.add(MultipartFile.fromBytes((_$multipartEntry.key).replaceAll(r'\', r'\\'), utf8.encode(e1), contentType: MediaType.parse(r'text/plain')));
+      for (final item in rest) {
+        _$multipartFiles.add(MultipartFile.fromBytes((_$multipartEntry.key).replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(item.toJson())), contentType: MediaType.parse(r'application/json')));
+      }
+    }
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+'''),
+        ),
+      );
+    });
+  });
+
   group('regular multipart root models', () {
     test('discovers class, alias, and nested allOf member access in order', () {
       final files = _classWithProperties(context, 'UploadFiles', [
@@ -5937,14 +6922,59 @@ MapModel _map(
   isWriteOnly: false,
 );
 
-ListModel _list(Context context, Model content) => ListModel(
+AllOfModel _allOfObject(Context context) => _allOf(context, 'Owner', [
+  _classWithProperties(context, 'Person', [
+    _property(context, 'name', StringModel(context: context)),
+  ]),
+  _classWithProperties(context, 'Team', [
+    _property(context, 'team', StringModel(context: context)),
+  ]),
+]);
+
+OneOfModel _oneOfObjects(Context context) => OneOfModel(
+  name: 'Contact',
+  models: [
+    (discriminatorValue: null, model: _classModel(context, 'Person')),
+    (discriminatorValue: null, model: _classModel(context, 'Team')),
+  ],
+  context: context,
+  isDeprecated: false,
+  examples: const [],
+  nameOverride: null,
+  description: null,
+  discriminator: null,
+  isNullable: false,
+  isReadOnly: false,
+  isWriteOnly: false,
+  defaultValue: null,
+);
+
+MultipartRequestContent _sharedContent(
+  Context context,
+  Model model,
+  PartEncoding encoding,
+) => _content(
+  _allOf(context, 'Upload', [
+    _classWithProperties(context, 'Left', [_property(context, 'value', model)]),
+    _classWithProperties(context, 'Right', [
+      _property(context, 'value', model),
+    ]),
+  ]),
+  encoding: {'value': encoding},
+);
+
+ListModel _list(
+  Context context,
+  Model content, {
+  bool isContentNullable = false,
+}) => ListModel(
   content: content,
   context: context,
   examples: const [],
   name: null,
   nameOverride: null,
   isNullable: false,
-  isContentNullable: false,
+  isContentNullable: isContentNullable,
   isReadOnly: false,
   isWriteOnly: false,
 );

@@ -15,6 +15,74 @@ tags:
     description: OAS 3.1 multipart operations
 
 paths:
+  /part-formats:
+    post:
+      operationId: postPartFormats
+      tags: [versioned]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PartFormatsForm'
+            encoding:
+              ownerText:
+                contentType: text/plain
+              ownerExploded:
+                style: form
+                explode: true
+              ownerPipesJoined:
+                style: pipeDelimited
+                explode: false
+              ownerDeepObject:
+                style: deepObject
+                explode: true
+              codeExploded:
+                style: form
+                explode: true
+              codesJoined:
+                style: form
+                explode: false
+              pairExploded:
+                style: form
+                explode: true
+              pairJoined:
+                style: form
+                explode: false
+              pairJson:
+                contentType: application/json
+              memberExploded:
+                style: form
+                explode: true
+              attachment:
+                style: form
+                explode: true
+              attachments:
+                style: form
+                explode: false
+              level:
+                style: form
+                explode: false
+              size:
+                style: deepObject
+                explode: true
+              extra:
+                style: form
+                explode: true
+              peopleText:
+                contentType: text/plain
+              peopleJoined:
+                style: form
+                explode: false
+              contactExploded:
+                style: pipeDelimited
+                explode: true
+              contactDeepObject:
+                style: deepObject
+                explode: true
+      responses:
+        '204':
+          description: Accepted
   /styled-maps:
     post:
       operationId: postStyledMaps
@@ -1212,6 +1280,97 @@ paths:
 
 components:
   schemas:
+    PartPerson:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+    PartTeam:
+      type: object
+      required: [team]
+      properties:
+        team:
+          type: string
+    PartOwner:
+      allOf:
+        - $ref: '#/components/schemas/PartPerson'
+        - $ref: '#/components/schemas/PartTeam'
+    PartCode:
+      allOf:
+        - type: string
+        - type: string
+    PartContact:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/PartPerson'
+    PartLevel:
+      type: string
+      enum: [low, high]
+    PartPair:
+      type: array
+      prefixItems:
+        - type: integer
+        - type: string
+      items: false
+      minItems: 2
+    PartMember:
+      type: array
+      prefixItems:
+        - type: integer
+        - $ref: '#/components/schemas/PartPerson'
+      items: false
+      minItems: 2
+    PartFormatsForm:
+      type: object
+      properties:
+        ownerText:
+          $ref: '#/components/schemas/PartOwner'
+        ownerExploded:
+          $ref: '#/components/schemas/PartOwner'
+        ownerPipesJoined:
+          $ref: '#/components/schemas/PartOwner'
+        ownerDeepObject:
+          $ref: '#/components/schemas/PartOwner'
+        codeExploded:
+          $ref: '#/components/schemas/PartCode'
+        codesJoined:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartCode'
+        pairExploded:
+          $ref: '#/components/schemas/PartPair'
+        pairJoined:
+          $ref: '#/components/schemas/PartPair'
+        pairJson:
+          $ref: '#/components/schemas/PartPair'
+        memberExploded:
+          $ref: '#/components/schemas/PartMember'
+        attachment:
+          type: string
+          format: binary
+        attachments:
+          type: array
+          items:
+            type: string
+            format: binary
+        level:
+          $ref: '#/components/schemas/PartLevel'
+        size:
+          type: integer
+        extra: {}
+        peopleText:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartPerson'
+        peopleJoined:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartPerson'
+        contactExploded:
+          $ref: '#/components/schemas/PartContact'
+        contactDeepObject:
+          $ref: '#/components/schemas/PartContact'
     NestedFiltersForm:
       type: object
       properties:

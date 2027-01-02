@@ -5,6 +5,56 @@ info:
 servers:
   - url: http://localhost:8080
 paths:
+  /part-formats:
+    post:
+      operationId: postPartFormats
+      tags: [versioned]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PartFormatsForm'
+            encoding:
+              ownerText:
+                contentType: text/plain
+              ownerExploded:
+                style: form
+                explode: true
+              codesJoined:
+                style: form
+                explode: false
+              pairExploded:
+                style: form
+                explode: true
+              pairJoined:
+                style: form
+                explode: false
+              attachment:
+                style: form
+                explode: true
+              extra:
+                style: form
+                explode: true
+              peopleJoined:
+                style: form
+                explode: false
+              contactText:
+                contentType: text/plain
+              contactExploded:
+                style: form
+                explode: true
+              contactJoined:
+                style: pipeDelimited
+                explode: false
+              contactsJoined:
+                style: spaceDelimited
+                explode: false
+              contactJson:
+                contentType: application/json
+      responses:
+        '204':
+          description: Accepted
   /styled-maps:
     post:
       operationId: postStyledMaps
@@ -112,6 +162,72 @@ paths:
           description: Accepted
 components:
   schemas:
+    PartPerson:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+    PartTeam:
+      type: object
+      required: [team]
+      properties:
+        team:
+          type: string
+    PartOwner:
+      allOf:
+        - $ref: '#/components/schemas/PartPerson'
+        - $ref: '#/components/schemas/PartTeam'
+    PartCode:
+      allOf:
+        - type: string
+        - type: string
+    PartContact:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/PartPerson'
+    PartPair:
+      type: array
+      prefixItems:
+        - type: integer
+        - type: string
+      items: false
+      minItems: 2
+    PartFormatsForm:
+      type: object
+      properties:
+        ownerText:
+          $ref: '#/components/schemas/PartOwner'
+        ownerExploded:
+          $ref: '#/components/schemas/PartOwner'
+        codesJoined:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartCode'
+        pairExploded:
+          $ref: '#/components/schemas/PartPair'
+        pairJoined:
+          $ref: '#/components/schemas/PartPair'
+        attachment:
+          type: string
+          format: binary
+        extra: {}
+        peopleJoined:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartPerson'
+        contactText:
+          $ref: '#/components/schemas/PartContact'
+        contactExploded:
+          $ref: '#/components/schemas/PartContact'
+        contactJoined:
+          $ref: '#/components/schemas/PartContact'
+        contactsJoined:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartContact'
+        contactJson:
+          $ref: '#/components/schemas/PartContact'
     StyledLabels:
       type: object
       additionalProperties:
