@@ -1076,4 +1076,50 @@ void main() {
       );
     });
   });
+
+  group('a decision', () {
+    TuplePart everyKind({required String contentType}) => TuplePart(
+      elements: [
+        JsonPart(contentType: contentType),
+        TextPart(contentType: contentType),
+        UrlEncodedPart(contentType: contentType),
+        FilePart(contentType: contentType),
+        const StyledPart(explode: false, delimiter: '|'),
+        const DeepObjectPart(),
+        const JoinedPart(delimiter: ','),
+        const UnsupportedPart(reason: 'No value is allowed.'),
+      ],
+      rest: RepeatedPart(item: TextPart(contentType: contentType)),
+    );
+
+    test('has the same hash code as a separate but equal one', () {
+      final a = everyKind(contentType: 'text/plain');
+      final b = everyKind(contentType: 'text/plain');
+
+      expect(a == b, isTrue);
+      expect(a.hashCode, b.hashCode);
+    });
+
+    test('differs from one with another content type', () {
+      final a = everyKind(contentType: 'text/plain');
+      final b = everyKind(contentType: 'text/csv');
+
+      expect(a == b, isFalse);
+    });
+
+    test('prints its kind and values', () {
+      expect(
+        everyKind(contentType: 'text/plain').toString(),
+        'TuplePart(elements: [JsonPart(contentType: text/plain), '
+        'TextPart(contentType: text/plain), '
+        'UrlEncodedPart(contentType: text/plain), '
+        'FilePart(contentType: text/plain), '
+        'StyledPart(explode: false, delimiter: |), '
+        'DeepObjectPart(), '
+        'JoinedPart(delimiter: ,), '
+        'UnsupportedPart(reason: No value is allowed.)], '
+        'rest: RepeatedPart(item: TextPart(contentType: text/plain)))',
+      );
+    });
+  });
 }
