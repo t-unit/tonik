@@ -213,7 +213,7 @@ Configure via [contentMediaTypes](configuration.md#schema-content-media-type-map
 
 ### Form URL-Encoded Bodies
 
-Tonik supports `application/x-www-form-urlencoded` for flat object schemas and maps with simple values such as strings and numbers. Array properties use exploded syntax (repeated keys). Nested objects and maps of lists throw runtime errors.
+Tonik supports `application/x-www-form-urlencoded` for flat object schemas and maps with simple values such as strings and numbers. Array properties use exploded syntax (repeated keys). Nested objects, maps and lists of objects are left out when `null`. Setting one gives an encoding error. Maps of lists also give an encoding error.
 
 ```dart
 const form = SimpleForm(name: 'John Doe', age: 30);

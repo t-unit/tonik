@@ -201,6 +201,20 @@ void main() {
         }
 
         EncodingShape get currentEncodingShape => EncodingShape.complex;
+
+        @override
+        Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
+          final _$result = <String, PropertyValue>{};
+          _$result[r'pair'] = PropertyValue.array(switch (this.pair) {
+            (final e0, final e1) => [e0.toString(), e1],
+          });
+          if (this.tagged != null) {
+            throw EncodingException(
+              r'Cannot encode Place.tagged: nested values are not supported in this format.',
+            );
+          }
+          return _$result;
+        }
       }
     ''';
 

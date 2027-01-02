@@ -1075,8 +1075,57 @@ paths:
         '204':
           description: Accepted
 
+  /multipart31/nested-filters:
+    post:
+      operationId: postNestedFilters
+      tags: [multipart31]
+      summary: Post object parts with optional nested properties
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NestedFiltersForm'
+            encoding:
+              styled:
+                style: form
+                explode: true
+              encoded:
+                contentType: application/x-www-form-urlencoded
+      responses:
+        '204':
+          description: Accepted
+
 components:
   schemas:
+    NestedFiltersForm:
+      type: object
+      properties:
+        styled:
+          $ref: '#/components/schemas/NestedFilter'
+        encoded:
+          $ref: '#/components/schemas/NestedFilter'
+    NestedFilter:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+        range:
+          $ref: '#/components/schemas/NestedRange'
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+        ranges:
+          type: array
+          items:
+            $ref: '#/components/schemas/NestedRange'
+    NestedRange:
+      type: object
+      properties:
+        from:
+          type: integer
     StyledLabels:
       type: object
       additionalProperties:
