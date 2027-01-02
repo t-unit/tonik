@@ -1003,7 +1003,7 @@ class ModelImporter._(
       null,
       schema,
       // A child context sorts after the union when merging encoded fields.
-      hasOneOf ? modelContext.push('properties') : modelContext,
+      hasOneOf ? _besideOneOf(modelContext) : modelContext,
       isCompositionMember: true,
     );
     final union = hasOneOf
@@ -1026,6 +1026,8 @@ class ModelImporter._(
       ..isNullable =
           siblings.isEffectivelyNullable && union.isEffectivelyNullable;
   }
+
+  Context _besideOneOf(Context context) => context.push('properties');
 
   /// Populates an allOf shell's models.
   void _populateAllOfShell(Schema schema, AllOfModel shell) {
@@ -1198,6 +1200,7 @@ class ModelImporter._(
         modelContext,
         shell,
         objectContext: modelContext,
+        propertyContext: modelContext,
         keyword: 'oneOf',
       );
       if (model != null) {
@@ -1255,6 +1258,7 @@ class ModelImporter._(
         modelContext,
         shell,
         objectContext: modelContext,
+        propertyContext: modelContext,
         keyword: 'anyOf',
       );
       if (model != null) {
@@ -1276,13 +1280,15 @@ class ModelImporter._(
   }
 
   /// Resolves a member of [union]. [objectContext] is the context of the object
-  /// that the union belongs to.
+  /// that the union belongs to. The object imports its properties with
+  /// [propertyContext]. The same context here makes both share one model.
   Model? _resolveUnionMember(
     Schema union,
     Schema schema,
     Context context,
     Model currentShell, {
     required Context objectContext,
+    required Context propertyContext,
     required String keyword,
   }) {
     final properties = _requiredBranchProperties(union, schema);
@@ -1297,8 +1303,7 @@ class ModelImporter._(
           _importProperty(
             name,
             property,
-            // The object and its branches must share the property's model.
-            objectContext,
+            propertyContext,
             isRequired: true,
             isBranchProperty: true,
           ),
@@ -2444,6 +2449,11 @@ class ModelImporter._(
         modelContext,
         enclosingModel ?? oneOfModel,
         objectContext: name == null ? context : modelContext,
+        propertyContext: enclosingModel != null
+            ? _besideOneOf(context)
+            : name == null
+            ? context
+            : modelContext,
         keyword: 'oneOf',
       );
       if (member != null) {
@@ -2523,6 +2533,7 @@ class ModelImporter._(
         modelContext,
         enclosingModel ?? anyOfModel,
         objectContext: name == null ? context : modelContext,
+        propertyContext: name == null ? context : modelContext,
         keyword: 'anyOf',
       );
       if (member != null) {

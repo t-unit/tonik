@@ -318,7 +318,7 @@ void main() {
     ]);
   });
 
-  test('the object and its branches share the type of a property', () {
+  test('the object and its anyOf branches share the type of a property', () {
     final api = _import({
       'Alert': {
         'type': 'object',
@@ -357,6 +357,38 @@ void main() {
     );
     expect(object.properties[1].name, 'state');
     expect(object.properties[1].model, same(both.properties.first.model));
+    expect(api.models.whereType<EnumModel<String>>(), hasLength(1));
+  });
+
+  test('the object and its oneOf branches share the type of a property', () {
+    final api = _import({
+      'Alert': {
+        'type': 'object',
+        'properties': {
+          'id': {'type': 'integer'},
+          'state': {
+            'type': 'string',
+            'enum': ['open', 'closed'],
+          },
+        },
+        'oneOf': [
+          {
+            'required': ['state'],
+          },
+          {
+            'required': ['id'],
+          },
+        ],
+      },
+    });
+
+    final alert = api.models.whereType<AllOfModel>().single;
+    final object = alert.models.whereType<ClassModel>().single;
+    final union = alert.models.whereType<OneOfModel>().single;
+    final state = union.models.first.model as ClassModel;
+    expect(object.properties.last.name, 'state');
+    expect(state.properties.single.name, 'state');
+    expect(state.properties.single.model, same(object.properties.last.model));
     expect(api.models.whereType<EnumModel<String>>(), hasLength(1));
   });
 
