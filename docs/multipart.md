@@ -150,6 +150,29 @@ uses that media type's escaping rules.
 > encoding objects are ignored. Arrays use content-based encoding with separate
 > parts for their items.
 
+### Objects and Maps
+
+Objects and maps are sent as one JSON part by default. Outside OAS 3.0
+documents, the same style fields send them as text:
+
+```yaml
+encoding:
+  labels:
+    style: form
+    explode: true
+```
+
+```dart
+await api.post(body: Form(labels: {'env': 'prod', 'team': 'core'}));
+```
+
+| `style` | `explode` | Parts |
+|---|---|---|
+| `form` | `true` | `env=prod` and `team=core` |
+| `form` | `false` | `labels=env,prod,team,core` |
+| `pipeDelimited` | `false` | `labels=env\|prod\|team\|core` |
+| `spaceDelimited` | `false` | `labels=env prod team core` |
+
 ### `deepObject`
 
 With `style: deepObject`, objects, arrays, maps and tuples are sent as one text part per value:
@@ -226,6 +249,8 @@ contentTypes:
 |---|---|
 | Multipart responses | Not supported |
 | Arrays of arrays or tuples | Only with `style: deepObject` |
+| `pipeDelimited` / `spaceDelimited` objects and maps with `explode: true` | Encoding error |
+| Maps of objects, maps or arrays | Only as JSON or with `style: deepObject` |
 | Untyped dynamic map values | Not supported |
 | Recursive dynamic collection values | Not supported |
 | Dynamic sources inside `allOf` | Not supported |

@@ -60,6 +60,32 @@ void main() {
       );
     });
 
+    test('cannot be pipe-delimited', () {
+      expect(
+        () => composite.toPipeDelimited('p', allowEmpty: false),
+        throwsA(
+          isA<EncodingException>().having(
+            (e) => e.message,
+            'message',
+            'parameterProperties not supported for Pet',
+          ),
+        ),
+      );
+    });
+
+    test('cannot be space-delimited', () {
+      expect(
+        () => composite.toSpaceDelimited('p', allowEmpty: false),
+        throwsA(
+          isA<EncodingException>().having(
+            (e) => e.message,
+            'message',
+            'parameterProperties not supported for Pet',
+          ),
+        ),
+      );
+    });
+
     test('has no properties', () {
       expect(
         composite.parameterProperties,
@@ -108,6 +134,110 @@ void main() {
       );
     });
 
+    test('joins escaped elements with pipes', () {
+      expect(
+        const _Composite(PropertyValue.array(['a|b', 'c d']))
+            .toPipeDelimited('a&b', allowEmpty: false),
+        [(name: 'a%26b', value: 'a%7Cb|c%20d')],
+      );
+    });
+
+    test('joins escaped elements with encoded spaces', () {
+      expect(
+        const _Composite(PropertyValue.array(['a|b', 'c/d']))
+            .toSpaceDelimited('a&b', allowEmpty: false),
+        [(name: 'a%26b', value: 'a%7Cb%20c%2Fd')],
+      );
+    });
+
+    test('keeps reserved characters in delimited styles when allowed', () {
+      const composite = _Composite(PropertyValue.array(['a/b', 'c']));
+
+      expect(
+        composite.toPipeDelimited('p', allowEmpty: false, allowReserved: true),
+        [(name: 'p', value: 'a/b|c')],
+      );
+      expect(
+        composite.toSpaceDelimited('p', allowEmpty: false, allowReserved: true),
+        [(name: 'p', value: 'a/b%20c')],
+      );
+    });
+
+    test('is omitted from delimited styles when empty', () {
+      const composite = _Composite(PropertyValue.array([]));
+
+      expect(composite.toPipeDelimited('p', allowEmpty: false), isEmpty);
+      expect(composite.toPipeDelimited('p', allowEmpty: true), isEmpty);
+      expect(composite.toSpaceDelimited('p', allowEmpty: false), isEmpty);
+      expect(composite.toSpaceDelimited('p', allowEmpty: true), isEmpty);
+    });
+
+    test('repeats the name for each element in exploded delimited styles', () {
+      const composite = _Composite(PropertyValue.array(['a|b', 'c/d']));
+
+      expect(
+        composite.toPipeDelimited('a&b', allowEmpty: false, explode: true),
+        [(name: 'a%26b', value: 'a%7Cb'), (name: 'a%26b', value: 'c%2Fd')],
+      );
+      expect(
+        composite.toSpaceDelimited('a&b', allowEmpty: false, explode: true),
+        [(name: 'a%26b', value: 'a%7Cb'), (name: 'a%26b', value: 'c%2Fd')],
+      );
+    });
+
+    test('keeps reserved characters when exploded and allowed', () {
+      const composite = _Composite(PropertyValue.array(['a/b', 'c']));
+
+      expect(
+        composite.toPipeDelimited(
+          'p',
+          allowEmpty: false,
+          allowReserved: true,
+          explode: true,
+        ),
+        [(name: 'p', value: 'a/b'), (name: 'p', value: 'c')],
+      );
+      expect(
+        composite.toSpaceDelimited(
+          'p',
+          allowEmpty: false,
+          allowReserved: true,
+          explode: true,
+        ),
+        [(name: 'p', value: 'a/b'), (name: 'p', value: 'c')],
+      );
+    });
+
+    test('is omitted from exploded delimited styles when empty', () {
+      const composite = _Composite(PropertyValue.array([]));
+
+      expect(
+        composite.toPipeDelimited('p', allowEmpty: false, explode: true),
+        isEmpty,
+      );
+      expect(
+        composite.toSpaceDelimited('p', allowEmpty: false, explode: true),
+        isEmpty,
+      );
+    });
+
+    test('keeps empty elements in delimited styles', () {
+      const composite = _Composite(PropertyValue.array(['a', '', 'b']));
+
+      expect(composite.toPipeDelimited('p', allowEmpty: false), [
+        (name: 'p', value: 'a||b'),
+      ]);
+      expect(composite.toPipeDelimited('p', allowEmpty: true), [
+        (name: 'p', value: 'a||b'),
+      ]);
+      expect(composite.toSpaceDelimited('p', allowEmpty: false), [
+        (name: 'p', value: 'a%20%20b'),
+      ]);
+      expect(composite.toSpaceDelimited('p', allowEmpty: true), [
+        (name: 'p', value: 'a%20%20b'),
+      ]);
+    });
+
     test('cannot be URI encoded', () {
       expect(
         () => composite.uriEncode(allowEmpty: false, textEncoding: utf8),
@@ -145,6 +275,43 @@ void main() {
       );
     });
 
+    test('alternates names and values in delimited styles', () {
+      expect(composite.toPipeDelimited('p', allowEmpty: false), [
+        (name: 'p', value: 'name|a%2Fb|tags|x|y'),
+      ]);
+      expect(composite.toSpaceDelimited('p', allowEmpty: false), [
+        (name: 'p', value: 'name%20a%2Fb%20tags%20x%20y'),
+      ]);
+    });
+
+    test('cannot be exploded in pipe-delimited style', () {
+      expect(
+        () => composite.toPipeDelimited('p', allowEmpty: false, explode: true),
+        throwsA(
+          isA<EncodingException>().having(
+            (e) => e.message,
+            'message',
+            'Pet: pipeDelimited encoding of objects with explode: true is not '
+                'defined by the specification',
+          ),
+        ),
+      );
+    });
+
+    test('cannot be exploded in space-delimited style', () {
+      expect(
+        () => composite.toSpaceDelimited('p', allowEmpty: false, explode: true),
+        throwsA(
+          isA<EncodingException>().having(
+            (e) => e.message,
+            'message',
+            'Pet: spaceDelimited encoding of objects with explode: true is not '
+                'defined by the specification',
+          ),
+        ),
+      );
+    });
+
     test('applies field encodings in forms', () {
       expect(
         composite.toForm(
@@ -178,6 +345,8 @@ void main() {
     );
     expect(composite.toLabel(explode: false, allowEmpty: false), '');
     expect(composite.toMatrix('p', explode: false, allowEmpty: false), '');
+    expect(composite.toPipeDelimited('p', allowEmpty: true), isEmpty);
+    expect(composite.toSpaceDelimited('p', allowEmpty: true), isEmpty);
     expect(composite.uriEncode(allowEmpty: false, textEncoding: utf8), '');
     expect(composite.parameterProperties(), isEmpty);
   });

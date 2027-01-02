@@ -194,13 +194,16 @@ extension PropertyValueStyleEncoders on Map<String, PropertyValue> {
   }
 
   /// Leaves values unescaped for the multipart encoder to transfer-encode.
+  ///
+  /// [delimiter] joins the keys and values of a collapsed object.
   List<ParameterEntry> toRawStyleParts(
     String paramName, {
     required bool explode,
+    String delimiter = ',',
   }) {
     String raw(PropertyValue value) => switch (value) {
       ScalarPropertyValue(:final value) => value,
-      ArrayPropertyValue(:final values) => values.join(','),
+      ArrayPropertyValue(:final values) => values.join(delimiter),
     };
 
     if (explode) {
@@ -211,7 +214,7 @@ extension PropertyValueStyleEncoders on Map<String, PropertyValue> {
     final parts = <String>[
       for (final entry in entries) ...[entry.key, raw(entry.value)],
     ];
-    return [(name: paramName, value: parts.join(','))];
+    return [(name: paramName, value: parts.join(delimiter))];
   }
 
   /// Joins the alternating key/value tokens with a `|`.

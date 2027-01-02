@@ -2,6 +2,7 @@ import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:immutable_collections_api/immutable_collections_api.dart';
 import 'package:test/test.dart';
 import 'package:test_helpers/test_helpers.dart';
+import 'package:tonik_util/tonik_util.dart';
 
 void main() {
   late ImposterServer imposterServer;
@@ -84,6 +85,10 @@ void main() {
       nullableTags: tags,
       optionalTags: tags,
       optionalCounts: counts,
+      pipeHashes: const IListConst([
+        TonikFileBytes([1, 2, 3]),
+        TonikFileBytes([4, 5, 6]),
+      ]),
     );
 
     requireSuccess(result);
@@ -94,7 +99,8 @@ void main() {
       '&counts=x,1,y,2&color=dark%20red&spaceTags=a%20b%20c%2Cd'
       '&pipeTags=a%20b%7Cc%2Cd&spaceCounts=x%201%20y%202'
       '&pipeCounts=x%7C1%7Cy%7C2&nullableTags=a%20b&nullableTags=c%2Cd'
-      '&optionalTags=a%20b&optionalTags=c%2Cd&x=1&y=2',
+      '&optionalTags=a%20b&optionalTags=c%2Cd&x=1&y=2'
+      '&pipeHashes=AQID%7CBAUG',
     );
   });
 

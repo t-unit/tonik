@@ -94,7 +94,11 @@ void main() {
       ) as OneOfModel;
 
       expect(petResponse.models, hasLength(2));
-      expect(petResponse.discriminatorAliases, {'kitten': 'cat'});
+      expect(petResponse.discriminatorAliases, {
+        'kitten': 'cat',
+        'Cat': 'cat',
+        'Dog': 'dog',
+      });
       final discriminatorValues = petResponse.models
           .map((m) => m.discriminatorValue)
           .toSet();
@@ -122,7 +126,11 @@ void main() {
       ) as AnyOfModel;
 
       expect(petRequest.models, hasLength(2));
-      expect(petRequest.discriminatorAliases, {'kitten': 'cat'});
+      expect(petRequest.discriminatorAliases, {
+        'kitten': 'cat',
+        'Cat': 'cat',
+        'Dog': 'dog',
+      });
       final discriminatorValues = petRequest.models
           .map((m) => m.discriminatorValue)
           .toSet();

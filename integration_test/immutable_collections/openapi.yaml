@@ -261,6 +261,16 @@ paths:
             type: object
             additionalProperties:
               type: integer
+        - name: pipeHashes
+          in: query
+          required: false
+          style: pipeDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              format: byte
       responses:
         '204':
           description: Accepted
