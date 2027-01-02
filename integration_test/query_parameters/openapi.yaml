@@ -957,6 +957,35 @@ paths:
             type: array
             items:
               $ref: '#/components/schemas/OneOfPrimitiveOrNull'
+        - name: listByte
+          in: query
+          style: spaceDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              format: byte
+        - name: listNullableByte
+          in: query
+          style: spaceDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              format: byte
+              nullable: true
+        - name: listReservedByte
+          in: query
+          style: spaceDelimited
+          explode: false
+          allowReserved: true
+          schema:
+            type: array
+            items:
+              type: string
+              format: byte
       responses:
         '204':
           description: OK
@@ -1037,6 +1066,15 @@ paths:
             type: array
             items:
               $ref: '#/components/schemas/OneOfPrimitiveOrNull'
+        - name: listByte
+          in: query
+          style: spaceDelimited
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+              format: byte
       responses:
         '204':
           description: OK
@@ -1428,6 +1466,35 @@ paths:
             type: array
             items:
               $ref: '#/components/schemas/OneOfPrimitiveOrNull'
+        - name: listByte
+          in: query
+          style: pipeDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              format: byte
+        - name: listNullableByte
+          in: query
+          style: pipeDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              format: byte
+              nullable: true
+        - name: listReservedByte
+          in: query
+          style: pipeDelimited
+          explode: false
+          allowReserved: true
+          schema:
+            type: array
+            items:
+              type: string
+              format: byte
       responses:
         '204':
           description: OK
@@ -1508,6 +1575,15 @@ paths:
             type: array
             items:
               $ref: '#/components/schemas/OneOfPrimitiveOrNull'
+        - name: listByte
+          in: query
+          style: pipeDelimited
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+              format: byte
       responses:
         '204':
           description: OK
