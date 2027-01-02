@@ -254,7 +254,6 @@ void main() {
       expect(
         multipart.layout.fields
             .firstWhere((part) => part.wireName == entry.key)
-            .encoding
             .textEncoding,
         entry.value,
         reason: entry.key,
@@ -263,13 +262,10 @@ void main() {
     expect(
       multipart.layout.fields
           .firstWhere((part) => part.wireName == 'defaulted')
-          .encoding
-          .contentType,
-      ContentType.text,
+          .serialization,
+      const TextPart(contentType: 'text/plain'),
     );
-    final unsupportedPart = multipart.layout.fields
-        .firstWhere((part) => part.wireName == 'unsupported')
-        .encoding;
+    final unsupportedPart = multipart.encoding['unsupported']!;
     expect(unsupportedPart.rawContentType, 'text/plain; charset=utf-16');
     expect(unsupportedPart.wireContentType, 'text/plain; charset=utf-8');
   });

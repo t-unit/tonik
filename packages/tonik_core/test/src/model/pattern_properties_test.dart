@@ -338,7 +338,7 @@ void main() {
       expect(fields.pattern, isNull);
       expect(fields.valueModel, same(value));
       expect(fields.isValueNullable, isTrue);
-      expect(fields.encoding.contentType, ContentType.text);
+      expect(fields.serialization, const TextPart(contentType: 'text/plain'));
     });
 
     test('sends a list of files in a pattern as binary parts', () {
@@ -359,8 +359,10 @@ void main() {
       );
 
       expect(
-        layout(body).dynamicFields.single.encoding.contentType,
-        ContentType.bytes,
+        layout(body).dynamicFields.single.serialization,
+        const RepeatedPart(
+          item: FilePart(contentType: 'application/octet-stream'),
+        ),
       );
     });
 

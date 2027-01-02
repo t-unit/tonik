@@ -2688,10 +2688,7 @@ MultipartRequestContent _withEncoding(
   Map<String, PartEncoding> byName,
 ) => multipartRequestContentFixture(
   model: content.model,
-  encoding: {
-    for (final part in content.layout.fields) part.wireName: part.encoding,
-    ...byName,
-  },
+  encoding: {...content.encoding, ...byName},
   rawContentType: content.rawContentType,
   wireContentType: content.wireContentType,
   textEncoding: content.textEncoding,

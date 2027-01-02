@@ -10,6 +10,7 @@ import 'package:tonik_generate/src/util/exception_code_generator.dart';
 import 'package:tonik_generate/src/util/flat_value_codec_plan.dart';
 import 'package:tonik_generate/src/util/inline_helper_context.dart';
 import 'package:tonik_generate/src/util/map_property_value_expression_builder.dart';
+import 'package:tonik_generate/src/util/raw_string_expression_generator.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
 import 'package:tonik_generate/src/util/text_encoding_expression.dart';
 import 'package:tonik_generate/src/util/to_json_value_expression_generator.dart';
@@ -82,7 +83,6 @@ class const MultipartBodyPlanner({
     final properties = normalization.properties;
     var readsBody = false;
     for (final property in properties) {
-      final resolvedEncoding = property.part.encoding;
       final accesses = [
         for (final path in property.accessPaths)
           _access(refer(bodyAccessor), path),
@@ -211,7 +211,7 @@ class const MultipartBodyPlanner({
         );
       }
       final headers = _headers(
-        resolvedEncoding,
+        property.part.headers,
         property.normalizedName,
         parameters,
         // Header parameters are also optional when only the body is nullable.
@@ -237,14 +237,18 @@ class const MultipartBodyPlanner({
             ? (hasNullAwareAccess ? accessor.parenthesized : accessor)
                   .nullChecked
             : accessor,
-        encoding: resolvedEncoding,
+        textEncoding: property.part.textEncoding,
         headers: headers,
         isMergedObject: mergedObjects,
         isMergedMap: mergedMaps,
         isMergedList: mergedLists,
         isMergedObjectProperties: mergedObjectProperties,
       );
-      final parts = _part(input, property.part.model.resolved);
+      final parts = _part(
+        input,
+        property.part.model.resolved,
+        property.part.serialization,
+      );
       // Without a null check, a part that only throws never reads the value.
       final readsValue = nullable || parts.first is! MultipartThrow;
       readsBody = readsBody || readsValue;
@@ -490,30 +494,24 @@ class const MultipartBodyPlanner({
         _ => false,
       },
     );
-    final valueModel = source.fields.valueModel.resolved;
-    final itemModel = valueModel is ListModel
-        ? valueModel.content.resolved
-        : valueModel;
     final part = (
       name: 'dynamic value',
       wireName: entry.property('key'),
       normalizedName: r'_$dynamic',
       preserveOrder: true,
       value: value,
-      encoding: source.fields.encoding,
+      textEncoding: TextEncoding.utf8,
       headers: headers,
       isMergedObject: false,
       isMergedMap: false,
       isMergedList: false,
       isMergedObjectProperties: false,
     );
-    final parts = valueModel is ListModel
-        ? _listItems(
-            part,
-            valueModel,
-            _part(_with(part, value: refer('item')), itemModel),
-          )
-        : _part(part, itemModel);
+    final parts = _part(
+      part,
+      source.fields.valueModel.resolved,
+      source.fields.serialization,
+    );
     final readsValue =
         source.fields.isValueNullable || parts.first is! MultipartThrow;
     if (!readsValue && keyChecks.isEmpty) {
@@ -548,57 +546,43 @@ class const MultipartBodyPlanner({
     ];
   }
 
-  List<MultipartEmission> _part(_Part part, Model model) => switch (model) {
-    BinaryModel() => _file(part),
-    Base64Model() => [_base64(part)],
-    ListModel() ||
-    TupleModel() ||
-    MapModel() ||
-    ClassModel() ||
-    CompositeModel() when part.encoding.style == EncodingStyle.deepObject =>
-      _deepObject(part, model),
-    ListModel() => _list(part, model),
-    TupleModel() => _tuple(part, model),
-    NeverModel() => _error(
-      "Cannot encode NeverModel property '${part.name}' - this type does not "
-      'permit any value.',
-    ),
-    StringModel() when part.encoding.contentType != ContentType.json => [
-      _text(part, part.value),
+  List<MultipartEmission> _part(
+    _Part part,
+    Model model,
+    PartSerialization serialization,
+  ) => switch (serialization) {
+    JsonPart(:final contentType) => _jsonPart(part, model, contentType),
+    TextPart(:final contentType) => [
+      _text(part, _textValue(part, model), contentType),
     ],
-    AnyModel()
-        when part.encoding.contentType == ContentType.text &&
-            !part.encoding.isStyleBased =>
-      [_text(part, _itemText(part, model))],
-    AnyModel() => [
-      _text(part, _json(_anyJson(part.value)), fallback: 'application/json'),
+    UrlEncodedPart(:final contentType) =>
+      model is MapModel
+          ? _urlEncodedMap(part, contentType)
+          : _urlEncodedObject(part, contentType),
+    FilePart(:final contentType) => [_file(part, model, contentType)],
+    StyledPart() => _styled(part, model, serialization),
+    DeepObjectPart() => _deepObject(part, model),
+    RepeatedPart(:final item) => _repeated(part, model, item),
+    JoinedPart(:final delimiter) => [
+      _itemTextPart(
+        part,
+        _strings(part, model).property('join').call([literalString(delimiter)]),
+        null,
+      ),
     ],
-    MapModel() => _map(part, model),
-    CompositeModel()
-        when !part.isMergedObject && _isCompositeText(model, part.encoding) =>
-      part.encoding.isStyleBased
-          ? _styledComposite(part)
-          : [_text(part, _itemText(part, model))],
-    ClassModel() || CompositeModel() => _object(part),
-    EnumModel() => [_text(part, _enum(part.value, model, part.encoding))],
-    PrimitiveModel() => [
-      _text(part, _primitive(part.value, model, part.encoding)),
-    ],
-    NamedModel() => _error(
-      "Cannot encode cyclic AliasModel property '${part.name}'.",
-    ),
+    TuplePart() => _tuple(part, model as TupleModel, serialization),
+    UnsupportedPart(:final reason) => _error(reason),
   };
 
+  /// A [contentType] of `null` sends no content type.
   MultipartAppend _text(
     _Part part,
-    Expression text, {
-    String fallback = 'text/plain',
-    String? contentType,
-    bool omitContentType = false,
+    Expression text,
+    String? contentType, {
     bool field = false,
     Expression? name,
   }) {
-    final encoding = part.encoding.textEncoding;
+    final encoding = part.textEncoding;
     final plain = _dio && encoding == TextEncoding.utf8;
     return MultipartAppend(
       name: name ?? part.wireName,
@@ -610,170 +594,83 @@ class const MultipartBodyPlanner({
                 ? MultipartValueSource.field
                 : MultipartValueSource.text)
           : MultipartValueSource.bytes,
-      contentType: omitContentType
-          ? null
-          : contentType ?? part.encoding.wireContentType ?? fallback,
+      contentType: contentType,
       headers: part.headers,
     );
   }
 
-  List<MultipartEmission> _file(_Part part) {
-    final contentType =
-        part.encoding.wireContentType ?? 'application/octet-stream';
-    return [
-      MultipartAppend(
-        name: part.wireName,
-        value: part.value,
-        source: MultipartValueSource.file,
-        filename: part.wireName,
-        contentType: contentType,
-        headers: part.headers,
+  MultipartAppend _file(_Part part, Model model, String contentType) =>
+      model is Base64Model
+      ? MultipartAppend(
+          name: part.wireName,
+          value: refer('ascii', 'dart:convert').property('encode').call([
+            part.value.property('toBase64String').call([]),
+          ]),
+          source: MultipartValueSource.bytes,
+          filename: part.value.property('fileName').ifNullThen(part.wireName),
+          contentType: contentType,
+          headers: part.headers,
+        )
+      : MultipartAppend(
+          name: part.wireName,
+          value: part.value,
+          source: MultipartValueSource.file,
+          filename: part.wireName,
+          contentType: contentType,
+          headers: part.headers,
+        );
+
+  List<MultipartEmission> _repeated(
+    _Part part,
+    Model model,
+    PartSerialization item,
+  ) {
+    if (model is! ListModel) {
+      return _loop('item', _strings(part, model), [
+        _itemTextPart(part, refer('item'), null),
+      ]);
+    }
+    return _listItems(
+      part,
+      model,
+      _item(
+        _with(part, value: refer('item')),
+        model.content.resolved,
+        item,
+        isNullable: false,
       ),
-    ];
+    );
   }
 
-  MultipartAppend _base64(_Part part) => MultipartAppend(
-    name: part.wireName,
-    value: refer(
-      'ascii',
-      'dart:convert',
-    ).property('encode').call([part.value.property('toBase64String').call([])]),
-    source: MultipartValueSource.bytes,
-    filename: part.value.property('fileName').ifNullThen(part.wireName),
-    contentType: part.encoding.wireContentType ?? 'application/octet-stream',
-    headers: part.headers,
-  );
-
-  List<MultipartEmission> _list(_Part part, ListModel model) {
-    final encoding = part.encoding;
+  /// The items of an array or tuple as a list of strings.
+  Expression _strings(_Part part, Model model) {
+    if (model is! ListModel) {
+      return buildTupleStringsExpression(
+        part.value,
+        model as TupleModel,
+        context: part.name,
+      )!;
+    }
     final item = model.content.resolved;
     final itemNullable =
         model.isContentNullable || multipartModelIsNullable(model.content);
-    final contentBased =
-        !encoding.isStyleBased &&
-        encoding.contentType != null &&
-        encoding.contentType != ContentType.text;
-    if (item is ListModel) {
-      return _error(
-        'Arrays of arrays are not supported for multipart encoding '
-        '(property: ${part.name}).',
-      );
-    }
-    if (item is TupleModel) {
-      return _error(
-        'Arrays of tuples are not supported for multipart encoding '
-        '(property: ${part.name}).',
-      );
-    }
-    if (item is AliasModel) {
-      return _error(
-        'Cannot encode cyclic AliasModel list items for multipart '
-        "property '${part.name}'.",
-      );
-    }
-    final itemPart = _with(part, value: refer('item'));
-    if (item is Base64Model) {
-      return _listItems(part, model, [_base64(itemPart)]);
-    }
-    if (item is BinaryModel) {
-      return _listItems(part, model, _file(itemPart));
-    }
-    if (contentBased) {
-      if (encoding.contentType != ContentType.json &&
-          encoding.contentType != ContentType.bytes) {
-        return _error(
-          'Unsupported contentType "${encoding.rawContentType ?? ''}" '
-          'for array multipart property "${part.name}". Only application/json '
-          'is supported for content-based array serialization.',
-        );
-      }
-      return _listItems(
-        part,
-        model,
-        _jsonPart(itemPart, item, immutable: useImmutableCollections),
-      );
-    }
-    if (item is MapModel) {
-      return _listItems(
-        part,
-        model,
-        _jsonPart(itemPart, item, immutable: useImmutableCollections),
-      );
-    }
-    if (item is ClassModel ||
-        (item is CompositeModel && !_isCompositeText(item, encoding))) {
-      return _listItems(part, model, [
-        _text(
-          part,
-          _json(refer('item').property('toJson').call([])),
-          fallback: 'application/json',
-        ),
-      ]);
-    }
-    final itemText = _itemText(itemPart, item);
-    if (encoding.explode ?? true) {
-      return _listItems(part, model, [_listText(part, itemText)]);
-    }
-    final strings = itemNullable
-        ? _mapped(
-            part.value,
-            item is StringModel
-                ? refer('item').ifNullThen(literalString(''))
-                : refer('item')
-                      .equalTo(literalNull)
-                      .conditional(literalString(''), itemText),
-          )
-        : item is StringModel
-        ? part.value
-        : _mapped(part.value, itemText);
-    return [_listText(part, _joined(strings, encoding))];
+    if (item is StringModel && !itemNullable) return part.value;
+    return _mapped(
+      part.value,
+      _itemText(
+        _with(part, value: refer('item')),
+        item,
+        isNullable: itemNullable,
+      ),
+    );
   }
 
-  Expression _joined(Expression strings, PartEncoding encoding) =>
-      strings.property('join').call([
-        literalString(switch (encoding.style) {
-          EncodingStyle.spaceDelimited => ' ',
-          EncodingStyle.pipeDelimited => '|',
-          _ => ',',
-        }),
-      ]);
-
-  /// One part per position, each with its own default content type.
-  List<MultipartEmission> _tuple(_Part part, TupleModel model) {
-    final encoding = part.encoding;
-    for (final item in model.itemModels) {
-      if (item.resolved is NeverModel) return _part(part, item.resolved);
-    }
-    if (encoding.isStyleBased) {
-      final strings = buildTupleStringsExpression(
-        part.value,
-        model,
-        context: part.name,
-      );
-      final explode = encoding.explode ?? true;
-      if (strings != null) {
-        return explode
-            ? _loop('item', strings, [_listText(part, refer('item'))])
-            : [_listText(part, _joined(strings, encoding))];
-      }
-      if (!explode) {
-        return _error(
-          'Tuples with complex positions cannot be encoded as text in '
-          'multipart property "${part.name}".',
-        );
-      }
-    }
-    final contentType = encoding.contentType;
-    if (contentType != null &&
-        contentType != ContentType.json &&
-        contentType != ContentType.bytes &&
-        contentType != ContentType.text) {
-      return _error(
-        'Unsupported contentType "${encoding.rawContentType ?? ''}" '
-        'for tuple multipart property "${part.name}".',
-      );
-    }
-
+  /// One part per position, each with its own serialization.
+  List<MultipartEmission> _tuple(
+    _Part part,
+    TupleModel model,
+    TuplePart serialization,
+  ) {
     final elements = model.elements;
     final rest = model.rest;
     final fields = [
@@ -791,14 +688,21 @@ class const MultipartBodyPlanner({
         ]),
       ),
       for (final (index, element) in elements.indexed)
-        ..._tuplePosition(part, model, index, element),
+        ..._tuplePosition(
+          part,
+          model,
+          index,
+          element,
+          serialization.elements[index],
+        ),
       if (rest != null)
         ..._loop(
           'item',
           refer('rest'),
           _tupleItem(
             _with(part, value: refer('item')),
-            rest,
+            rest.resolved,
+            serialization.rest!,
             isNullable: model.isRestNullable || rest.isEffectivelyNullable,
             description: 'A rest item',
           ),
@@ -812,11 +716,13 @@ class const MultipartBodyPlanner({
     TupleModel model,
     int index,
     TupleElement element,
+    PartSerialization serialization,
   ) {
     final presenceChecks = tuplePresenceChecks(model, index);
     final item = _tupleItem(
       _with(part, value: refer('e$index')),
-      element.model,
+      element.model.resolved,
+      serialization,
       isNullable: presenceChecks.isEmpty
           ? element.isEffectivelyNullable
           : presenceChecks.length > 1,
@@ -835,66 +741,47 @@ class const MultipartBodyPlanner({
   /// A `null` is sent, because leaving it out would shift the later items.
   List<MultipartEmission> _tupleItem(
     _Part part,
-    Model model, {
+    Model model,
+    PartSerialization serialization, {
     required bool isNullable,
     required String description,
-  }) {
-    final item = model.resolved;
-    final isFile = item is BinaryModel || item is Base64Model;
-    // A nested array is one JSON part, not one part per item.
-    final itemPart = item is ListModel || item is TupleModel
-        ? part
-        : _with(part, encoding: resolveMultipartEncoding(part.encoding, item));
-    if (isFile) {
-      return [
-        if (isNullable)
-          MultipartCode(
-            Block.of([
-              const Code('if ('),
-              part.value.code,
-              const Code(' == null) {'),
-              generateEncodingExceptionExpression(
-                '$description of multipart property "${part.name}" is null, '
-                'but a file cannot be left out.',
-                raw: true,
-              ).statement,
-              const Code('}'),
-            ]),
-          ),
-        if (item is BinaryModel)
-          ..._file(itemPart)
-        else
-          _base64(_withBase64Header(itemPart)),
-      ];
-    }
-    final contentType = itemPart.encoding.contentType;
-    final isText =
-        _isCompositeText(item, itemPart.encoding) ||
-        (item is AnyModel && contentType == ContentType.text) ||
-        ((item is PrimitiveModel || item is EnumModel) &&
-            contentType != ContentType.json &&
-            contentType != ContentType.bytes);
-    if (!isText) {
-      return _jsonPart(
-        itemPart,
-        item,
-        isNullable: isNullable,
-        immutable: useImmutableCollections,
-      );
-    }
-    final text = _itemText(itemPart, item);
-    if (!isNullable) return [_listText(itemPart, text)];
-    return [
-      _listText(
-        itemPart,
-        item is StringModel
-            ? part.value.ifNullThen(literalString(''))
-            : part.value
-                  .equalTo(literalNull)
-                  .conditional(literalString(''), text),
+  }) => [
+    if (serialization is FilePart && isNullable)
+      _throwWhen(
+        part.value.equalTo(literalNull),
+        '$description of multipart property "${part.name}" is null, '
+        'but a file cannot be left out.',
       ),
-    ];
-  }
+    ..._item(
+      model is Base64Model ? _withBase64Header(part) : part,
+      model,
+      serialization,
+      isNullable: isNullable,
+    ),
+  ];
+
+  /// The part of one array or tuple item.
+  List<MultipartEmission> _item(
+    _Part part,
+    Model model,
+    PartSerialization serialization, {
+    required bool isNullable,
+  }) => switch (serialization) {
+    TextPart(:final contentType) => [
+      _itemTextPart(
+        part,
+        _itemText(part, model, isNullable: isNullable),
+        contentType,
+      ),
+    ],
+    JsonPart(:final contentType) => _jsonPart(
+      part,
+      model,
+      contentType,
+      isNullable: isNullable,
+    ),
+    _ => _part(part, model, serialization),
+  };
 
   _Part _withBase64Header(_Part part) => _with(
     part,
@@ -943,100 +830,62 @@ class const MultipartBodyPlanner({
     ]);
   }
 
-  MultipartAppend _listText(_Part part, Expression text) => _text(
+  /// Without a [contentType], dio sends none for plain UTF-8 text.
+  MultipartAppend _itemTextPart(
+    _Part part,
+    Expression text,
+    String? contentType,
+  ) => _text(
     part,
     text,
+    contentType ??
+        (_dio && part.textEncoding == TextEncoding.utf8 ? null : 'text/plain'),
     field: _dio,
-    omitContentType:
-        _dio &&
-        part.encoding.textEncoding == TextEncoding.utf8 &&
-        part.encoding.isStyleBased,
   );
 
-  Expression _itemText(_Part part, Model model) {
-    if (model is StringModel) return part.value;
-    if (model is AnyModel) {
-      return refer(
-        'encodeAnyToText',
-        'package:tonik_util/tonik_util.dart',
-      ).call([part.value]);
-    }
-    if (model is EnumModel) {
-      return _enum(part.value, model, part.encoding);
-    }
-    if (model is CompositeModel) {
-      return refer(
-        'encodeParameterValueToText',
-        'package:tonik_util/tonik_util.dart',
-      ).call([_parameterValue(part)], {'context': part.wireName});
-    }
-    return _primitive(part.value, model, part.encoding);
+  /// Null is sent as empty text.
+  Expression _itemText(_Part part, Model model, {required bool isNullable}) {
+    final text = _textValue(part, model);
+    if (!isNullable) return text;
+    return model is StringModel
+        ? part.value.ifNullThen(literalString(''))
+        : part.value.equalTo(literalNull).conditional(literalString(''), text);
   }
 
-  Expression _enum(
-    Expression value,
-    EnumModel<dynamic> model,
-    PartEncoding encoding,
-  ) {
-    final json = value.property('toJson').call([]);
-    if (encoding.contentType == ContentType.json) return _json(json);
-    return model is EnumModel<String>
-        ? json
-        : json.property('toString').call([]);
-  }
-
-  Expression _primitive(Expression value, Model model, PartEncoding encoding) {
-    if (encoding.contentType == ContentType.json && model is PrimitiveModel) {
-      return _json(
-        buildToJsonModelExpression(
-          value,
-          model,
-          nameManager: nameManager,
-          package: package,
-        ).unsafeRawBody,
-      );
-    }
-    return value
-        .property(switch (model) {
-          DateTimeModel() => 'toTimeZonedIso8601String',
-          DecimalModel() => 'toPlainString',
-          _ => 'toString',
-        })
-        .call([]);
-  }
-
-  List<MultipartEmission> _map(_Part part, MapModel model) {
-    if (part.encoding.isStyleBased) return _styledMap(part, model);
-    if (part.encoding.contentType == ContentType.form) {
-      return _urlEncodedMap(part);
-    }
-    if (!part.isMergedMap) {
-      return _jsonPart(part, model, immutable: useImmutableCollections);
-    }
-    return [
-      _text(part, _json(_anyJson(part.value)), fallback: 'application/json'),
-    ];
-  }
+  Expression _textValue(_Part part, Model model) => switch (model) {
+    AnyModel() => refer(
+      'encodeAnyToText',
+      'package:tonik_util/tonik_util.dart',
+    ).call([part.value]),
+    CompositeModel() => refer(
+      'encodeParameterValueToText',
+      'package:tonik_util/tonik_util.dart',
+    ).call([_parameterValue(part)], {'context': part.wireName}),
+    NeverModel() => part.value.property('toString').call([]),
+    _ => buildRawStringExpression(part.value, model),
+  };
 
   List<MultipartEmission> _jsonPart(
     _Part part,
-    Model model, {
-    required bool immutable,
+    Model model,
+    String contentType, {
     bool isNullable = false,
   }) {
-    final encoded = buildToJsonModelExpression(
-      part.value,
-      model,
-      isNullable: isNullable,
-      nameManager: nameManager,
-      package: package,
-      useImmutableCollections: immutable,
-    );
+    final encoded = part.isMergedObject || part.isMergedMap
+        ? BuiltExpression.simple(_anyJson(part.value))
+        : buildToJsonModelExpression(
+            part.value,
+            model,
+            isNullable: isNullable,
+            nameManager: nameManager,
+            package: package,
+            useImmutableCollections: useImmutableCollections,
+          );
     return [
       if (encoded.inlineFunctions.isNotEmpty) const MultipartCode(Code('{')),
       for (final code in spliceInlineHelpers(encoded.inlineFunctions))
         MultipartCode(code),
-      _text(part, _json(encoded.unsafeRawBody), fallback: 'application/json'),
+      _text(part, _json(encoded.unsafeRawBody), contentType),
       if (encoded.inlineFunctions.isNotEmpty) const MultipartCode(Code('}')),
     ];
   }
@@ -1065,77 +914,81 @@ class const MultipartBodyPlanner({
         _text(
           part,
           refer('entry').property('value'),
+          _dio ? null : 'text/plain',
           name: refer('entry').property('name'),
           field: _dio,
-          omitContentType: _dio,
-          contentType: 'text/plain',
         ),
       ]),
       if (json.inlineFunctions.isNotEmpty) const MultipartCode(Code('}')),
     ];
   }
 
-  List<MultipartEmission> _object(_Part part) {
-    final encoding = part.encoding;
-    if (encoding.isStyleBased) {
-      return _styledParts(
-        part,
-        part.isMergedObjectProperties
-            ? part.value
-            : part.value.property('parameterProperties').call([], {
-                'allowEmpty': literalTrue,
-              }),
-      );
-    }
-    if (encoding.contentType == ContentType.form) {
-      final entries = part.value
-          .property('toForm')
-          .call(
-            [part.wireName],
-            {
-              'explode': literalTrue,
-              'allowEmpty': literalTrue,
-              'useQueryComponent': literalTrue,
-              'textEncoding': textEncodingExpression(encoding.textEncoding),
-            },
-          );
-      final variable = '_\$${part.normalizedName}Entries';
-      final joined = (_dio ? refer(variable) : entries)
-          .property('map')
-          .call([
-            Method(
-              (b) => b
-                ..lambda = true
-                ..requiredParameters.add(
-                  Parameter((p) => p..name = _dio ? 'e' : 'entry'),
-                )
-                ..body = _dio
-                    ? const Code(r"'${e.name}=${e.value}'")
-                    : const Code(r"'${entry.name}=${entry.value}'"),
-            ).closure,
-          ])
-          .property('join')
-          .call([literalString('&')]);
-      return [
-        if (_dio)
-          MultipartCode(declareFinal(variable).assign(entries).statement),
-        _text(part, joined, fallback: 'application/x-www-form-urlencoded'),
-      ];
-    }
+  List<MultipartEmission> _urlEncodedObject(_Part part, String contentType) {
+    final entries = part.value
+        .property('toForm')
+        .call(
+          [part.wireName],
+          {
+            'explode': literalTrue,
+            'allowEmpty': literalTrue,
+            'useQueryComponent': literalTrue,
+            'textEncoding': textEncodingExpression(part.textEncoding),
+          },
+        );
+    final variable = '_\$${part.normalizedName}Entries';
+    final joined = (_dio ? refer(variable) : entries)
+        .property('map')
+        .call([
+          Method(
+            (b) => b
+              ..lambda = true
+              ..requiredParameters.add(
+                Parameter((p) => p..name = _dio ? 'e' : 'entry'),
+              )
+              ..body = _dio
+                  ? const Code(r"'${e.name}=${e.value}'")
+                  : const Code(r"'${entry.name}=${entry.value}'"),
+          ).closure,
+        ])
+        .property('join')
+        .call([literalString('&')]);
     return [
-      _text(
-        part,
-        _json(
-          part.isMergedObject
-              ? _anyJson(part.value)
-              : part.value.property('toJson').call([]),
-        ),
-        fallback: 'application/json',
-      ),
+      if (_dio) MultipartCode(declareFinal(variable).assign(entries).statement),
+      _text(part, joined, contentType),
     ];
   }
 
-  List<MultipartEmission> _styledMap(_Part part, MapModel model) {
+  List<MultipartEmission> _styled(_Part part, Model model, StyledPart style) =>
+      switch (model) {
+        MapModel() => _styledMap(part, model, style),
+        ClassModel() || AllOfModel()
+            when model.encodingShape != EncodingShape.simple =>
+          _styledParts(
+            part,
+            part.isMergedObjectProperties
+                ? part.value
+                : part.value.property('parameterProperties').call([], {
+                    'allowEmpty': literalTrue,
+                  }),
+            style,
+          ),
+        _ => _partEntries(
+          part,
+          refer(
+            'encodeParameterValueToParts',
+            'package:tonik_util/tonik_util.dart',
+          ).call([
+            _parameterValue(part),
+            part.wireName,
+          ], _styleArguments(style)),
+        ),
+      };
+
+  List<MultipartEmission> _styledMap(
+    _Part part,
+    MapModel model,
+    StyledPart style,
+  ) {
     final conversion = buildMapPropertyValueConversion(
       // A merged map is dynamic, so it gets its type back.
       part.isMergedMap
@@ -1165,6 +1018,7 @@ class const MultipartBodyPlanner({
       SupportedMapPropertyValueConversion(:final expression) => _styledParts(
         part,
         expression,
+        style,
       ),
       UnsupportedMapPropertyValueConversion(:final reason) => _error(
         '$reason for multipart property "${part.name}"',
@@ -1172,54 +1026,25 @@ class const MultipartBodyPlanner({
     };
   }
 
-  List<MultipartEmission> _styledComposite(_Part part) {
-    final delimiter = _objectDelimiter(part.encoding);
-    return _partEntries(
-      part,
-      refer(
-        'encodeParameterValueToParts',
-        'package:tonik_util/tonik_util.dart',
-      ).call(
-        [_parameterValue(part), part.wireName],
-        {
-          'explode': literalBool(part.encoding.explode ?? true),
-          if (delimiter != null) 'delimiter': literalString(delimiter),
-        },
-      ),
-    );
-  }
-
   Expression _parameterValue(_Part part) =>
       part.value.property('toParameterValue').call([]);
 
-  String? _objectDelimiter(PartEncoding encoding) => switch (encoding.style) {
-    EncodingStyle.pipeDelimited => '|',
-    EncodingStyle.spaceDelimited => ' ',
-    _ => null,
-  };
-
   /// [properties] is a `Map<String, PropertyValue>`.
-  List<MultipartEmission> _styledParts(_Part part, Expression properties) {
-    final encoding = part.encoding;
-    final explode = encoding.explode ?? true;
-    final delimiter = _objectDelimiter(encoding);
-    if (delimiter != null && explode) {
-      return _error(
-        '${encoding.style!.name} encoding of objects with explode: true is '
-        'not defined by the specification (property: ${part.name}).',
-      );
-    }
-    final entries = properties
-        .property('toRawStyleParts')
-        .call(
-          [part.wireName],
-          {
-            'explode': literalBool(explode),
-            if (delimiter != null) 'delimiter': literalString(delimiter),
-          },
-        );
-    return _partEntries(part, entries);
-  }
+  List<MultipartEmission> _styledParts(
+    _Part part,
+    Expression properties,
+    StyledPart style,
+  ) => _partEntries(
+    part,
+    properties.property('toRawStyleParts').call([
+      part.wireName,
+    ], _styleArguments(style)),
+  );
+
+  Map<String, Expression> _styleArguments(StyledPart style) => {
+    'explode': literalBool(style.explode),
+    if (style.delimiter != ',') 'delimiter': literalString(style.delimiter),
+  };
 
   /// [entries] is a `List<ParameterEntry>`.
   List<MultipartEmission> _partEntries(_Part part, Expression entries) {
@@ -1232,16 +1057,15 @@ class const MultipartBodyPlanner({
         _text(
           part,
           refer(variable).property('value'),
+          _dio ? null : 'text/plain',
           name: refer(variable).property('name'),
-          omitContentType: _dio,
-          contentType: 'text/plain',
         ),
       ]),
     ];
   }
 
-  List<MultipartEmission> _urlEncodedMap(_Part part) {
-    final encoding = textEncodingExpression(part.encoding.textEncoding);
+  List<MultipartEmission> _urlEncodedMap(_Part part, String contentType) {
+    final encoding = textEncodingExpression(part.textEncoding);
     final variable = '_\$${part.normalizedName}Pairs';
     final mapValue = useImmutableCollections && !part.isMergedMap
         ? part.value.property('unlock')
@@ -1304,20 +1128,20 @@ class const MultipartBodyPlanner({
       _text(
         part,
         refer(variable).property('join').call([literalString('&')]),
-        fallback: 'application/x-www-form-urlencoded',
+        contentType,
       ),
     ];
   }
 
   Expression? _headers(
-    PartEncoding? encoding,
+    Map<String, ResponseHeader>? declaredHeaders,
     String normalizedName,
     List<MultipartHeaderParamInfo> parameters,
     bool nullable,
     List<MultipartEmission> emissions, {
     required bool base64,
   }) {
-    final headers = encoding?.headers?.entries
+    final headers = declaredHeaders?.entries
         .where((entry) => entry.key.toLowerCase() != 'content-type')
         .toList();
     if (!base64 && (headers == null || headers.isEmpty)) return null;
@@ -1466,7 +1290,7 @@ typedef _Part = ({
   bool preserveOrder,
   String normalizedName,
   Expression value,
-  PartEncoding encoding,
+  TextEncoding textEncoding,
   Expression? headers,
   bool isMergedObject,
   bool isMergedMap,
@@ -1474,18 +1298,13 @@ typedef _Part = ({
   bool isMergedObjectProperties,
 });
 
-_Part _with(
-  _Part part, {
-  Expression? value,
-  PartEncoding? encoding,
-  Expression? headers,
-}) => (
+_Part _with(_Part part, {Expression? value, Expression? headers}) => (
   name: part.name,
   wireName: part.wireName,
   preserveOrder: part.preserveOrder,
   normalizedName: part.normalizedName,
   value: value ?? part.value,
-  encoding: encoding ?? part.encoding,
+  textEncoding: part.textEncoding,
   headers: headers ?? part.headers,
   isMergedObject: part.isMergedObject,
   isMergedMap: part.isMergedMap,
@@ -1531,14 +1350,6 @@ bool _isObject(Model model) =>
     model.encodingShape != EncodingShape.simple &&
     model.resolved is! ListModel &&
     model.resolved is! TupleModel;
-
-/// Whether only the running app can tell how to write [model] as text.
-///
-/// An `allOf` object is sent like any other object.
-bool _isCompositeText(Model model, PartEncoding encoding) =>
-    model is CompositeModel &&
-    (model is! AllOfModel || model.encodingShape == EncodingShape.simple) &&
-    (encoding.isStyleBased || encoding.contentType == ContentType.text);
 
 Expression _json(Expression value) =>
     refer('jsonEncode', 'dart:convert').call([value]);

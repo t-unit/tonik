@@ -123,6 +123,38 @@ paths:
       responses:
         '204':
           description: Accepted
+  /multipart/part-formats:
+    post:
+      operationId: postPartFormats
+      tags:
+        - multipart
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PartFormatsForm'
+            encoding:
+              ownerForm:
+                contentType: application/x-www-form-urlencoded
+              ownerText:
+                contentType: text/plain
+              personText:
+                contentType: text/plain
+              peopleText:
+                contentType: text/plain
+              labelsText:
+                contentType: text/plain
+              contactForm:
+                contentType: application/x-www-form-urlencoded
+              codes:
+                contentType: text/plain
+              size:
+                contentType: application/octet-stream
+      responses:
+        '204':
+          description: Accepted
+
   /multipart/text-unions:
     post:
       operationId: postTextUnions
@@ -1392,6 +1424,57 @@ paths:
 
 components:
   schemas:
+    PartPerson:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+    PartTeam:
+      type: object
+      required: [team]
+      properties:
+        team:
+          type: string
+    PartOwner:
+      allOf:
+        - $ref: '#/components/schemas/PartPerson'
+        - $ref: '#/components/schemas/PartTeam'
+    PartCode:
+      allOf:
+        - type: string
+        - type: string
+    PartContact:
+      oneOf:
+        - $ref: '#/components/schemas/PartPerson'
+        - $ref: '#/components/schemas/PartTeam'
+    PartFormatsForm:
+      type: object
+      properties:
+        owner:
+          $ref: '#/components/schemas/PartOwner'
+        ownerForm:
+          $ref: '#/components/schemas/PartOwner'
+        ownerText:
+          $ref: '#/components/schemas/PartOwner'
+        personText:
+          $ref: '#/components/schemas/PartPerson'
+        peopleText:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartPerson'
+        labelsText:
+          type: object
+          additionalProperties:
+            type: string
+        contactForm:
+          $ref: '#/components/schemas/PartContact'
+        codes:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartCode'
+        size:
+          type: integer
     StyledLabels:
       type: object
       additionalProperties:

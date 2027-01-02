@@ -260,9 +260,9 @@ $expectedPartCode
           rawContentType: 'text/plain; charset=us-ascii',
           wireContentType: 'text/plain; charset=us-ascii',
           textEncoding: TextEncoding.latin1,
-          style: EncodingStyle.form,
-          explode: true,
-          allowReserved: false,
+          style: null,
+          explode: null,
+          allowReserved: null,
           headers: null,
         ),
       );
@@ -6154,124 +6154,6 @@ $expectedPartCode
       );
     });
 
-    test('list of integers, application/json, explode: true', () {
-      final content = multipartContentFixture(testContext, [
-        multipartPartFixture(
-          name: 'scores',
-          model: ListModel(
-            content: IntegerModel(context: testContext),
-            context: testContext,
-            examples: const [],
-            name: null,
-            nameOverride: null,
-            isNullable: false,
-            isContentNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-          ),
-          encoding: const PartEncoding(
-            contentType: ContentType.json,
-            rawContentType: 'application/json',
-            style: EncodingStyle.form,
-            explode: true,
-            allowReserved: false,
-            headers: null,
-            wireContentType: null,
-            textEncoding: TextEncoding.utf8,
-          ),
-        ),
-      ]);
-
-      final result = buildMultipartBodyStatements(
-        MultipartBodyPlanner(
-          backend: TransportBackend.dio,
-          nameManager: _nameManager(),
-          package: 'api',
-        ).plan(content, bodyAccessor: 'body', isRequired: true),
-      );
-
-      final code = emitStatements(result);
-      expect(
-        collapseWhitespace(code),
-        collapseWhitespace(
-          format(r'''
-          void test() {
-            final _$formData = FormData();
-            for (final item in body.scores) {
-              _$formData.fields.add(MapEntry((r'scores').replaceAll(r'\', r'\\'), jsonEncode(item)));
-            }
-            if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
-              throw EncodingException(r'Multipart request body must contain at least one part.');
-            }
-            return _$formData;
-          }
-        '''),
-        ),
-      );
-    });
-
-    test('list of integers, application/json, explode: false', () {
-      final content = multipartContentFixture(testContext, [
-        multipartPartFixture(
-          name: 'scores',
-          model: ListModel(
-            content: IntegerModel(context: testContext),
-            context: testContext,
-            examples: const [],
-            name: null,
-            nameOverride: null,
-            isNullable: false,
-            isContentNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-          ),
-          encoding: const PartEncoding(
-            contentType: ContentType.json,
-            rawContentType: 'application/json',
-            style: EncodingStyle.form,
-            explode: false,
-            allowReserved: false,
-            headers: null,
-            wireContentType: null,
-            textEncoding: TextEncoding.utf8,
-          ),
-        ),
-      ]);
-
-      final result = buildMultipartBodyStatements(
-        MultipartBodyPlanner(
-          backend: TransportBackend.dio,
-          nameManager: _nameManager(),
-          package: 'api',
-        ).plan(content, bodyAccessor: 'body', isRequired: true),
-      );
-
-      final code = emitStatements(result);
-      expect(
-        collapseWhitespace(code),
-        collapseWhitespace(
-          format(r'''
-            void test() {
-              final _$formData = FormData();
-              _$formData.fields.add(
-                MapEntry(
-                  (r'scores').replaceAll(r'\', r'\\'),
-                  body.scores
-                      .map((item) => jsonEncode(item))
-                      .toList()
-                      .join(','),
-                ),
-              );
-              if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
-                throw EncodingException(r'Multipart request body must contain at least one part.');
-              }
-              return _$formData;
-            }
-          '''),
-        ),
-      );
-    });
-
     test('list of DateTimeModel, text/plain, explode: true', () {
       final content = multipartContentFixture(testContext, [
         multipartPartFixture(
@@ -6317,62 +6199,6 @@ $expectedPartCode
             final _$formData = FormData();
             for (final item in body.dates) {
               _$formData.fields.add(MapEntry((r'dates').replaceAll(r'\', r'\\'), item.toTimeZonedIso8601String()));
-            }
-            if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
-              throw EncodingException(r'Multipart request body must contain at least one part.');
-            }
-            return _$formData;
-          }
-        '''),
-        ),
-      );
-    });
-
-    test('list of DateTimeModel, application/json, explode: true', () {
-      final content = multipartContentFixture(testContext, [
-        multipartPartFixture(
-          name: 'dates',
-          model: ListModel(
-            content: DateTimeModel(context: testContext),
-            context: testContext,
-            examples: const [],
-            name: null,
-            nameOverride: null,
-            isNullable: false,
-            isContentNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-          ),
-          encoding: const PartEncoding(
-            contentType: ContentType.json,
-            rawContentType: 'application/json',
-            style: EncodingStyle.form,
-            explode: true,
-            allowReserved: false,
-            headers: null,
-            wireContentType: null,
-            textEncoding: TextEncoding.utf8,
-          ),
-        ),
-      ]);
-
-      final result = buildMultipartBodyStatements(
-        MultipartBodyPlanner(
-          backend: TransportBackend.dio,
-          nameManager: _nameManager(),
-          package: 'api',
-        ).plan(content, bodyAccessor: 'body', isRequired: true),
-      );
-
-      final code = emitStatements(result);
-      expect(
-        collapseWhitespace(code),
-        collapseWhitespace(
-          format(r'''
-          void test() {
-            final _$formData = FormData();
-            for (final item in body.dates) {
-              _$formData.fields.add(MapEntry((r'dates').replaceAll(r'\', r'\\'), jsonEncode(item.toTimeZonedIso8601String())));
             }
             if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
               throw EncodingException(r'Multipart request body must contain at least one part.');
@@ -10293,7 +10119,331 @@ $expectedPartCode
       );
     });
   });
+
+  group('scalars, objects and maps with every encoding', () {
+    test('sends a deepObject integer as one text part under its own name', () {
+      expectPropertyCode(
+        IntegerModel(context: testContext),
+        r'''
+  _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(body.value.toString(), contentType: DioMediaType.parse(r'text/plain'))));''',
+        encoding: _encoding(style: EncodingStyle.deepObject, explode: true),
+      );
+    });
+
+    test('sends a non-exploded form untyped value as JSON', () {
+      expectPropertyCode(
+        AnyModel(context: testContext),
+        r'''
+  _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(encodeAnyToJson(body.value)), contentType: DioMediaType.parse(r'application/json'))));''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('sends a deepObject file as one file part', () {
+      expectPropertyCode(BinaryModel(context: testContext), r'''
+  switch (body.value) {
+    case TonikFileBytes(:final bytes, :final fileName):
+      _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromBytes(bytes, filename: (fileName ?? r'value').replaceAll(r'\', r'\\'), contentType: DioMediaType.parse(r'application/octet-stream'))));
+    case TonikFilePath(:final path, :final fileName):
+      _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), await MultipartFile.fromFile(path, filename: (fileName ?? r'value').replaceAll(r'\', r'\\'), contentType: DioMediaType.parse(r'application/octet-stream'))));
+  }''', encoding: _encoding(style: EncodingStyle.deepObject, explode: true));
+    });
+
+    test('sends an integer with a binary content type as plain text', () {
+      expectPropertyCode(
+        IntegerModel(context: testContext),
+        r'''
+  _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(body.value.toString(), contentType: DioMediaType.parse(r'application/octet-stream'))));''',
+        encoding: _encoding(
+          contentType: ContentType.bytes,
+          rawContentType: 'application/octet-stream',
+        ),
+      );
+    });
+
+    test('sends a text/plain object as JSON', () {
+      expectPropertyCode(
+        _testClassModel(testContext),
+        r'''
+  _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(body.value.toJson()), contentType: DioMediaType.parse(r'text/plain'))));''',
+        encoding: _encoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+        ),
+      );
+    });
+
+    test('sends a text/plain map as JSON', () {
+      expectPropertyCode(
+        _map(testContext, StringModel(context: testContext)),
+        r'''
+  _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(body.value), contentType: DioMediaType.parse(r'text/plain'))));''',
+        encoding: _encoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+        ),
+      );
+    });
+
+    test('sends an exploded form allOf object as one part per property', () {
+      expectPropertyCode(_allOfObject(testContext), r'''
+  final _$valueRawParts = body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: true);
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)));
+  }''', encoding: _encoding(style: EncodingStyle.form, explode: true));
+    });
+
+    test('sends a text/plain allOf object as JSON', () {
+      expectPropertyCode(
+        _allOfObject(testContext),
+        r'''
+  _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(body.value.toJson()), contentType: DioMediaType.parse(r'text/plain'))));''',
+        encoding: _encoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+        ),
+      );
+    });
+
+    test('sends a text/plain allOf string as plain text', () {
+      expectPropertyCode(
+        _allOfText(testContext),
+        r'''
+  _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(encodeParameterValueToText(body.value.toParameterValue(), context: r'value'), contentType: DioMediaType.parse(r'text/plain'))));''',
+        encoding: _encoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+        ),
+      );
+    });
+
+    test('sends an exploded form allOf string as text', () {
+      expectPropertyCode(_allOfText(testContext), r'''
+  final _$valueRawParts = encodeParameterValueToParts(body.value.toParameterValue(), r'value', explode: true);
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)));
+  }''', encoding: _encoding(style: EncodingStyle.form, explode: true));
+    });
+
+    test('checks at runtime whether an exploded pipeDelimited oneOf is an '
+        'object', () {
+      expectPropertyCode(_objectOrStrings(testContext), r'''
+  final _$valueRawParts = encodeParameterValueToParts(body.value.toParameterValue(), r'value', explode: true, delimiter: '|');
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)));
+  }''', encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: true));
+    });
+  });
+
+  group('arrays and tuples with every encoding', () {
+    test('sends one part per item of an exploded pipeDelimited array', () {
+      expectPropertyCode(
+        _list(testContext, StringModel(context: testContext)),
+        r'''
+  for (final item in body.value) {
+    _$formData.fields.add(MapEntry((r'value').replaceAll(r'\', r'\\'), item));
+  }''',
+        encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: true),
+      );
+    });
+
+    test('joins the null items of an integer array as empty text', () {
+      expectPropertyCode(
+        _list(
+          testContext,
+          IntegerModel(context: testContext),
+          isContentNullable: true,
+        ),
+        r'''
+  _$formData.fields.add(MapEntry((r'value').replaceAll(r'\', r'\\'), body.value.map((item) => item == null ? '' : item.toString()).toList().join(',')));''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('sends one JSON part per object of a non-exploded form array', () {
+      expectPropertyCode(_list(testContext, _testClassModel(testContext)), r'''
+  for (final item in body.value) {
+    _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(item.toJson()), contentType: DioMediaType.parse(r'application/json'))));
+  }''', encoding: _encoding(style: EncodingStyle.form, explode: false));
+    });
+
+    test('sends each object of a text/plain array as JSON', () {
+      expectPropertyCode(
+        _list(testContext, _testClassModel(testContext)),
+        r'''
+  for (final item in body.value) {
+    _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(item.toJson()), contentType: DioMediaType.parse(r'text/plain'))));
+  }''',
+        encoding: _encoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+        ),
+      );
+    });
+
+    test('sends each untyped item of a JSON array as JSON', () {
+      expectPropertyCode(
+        _list(testContext, AnyModel(context: testContext)),
+        r'''
+  for (final item in body.value) {
+    _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(encodeAnyToJson(item)), contentType: DioMediaType.parse(r'application/json'))));
+  }''',
+      );
+    });
+
+    test('sends each item of a text/plain allOf string array as text', () {
+      expectPropertyCode(
+        _list(testContext, _allOfText(testContext)),
+        r'''
+  for (final item in body.value) {
+    _$formData.fields.add(MapEntry((r'value').replaceAll(r'\', r'\\'), encodeParameterValueToText(item.toParameterValue(), context: r'value')));
+  }''',
+        encoding: _encoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+        ),
+      );
+    });
+
+    test('joins a non-exploded form tuple with commas', () {
+      expectPropertyCode(
+        _tuple(testContext, [
+          IntegerModel(context: testContext),
+          StringModel(context: testContext),
+        ]),
+        r'''
+  _$formData.fields.add(MapEntry((r'value').replaceAll(r'\', r'\\'), switch (body.value) { (final e0, final e1) => [e0.toString(), e1] }.join(',')));''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('sends every position of an exploded form tuple as text', () {
+      expectPropertyCode(
+        _tuple(testContext, [
+          IntegerModel(context: testContext),
+          StringModel(context: testContext),
+        ]),
+        r'''
+  for (final item in switch (body.value) { (final e0, final e1) => [e0.toString(), e1] }) {
+    _$formData.fields.add(MapEntry((r'value').replaceAll(r'\', r'\\'), item));
+  }''',
+        encoding: _encoding(style: EncodingStyle.form, explode: true),
+      );
+    });
+
+    test('sends the object of an exploded form tuple as JSON', () {
+      expectPropertyCode(
+        _tuple(testContext, [
+          IntegerModel(context: testContext),
+          _testClassModel(testContext),
+        ]),
+        r'''
+  {
+    final (e0, e1) = body.value;
+    _$formData.fields.add(MapEntry((r'value').replaceAll(r'\', r'\\'), e0.toString()));
+    _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(e1.toJson()), contentType: DioMediaType.parse(r'application/json'))));
+  }''',
+        encoding: _encoding(style: EncodingStyle.form, explode: true),
+      );
+    });
+
+    test('sends every position of a JSON tuple as JSON', () {
+      expectPropertyCode(
+        _tuple(testContext, [
+          IntegerModel(context: testContext),
+          StringModel(context: testContext),
+        ]),
+        r'''
+  {
+    final (e0, e1) = body.value;
+    _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(e0), contentType: DioMediaType.parse(r'application/json'))));
+    _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(e1), contentType: DioMediaType.parse(r'application/json'))));
+  }''',
+        encoding: _encoding(
+          contentType: ContentType.json,
+          rawContentType: 'application/json',
+        ),
+      );
+    });
+
+    test('sends the nested parts of a deepObject tuple', () {
+      expectPropertyCode(
+        _tuple(testContext, [IntegerModel(context: testContext)]),
+        r'''
+  for (final entry in encodeAnyToDeepObjectParts(switch (body.value) { (final e0,) => [e0] }, r'value')) {
+    _$formData.fields.add(MapEntry((entry.name).replaceAll(r'\', r'\\'), entry.value));
+  }''',
+        encoding: _encoding(style: EncodingStyle.deepObject, explode: true),
+      );
+    });
+  });
 }
+
+PartEncoding _encoding({
+  ContentType? contentType,
+  String? rawContentType,
+  EncodingStyle? style,
+  bool? explode,
+}) => PartEncoding(
+  contentType: contentType,
+  rawContentType: rawContentType,
+  wireContentType: rawContentType,
+  textEncoding: TextEncoding.utf8,
+  headers: null,
+  style: style,
+  explode: explode,
+  allowReserved: null,
+);
+
+AllOfModel _allOfObject(Context context) => AllOfModel(
+  name: 'Owner',
+  models: [_testClassModel(context), _testClassModel(context)],
+  context: context,
+  isDeprecated: false,
+  examples: const [],
+  nameOverride: null,
+  description: null,
+  additionalPropertiesPolicy: null,
+  isNullable: false,
+  isReadOnly: false,
+  isWriteOnly: false,
+  defaultValue: null,
+);
+
+AllOfModel _allOfText(Context context) => AllOfModel(
+  name: 'Code',
+  models: [
+    StringModel(context: context),
+    StringModel(context: context),
+  ],
+  context: context,
+  isDeprecated: false,
+  examples: const [],
+  nameOverride: null,
+  description: null,
+  additionalPropertiesPolicy: null,
+  isNullable: false,
+  isReadOnly: false,
+  isWriteOnly: false,
+  defaultValue: null,
+);
+
+TupleModel _tuple(Context context, List<Model> positions) => TupleModel(
+  name: null,
+  elements: [
+    for (final model in positions)
+      TupleElement(model: model, isNullable: false, isRequired: true),
+  ],
+  rest: null,
+  isRestNullable: false,
+  rejectsExtraItems: false,
+  context: context,
+  examples: const [],
+  nameOverride: null,
+  isNullable: false,
+  isReadOnly: false,
+  isWriteOnly: false,
+);
 
 ClassModel _testClassModel(Context context) => ClassModel(
   name: 'NestedValue',
@@ -10392,14 +10542,18 @@ OneOfModel _objectOrStrings(Context context) => OneOfModel(
   defaultValue: null,
 );
 
-ListModel _list(Context context, Model content) => ListModel(
+ListModel _list(
+  Context context,
+  Model content, {
+  bool isContentNullable = false,
+}) => ListModel(
   content: content,
   context: context,
   examples: const [],
   name: null,
   nameOverride: null,
   isNullable: false,
-  isContentNullable: false,
+  isContentNullable: isContentNullable,
   isReadOnly: false,
   isWriteOnly: false,
 );
