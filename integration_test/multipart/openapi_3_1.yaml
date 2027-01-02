@@ -15,6 +15,182 @@ tags:
     description: OAS 3.1 multipart operations
 
 paths:
+  /styled-maps:
+    post:
+      operationId: postStyledMaps
+      tags: [versioned]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StyledMapsForm'
+            encoding:
+              formExploded:
+                style: form
+                explode: true
+              explodeOnly:
+                explode: true
+              allowReservedOnly:
+                allowReserved: true
+              formJoined:
+                style: form
+                explode: false
+              pipesJoined:
+                style: pipeDelimited
+                explode: false
+              spacesJoined:
+                style: spaceDelimited
+                explode: false
+              pipesExploded:
+                style: pipeDelimited
+                explode: true
+              spacesExploded:
+                style: spaceDelimited
+                explode: true
+              deepObject:
+                style: deepObject
+                explode: true
+      responses:
+        '204':
+          description: Accepted
+  /styled-objects:
+    post:
+      operationId: postStyledObjects
+      tags: [versioned]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StyledObjectsForm'
+            encoding:
+              formExploded:
+                style: form
+                explode: true
+              explodeOnly:
+                explode: true
+              allowReservedOnly:
+                allowReserved: true
+              formJoined:
+                style: form
+                explode: false
+              pipesJoined:
+                style: pipeDelimited
+                explode: false
+              spacesJoined:
+                style: spaceDelimited
+                explode: false
+              pipesExploded:
+                style: pipeDelimited
+                explode: true
+              spacesExploded:
+                style: spaceDelimited
+                explode: true
+              deepObject:
+                style: deepObject
+                explode: true
+      responses:
+        '204':
+          description: Accepted
+  /styled-unions:
+    post:
+      operationId: postStyledUnions
+      tags: [versioned]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StyledUnionsForm'
+            encoding:
+              pipesJoined:
+                style: pipeDelimited
+                explode: false
+              spacesJoined:
+                style: spaceDelimited
+                explode: false
+      responses:
+        '204':
+          description: Accepted
+  /styled-map-values:
+    post:
+      operationId: postStyledMapValues
+      tags: [versioned]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StyledMapValuesForm'
+            encoding:
+              counts:
+                style: form
+                explode: false
+              dates:
+                style: form
+                explode: true
+              levels:
+                style: pipeDelimited
+                explode: false
+              nullables:
+                style: form
+                explode: true
+              untyped:
+                style: form
+                explode: false
+              owners:
+                style: form
+                explode: true
+              lists:
+                style: pipeDelimited
+                explode: false
+      responses:
+        '204':
+          description: Accepted
+  /styled-map-arrays:
+    post:
+      operationId: postStyledMapArrays
+      tags: [versioned]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StyledMapArraysForm'
+            encoding:
+              exploded:
+                style: form
+                explode: true
+              joined:
+                style: form
+                explode: false
+      responses:
+        '204':
+          description: Accepted
+  /styled-merged:
+    post:
+      operationId: postStyledMerged
+      tags: [versioned]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StyledMergedForm'
+            encoding:
+              exploded:
+                style: form
+                explode: true
+              joined:
+                style: pipeDelimited
+                explode: false
+              owner:
+                style: pipeDelimited
+                explode: false
+      responses:
+        '204':
+          description: Accepted
   /versioned-multipart:
     post:
       operationId: postVersionedMultipart
@@ -901,6 +1077,142 @@ paths:
 
 components:
   schemas:
+    StyledLabels:
+      type: object
+      additionalProperties:
+        type: string
+    StyledOwner:
+      type: object
+      required: [env, team]
+      properties:
+        env:
+          type: string
+        team:
+          type: string
+    StyledMapsForm:
+      type: object
+      properties:
+        formExploded:
+          $ref: '#/components/schemas/StyledLabels'
+        explodeOnly:
+          $ref: '#/components/schemas/StyledLabels'
+        allowReservedOnly:
+          $ref: '#/components/schemas/StyledLabels'
+        formJoined:
+          $ref: '#/components/schemas/StyledLabels'
+        pipesJoined:
+          $ref: '#/components/schemas/StyledLabels'
+        spacesJoined:
+          $ref: '#/components/schemas/StyledLabels'
+        pipesExploded:
+          $ref: '#/components/schemas/StyledLabels'
+        spacesExploded:
+          $ref: '#/components/schemas/StyledLabels'
+        deepObject:
+          $ref: '#/components/schemas/StyledLabels'
+    StyledObjectsForm:
+      type: object
+      properties:
+        formExploded:
+          $ref: '#/components/schemas/StyledOwner'
+        explodeOnly:
+          $ref: '#/components/schemas/StyledOwner'
+        allowReservedOnly:
+          $ref: '#/components/schemas/StyledOwner'
+        formJoined:
+          $ref: '#/components/schemas/StyledOwner'
+        pipesJoined:
+          $ref: '#/components/schemas/StyledOwner'
+        spacesJoined:
+          $ref: '#/components/schemas/StyledOwner'
+        pipesExploded:
+          $ref: '#/components/schemas/StyledOwner'
+        spacesExploded:
+          $ref: '#/components/schemas/StyledOwner'
+        deepObject:
+          $ref: '#/components/schemas/StyledOwner'
+    StyledOwnerOrNames:
+      oneOf:
+        - $ref: '#/components/schemas/StyledOwner'
+        - type: array
+          items:
+            type: string
+    StyledUnionsForm:
+      type: object
+      properties:
+        pipesJoined:
+          $ref: '#/components/schemas/StyledOwnerOrNames'
+        spacesJoined:
+          $ref: '#/components/schemas/StyledOwnerOrNames'
+    StyledLevel:
+      type: string
+      enum: [low, high]
+    StyledMapValuesForm:
+      type: object
+      properties:
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+        dates:
+          type: object
+          additionalProperties:
+            type: string
+            format: date-time
+        levels:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/StyledLevel'
+        nullables:
+          type: object
+          additionalProperties:
+            type: [string, 'null']
+        untyped:
+          type: object
+          additionalProperties: true
+        owners:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/StyledOwner'
+        lists:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    StyledMapArraysForm:
+      type: object
+      properties:
+        exploded:
+          type: array
+          items:
+            $ref: '#/components/schemas/StyledLabels'
+        joined:
+          type: array
+          items:
+            $ref: '#/components/schemas/StyledLabels'
+    StyledMergedBase:
+      type: object
+      properties:
+        exploded:
+          $ref: '#/components/schemas/StyledLabels'
+        joined:
+          $ref: '#/components/schemas/StyledLabels'
+        owner:
+          $ref: '#/components/schemas/StyledOwner'
+    StyledMergedExtension:
+      type: object
+      properties:
+        exploded:
+          $ref: '#/components/schemas/StyledLabels'
+        joined:
+          $ref: '#/components/schemas/StyledLabels'
+        owner:
+          $ref: '#/components/schemas/StyledOwner'
+    StyledMergedForm:
+      allOf:
+        - $ref: '#/components/schemas/StyledMergedBase'
+        - $ref: '#/components/schemas/StyledMergedExtension'
     VersionedForm:
       type: object
       required: [tags, spaces, numbers, texts, profile]
