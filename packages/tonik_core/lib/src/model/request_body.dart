@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 import 'package:tonik_core/tonik_core.dart';
+import 'package:tonik_util/tonik_util.dart' show EncodingShape;
 
 part 'named_multipart_layout.dart';
 

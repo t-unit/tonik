@@ -563,7 +563,13 @@ class const MultipartBodyPlanner({
       "Cannot encode NeverModel property '${part.name}' - this type does not "
       'permit any value.',
     ),
-    StringModel() => [_text(part, part.value)],
+    StringModel() when part.encoding.contentType != ContentType.json => [
+      _text(part, part.value),
+    ],
+    AnyModel()
+        when part.encoding.contentType == ContentType.text &&
+            !part.encoding.isStyleBased =>
+      [_text(part, _itemText(part, model))],
     AnyModel() => [
       _text(part, _json(_anyJson(part.value)), fallback: 'application/json'),
     ],
@@ -695,14 +701,13 @@ class const MultipartBodyPlanner({
       );
     }
     if (item is ClassModel ||
-        (item is CompositeModel && !_isCompositeText(item, encoding)) ||
-        (!_dio && item is AnyModel)) {
-      final json = switch (item) {
-        AnyModel() => _anyJson(refer('item')),
-        _ => refer('item').property('toJson').call([]),
-      };
+        (item is CompositeModel && !_isCompositeText(item, encoding))) {
       return _listItems(part, model, [
-        _text(part, _json(json), fallback: 'application/json'),
+        _text(
+          part,
+          _json(refer('item').property('toJson').call([])),
+          fallback: 'application/json',
+        ),
       ]);
     }
     final itemText = _itemText(itemPart, item);
@@ -865,8 +870,8 @@ class const MultipartBodyPlanner({
     final contentType = itemPart.encoding.contentType;
     final isText =
         _isCompositeText(item, itemPart.encoding) ||
-        (item is! AnyModel &&
-            (item is PrimitiveModel || item is EnumModel) &&
+        (item is AnyModel && contentType == ContentType.text) ||
+        ((item is PrimitiveModel || item is EnumModel) &&
             contentType != ContentType.json &&
             contentType != ContentType.bytes);
     if (!isText) {
@@ -950,6 +955,12 @@ class const MultipartBodyPlanner({
 
   Expression _itemText(_Part part, Model model) {
     if (model is StringModel) return part.value;
+    if (model is AnyModel) {
+      return refer(
+        'encodeAnyToText',
+        'package:tonik_util/tonik_util.dart',
+      ).call([part.value]);
+    }
     if (model is EnumModel) {
       return _enum(part.value, model, part.encoding);
     }
@@ -968,7 +979,7 @@ class const MultipartBodyPlanner({
     PartEncoding encoding,
   ) {
     final json = value.property('toJson').call([]);
-    if (!_dio && encoding.contentType == ContentType.json) return _json(json);
+    if (encoding.contentType == ContentType.json) return _json(json);
     return model is EnumModel<String>
         ? json
         : json.property('toString').call([]);
@@ -977,9 +988,12 @@ class const MultipartBodyPlanner({
   Expression _primitive(Expression value, Model model, PartEncoding encoding) {
     if (encoding.contentType == ContentType.json && model is PrimitiveModel) {
       return _json(
-        model is DecimalModel
-            ? value.property('toPlainString').call([])
-            : value,
+        buildToJsonModelExpression(
+          value,
+          model,
+          nameManager: nameManager,
+          package: package,
+        ).unsafeRawBody,
       );
     }
     return value

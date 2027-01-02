@@ -142,7 +142,9 @@ NamedMultipartPart _part(
       .map((source) => source.property.model.resolved)
       .toList();
   final objects = resolved.every(
-    (model) => model is ClassModel || model is AllOfModel,
+    (model) =>
+        model is ClassModel ||
+        (model is AllOfModel && model.encodingShape != EncodingShape.simple),
   );
   final maps = resolved.every((model) => model is MapModel);
   final lists = resolved.every((model) => model is ListModel);
