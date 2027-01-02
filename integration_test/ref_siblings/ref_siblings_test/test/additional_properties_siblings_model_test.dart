@@ -27,4 +27,40 @@ void main() {
       throwsA(isA<InvalidTypeException>()),
     );
   });
+
+  test('field cleared on a nullable target is not sent from the map', () {
+    final decoded = EntityCatalog.fromJson(const {
+      'openMaybe': {'name': 'db', 'owner': 'kim', 'env': 'prod'},
+    }).openMaybe!;
+    final cleared = decoded.copyWith(
+      maybeEntity: const MaybeEntity(name: 'db'),
+    );
+
+    expect(cleared.toJson(), {'name': 'db', 'env': 'prod'});
+  });
+
+  test('field cleared on a nullable target is not sent in a parameter', () {
+    final decoded = EntityCatalog.fromJson(const {
+      'openMaybe': {'name': 'db', 'owner': 'kim', 'env': 'prod'},
+    }).openMaybe!;
+    final cleared = decoded.copyWith(
+      maybeEntity: const MaybeEntity(name: 'db'),
+    );
+
+    expect(
+      cleared.toSimple(explode: true, allowEmpty: true),
+      'env=prod,name=db',
+    );
+  });
+
+  test('map is sent completely when the nullable target is null', () {
+    const entity = OpenMaybeEntity(
+      maybeEntity: null,
+      openMaybeEntityModel: OpenMaybeEntityModel(
+        additionalProperties: {'name': 'db', 'env': 'prod'},
+      ),
+    );
+
+    expect(entity.toJson(), {'name': 'db', 'env': 'prod'});
+  });
 }

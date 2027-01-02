@@ -871,8 +871,14 @@ components:
       properties:
         name:
           type: string
+        owner:
+          type: string
       required:
         - name
+
+    OpenMaybeEntity:
+      $ref: '#/components/schemas/MaybeEntity'
+      additionalProperties: true
 
     TaggedEntity:
       type: object
@@ -911,6 +917,8 @@ components:
           $ref: '#/components/schemas/OpenEntity'
         closed:
           $ref: '#/components/schemas/ClosedEntity'
+        openMaybe:
+          $ref: '#/components/schemas/OpenMaybeEntity'
         maybes:
           type: array
           items:

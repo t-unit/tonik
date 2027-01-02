@@ -39,6 +39,7 @@ void main() {
     List<String> properties = const [],
     List<PatternProperty> patternProperties = const [],
     AdditionalPropertiesPolicy? additionalPropertiesPolicy,
+    bool isNullable = false,
   }) => ClassModel(
     name: name,
     properties: [
@@ -64,7 +65,7 @@ void main() {
     examples: const [],
     nameOverride: null,
     description: null,
-    isNullable: false,
+    isNullable: isNullable,
     isReadOnly: false,
     isWriteOnly: false,
   );
@@ -203,6 +204,85 @@ void main() {
             ObjectParameterValue(
               this.account.parameterProperties(allowEmpty: allowEmpty),
             ),
+          ], typeName: r'Combined');
+      ''');
+    });
+  });
+
+  group('a map next to a nullable member', () {
+    AllOfModel accountWithExtras() => allOf([
+      object('Account', properties: ['id']),
+      object('Profile', properties: ['id', 'name', 'email'], isNullable: true),
+      object(
+        'Extras',
+        additionalPropertiesPolicy: AllowedAdditionalProperties(
+          valueModel: StringModel(context: context),
+          origin: AdditionalPropertiesOrigin.explicit,
+        ),
+      ),
+    ]);
+
+    test('does not send properties of a present member in toJson', () {
+      expectMethod(generate(accountWithExtras()), 'toJson', r'''
+        @override
+        Object? toJson() {
+          final _$map = <String, Object?>{};
+          final _$accountJson = this.account.toJson();
+          if (_$accountJson is! Map<String, Object?>) {
+            throw EncodingException(
+              'Expected account.toJson() to return Map<String, Object?>, got ${_$accountJson.runtimeType}',
+            );
+          }
+          mergeJsonObject(_$map, _$accountJson);
+          if (this.profile != null) {
+            final _$profileJson = this.profile!.toJson();
+            if (_$profileJson is! Map<String, Object?>) {
+              throw EncodingException(
+                'Expected profile.toJson() to return Map<String, Object?>, got ${_$profileJson.runtimeType}',
+              );
+            }
+            mergeJsonObject(_$map, _$profileJson);
+          }
+          final _$extrasJson = this.extras.toJson();
+          if (_$extrasJson is! Map<String, Object?>) {
+            throw EncodingException(
+              'Expected extras.toJson() to return Map<String, Object?>, got ${_$extrasJson.runtimeType}',
+            );
+          }
+          mergeAdditionalJson(
+            _$map,
+            _$extrasJson,
+            memberKeys: {
+              r'id',
+              if (this.profile != null) ...const {r'id', r'name', r'email'},
+            },
+          );
+          return _$map;
+        }
+      ''');
+    });
+
+    test('does not send properties of a present member as parameters', () {
+      expectMethod(generate(accountWithExtras()), 'toParameterValue', '''
+        @override
+        ParameterValue? toParameterValue({bool allowEmpty = true}) =>
+          mergeAllOfValues([
+            ObjectParameterValue(
+              this.extras.parameterProperties(allowEmpty: allowEmpty)
+                ..remove(r'id')
+                ..removeWhere(
+                  (key, _) =>
+                    this.profile != null &&
+                    const {r'id', r'name', r'email'}.contains(key),
+                ),
+            ),
+            ObjectParameterValue(
+              this.account.parameterProperties(allowEmpty: allowEmpty),
+            ),
+            if (this.profile case final value?)
+              ObjectParameterValue(
+                value.parameterProperties(allowEmpty: allowEmpty),
+              ),
           ], typeName: r'Combined');
       ''');
     });
