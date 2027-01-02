@@ -48,6 +48,12 @@ void main() {
   });
 
   group('allOf of a string-or-list oneOf and a list', () {
+    test('round-trips a list', () {
+      final value = AllOfUnionWithList.fromJson(const ['blue', 'black']);
+
+      expect(value.toJson(), ['blue', 'black']);
+    });
+
     test('encodes a list as a simple parameter', () {
       final value = AllOfUnionWithList.fromJson(const ['blue', 'black']);
 
@@ -66,6 +72,7 @@ void main() {
         () => value.toSimple(explode: false, allowEmpty: true),
         throwsA(isA<EncodingException>()),
       );
+      expect(value.toJson, throwsA(isA<EncodingException>()));
     });
   });
 

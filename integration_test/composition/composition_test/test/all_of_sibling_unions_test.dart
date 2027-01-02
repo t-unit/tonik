@@ -92,4 +92,28 @@ void main() {
 
     expect(payment.toJson(), {'id': 'o1', 'iban': 'DE89', 'store': 'Berlin'});
   });
+
+  test('array allOf + oneOf of arrays round-trips an array', () {
+    final tags = OneOfTagList.fromJson(const ['x']);
+
+    expect(tags.toJson(), ['x']);
+  });
+
+  test('array allOf + oneOf of arrays encodes a simple parameter', () {
+    final tags = OneOfTagList.fromJson(const ['x', 'y']);
+
+    expect(tags.toSimple(explode: false, allowEmpty: true), 'x,y');
+  });
+
+  test('array allOf + anyOf of arrays round-trips an array', () {
+    final tags = AnyOfTagList.fromJson(const ['x']);
+
+    expect(tags.toJson(), ['x']);
+  });
+
+  test('allOf with only a oneOf of arrays round-trips an array', () {
+    final tags = NestedTagList.fromJson(const ['x']);
+
+    expect(tags.toJson(), ['x']);
+  });
 }

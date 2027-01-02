@@ -2291,6 +2291,127 @@ class Combined {
       );
     });
 
+    test('generates toJson for allOf with a list and a oneOf of lists', () {
+      final tagChoice = OneOfModel(
+        isDeprecated: false,
+        name: 'TagChoice',
+        models: [
+          (
+            discriminatorValue: null,
+            model: ListModel(
+              content: StringModel(context: context),
+              context: context,
+              examples: const [],
+              name: null,
+              nameOverride: null,
+              isNullable: false,
+              isContentNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+          ),
+          (
+            discriminatorValue: null,
+            model: ListModel(
+              content: IntegerModel(context: context),
+              context: context,
+              examples: const [],
+              name: null,
+              nameOverride: null,
+              isNullable: false,
+              isContentNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+          ),
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        discriminator: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final model = AllOfModel(
+        isDeprecated: false,
+        name: 'TagList',
+        models: [
+          ListModel(
+            content: StringModel(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          tagChoice,
+        ],
+        context: context,
+        examples: const [],
+        nameOverride: null,
+        description: null,
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+        defaultValue: null,
+      );
+
+      final combinedClass = generator.generateClass(model);
+      final generated = format(combinedClass.accept(emitter).toString());
+
+      const expectedToJson = r'''
+        Object? toJson() {
+          if (this.currentEncodingShape == EncodingShape.mixed) {
+            throw EncodingException(
+              r'Cannot encode TagList: mixing simple values (primitives/enums) and complex types is not supported',
+            );
+          }
+          final _$map = <String, Object?>{};
+          final _$values = <Object?>[];
+          var _$hasMap = false;
+          final _$listJson = this.list;
+          _$values.add(_$listJson);
+          final _$tagChoiceJson = this.tagChoice.toJson();
+          if (_$tagChoiceJson is Map<String, Object?>) {
+            _$hasMap = true;
+            mergeJsonObject(_$map, _$tagChoiceJson);
+          } else {
+            _$values.add(_$tagChoiceJson);
+          }
+          if (_$values.isNotEmpty) {
+            if (_$hasMap) {
+              throw EncodingException(
+                r'Cannot encode TagList: mixing JSON objects with other values is not supported',
+              );
+            }
+            const deepEquals = DeepCollectionEquality();
+            for (var i = 1; i < _$values.length; i++) {
+              if (!deepEquals.equals(_$values.first, _$values[i])) {
+                throw EncodingException(
+                  r'Inconsistent allOf JSON encoding: all values must encode to the same result',
+                );
+              }
+            }
+            return _$values.first;
+          }
+          return _$map;
+        }
+      ''';
+
+      expect(
+        collapseWhitespace(generated),
+        contains(collapseWhitespace(format(expectedToJson))),
+      );
+    });
+
     test('generates exception for allOf with multiple lists and class', () {
       final classModel = ClassModel(
         isDeprecated: false,

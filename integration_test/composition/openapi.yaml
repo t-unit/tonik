@@ -2067,3 +2067,39 @@ components:
       anyOf:
         - $ref: '#/components/schemas/HomeDelivery'
         - $ref: '#/components/schemas/StorePickup'
+
+    OneOfTagList:
+      allOf:
+        - type: array
+          items:
+            type: string
+      oneOf:
+        - type: array
+          items:
+            type: string
+        - type: array
+          items:
+            type: integer
+
+    AnyOfTagList:
+      allOf:
+        - type: array
+          items:
+            type: string
+      anyOf:
+        - type: array
+          items:
+            type: string
+        - type: array
+          items:
+            type: integer
+
+    NestedTagList:
+      allOf:
+        - oneOf:
+            - type: array
+              items:
+                type: string
+            - type: array
+              items:
+                type: integer

@@ -311,6 +311,15 @@ class const AllOfGenerator({
     return resolved is MapModel && !isRecursive(resolved);
   }
 
+  bool _canEncodeToArray(Model model) => switch (model.resolved) {
+    ListModel() || TupleModel() => true,
+    OneOfModel(:final models) || AnyOfModel(:final models) => models.any(
+      (member) => _canEncodeToArray(member.model),
+    ),
+    AllOfModel(:final models) => models.any(_canEncodeToArray),
+    _ => false,
+  };
+
   Code _mergeMemberJson(
     Expression json,
     ({String normalizedName, Property property}) member,
@@ -574,7 +583,10 @@ class const AllOfGenerator({
         hasListProperties && normalizedProperties.every(isJsonArray);
 
     // JSON cannot merge array and object allOf branches safely.
-    if (hasListProperties && !allListProperties) {
+    if (hasListProperties &&
+        !normalizedProperties.every(
+          (prop) => _canEncodeToArray(prop.property.model),
+        )) {
       return Method(
         (b) => b
           ..annotations.add(refer('override', 'dart:core'))
@@ -663,9 +675,11 @@ class const AllOfGenerator({
       );
     }
 
-    // Mixed nested models require runtime shape selection.
+    // Unions of arrays have a complex shape but do not encode to a map.
     final hasDynamicModels = normalizedProperties.any(
-      (prop) => prop.property.model.encodingShape == EncodingShape.mixed,
+      (prop) =>
+          prop.property.model.encodingShape == EncodingShape.mixed ||
+          _canEncodeToArray(prop.property.model),
     );
 
     if (hasDynamicModels) {
@@ -729,8 +743,8 @@ class const AllOfGenerator({
             refer(fieldNameJson).code,
             const Code(');'),
           ]);
-        } else if (normalized.property.model.encodingShape ==
-            EncodingShape.simple) {
+        } else if (isJsonArray(normalized) ||
+            normalized.property.model.encodingShape == EncodingShape.simple) {
           bodyCode.addAll([
             Code('final $fieldNameJson = '),
             toJsonBuilt.unsafeRawBody.code,
