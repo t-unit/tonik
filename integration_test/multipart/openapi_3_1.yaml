@@ -104,11 +104,72 @@ paths:
             schema:
               $ref: '#/components/schemas/StyledUnionsForm'
             encoding:
+              formExploded:
+                style: form
+                explode: true
+              formJoined:
+                style: form
+                explode: false
               pipesJoined:
                 style: pipeDelimited
                 explode: false
               spacesJoined:
                 style: spaceDelimited
+                explode: false
+      responses:
+        '204':
+          description: Accepted
+  /styled-text-unions:
+    post:
+      operationId: postStyledTextUnions
+      tags: [versioned]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StyledTextUnionsForm'
+            encoding:
+              textTuple:
+                contentType: text/plain
+              formTuple:
+                style: form
+                explode: true
+              referenceFormExploded:
+                style: form
+                explode: true
+              referenceFormJoined:
+                style: form
+                explode: false
+              referencePipesJoined:
+                style: pipeDelimited
+                explode: false
+              referenceSpacesJoined:
+                style: spaceDelimited
+                explode: false
+              labelFormExploded:
+                style: form
+                explode: true
+              labelFormJoined:
+                style: form
+                explode: false
+              referencesFormExploded:
+                style: form
+                explode: true
+              referencesFormJoined:
+                style: form
+                explode: false
+              referencesPipesJoined:
+                style: pipeDelimited
+                explode: false
+              referencesSpacesJoined:
+                style: spaceDelimited
+                explode: false
+              labelsFormExploded:
+                style: form
+                explode: true
+              labelsFormJoined:
+                style: form
                 explode: false
       responses:
         '204':
@@ -1189,10 +1250,72 @@ components:
     StyledUnionsForm:
       type: object
       properties:
+        formExploded:
+          $ref: '#/components/schemas/StyledOwnerOrNames'
+        formJoined:
+          $ref: '#/components/schemas/StyledOwnerOrNames'
         pipesJoined:
           $ref: '#/components/schemas/StyledOwnerOrNames'
         spacesJoined:
           $ref: '#/components/schemas/StyledOwnerOrNames'
+    StyledReference:
+      oneOf:
+        - type: string
+        - type: integer
+    StyledLabel:
+      anyOf:
+        - type: string
+        - type: integer
+    StyledReferenceTuple:
+      type: array
+      prefixItems:
+        - $ref: '#/components/schemas/StyledReference'
+        - type: string
+      minItems: 2
+      items: false
+    StyledTextUnionsForm:
+      type: object
+      properties:
+        textTuple:
+          $ref: '#/components/schemas/StyledReferenceTuple'
+        formTuple:
+          $ref: '#/components/schemas/StyledReferenceTuple'
+        referenceFormExploded:
+          $ref: '#/components/schemas/StyledReference'
+        referenceFormJoined:
+          $ref: '#/components/schemas/StyledReference'
+        referencePipesJoined:
+          $ref: '#/components/schemas/StyledReference'
+        referenceSpacesJoined:
+          $ref: '#/components/schemas/StyledReference'
+        labelFormExploded:
+          $ref: '#/components/schemas/StyledLabel'
+        labelFormJoined:
+          $ref: '#/components/schemas/StyledLabel'
+        referencesFormExploded:
+          type: array
+          items:
+            $ref: '#/components/schemas/StyledReference'
+        referencesFormJoined:
+          type: array
+          items:
+            $ref: '#/components/schemas/StyledReference'
+        referencesPipesJoined:
+          type: array
+          items:
+            $ref: '#/components/schemas/StyledReference'
+        referencesSpacesJoined:
+          type: array
+          items:
+            $ref: '#/components/schemas/StyledReference'
+        labelsFormExploded:
+          type: array
+          items:
+            $ref: '#/components/schemas/StyledLabel'
+        labelsFormJoined:
+          type: array
+          items:
+            $ref: '#/components/schemas/StyledLabel'
     StyledLevel:
       type: string
       enum: [low, high]

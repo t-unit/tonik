@@ -251,6 +251,7 @@ contentTypes:
 | Arrays of arrays or tuples | Only with `style: deepObject` |
 | `pipeDelimited` / `spaceDelimited` objects and maps with `explode: true` | Encoding error |
 | Maps of objects, maps or arrays | Only as JSON or with `style: deepObject` |
+| Objects and arrays in `oneOf` / `anyOf` parts with `contentType: text/plain` | Encoding error |
 | Untyped dynamic map values | Not supported |
 | Recursive dynamic collection values | Not supported |
 | Dynamic sources inside `allOf` | Not supported |
