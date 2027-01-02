@@ -22,6 +22,8 @@ tags:
     description: Tests for $ref with type array containing null
   - name: structural-siblings
     description: Tests for $ref with structural siblings (properties, allOf, oneOf, anyOf)
+  - name: additional-properties-siblings
+    description: Tests for $ref with an additionalProperties sibling
   - name: combined-siblings
     description: Tests for $ref with multiple sibling types combined
   - name: nested-siblings
@@ -311,6 +313,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FlexibleValue'
+
+  # ============================================================================
+  # ADDITIONAL PROPERTIES SIBLINGS - $ref + additionalProperties
+  # ============================================================================
+
+  /additional-properties/labeled-entity:
+    post:
+      operationId: createLabeledEntity
+      tags:
+        - additional-properties-siblings
+      summary: Test $ref + additionalProperties sibling
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabeledEntity'
+      responses:
+        '200':
+          description: Echo response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabeledEntity'
+
+  /additional-properties/entity-catalog:
+    post:
+      operationId: createEntityCatalog
+      tags:
+        - additional-properties-siblings
+      summary: Test nested $ref + additionalProperties siblings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntityCatalog'
+      responses:
+        '200':
+          description: Echo response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntityCatalog'
 
   # ============================================================================
   # COMBINED SIBLINGS - Multiple sibling types together
@@ -800,6 +846,97 @@ components:
       anyOf:
         - $ref: '#/components/schemas/StringValue'
         - $ref: '#/components/schemas/NumberValue'
+
+    # ==========================================================================
+    # ADDITIONAL PROPERTIES SIBLINGS - $ref + additionalProperties
+    # ==========================================================================
+
+    LabeledEntity:
+      $ref: '#/components/schemas/NamedEntity'
+      additionalProperties:
+        type: string
+
+    OpenEntity:
+      $ref: '#/components/schemas/NamedEntity'
+      additionalProperties: true
+
+    ClosedEntity:
+      $ref: '#/components/schemas/NamedEntity'
+      additionalProperties: false
+
+    MaybeEntity:
+      type:
+        - object
+        - 'null'
+      properties:
+        name:
+          type: string
+        owner:
+          type: string
+      required:
+        - name
+
+    OpenMaybeEntity:
+      $ref: '#/components/schemas/MaybeEntity'
+      additionalProperties: true
+
+    TaggedEntity:
+      type: object
+      properties:
+        name:
+          type: string
+      additionalProperties:
+        type: string
+
+    EntityCodes:
+      type: array
+      items:
+        type: string
+
+    CodeOrEntity:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/NamedEntity'
+
+    EntityCatalog:
+      type: object
+      properties:
+        inline:
+          $ref: '#/components/schemas/NamedEntity'
+          additionalProperties:
+            type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedEntity'
+            additionalProperties:
+              type: string
+        labeled:
+          $ref: '#/components/schemas/LabeledEntity'
+        open:
+          $ref: '#/components/schemas/OpenEntity'
+        closed:
+          $ref: '#/components/schemas/ClosedEntity'
+        openMaybe:
+          $ref: '#/components/schemas/OpenMaybeEntity'
+        maybes:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaybeEntity'
+            additionalProperties:
+              type: string
+        tagged:
+          $ref: '#/components/schemas/TaggedEntity'
+          additionalProperties:
+            type: string
+        codes:
+          $ref: '#/components/schemas/EntityCodes'
+          additionalProperties:
+            type: string
+        codeOrEntity:
+          $ref: '#/components/schemas/CodeOrEntity'
+          additionalProperties:
+            type: string
 
     # ==========================================================================
     # COMBINED SIBLINGS - Multiple sibling types together

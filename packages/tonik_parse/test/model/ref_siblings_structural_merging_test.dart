@@ -211,6 +211,71 @@ void main() {
       );
       expect(api.models, contains(inlineClass));
     });
+
+    test(r'$ref + properties is nullable when the target is nullable', () {
+      const fileContent = {
+        'openapi': '3.1.0',
+        'info': {'title': 'Test API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'schemas': {
+            'ExtendedPet': {
+              r'$ref': '#/components/schemas/PetAlias',
+              'properties': {
+                'nickname': {'type': 'string'},
+              },
+            },
+            'PetAlias': {r'$ref': '#/components/schemas/MaybePet'},
+            'MaybePet': {
+              'type': ['object', 'null'],
+              'properties': {
+                'name': {'type': 'string'},
+              },
+            },
+          },
+        },
+      };
+
+      final api = Importer().import(fileContent);
+
+      final extendedPet = api.models.whereType<AllOfModel>().singleWhere(
+        (model) => model.name == 'ExtendedPet',
+      );
+      expect(extendedPet.isNullable, isTrue);
+    });
+
+    test(r'$ref + object type + properties is not nullable', () {
+      const fileContent = {
+        'openapi': '3.1.0',
+        'info': {'title': 'Test API', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'components': {
+          'schemas': {
+            'ExtendedPet': {
+              r'$ref': '#/components/schemas/PetAlias',
+              'type': 'object',
+              'properties': {
+                'nickname': {'type': 'string'},
+              },
+            },
+            'PetAlias': {r'$ref': '#/components/schemas/MaybePet'},
+            'MaybePet': {
+              'type': ['object', 'null'],
+              'properties': {
+                'name': {'type': 'string'},
+              },
+            },
+          },
+        },
+      };
+
+      final api = Importer().import(fileContent);
+
+      final extendedPet = api.models.whereType<AllOfModel>().singleWhere(
+        (model) => model.name == 'ExtendedPet',
+      );
+      expect(extendedPet.isNullable, isFalse);
+    });
   });
 
   group(r'$ref + allOf structural merging', () {
