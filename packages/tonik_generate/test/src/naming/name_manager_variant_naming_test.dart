@@ -145,6 +145,79 @@ void main() {
       expect(variantName, 'MixedTypeClass');
     });
 
+    test('names a variant after the property its branch requires', () {
+      final nameManager = NameManager(
+        generator: NameGenerator(),
+        stableModelSorter: StableModelSorter(),
+      );
+      final branch = ClassModel(
+        isDeprecated: false,
+        properties: const [],
+        context: Context.initial().pushAll([
+          'components',
+          'schemas',
+          'Contact',
+          'oneOf',
+          'email',
+        ]),
+        examples: const [],
+        name: null,
+        nameOverride: null,
+        description: null,
+        patternProperties: const [],
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      expect(
+        nameManager.generateVariantName(
+          parentClassName: 'ContactOneOfModel',
+          model: branch,
+          discriminatorValue: null,
+        ),
+        'ContactOneOfModelEmail',
+      );
+    });
+
+    test('names a variant after all properties its branch requires', () {
+      final nameManager = NameManager(
+        generator: NameGenerator(),
+        stableModelSorter: StableModelSorter(),
+      );
+      final branch = ClassModel(
+        isDeprecated: false,
+        properties: const [],
+        context: Context.initial().pushAll([
+          'components',
+          'schemas',
+          'ProjectItem',
+          'oneOf',
+          'owner',
+          'repo_id',
+        ]),
+        examples: const [],
+        name: null,
+        nameOverride: null,
+        description: null,
+        patternProperties: const [],
+        additionalPropertiesPolicy: null,
+        isNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      );
+
+      expect(
+        nameManager.generateVariantName(
+          parentClassName: 'ProjectItemOneOfModel',
+          model: branch,
+          discriminatorValue: null,
+        ),
+        'ProjectItemOneOfModelOwnerRepoId',
+      );
+    });
+
     test('ensures uniqueness of variant names', () {
       final nameGenerator = NameGenerator();
       final nameManager = NameManager(

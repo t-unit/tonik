@@ -1,5 +1,3 @@
-import 'package:tonik_util/src/encoding/merge_json_object.dart';
-
 /// Adds the JSON of an allOf member that also holds the keys of other members.
 ///
 /// When [target] already has a key, objects are merged and the value in
@@ -14,8 +12,8 @@ void mergeAdditionalJson(
     if (target.containsKey(key)) {
       final own = target[key];
       if (own is Map<String, Object?> && value is Map<String, Object?>) {
-        final merged = Map<String, Object?>.of(value);
-        mergeJsonObject(merged, own);
+        final merged = Map<String, Object?>.of(own);
+        mergeAdditionalJson(merged, value, memberKeys: const {});
         target[key] = merged;
       }
     } else if (!memberKeys.contains(key)) {

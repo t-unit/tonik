@@ -34,21 +34,41 @@ void main() {
     });
   });
 
-  test('later scalar, null, and array values replace earlier values', () {
+  test('later scalar and array values replace earlier values', () {
     final result = <String, Object?>{
       'name': 'Ada',
-      'age': 36,
+      'age': null,
       'tags': ['first'],
     };
     mergeJsonObject(result, {
       'name': 'Grace',
-      'age': null,
+      'age': 36,
       'tags': ['second'],
     });
     expect(result, {
       'name': 'Grace',
-      'age': null,
+      'age': 36,
       'tags': ['second'],
+    });
+  });
+
+  test('a later null does not replace an earlier value', () {
+    final result = <String, Object?>{
+      'name': 'Ada',
+      'address': {'city': 'London'},
+      'age': null,
+    };
+    mergeJsonObject(result, {
+      'name': null,
+      'address': {'city': null, 'street': null},
+      'age': null,
+      'email': null,
+    });
+    expect(result, {
+      'name': 'Ada',
+      'address': {'city': 'London', 'street': null},
+      'age': null,
+      'email': null,
     });
   });
 }

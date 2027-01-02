@@ -184,6 +184,55 @@ final back2 = SearchKey.fromJson(json2);
 
 ---
 
+## Branches That Only List `required`
+
+Use `oneOf` or `anyOf` with branches that only contain `required` to say that an object needs **one of several properties**.
+
+**What Tonik generates:** One class per branch, named after the properties it requires. The object keeps all its properties, and each branch has the ones it requires as required fields.
+
+OAS input (example):
+```yaml
+components:
+  schemas:
+    Contact:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        email: { type: string }
+        phone: { type: string }
+      anyOf:
+        - required: [email]
+        - required: [phone]
+```
+
+**Example usage:**
+```dart
+final contact = Contact(
+  contactModel: ContactModel(name: 'Ann'),
+  contactAnyOfModel: ContactAnyOfModel(
+    contactAnyOfEmailModel: ContactAnyOfEmailModel(email: 'ann@example.com'),
+  ),
+);
+
+final json = contact.toJson();
+// => {"name": "Ann", "email": "ann@example.com"}
+
+final parsed = Contact.fromJson(json);
+parsed.contactModel.email; // 'ann@example.com'
+parsed.contactAnyOfModel.contactAnyOfEmailModel?.email; // 'ann@example.com'
+```
+
+To build an object, set the value in the branch. After reading, the value is in both places. To change it, change both: if they differ, the value in `contactModel` is sent.
+
+With `oneOf`, pick one branch: `ContactOneOfModelEmail(ContactOneOfEmailModel(email: 'ann@example.com'))`.
+
+**Limitations:**
+- Decoding fails when no branch matches, for example for `{"name": "Ann"}`
+- A missing property is read as `null` if it can be `null` or is not declared in `properties`, so its branch always matches. Encoding then sends that `null`
+
+---
+
 ## allOf: Compose Multiple Schemas
 
 Use `allOf` to **combine multiple schemas** into one - like mixing in traits or extending a base type.
