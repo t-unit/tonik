@@ -37,8 +37,14 @@ void main() {
       'label',
     ]);
     expect(model.properties.first.model, isA<BinaryModel>());
-    expect(content.layout.fields.first.encoding.contentType, ContentType.bytes);
-    expect(content.layout.fields.last.encoding.contentType, ContentType.text);
+    expect(
+      content.layout.fields.first.serialization,
+      const FilePart(contentType: 'application/octet-stream'),
+    );
+    expect(
+      content.layout.fields.last.serialization,
+      const TextPart(contentType: 'text/plain'),
+    );
   });
 
   test('reuses schema models across JSON, multipart, and responses', () {
@@ -134,28 +140,10 @@ void main() {
     final json = _multipart(api, 'json');
     expect(plain.model, same(json.model));
     expect(plain.layout.fields.map((part) => part.wireName), ['file', 'label']);
-    expect(
-      plain.layout.fields
-          .firstWhere((part) => part.wireName == 'label')
-          .encoding
-          .contentType,
-      ContentType.text,
-    );
-    expect(
-      plain.layout.fields
-          .firstWhere((part) => part.wireName == 'label')
-          .encoding
-          .textEncoding,
-      TextEncoding.ascii,
-    );
+    expect(plain.encoding['label']!.contentType, ContentType.text);
+    expect(plain.encoding['label']!.textEncoding, TextEncoding.ascii);
     expect(json.layout.fields.map((part) => part.wireName), ['file', 'label']);
-    expect(
-      json.layout.fields
-          .firstWhere((part) => part.wireName == 'label')
-          .encoding
-          .contentType,
-      ContentType.json,
-    );
+    expect(json.encoding['label']!.contentType, ContentType.json);
   });
 
   test('reuses referenced request bodies and resolves aliases and defs', () {
@@ -217,7 +205,7 @@ void main() {
     expect(one.model, isA<AliasModel>());
     expect((one.model as AliasModel).name, 'SharedAlias');
     expect(one.layout.fields.map((part) => part.wireName), ['file', 'label']);
-    expect(one.layout.fields.last.encoding.contentType, ContentType.text);
+    expect(one.encoding['label']!.contentType, ContentType.text);
 
     final defs = _multipart(api, 'defs').model as ClassModel;
     final local = defs.properties.single.model.resolved as ClassModel;

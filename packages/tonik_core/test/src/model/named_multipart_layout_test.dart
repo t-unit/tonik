@@ -50,15 +50,15 @@ void main() {
     expect(body.layout.definitionError, isNull);
     expect(body.layout.fields.map((part) => part.wireName), ['label', 'file']);
     expect(body.layout.fields.first.sources.single.property, same(label));
-    expect(body.layout.fields.first.encoding.contentType, ContentType.text);
-    expect(body.layout.fields.first.encoding.wireContentType, 'text/plain');
-    expect(body.layout.fields.last.sources.single.property, same(file));
-    expect(body.layout.fields.last.encoding.contentType, ContentType.bytes);
     expect(
-      body.layout.fields.last.encoding.wireContentType,
-      'application/octet-stream',
+      body.layout.fields.first.serialization,
+      const TextPart(contentType: 'text/plain'),
     );
-    expect(body.layout.fields.first.encoding.rawContentType, 'text/plain');
+    expect(body.layout.fields.last.sources.single.property, same(file));
+    expect(
+      body.layout.fields.last.serialization,
+      const FilePart(contentType: 'application/octet-stream'),
+    );
   });
 
   test('allOf model replacement swaps the complete layout', () {
@@ -80,7 +80,10 @@ void main() {
     expect(body.layout, isNot(same(firstLayout)));
     expect(firstLayout.fields.single.wireName, 'old');
     expect(body.layout.fields.single.wireName, 'new');
-    expect(body.layout.fields.single.encoding.contentType, ContentType.bytes);
+    expect(
+      body.layout.fields.single.serialization,
+      const FilePart(contentType: 'application/octet-stream'),
+    );
   });
 
   test('resolves sources when allOf normalization replaces the root', () {
@@ -161,7 +164,10 @@ void main() {
     expect(body.model, same(body.layout.model));
     expect(body.layout.fields.single.sources.single.members, isEmpty);
     expect(body.layout.fields.single.sources.single.property, same(property));
-    expect(body.layout.fields.single.encoding.contentType, ContentType.json);
+    expect(
+      body.layout.fields.single.serialization,
+      const JsonPart(contentType: 'application/json'),
+    );
   });
 
   test('retains repeated source identities and merge policy', () {
@@ -427,19 +433,16 @@ void main() {
         textEncoding: TextEncoding.utf8,
       );
 
+      final part = body.layout.fields.single;
       expect(
-        body.layout.fields.single.encoding,
-        const PartEncoding(
-          contentType: null,
-          rawContentType: null,
-          wireContentType: null,
-          textEncoding: TextEncoding.latin1,
-          headers: {},
-          style: null,
-          explode: null,
-          allowReserved: null,
+        part.serialization,
+        const TuplePart(
+          elements: [TextPart(contentType: 'text/plain')],
+          rest: null,
         ),
       );
+      expect(part.textEncoding, TextEncoding.latin1);
+      expect(part.headers, isEmpty);
     });
 
     test('in two allOf members merge only when they have the same shape', () {

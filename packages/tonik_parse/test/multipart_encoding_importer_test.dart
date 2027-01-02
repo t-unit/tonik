@@ -89,9 +89,12 @@ void main() {
   });
 
   test('an empty encoding object keeps content mode', () {
-    final encoding = _importEncoding(encoding: {});
-    expect(encoding.contentType, ContentType.text);
-    expect(encoding.isStyleBased, isFalse);
+    final content = _importContent(encoding: {});
+    expect(
+      content.layout.fields.single.serialization,
+      const TextPart(contentType: 'text/plain'),
+    );
+    expect(content.encoding['value']!.isStyleBased, isFalse);
   });
 
   test('OAS 3.1 content-only encoding preserves text charset handling', () {
@@ -109,6 +112,11 @@ void main() {
 }
 
 PartEncoding _importEncoding({
+  required Map<String, dynamic> encoding,
+  String version = '3.1.0',
+}) => _importContent(encoding: encoding, version: version).encoding['value']!;
+
+MultipartRequestContent _importContent({
   required Map<String, dynamic> encoding,
   String version = '3.1.0',
 }) {
@@ -139,8 +147,6 @@ PartEncoding _importEncoding({
       },
     },
   });
-  final content =
-      api.operations.single.requestBody!.resolvedContent.single
-          as MultipartRequestContent;
-  return content.layout.fields.single.encoding;
+  return api.operations.single.requestBody!.resolvedContent.single
+      as MultipartRequestContent;
 }
