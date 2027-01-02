@@ -159,6 +159,47 @@ paths:
         '204':
           description: Accepted
 
+  /multipart/json-scalars:
+    post:
+      operationId: postJsonScalars
+      tags: [multipart]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JsonScalarsForm'
+            encoding:
+              reference:
+                contentType: application/json
+              createdAt:
+                contentType: application/json
+              link:
+                contentType: application/json
+              priority:
+                contentType: application/json
+      responses:
+        '204':
+          description: Accepted
+  /multipart/untyped-text:
+    post:
+      operationId: postUntypedText
+      tags: [multipart]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UntypedTextForm'
+            encoding:
+              value:
+                contentType: text/plain
+              items:
+                contentType: text/plain
+      responses:
+        '204':
+          description: Accepted
+
   /multipart/text-merged-union:
     post:
       operationId: postTextMergedUnion
@@ -173,6 +214,10 @@ paths:
             encoding:
               reference:
                 contentType: text/plain
+              code:
+                contentType: text/plain
+              jsonCode:
+                contentType: application/json
       responses:
         '204':
           description: Accepted
@@ -2190,6 +2235,34 @@ components:
         items:
           $ref: '#/components/schemas/DynamicRecursiveMap'
 
+    JsonScalarPriority:
+      type: string
+      enum: [low, high]
+    JsonScalarsForm:
+      type: object
+      properties:
+        reference:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        link:
+          type: string
+          format: uri
+        priority:
+          $ref: '#/components/schemas/JsonScalarPriority'
+    UntypedTextForm:
+      type: object
+      properties:
+        value: {}
+        plainValue: {}
+        items:
+          type: array
+          items: {}
+        plainItems:
+          type: array
+          items: {}
+
     TextReference:
       oneOf:
         - type: string
@@ -2226,12 +2299,20 @@ components:
       properties:
         reference:
           $ref: '#/components/schemas/TextReference'
+        code:
+          $ref: '#/components/schemas/TextCode'
+        jsonCode:
+          $ref: '#/components/schemas/TextCode'
 
     TextMergedRight:
       type: object
       properties:
         reference:
           $ref: '#/components/schemas/TextReference'
+        code:
+          $ref: '#/components/schemas/TextCode'
+        jsonCode:
+          $ref: '#/components/schemas/TextCode'
 
     TextMergedForm:
       allOf:

@@ -207,6 +207,38 @@ void main() {
     expect(body.layout.fields.single.mergePolicy, MultipartMergePolicy.single);
   });
 
+  test('merges a repeated allOf string as a plain value', () {
+    AllOfModel allOf(String name, List<Model> models) => AllOfModel(
+      name: name,
+      models: models,
+      context: context,
+      description: null,
+      isDeprecated: false,
+      examples: const [],
+      nameOverride: null,
+      additionalPropertiesPolicy: null,
+      isNullable: false,
+      isReadOnly: false,
+      isWriteOnly: false,
+      defaultValue: null,
+    );
+    final code = allOf('Code', [
+      StringModel(context: context),
+      StringModel(context: context),
+    ]);
+    final body = content(
+      allOf('Combined', [
+        object('Left', [field('code', code)]),
+        object('Right', [field('code', code)]),
+      ]),
+    );
+
+    expect(
+      body.layout.fields.single.mergePolicy,
+      MultipartMergePolicy.dynamicValues,
+    );
+  });
+
   test('keeps named part order when a repeated source is excluded', () {
     final deprecatedTag = field('tag', StringModel(context: context));
     final other = field('other', StringModel(context: context));
