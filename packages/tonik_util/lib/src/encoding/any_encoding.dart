@@ -791,3 +791,9 @@ PropertyValue encodeAnyValueToPropertyValue(
 /// Rejects unsupported runtime types and maps with non-string keys.
 Object? encodeAnyToJson(Object? value) =>
     encodeUnknownJson(value, context: 'value');
+
+/// Returns the JSON of [value], but without the quotes around a string.
+String encodeAnyToText(Object? value) => switch (encodeAnyToJson(value)) {
+  final String text => text,
+  final json => jsonEncode(json),
+};

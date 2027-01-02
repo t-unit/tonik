@@ -229,6 +229,54 @@ paths:
       responses:
         '204':
           description: Accepted
+  /json-scalars:
+    post:
+      operationId: postJsonScalars
+      tags: [versioned]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JsonScalarsForm'
+            encoding:
+              reference:
+                contentType: application/json
+              createdAt:
+                contentType: application/json
+              link:
+                contentType: application/json
+              priority:
+                contentType: application/json
+      responses:
+        '204':
+          description: Accepted
+  /untyped-text:
+    post:
+      operationId: postUntypedText
+      tags: [versioned]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UntypedTextForm'
+            encoding:
+              value:
+                contentType: text/plain
+              items:
+                contentType: text/plain
+              exploded:
+                style: form
+                explode: true
+              joined:
+                style: form
+                explode: false
+              position:
+                contentType: text/plain
+      responses:
+        '204':
+          description: Accepted
   /styled-merged:
     post:
       operationId: postStyledMerged
@@ -249,6 +297,11 @@ paths:
               owner:
                 style: pipeDelimited
                 explode: false
+              textCode:
+                contentType: text/plain
+              formCode:
+                style: form
+                explode: true
       responses:
         '204':
           description: Accepted
@@ -1363,6 +1416,51 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/StyledLabels'
+    JsonScalarPriority:
+      type: string
+      enum: [low, high]
+    JsonScalarsForm:
+      type: object
+      properties:
+        reference:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        link:
+          type: string
+          format: uri
+        priority:
+          $ref: '#/components/schemas/JsonScalarPriority'
+    UntypedTextForm:
+      type: object
+      properties:
+        value: {}
+        plainValue: {}
+        items:
+          type: array
+          items: {}
+        plainItems:
+          type: array
+          items: {}
+        exploded:
+          type: array
+          items: {}
+        joined:
+          type: array
+          items: {}
+        position:
+          type: array
+          prefixItems:
+            - {}
+            - $ref: '#/components/schemas/StyledOwner'
+          minItems: 2
+          items: false
+    StyledCode:
+      allOf:
+        - type: string
+        - type: string
+          maxLength: 20
     StyledMergedBase:
       type: object
       properties:
@@ -1372,6 +1470,10 @@ components:
           $ref: '#/components/schemas/StyledLabels'
         owner:
           $ref: '#/components/schemas/StyledOwner'
+        textCode:
+          $ref: '#/components/schemas/StyledCode'
+        formCode:
+          $ref: '#/components/schemas/StyledCode'
     StyledMergedExtension:
       type: object
       properties:
@@ -1381,6 +1483,10 @@ components:
           $ref: '#/components/schemas/StyledLabels'
         owner:
           $ref: '#/components/schemas/StyledOwner'
+        textCode:
+          $ref: '#/components/schemas/StyledCode'
+        formCode:
+          $ref: '#/components/schemas/StyledCode'
     StyledMergedForm:
       allOf:
         - $ref: '#/components/schemas/StyledMergedBase'

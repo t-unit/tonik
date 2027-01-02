@@ -3313,6 +3313,42 @@ void main() {
     });
   });
 
+  group('encodeAnyToText', () {
+    test('returns a string without quotes', () {
+      expect(encodeAnyToText('order-17'), 'order-17');
+    });
+
+    test('returns a date-time as ISO 8601 without quotes', () {
+      expect(
+        encodeAnyToText(DateTime.utc(2027, 1, 2)),
+        '2027-01-02T00:00:00.000Z',
+      );
+    });
+
+    test('returns a number as text', () {
+      expect(encodeAnyToText(5), '5');
+    });
+
+    test('returns an object as JSON', () {
+      expect(encodeAnyToText({'env': 'prod'}), '{"env":"prod"}');
+    });
+
+    test('returns a list as JSON', () {
+      expect(encodeAnyToText(['a', 1]), '["a",1]');
+    });
+
+    test('returns null as JSON', () {
+      expect(encodeAnyToText(null), 'null');
+    });
+
+    test('rejects an unsupported type', () {
+      expect(
+        () => encodeAnyToText(Object()),
+        throwsA(isA<EncodingException>()),
+      );
+    });
+  });
+
   group('encodeAnyToJson', () {
     group('JsonEncodable', () {
       test('encodes JsonEncodable instance', () {

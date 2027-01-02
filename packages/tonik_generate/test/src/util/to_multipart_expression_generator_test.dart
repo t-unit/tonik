@@ -203,7 +203,7 @@ $expectedPartCode
     MapEntry(
       (r'value').replaceAll(r'\', r'\\'),
       MultipartFile.fromBytes(
-        latin1.encode(jsonEncode(encodeAnyToJson(body.value))),
+        latin1.encode(encodeAnyToText(body.value)),
         contentType: DioMediaType.parse(r'text/plain; charset=us-ascii'),
       ),
     ),
@@ -1257,7 +1257,7 @@ $expectedPartCode
     });
 
     test('serializes DateTimeModel with application/json contentType '
-        'via jsonEncode (not toTimeZonedIso8601String)', () {
+        'as a JSON string', () {
       final content = multipartContentFixture(testContext, [
         multipartPartFixture(
           name: 'createdAt',
@@ -1290,7 +1290,7 @@ $expectedPartCode
           format(r'''
           void test() {
             final _$formData = FormData();
-            _$formData.files.add(MapEntry((r'createdAt').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(body.createdAt), contentType: DioMediaType.parse(r'application/json'))));
+            _$formData.files.add(MapEntry((r'createdAt').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(body.createdAt.toTimeZonedIso8601String()), contentType: DioMediaType.parse(r'application/json'))));
             if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
               throw EncodingException(r'Multipart request body must contain at least one part.');
             }
@@ -1828,7 +1828,7 @@ $expectedPartCode
       );
     });
 
-    test('serializes required EnumModel<String> with application/json via toJson()', () {
+    test('serializes required EnumModel<String> with application/json as a JSON string', () {
       final enumModel = EnumModel<String>(
         name: 'Status',
         values: {
@@ -1879,7 +1879,7 @@ $expectedPartCode
           format(r'''
           void test() {
             final _$formData = FormData();
-            _$formData.files.add(MapEntry((r'status').replaceAll(r'\', r'\\'), MultipartFile.fromString(body.status.toJson(), contentType: DioMediaType.parse(r'application/json'))));
+            _$formData.files.add(MapEntry((r'status').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(body.status.toJson()), contentType: DioMediaType.parse(r'application/json'))));
             if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
               throw EncodingException(r'Multipart request body must contain at least one part.');
             }
@@ -1890,7 +1890,7 @@ $expectedPartCode
       );
     });
 
-    test('serializes required EnumModel<int> with application/json via toJson().toString()', () {
+    test('serializes required EnumModel<int> with application/json as a JSON number', () {
       final enumModel = EnumModel<int>(
         name: 'Count',
         values: {
@@ -1941,7 +1941,7 @@ $expectedPartCode
           format(r'''
           void test() {
             final _$formData = FormData();
-            _$formData.files.add(MapEntry((r'count').replaceAll(r'\', r'\\'), MultipartFile.fromString(body.count.toJson().toString(), contentType: DioMediaType.parse(r'application/json'))));
+            _$formData.files.add(MapEntry((r'count').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(body.count.toJson()), contentType: DioMediaType.parse(r'application/json'))));
             if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
               throw EncodingException(r'Multipart request body must contain at least one part.');
             }
@@ -6372,7 +6372,7 @@ $expectedPartCode
           void test() {
             final _$formData = FormData();
             for (final item in body.dates) {
-              _$formData.fields.add(MapEntry((r'dates').replaceAll(r'\', r'\\'), jsonEncode(item)));
+              _$formData.fields.add(MapEntry((r'dates').replaceAll(r'\', r'\\'), jsonEncode(item.toTimeZonedIso8601String())));
             }
             if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
               throw EncodingException(r'Multipart request body must contain at least one part.');
@@ -9275,7 +9275,7 @@ $expectedPartCode
             }
             _$formData.files.add(MapEntry(
               (r'data').replaceAll(r'\', r'\\'),
-              MultipartFile.fromString(jsonEncode(encodeAnyToJson(body.data)), contentType: DioMediaType.parse(r'text/plain'), headers: _$dataHeaders),
+              MultipartFile.fromString(encodeAnyToText(body.data), contentType: DioMediaType.parse(r'text/plain'), headers: _$dataHeaders),
             ));
             if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
               throw EncodingException(r'Multipart request body must contain at least one part.');
@@ -9416,7 +9416,7 @@ $expectedPartCode
             }
             _$formData.files.add(MapEntry(
               (r'createdAt').replaceAll(r'\', r'\\'),
-              MultipartFile.fromString(jsonEncode(body.createdAt), contentType: DioMediaType.parse(r'application/json'), headers: _$createdAtHeaders),
+              MultipartFile.fromString(jsonEncode(body.createdAt.toTimeZonedIso8601String()), contentType: DioMediaType.parse(r'application/json'), headers: _$createdAtHeaders),
             ));
             if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
               throw EncodingException(r'Multipart request body must contain at least one part.');
@@ -9706,6 +9706,116 @@ $expectedPartCode
       );
     });
   });
+  group('JSON and text values', () {
+    test('sends an application/json string with quotes', () {
+      expectPropertyCode(
+        StringModel(context: testContext),
+        r'''
+  _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(body.value), contentType: DioMediaType.parse(r'application/json'))));''',
+        encoding: const PartEncoding(
+          contentType: ContentType.json,
+          rawContentType: 'application/json',
+          style: null,
+          explode: null,
+          allowReserved: null,
+          headers: null,
+          wireContentType: 'application/json',
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends an application/json URI as a JSON string', () {
+      expectPropertyCode(
+        UriModel(context: testContext),
+        r'''
+  _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(body.value.toString()), contentType: DioMediaType.parse(r'application/json'))));''',
+        encoding: const PartEncoding(
+          contentType: ContentType.json,
+          rawContentType: 'application/json',
+          style: null,
+          explode: null,
+          allowReserved: null,
+          headers: null,
+          wireContentType: 'application/json',
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends a text/plain untyped value as text', () {
+      expectPropertyCode(
+        AnyModel(context: testContext),
+        r'''
+  _$formData.files.add(MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(encodeAnyToText(body.value), contentType: DioMediaType.parse(r'text/plain'))));''',
+        encoding: const PartEncoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+          style: null,
+          explode: null,
+          allowReserved: null,
+          headers: null,
+          wireContentType: 'text/plain',
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends each item of a text/plain untyped array as text', () {
+      expectPropertyCode(
+        _list(testContext, AnyModel(context: testContext)),
+        r'''
+  for (final item in body.value) { _$formData.fields.add(MapEntry((r'value').replaceAll(r'\', r'\\'), encodeAnyToText(item))); }''',
+        encoding: const PartEncoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+          style: null,
+          explode: null,
+          allowReserved: null,
+          headers: null,
+          wireContentType: 'text/plain',
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends each item of an exploded form untyped array as text', () {
+      expectPropertyCode(
+        _list(testContext, AnyModel(context: testContext)),
+        r'''
+  for (final item in body.value) { _$formData.fields.add(MapEntry((r'value').replaceAll(r'\', r'\\'), encodeAnyToText(item))); }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.form,
+          explode: true,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('joins a non-exploded form untyped array with commas', () {
+      expectPropertyCode(
+        _list(testContext, AnyModel(context: testContext)),
+        r'''
+  _$formData.fields.add(MapEntry((r'value').replaceAll(r'\', r'\\'), body.value.map((item) => encodeAnyToText(item)).toList().join(',')));''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.form,
+          explode: false,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+  });
+
   group('unions', () {
     test('sends a text/plain oneOf as plain text', () {
       expectPropertyCode(
