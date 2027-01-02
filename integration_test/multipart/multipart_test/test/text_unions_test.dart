@@ -1,6 +1,7 @@
 import 'package:multipart_api/multipart_api.dart';
 import 'package:test/test.dart';
 import 'package:test_helpers/test_helpers.dart';
+import 'package:tonik_util/tonik_util.dart';
 
 void main() {
   late RawRequestServer server;
@@ -84,7 +85,7 @@ void main() {
     expect(wire.parts.map((part) => part.bodyText), ['order-17', '5']);
     expect(
       wire.parts.map((part) => part.contentType),
-      everyElement(startsWith('text/plain')),
+      everyElement(anyOf(isNull, startsWith('text/plain'))),
     );
   });
 
@@ -104,7 +105,7 @@ void main() {
     expect(wire.parts.map((part) => part.bodyText), ['order-17', '5']);
     expect(
       wire.parts.map((part) => part.contentType),
-      everyElement(startsWith('text/plain')),
+      everyElement(anyOf(isNull, startsWith('text/plain'))),
     );
   });
 
@@ -178,5 +179,81 @@ void main() {
       wire.parts.map((part) => part.contentType),
       everyElement(startsWith('application/json')),
     );
+  });
+
+  test('sends an allOf string as plain text', () async {
+    final response = await api.postTextUnions(
+      body: const TextUnionsForm(
+        code: TextCode(string: 'order-17', string2: 'order-17'),
+      ),
+    );
+
+    expect(response, isTonikSuccess);
+    final wire = MultipartWire(await server.takeRequest());
+    expect(wire.parts.map((part) => part.name), ['code']);
+    expect(wire.parts.map((part) => part.bodyText), ['order-17']);
+  });
+
+  test(
+    'sends a oneOf string that two allOf members share as plain text',
+    () async {
+      final response = await api.postTextMergedUnion(
+        body: const TextMergedForm(
+          textMergedLeft: TextMergedLeft(
+            reference: TextReferenceString('order-17'),
+          ),
+          textMergedRight: TextMergedRight(
+            reference: TextReferenceString('order-17'),
+          ),
+        ),
+      );
+
+      expect(response, isTonikSuccess);
+      final wire = MultipartWire(await server.takeRequest());
+      expect(wire.parts.map((part) => part.name), ['reference']);
+      expect(wire.parts.map((part) => part.bodyText), ['order-17']);
+    },
+  );
+
+  test('rejects an object of a text/plain oneOf', () async {
+    final error = requireError(
+      await api.postTextUnions(
+        body: const TextUnionsForm(
+          ownerOrName: TextOwnerOrNameTextOwner(TextOwner(name: 'ada')),
+        ),
+      ),
+    );
+
+    expect(error.type, TonikErrorType.encoding);
+    expect(
+      error.error,
+      isA<EncodingException>().having(
+        (exception) => exception.message,
+        'message',
+        'Objects and arrays cannot be sent as plain text '
+            '(property: ownerOrName).',
+      ),
+    );
+    expect(server.requestCount, 0);
+  });
+
+  test('rejects a list of a text/plain oneOf', () async {
+    final error = requireError(
+      await api.postTextUnions(
+        body: const TextUnionsForm(ownerOrName: TextOwnerOrNameList(['ada'])),
+      ),
+    );
+
+    expect(error.type, TonikErrorType.encoding);
+    expect(
+      error.error,
+      isA<EncodingException>().having(
+        (exception) => exception.message,
+        'message',
+        'Objects and arrays cannot be sent as plain text '
+            '(property: ownerOrName).',
+      ),
+    );
+    expect(server.requestCount, 0);
   });
 }

@@ -568,6 +568,11 @@ class const MultipartBodyPlanner({
       _text(part, _json(_anyJson(part.value)), fallback: 'application/json'),
     ],
     MapModel() => _map(part, model),
+    CompositeModel()
+        when !part.isMergedObject && _isCompositeText(model, part.encoding) =>
+      part.encoding.isStyleBased
+          ? _styledComposite(part)
+          : [_text(part, _itemText(part, model))],
     ClassModel() || CompositeModel() => _object(part),
     EnumModel() => [_text(part, _enum(part.value, model, part.encoding))],
     PrimitiveModel() => [
@@ -690,7 +695,7 @@ class const MultipartBodyPlanner({
       );
     }
     if (item is ClassModel ||
-        item is CompositeModel ||
+        (item is CompositeModel && !_isCompositeText(item, encoding)) ||
         (!_dio && item is AnyModel)) {
       final json = switch (item) {
         AnyModel() => _anyJson(refer('item')),
@@ -859,10 +864,11 @@ class const MultipartBodyPlanner({
     }
     final contentType = itemPart.encoding.contentType;
     final isText =
-        item is! AnyModel &&
-        (item is PrimitiveModel || item is EnumModel) &&
-        contentType != ContentType.json &&
-        contentType != ContentType.bytes;
+        _isCompositeText(item, itemPart.encoding) ||
+        (item is! AnyModel &&
+            (item is PrimitiveModel || item is EnumModel) &&
+            contentType != ContentType.json &&
+            contentType != ContentType.bytes);
     if (!isText) {
       return _jsonPart(
         itemPart,
@@ -946,6 +952,12 @@ class const MultipartBodyPlanner({
     if (model is StringModel) return part.value;
     if (model is EnumModel) {
       return _enum(part.value, model, part.encoding);
+    }
+    if (model is CompositeModel) {
+      return refer(
+        'encodeParameterValueToText',
+        'package:tonik_util/tonik_util.dart',
+      ).call([_parameterValue(part)], {'context': part.wireName});
     }
     return _primitive(part.value, model, part.encoding);
   }
@@ -1146,15 +1158,37 @@ class const MultipartBodyPlanner({
     };
   }
 
+  List<MultipartEmission> _styledComposite(_Part part) {
+    final delimiter = _objectDelimiter(part.encoding);
+    return _partEntries(
+      part,
+      refer(
+        'encodeParameterValueToParts',
+        'package:tonik_util/tonik_util.dart',
+      ).call(
+        [_parameterValue(part), part.wireName],
+        {
+          'explode': literalBool(part.encoding.explode ?? true),
+          if (delimiter != null) 'delimiter': literalString(delimiter),
+        },
+      ),
+    );
+  }
+
+  Expression _parameterValue(_Part part) =>
+      part.value.property('toParameterValue').call([]);
+
+  String? _objectDelimiter(PartEncoding encoding) => switch (encoding.style) {
+    EncodingStyle.pipeDelimited => '|',
+    EncodingStyle.spaceDelimited => ' ',
+    _ => null,
+  };
+
   /// [properties] is a `Map<String, PropertyValue>`.
   List<MultipartEmission> _styledParts(_Part part, Expression properties) {
     final encoding = part.encoding;
     final explode = encoding.explode ?? true;
-    final delimiter = switch (encoding.style) {
-      EncodingStyle.pipeDelimited => '|',
-      EncodingStyle.spaceDelimited => ' ',
-      _ => null,
-    };
+    final delimiter = _objectDelimiter(encoding);
     if (delimiter != null && explode) {
       return _error(
         '${encoding.style!.name} encoding of objects with explode: true is '
@@ -1170,6 +1204,11 @@ class const MultipartBodyPlanner({
             if (delimiter != null) 'delimiter': literalString(delimiter),
           },
         );
+    return _partEntries(part, entries);
+  }
+
+  /// [entries] is a `List<ParameterEntry>`.
+  List<MultipartEmission> _partEntries(_Part part, Expression entries) {
     final variable = _dio ? r'_$part' : 'entry';
     final partsVariable = '_\$${part.normalizedName}RawParts';
     return [
@@ -1478,6 +1517,14 @@ bool _isObject(Model model) =>
     model.encodingShape != EncodingShape.simple &&
     model.resolved is! ListModel &&
     model.resolved is! TupleModel;
+
+/// Whether only the running app can tell how to write [model] as text.
+///
+/// An `allOf` object is sent like any other object.
+bool _isCompositeText(Model model, PartEncoding encoding) =>
+    model is CompositeModel &&
+    (model is! AllOfModel || model.encodingShape == EncodingShape.simple) &&
+    (encoding.isStyleBased || encoding.contentType == ContentType.text);
 
 Expression _json(Expression value) =>
     refer('jsonEncode', 'dart:convert').call([value]);

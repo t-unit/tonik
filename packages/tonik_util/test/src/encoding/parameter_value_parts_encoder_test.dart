@@ -26,6 +26,40 @@ void main() {
     test('returns empty text for null', () {
       expect(encodeParameterValueToText(null, context: 'reference'), '');
     });
+
+    test('rejects an object', () {
+      expect(
+        () => encodeParameterValueToText(
+          const ObjectParameterValue({'env': PropertyValue.scalar('prod')}),
+          context: 'reference',
+        ),
+        throwsA(
+          isA<EncodingException>().having(
+            (exception) => exception.message,
+            'message',
+            'Objects and arrays cannot be sent as plain text '
+                '(property: reference).',
+          ),
+        ),
+      );
+    });
+
+    test('rejects an array', () {
+      expect(
+        () => encodeParameterValueToText(
+          const PropertyValue.array(['ada']),
+          context: 'reference',
+        ),
+        throwsA(
+          isA<EncodingException>().having(
+            (exception) => exception.message,
+            'message',
+            'Objects and arrays cannot be sent as plain text '
+                '(property: reference).',
+          ),
+        ),
+      );
+    });
   });
 
   group('encodeParameterValueToParts', () {

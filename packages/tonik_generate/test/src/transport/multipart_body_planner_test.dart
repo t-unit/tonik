@@ -3533,6 +3533,133 @@ Object? test() {
         ),
       );
     });
+
+    test('sends a text/plain allOf string as plain text', () {
+      expectPropertyCode(
+        _allOfText(context),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(encodeParameterValueToText(body.value.toParameterValue(), context: r'value')), contentType: MediaType.parse(r'text/plain'),),);''',
+        encoding: _encoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+        ),
+      );
+    });
+
+    test(
+      'sends each item of a text/plain allOf string array as plain text',
+      () {
+        expectPropertyCode(
+          _list(context, _allOfText(context)),
+          r'''
+for (final item in body.value) { _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(encodeParameterValueToText(item.toParameterValue(), context: r'value')), contentType: MediaType.parse(r'text/plain'),),); }''',
+          encoding: _encoding(
+            contentType: ContentType.text,
+            rawContentType: 'text/plain',
+          ),
+        );
+      },
+    );
+
+    test('sends an exploded form allOf string as text', () {
+      expectPropertyCode(
+        _allOfText(context),
+        r'''
+for (final entry in encodeParameterValueToParts(body.value.toParameterValue(), r'value', explode: true)) { _$multipartFiles.add(MultipartFile.fromBytes((entry.name).replaceAll(r'\', r'\\'), utf8.encode(entry.value), contentType: MediaType.parse(r'text/plain'),),); }''',
+        encoding: _encoding(style: EncodingStyle.form, explode: true),
+      );
+    });
+
+    test('joins a non-exploded form allOf string array with commas', () {
+      expectPropertyCode(
+        _list(context, _allOfText(context)),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(body.value.map((item) => encodeParameterValueToText(item.toParameterValue(), context: r'value')).toList().join(',')), contentType: MediaType.parse(r'text/plain'),),);''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('sends a text/plain allOf object as JSON', () {
+      expectPropertyCode(
+        _allOf(context, 'Owner', [_classModel(context, 'Member')]),
+        r'''
+_$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(jsonEncode(body.value.toJson())), contentType: MediaType.parse(r'text/plain'),),);''',
+        encoding: _encoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+        ),
+      );
+    });
+
+    test('sends a union in a text/plain tuple as plain text', () {
+      expectPropertyCode(
+        _tuple(context, [_oneOfText(context), StringModel(context: context)]),
+        r'''
+{ final (e0, e1) = body.value; _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(encodeParameterValueToText(e0.toParameterValue(), context: r'value')), contentType: MediaType.parse(r'text/plain'),),); _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(e1), contentType: MediaType.parse(r'text/plain'),),); }''',
+        encoding: _encoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+        ),
+      );
+    });
+
+    test('sends a union in an exploded form tuple as text', () {
+      expectPropertyCode(
+        _tuple(context, [_oneOfText(context), StringModel(context: context)]),
+        r'''
+{ final (e0, e1) = body.value; _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(encodeParameterValueToText(e0.toParameterValue(), context: r'value')), contentType: MediaType.parse(r'text/plain'),),); _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(e1), contentType: MediaType.parse(r'text/plain'),),); }''',
+        encoding: _encoding(style: EncodingStyle.form, explode: true),
+      );
+    });
+
+    test('sends a null union in a text/plain tuple as empty text', () {
+      expectPropertyCode(
+        _nullableUnionTuple(context),
+        r'''
+{ final (e0,) = body.value; _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(e0 == null ? '' : encodeParameterValueToText(e0.toParameterValue(), context: r'value')), contentType: MediaType.parse(r'text/plain'),),); }''',
+        encoding: _encoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+        ),
+      );
+    });
+
+    test('sends a union that two allOf members share as plain text', () {
+      final reference = _oneOfText(context);
+      final content = _content(
+        _allOf(context, 'Upload', [
+          _classWithProperties(context, 'Left', [
+            _property(context, 'value', reference),
+          ]),
+          _classWithProperties(context, 'Right', [
+            _property(context, 'value', reference),
+          ]),
+        ]),
+        encoding: {
+          'value': _encoding(
+            contentType: ContentType.text,
+            rawContentType: 'text/plain',
+          ),
+        },
+      );
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(
+          format(r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$valueMultipartValue = _mergeMultipartValues([body.left.value, body.right.value], propertyName: r'value');
+  _$multipartFiles.add(MultipartFile.fromBytes((r'value').replaceAll(r'\', r'\\'), utf8.encode(encodeParameterValueToText(_$valueMultipartValue.toParameterValue(), context: r'value')), contentType: MediaType.parse(r'text/plain'),),);
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(r'Multipart request body must contain at least one part.');
+  }
+  return _$multipartFiles;
+}
+'''),
+        ),
+      );
+    });
   });
 
   group('regular multipart root models', () {
@@ -5521,6 +5648,17 @@ AnyOfModel _anyOfText(Context context) => AnyOfModel(
   isWriteOnly: false,
   defaultValue: null,
 );
+
+AllOfModel _allOfText(Context context) => _allOf(context, 'Code', [
+  StringModel(context: context),
+  StringModel(context: context),
+]);
+
+TupleModel _nullableUnionTuple(Context context) {
+  final tuple = _tuple(context, [_oneOfText(context)]);
+  tuple.elements.single.isNullable = true;
+  return tuple;
+}
 
 OneOfModel _objectOrStrings(Context context) => OneOfModel(
   name: 'OwnerOrNames',

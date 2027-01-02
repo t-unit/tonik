@@ -130,6 +130,11 @@ paths:
             schema:
               $ref: '#/components/schemas/StyledTextUnionsForm'
             encoding:
+              textTuple:
+                contentType: text/plain
+              formTuple:
+                style: form
+                explode: true
               referenceFormExploded:
                 style: form
                 explode: true
@@ -1261,9 +1266,20 @@ components:
       anyOf:
         - type: string
         - type: integer
+    StyledReferenceTuple:
+      type: array
+      prefixItems:
+        - $ref: '#/components/schemas/StyledReference'
+        - type: string
+      minItems: 2
+      items: false
     StyledTextUnionsForm:
       type: object
       properties:
+        textTuple:
+          $ref: '#/components/schemas/StyledReferenceTuple'
+        formTuple:
+          $ref: '#/components/schemas/StyledReferenceTuple'
         referenceFormExploded:
           $ref: '#/components/schemas/StyledReference'
         referenceFormJoined:

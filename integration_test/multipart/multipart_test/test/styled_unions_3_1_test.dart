@@ -341,4 +341,33 @@ void main() {
       everyElement(startsWith('text/plain')),
     );
   });
+
+  test('sends a oneOf string in a text/plain tuple as plain text', () async {
+    final response = await api.postStyledTextUnions(
+      body: const StyledTextUnionsForm(
+        textTuple: (StyledReferenceString('order-17'), 'ada'),
+      ),
+    );
+
+    expect(response, isTonikSuccess);
+    final wire = MultipartWire(await server.takeRequest());
+    expect(wire.parts.map((part) => part.name), ['textTuple', 'textTuple']);
+    expect(wire.parts.map((part) => part.bodyText), ['order-17', 'ada']);
+  });
+
+  test(
+    'sends a oneOf string in an exploded form tuple as plain text',
+    () async {
+      final response = await api.postStyledTextUnions(
+        body: const StyledTextUnionsForm(
+          formTuple: (StyledReferenceString('order-17'), 'ada'),
+        ),
+      );
+
+      expect(response, isTonikSuccess);
+      final wire = MultipartWire(await server.takeRequest());
+      expect(wire.parts.map((part) => part.name), ['formTuple', 'formTuple']);
+      expect(wire.parts.map((part) => part.bodyText), ['order-17', 'ada']);
+    },
+  );
 }
