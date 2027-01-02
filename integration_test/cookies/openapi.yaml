@@ -1091,8 +1091,50 @@ paths:
         '204':
           description: No content
 
+  /nested-filter:
+    get:
+      operationId: testNestedFilterCookie
+      tags:
+        - cookies
+      summary: Cookie objects with optional nested properties
+      parameters:
+        - name: filter
+          in: cookie
+          schema:
+            $ref: '#/components/schemas/NestedFilter'
+        - name: rawFilter
+          in: cookie
+          style: cookie
+          schema:
+            $ref: '#/components/schemas/NestedFilter'
+      responses:
+        '204':
+          description: No content
+
 components:
   schemas:
+    NestedFilter:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+        range:
+          $ref: '#/components/schemas/NestedRange'
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+        ranges:
+          type: array
+          items:
+            $ref: '#/components/schemas/NestedRange'
+    NestedRange:
+      type: object
+      properties:
+        from:
+          type: integer
+
     ThemeEnum:
       type: string
       enum:

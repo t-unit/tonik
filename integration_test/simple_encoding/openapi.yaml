@@ -1556,6 +1556,22 @@ paths:
                 type: string
                 format: byte
 
+  /headers/nested-filter:
+    get:
+      operationId: testNestedFilterHeader
+      tags:
+        - simple-encoding
+      summary: A header object with optional nested properties
+      parameters:
+        - name: X-Filter
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/NestedFilter'
+      responses:
+        '204':
+          description: OK
+
 components:
   parameters:
     ReservedAccept:
@@ -1597,6 +1613,28 @@ components:
       schema:
         type: string
   schemas:
+    NestedFilter:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+        range:
+          $ref: '#/components/schemas/NestedRange'
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+        ranges:
+          type: array
+          items:
+            $ref: '#/components/schemas/NestedRange'
+    NestedRange:
+      type: object
+      properties:
+        from:
+          type: integer
+
     PercentKeyObject:
       type: object
       required: ['a%', '%41', 'A']
