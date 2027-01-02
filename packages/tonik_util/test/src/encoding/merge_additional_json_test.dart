@@ -83,6 +83,24 @@ void main() {
     expect(target, {'details': null});
   });
 
+  test('keeps a null inside an object that a member sends', () {
+    final target = <String, Object?>{
+      'details': {'note': null},
+    };
+
+    mergeAdditionalJson(
+      target,
+      {
+        'details': {'note': 'old', 'level': 3},
+      },
+      memberKeys: {'details'},
+    );
+
+    expect(target, {
+      'details': {'note': null, 'level': 3},
+    });
+  });
+
   test('keeps the value of a member that defines the key in one variant', () {
     final target = <String, Object?>{'id': '2'};
 

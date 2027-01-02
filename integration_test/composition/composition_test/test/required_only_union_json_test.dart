@@ -95,6 +95,48 @@ void main() {
     expect(settings.toJson(), {'domain': null});
   });
 
+  test('oneOf sends a nullable property that only the branch has', () {
+    const settings = ExclusivePageSettings(
+      exclusivePageSettingsPropertiesModel:
+          ExclusivePageSettingsPropertiesModel(),
+      exclusivePageSettingsOneOfModel: ExclusivePageSettingsOneOfModelDomain(
+        ExclusivePageSettingsOneOfDomainModel(domain: 'example.com'),
+      ),
+    );
+    expect(settings.toJson(), {'domain': 'example.com'});
+  });
+
+  test('oneOf leaves out the nullable property of another branch', () {
+    const settings = ExclusivePageSettings(
+      exclusivePageSettingsPropertiesModel:
+          ExclusivePageSettingsPropertiesModel(),
+      exclusivePageSettingsOneOfModel: ExclusivePageSettingsOneOfModelBuildType(
+        ExclusivePageSettingsOneOfBuildTypeModel(buildType: 'workflow'),
+      ),
+    );
+    expect(settings.toJson(), {'buildType': 'workflow'});
+  });
+
+  test('allOf sends a nullable property that only the branch has', () {
+    const link = Link(
+      linkModel: LinkModel(label: 'Home'),
+      linkAnyOfModel: LinkAnyOfModel(
+        linkAnyOfTargetModel: LinkAnyOfTargetModel(target: 'example.com'),
+      ),
+    );
+    expect(link.toJson(), {'label': 'Home', 'target': 'example.com'});
+  });
+
+  test('a shared allOf member does not replace the value of a branch', () {
+    const image = Image(
+      imageOptions: ImageOptions(alt: 'Logo'),
+      imageAnyOfModel: ImageAnyOfModel(
+        imageAnyOfSourceModel: ImageAnyOfSourceModel(source: 'logo.png'),
+      ),
+    );
+    expect(image.toJson(), {'alt': 'Logo', 'source': 'logo.png'});
+  });
+
   test('a union in allOf sends the properties of the other member', () {
     final route = Route.fromJson(const {'label': 'office', 'priority': 3});
     expect(route.toJson(), {'label': 'office', 'priority': 3});

@@ -51,6 +51,10 @@ class ModelImporter._(
   /// The object that a union in `allOf` belongs to.
   final _unionObjects = <Schema, Schema>{};
 
+  /// The names that union branches in `allOf` require from a schema next to
+  /// them.
+  final _namesRequiredInAllOf = <Schema, Set<String>>{};
+
   final _unpopulatedAliases = Set<AliasModel>.identity();
 
   late Set<Model> models;
@@ -133,6 +137,7 @@ class ModelImporter._(
     _additionalProperties.clear();
     _branchPropertiesBySchema.clear();
     _unionObjects.clear();
+    _namesRequiredInAllOf.clear();
     _unpopulatedAliases.clear();
     _schemaReferences.clear();
     _schemaAliases.clear();
@@ -530,6 +535,11 @@ class ModelImporter._(
     return isObject &&
         _declaredPropertiesOf(object, rootContext, {}).isNotEmpty;
   }
+
+  Iterable<String> _requiredInBranches(Schema union) =>
+      [...?union.oneOf, ...?union.anyOf]
+          .where((branch) => _isRequiredBranch(union, branch))
+          .expand((branch) => branch.required!);
 
   Map<String, Schema> _branchProperties(Schema schema) {
     final cached = _branchPropertiesBySchema[schema];
@@ -1050,10 +1060,20 @@ class ModelImporter._(
 
     final modelContext = shell.context;
     final resolvedModels = <Model>[];
+    final inlineMembers = alternatives
+        .where((member) => member.ref == null)
+        .map(_canonicalSchema)
+        .toList();
+    for (final member in inlineMembers.whereNot(_hasObjectKeywords)) {
+      _unionObjects[member] = schema;
+    }
+    final requiredInBranches = inlineMembers
+        .expand(_requiredInBranches)
+        .toSet();
+    for (final object in [_canonicalSchema(schema), ...inlineMembers]) {
+      _namesRequiredInAllOf[object] = requiredInBranches;
+    }
     for (final allOfSchema in alternatives) {
-      final isOnlyUnion =
-          allOfSchema.ref == null && !_hasObjectKeywords(allOfSchema);
-      if (isOnlyUnion) _unionObjects[_canonicalSchema(allOfSchema)] = schema;
       final model = _resolveCompositeSubModel(allOfSchema, modelContext, shell);
       if (model != null) {
         resolvedModels.add(model);
@@ -1618,14 +1638,11 @@ class ModelImporter._(
       ...?schema.required,
       for (final condition in _allOfConditions(schema)) ...?condition.required,
     };
-    // A default here would replace the value that is set in the branch.
-    final withoutDefault = {
-      ...branchProperties.keys,
-      for (final branch in [...?schema.oneOf, ...?schema.anyOf])
-        if (_isRequiredBranch(schema, branch))
-          ...branch.required!.whereNot(requiredNames.contains),
-    };
-    return [
+    final setInUnionBranch = {
+      ..._requiredInBranches(schema),
+      ...?_namesRequiredInAllOf[_canonicalSchema(schema)],
+    }.difference(requiredNames);
+    final properties = [
       for (final MapEntry(key: propertyName, value: propertySchema)
           in (_propertiesOf(schema) ?? const <String, Schema>{}).entries)
         _importProperty(
@@ -1633,9 +1650,18 @@ class ModelImporter._(
           propertySchema,
           name == null ? context : context.push(name),
           isRequired: requiredNames.contains(propertyName),
-          isBranchProperty: withoutDefault.contains(propertyName),
+          // A default would replace the value that is set in the branch.
+          isBranchProperty:
+              branchProperties.containsKey(propertyName) ||
+              setInUnionBranch.contains(propertyName),
         ),
     ];
+    for (final property in properties) {
+      // An unset nullable property is sent as null, which would replace the
+      // value that is set in the branch.
+      if (setInUnionBranch.contains(property.name)) property.isNullable = false;
+    }
+    return properties;
   }
 
   // Empty property names need a placeholder so the context path remains valid.

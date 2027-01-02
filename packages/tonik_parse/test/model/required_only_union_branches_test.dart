@@ -197,6 +197,70 @@ void main() {
     expect(language.properties.single.effectiveDefaultValue, isNull);
   });
 
+  test('the object leaves out an unset property that can be null', () {
+    final api = _import({
+      'Settings': {
+        'type': 'object',
+        'properties': {
+          'domain': {
+            'type': ['string', 'null'],
+          },
+          'note': {
+            'type': ['string', 'null'],
+          },
+        },
+        'oneOf': [
+          {
+            'required': ['domain'],
+          },
+        ],
+      },
+    });
+
+    final settings = api.models.whereType<AllOfModel>().single;
+    final object = settings.models.whereType<ClassModel>().single;
+    expect(object.properties.map((p) => (p.name, p.isNullable)), [
+      ('domain', false),
+      ('note', true),
+    ]);
+    final union = settings.models.whereType<OneOfModel>().single;
+    final domain = union.models.single.model as ClassModel;
+    expect(domain.properties.single.isNullable, isTrue);
+  });
+
+  test('an inline allOf member leaves out an unset property', () {
+    final api = _import({
+      'Settings': {
+        'type': 'object',
+        'allOf': [
+          {
+            'anyOf': [
+              {
+                'required': ['domain', 'language'],
+              },
+            ],
+          },
+          {
+            'type': 'object',
+            'properties': {
+              'domain': {
+                'type': ['string', 'null'],
+              },
+              'language': {'type': 'string', 'default': 'en'},
+            },
+          },
+        ],
+      },
+    });
+
+    final settings = api.models.whereType<AllOfModel>().single;
+    final object = settings.models.whereType<ClassModel>().single;
+    expect(object.properties.first.name, 'domain');
+    expect(object.properties.first.isNullable, isFalse);
+    expect(object.properties.last.name, 'language');
+    expect(object.properties.last.effectiveDefaultValue, isNull);
+  });
+
   test('a default stays on a property that the object itself requires', () {
     final api = _import({
       'Contact': {
