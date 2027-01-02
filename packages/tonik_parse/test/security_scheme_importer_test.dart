@@ -388,6 +388,132 @@ void main() {
       );
     });
   });
+
+  group('security scheme references', () {
+    test('imports a reference as the scheme it points to', () {
+      final importer = importSchemes({
+        'bearer': {'type': 'http', 'scheme': 'bearer'},
+        'alias': {r'$ref': '#/components/securitySchemes/bearer'},
+      });
+
+      expect(importer.securitySchemes.keys, ['bearer', 'alias']);
+      expect(
+        importer.securitySchemes['alias'],
+        same(importer.securitySchemes['bearer']),
+      );
+    });
+
+    test('follows a chain of references declared before their target', () {
+      final importer = importSchemes({
+        'first': {r'$ref': '#/components/securitySchemes/second'},
+        'second': {r'$ref': '#/components/securitySchemes/bearer'},
+        'bearer': {'type': 'http', 'scheme': 'bearer'},
+      });
+
+      final bearer = importer.securitySchemes['bearer'];
+      expect(bearer, isA<core.HttpSecurityScheme>());
+      expect(importer.securitySchemes['first'], same(bearer));
+      expect(importer.securitySchemes['second'], same(bearer));
+    });
+
+    test('resolves a reference to a scheme outside securitySchemes', () {
+      final openApiObject = OpenApiObject.fromJson({
+        'openapi': '3.2.0',
+        'info': {'title': 'Test', 'version': '1.0.0'},
+        'paths': <String, dynamic>{},
+        'x-shared': {
+          'bearer': {
+            'type': 'http',
+            'description': 'Shared bearer',
+            'scheme': 'bearer',
+          },
+        },
+        'components': {
+          'securitySchemes': {
+            'alias': {r'$ref': '#/x-shared/bearer'},
+          },
+        },
+      });
+      final importer = SecuritySchemeImporter(openApiObject)..import();
+
+      final alias =
+          importer.securitySchemes['alias']! as core.HttpSecurityScheme;
+      expect(alias.description, 'Shared bearer');
+      expect(alias.scheme, 'bearer');
+    });
+
+    test('description next to a reference replaces only the description', () {
+      final importer = importSchemes({
+        'bearer': {
+          'type': 'http',
+          'description': 'Original',
+          'scheme': 'bearer',
+          'bearerFormat': 'JWT',
+          'deprecated': true,
+        },
+        'alias': {
+          r'$ref': '#/components/securitySchemes/bearer',
+          'description': 'Replaced',
+        },
+      });
+
+      final alias =
+          importer.securitySchemes['alias']! as core.HttpSecurityScheme;
+      expect(alias.type, core.SecuritySchemeType.http);
+      expect(alias.description, 'Replaced');
+      expect(alias.scheme, 'bearer');
+      expect(alias.bearerFormat, 'JWT');
+      expect(alias.isDeprecated, isTrue);
+      expect(importer.securitySchemes['bearer']!.description, 'Original');
+    });
+
+    test('reference to a missing scheme names the reference', () {
+      expect(
+        () => importSchemes({
+          'alias': {r'$ref': '#/components/securitySchemes/missing'},
+        }),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            'Security scheme #/components/securitySchemes/missing not found',
+          ),
+        ),
+      );
+    });
+
+    test('references that form a loop are reported as cyclic', () {
+      expect(
+        () => importSchemes({
+          'first': {r'$ref': '#/components/securitySchemes/second'},
+          'second': {r'$ref': '#/components/securitySchemes/first'},
+        }),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            startsWith('Cyclic security scheme reference'),
+          ),
+        ),
+      );
+    });
+
+    test('reference to another file names the reference', () {
+      expect(
+        () => importSchemes({
+          'alias': {r'$ref': 'other.yaml#/components/securitySchemes/bearer'},
+        }),
+        throwsA(
+          isA<UnimplementedError>().having(
+            (e) => e.message,
+            'message',
+            'Only local security scheme references are supported, '
+                'found other.yaml#/components/securitySchemes/bearer',
+          ),
+        ),
+      );
+    });
+  });
 }
 
 SecuritySchemeImporter importSchemes(Map<String, dynamic> schemes) {

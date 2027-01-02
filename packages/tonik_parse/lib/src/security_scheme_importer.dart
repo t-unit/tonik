@@ -10,6 +10,9 @@ class SecuritySchemeImporter(final OpenApiObject openApiObject) {
 
   late Map<String, core.SecurityScheme> securitySchemes;
 
+  final _importedSchemes = <parse.SecurityScheme, core.SecurityScheme>{};
+  final _referencedSchemes = <String, ReferenceWrapper<parse.SecurityScheme>>{};
+
   static core.Context get rootContext =>
       core.Context.initial().pushAll(['components', 'securitySchemes']);
 
@@ -55,33 +58,72 @@ class SecuritySchemeImporter(final OpenApiObject openApiObject) {
     ReferenceWrapper<parse.SecurityScheme> wrapper,
     core.Context context,
   ) {
-    switch (wrapper) {
-      case Reference():
+    final chain = <String>{};
+    String? description;
+    var current = wrapper;
+    while (current is Reference<parse.SecurityScheme>) {
+      final ref = current.ref;
+      if (isExternalReference(ref)) {
         throw UnimplementedError(
-          'Security scheme references not yet supported',
+          'Only local security scheme references are supported, found $ref',
         );
-      case InlinedObject():
-        return _parseSecurityScheme(name, wrapper.object, context);
+      }
+      final pointer = LocalJsonPointer.parse(ref);
+      if (!chain.add(pointer.reference)) {
+        throw ArgumentError(
+          'Cyclic security scheme reference: ${[...chain, ref].join(" -> ")}',
+        );
+      }
+      description ??= current.description;
+      current = _lookup(pointer, ref);
     }
+
+    final scheme = (current as InlinedObject<parse.SecurityScheme>).object;
+    if (description != null) {
+      return _parseSecurityScheme(name, scheme, context, description);
+    }
+    // Aliases share one instance, so an operation lists the scheme only once.
+    return _importedSchemes[scheme] ??= _parseSecurityScheme(
+      name,
+      scheme,
+      context,
+      scheme.description,
+    );
+  }
+
+  ReferenceWrapper<parse.SecurityScheme> _lookup(
+    LocalJsonPointer pointer,
+    String ref,
+  ) {
+    final name = pointer.componentName('securitySchemes');
+    if (name == null) {
+      return _referencedSchemes[pointer.reference] ??=
+          ReferenceWrapper<parse.SecurityScheme>.fromJson(
+            pointer.resolve(openApiObject.source),
+          );
+    }
+    return openApiObject.components?.securitySchemes?[name] ??
+        (throw ArgumentError('Security scheme $ref not found'));
   }
 
   core.SecurityScheme _parseSecurityScheme(
     String name,
     parse.SecurityScheme scheme,
     core.Context context,
+    String? description,
   ) {
     switch (scheme.type) {
       case parse.SecuritySchemeType.apiKey:
         return core.ApiKeySecurityScheme(
           type: core.SecuritySchemeType.apiKey,
-          description: scheme.description,
+          description: description,
           isDeprecated: scheme.deprecated ?? false,
           location: _parseApiKeyLocation(scheme.$in!),
         );
       case parse.SecuritySchemeType.http:
         return core.HttpSecurityScheme(
           type: core.SecuritySchemeType.http,
-          description: scheme.description,
+          description: description,
           isDeprecated: scheme.deprecated ?? false,
           scheme: scheme.scheme!,
           bearerFormat: scheme.bearerFormat,
@@ -89,7 +131,7 @@ class SecuritySchemeImporter(final OpenApiObject openApiObject) {
       case parse.SecuritySchemeType.oauth2:
         return core.OAuth2SecurityScheme(
           type: core.SecuritySchemeType.oauth2,
-          description: scheme.description,
+          description: description,
           isDeprecated: scheme.deprecated ?? false,
           flows: _parseOAuth2Flows(scheme.flows!),
           oauth2MetadataUrl: scheme.oauth2MetadataUrl,
@@ -97,14 +139,14 @@ class SecuritySchemeImporter(final OpenApiObject openApiObject) {
       case parse.SecuritySchemeType.openIdConnect:
         return core.OpenIdConnectSecurityScheme(
           type: core.SecuritySchemeType.openIdConnect,
-          description: scheme.description,
+          description: description,
           isDeprecated: scheme.deprecated ?? false,
           openIdConnectUrl: scheme.openIdConnectUrl!,
         );
       case parse.SecuritySchemeType.mutualTLS:
         return core.MutualTlsSecurityScheme(
           type: core.SecuritySchemeType.mutualTLS,
-          description: scheme.description,
+          description: description,
           isDeprecated: scheme.deprecated ?? false,
         );
     }

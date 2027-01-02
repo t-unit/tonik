@@ -11,7 +11,6 @@
 - Telling unset from `null` for optional nullable properties
 - `format: binary` in JSON without losing non-UTF-8 bytes
 - `$ref` into `#/paths/...` for parameters, request bodies, responses, and headers
-- `$ref` between security schemes
 - Generating despite unsupported or slightly invalid parts:
   - External and `$anchor` references
   - Parameters and headers without a schema

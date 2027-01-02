@@ -412,6 +412,62 @@ void main() {
     }
   });
 
+  group('Security requirements naming a scheme reference', () {
+    List<String?> schemeDescriptionsFor(List<String> keys) {
+      final api = Importer().import({
+        'openapi': '3.2.0',
+        'info': {'title': 'Security Reference Test API', 'version': '1.0.0'},
+        'paths': {
+          '/secured': {
+            'get': {
+              'operationId': 'getSecured',
+              'security': [
+                {for (final key in keys) key: <String>[]},
+              ],
+              'responses': {
+                '200': {'description': 'Success'},
+              },
+            },
+          },
+        },
+        'components': {
+          'securitySchemes': {
+            'api_key': {
+              'type': 'apiKey',
+              'description': 'API key',
+              'name': 'X-API-Key',
+              'in': 'header',
+            },
+            'plain_alias': {r'$ref': '#/components/securitySchemes/api_key'},
+            'described_alias': {
+              r'$ref': '#/components/securitySchemes/api_key',
+              'description': 'Partner API key',
+            },
+          },
+        },
+      });
+
+      return api.operations.single.securitySchemes
+          .map((s) => s.description)
+          .toList();
+    }
+
+    test('resolves a key naming a reference to the referenced scheme', () {
+      expect(schemeDescriptionsFor(['plain_alias']), ['API key']);
+    });
+
+    test('lists a scheme and its plain reference once', () {
+      expect(schemeDescriptionsFor(['api_key', 'plain_alias']), ['API key']);
+    });
+
+    test('lists a reference with its own description separately', () {
+      expect(schemeDescriptionsFor(['api_key', 'described_alias']), [
+        'API key',
+        'Partner API key',
+      ]);
+    });
+  });
+
   group('Top-level security requirements', () {
     core.ApiDocument importWithTopLevelKey(String key) => Importer().import({
       'openapi': '3.2.0',
