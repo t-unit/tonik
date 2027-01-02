@@ -193,6 +193,25 @@ paths:
               schema:
                 $ref: '#/components/schemas/AnyOfDateTimeOrString'
 
+  /order-payment/echo:
+    post:
+      operationId: echoOrderPayment
+      tags:
+        - composition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderPayment'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderPayment'
+
   /one-of-base64-or-string/echo:
     post:
       operationId: echoOneOfBase64OrString
@@ -1978,3 +1997,73 @@ components:
       allOf:
         - $ref: '#/components/schemas/RegionChoice'
         - type: integer
+
+    PaymentOrder:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+
+    CardPayment:
+      type: object
+      required: [cardNumber]
+      properties:
+        cardNumber:
+          type: string
+
+    BankPayment:
+      type: object
+      required: [iban]
+      properties:
+        iban:
+          type: string
+
+    HomeDelivery:
+      type: object
+      required: [address]
+      properties:
+        address:
+          type: string
+
+    StorePickup:
+      type: object
+      required: [store]
+      properties:
+        store:
+          type: string
+
+    OrderPayment:
+      allOf:
+        - $ref: '#/components/schemas/PaymentOrder'
+      oneOf:
+        - $ref: '#/components/schemas/CardPayment'
+        - $ref: '#/components/schemas/BankPayment'
+
+    SplitOrderPayment:
+      allOf:
+        - $ref: '#/components/schemas/PaymentOrder'
+      anyOf:
+        - $ref: '#/components/schemas/CardPayment'
+        - $ref: '#/components/schemas/BankPayment'
+
+    NotedOrderPayment:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/PaymentOrder'
+      oneOf:
+        - $ref: '#/components/schemas/CardPayment'
+        - $ref: '#/components/schemas/BankPayment'
+      properties:
+        note:
+          type: string
+
+    DeliveredOrderPayment:
+      allOf:
+        - $ref: '#/components/schemas/PaymentOrder'
+      oneOf:
+        - $ref: '#/components/schemas/CardPayment'
+        - $ref: '#/components/schemas/BankPayment'
+      anyOf:
+        - $ref: '#/components/schemas/HomeDelivery'
+        - $ref: '#/components/schemas/StorePickup'

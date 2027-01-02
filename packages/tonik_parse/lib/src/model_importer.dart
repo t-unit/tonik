@@ -1042,7 +1042,62 @@ class ModelImporter._(
         shell.isNullable = _schemaAllowsNull(schema, <Schema>{}) == true;
       }
     }
+    if (_hasUsableUnion(schema, schema.oneOf, modelContext)) {
+      resolvedModels.add(
+        _parseOneOf(
+          null,
+          schema,
+          modelContext,
+          cacheSchema: false,
+          enclosingModel: shell,
+        ),
+      );
+    }
+    if (_hasUsableUnion(schema, schema.anyOf, modelContext)) {
+      resolvedModels.add(
+        _parseAnyOf(
+          null,
+          schema,
+          modelContext,
+          cacheSchema: false,
+          enclosingModel: shell,
+        ),
+      );
+    }
     shell.models = resolvedModels;
+  }
+
+  bool _hasUsableUnion(
+    Schema schema,
+    List<Schema>? alternatives,
+    Context context,
+  ) {
+    // Alternatives such as `required: [email]` only constrain other members.
+    if (alternatives == null || alternatives.every(_isEmptySchema)) {
+      return false;
+    }
+    // Dropping only the cyclic alternative would reject its valid values.
+    if (alternatives.any((member) => _composes(member, schema, <Schema>{}))) {
+      log.warning(
+        'Ignoring the oneOf/anyOf next to allOf in $context: '
+        'an alternative refers back to the schema.',
+      );
+      return false;
+    }
+    return true;
+  }
+
+  bool _composes(Schema schema, Schema target, Set<Schema> visited) {
+    final canonical = _canonicalSchema(schema);
+    if (canonical == _canonicalSchema(target)) return true;
+    if (!visited.add(canonical)) return false;
+
+    return [
+      if (schema.ref != null) ?resolveSchemaReference(schema),
+      ...?schema.allOf,
+      ...?schema.oneOf,
+      ...?schema.anyOf,
+    ].any((member) => _composes(member, target, visited));
   }
 
   bool _requiresObject(Schema schema, Set<Schema> visited) {
