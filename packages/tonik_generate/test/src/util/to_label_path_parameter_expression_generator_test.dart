@@ -1936,7 +1936,7 @@ void main() {
                     e9.toJson(),
                     e10.toJson().toString(),
                     e11.toBase64String(),
-                    encodeUnknownFlatScalar(e12, context: r'pair'),
+                    e12 == null ? '' : encodeUnknownFlatScalar(e12, context: r'pair'),
                     e13.toTimeZonedIso8601String(),
                   ],
                 }.toLabel(explode: false, allowEmpty: false);

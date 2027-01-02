@@ -617,6 +617,24 @@ void main() {
     });
   });
 
+  test('parameterProperties sends an empty value for null in a list of untyped '
+      'items', () {
+    const obj = MixedUntypedListAp(
+      id: 1,
+      additionalProperties: {
+        'extra': [null, 2, 'a', true],
+      },
+    );
+
+    final properties = obj.parameterProperties();
+    expect((properties['extra']! as ArrayPropertyValue).values, [
+      '',
+      '2',
+      'a',
+      'true',
+    ]);
+  });
+
   // -------------------------------------------------------------------
   // 11. Runtime errors: invalid encodings
   // -------------------------------------------------------------------

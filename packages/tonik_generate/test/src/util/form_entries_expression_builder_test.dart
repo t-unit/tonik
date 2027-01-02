@@ -110,7 +110,9 @@ void main() {
                     e9.toJson(),
                     e10.toJson().toString(),
                     e11.toBase64String(),
-                    _i1.encodeUnknownFlatScalar(e12, context: r'map parameter value'),
+                    e12 == null
+                        ? ''
+                        : _i1.encodeUnknownFlatScalar(e12, context: r'map parameter value'),
                     e13.toTimeZonedIso8601String(),
                   ],
               }.toForm('p', explode: true, allowEmpty: true, textEncoding: _i2.utf8);

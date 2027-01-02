@@ -63,7 +63,7 @@ void main() {
                     e9.toJson(),
                     e10.toJson().toString(),
                     e11.toBase64String(),
-                    encodeUnknownFlatScalar(e12, context: r'Pair'),
+                    e12 == null ? '' : encodeUnknownFlatScalar(e12, context: r'Pair'),
                     e13.toTimeZonedIso8601String(),
                   ],
             }.toMatrix(paramName, explode: explode, allowEmpty: allowEmpty);

@@ -400,6 +400,18 @@ components:
             additionalProperties:
               $ref: '#/components/schemas/Address'
 
+    # Additional properties with lists of untyped items
+    MixedUntypedListAp:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: integer
+      additionalProperties:
+        type: array
+        items: {}
+
     Status:
       type: string
       enum:
