@@ -1945,9 +1945,6 @@ Object? test() {
           contentType: ContentType.text,
           rawContentType: 'text/plain; charset=us-ascii',
           textEncoding: TextEncoding.latin1,
-          style: EncodingStyle.form,
-          explode: true,
-          allowReserved: false,
         ),
       );
     });

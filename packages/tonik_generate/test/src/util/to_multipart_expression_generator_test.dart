@@ -260,9 +260,9 @@ $expectedPartCode
           rawContentType: 'text/plain; charset=us-ascii',
           wireContentType: 'text/plain; charset=us-ascii',
           textEncoding: TextEncoding.latin1,
-          style: EncodingStyle.form,
-          explode: true,
-          allowReserved: false,
+          style: null,
+          explode: null,
+          allowReserved: null,
           headers: null,
         ),
       );
@@ -6154,124 +6154,6 @@ $expectedPartCode
       );
     });
 
-    test('list of integers, application/json, explode: true', () {
-      final content = multipartContentFixture(testContext, [
-        multipartPartFixture(
-          name: 'scores',
-          model: ListModel(
-            content: IntegerModel(context: testContext),
-            context: testContext,
-            examples: const [],
-            name: null,
-            nameOverride: null,
-            isNullable: false,
-            isContentNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-          ),
-          encoding: const PartEncoding(
-            contentType: ContentType.json,
-            rawContentType: 'application/json',
-            style: EncodingStyle.form,
-            explode: true,
-            allowReserved: false,
-            headers: null,
-            wireContentType: null,
-            textEncoding: TextEncoding.utf8,
-          ),
-        ),
-      ]);
-
-      final result = buildMultipartBodyStatements(
-        MultipartBodyPlanner(
-          backend: TransportBackend.dio,
-          nameManager: _nameManager(),
-          package: 'api',
-        ).plan(content, bodyAccessor: 'body', isRequired: true),
-      );
-
-      final code = emitStatements(result);
-      expect(
-        collapseWhitespace(code),
-        collapseWhitespace(
-          format(r'''
-          void test() {
-            final _$formData = FormData();
-            for (final item in body.scores) {
-              _$formData.fields.add(MapEntry((r'scores').replaceAll(r'\', r'\\'), jsonEncode(item)));
-            }
-            if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
-              throw EncodingException(r'Multipart request body must contain at least one part.');
-            }
-            return _$formData;
-          }
-        '''),
-        ),
-      );
-    });
-
-    test('list of integers, application/json, explode: false', () {
-      final content = multipartContentFixture(testContext, [
-        multipartPartFixture(
-          name: 'scores',
-          model: ListModel(
-            content: IntegerModel(context: testContext),
-            context: testContext,
-            examples: const [],
-            name: null,
-            nameOverride: null,
-            isNullable: false,
-            isContentNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-          ),
-          encoding: const PartEncoding(
-            contentType: ContentType.json,
-            rawContentType: 'application/json',
-            style: EncodingStyle.form,
-            explode: false,
-            allowReserved: false,
-            headers: null,
-            wireContentType: null,
-            textEncoding: TextEncoding.utf8,
-          ),
-        ),
-      ]);
-
-      final result = buildMultipartBodyStatements(
-        MultipartBodyPlanner(
-          backend: TransportBackend.dio,
-          nameManager: _nameManager(),
-          package: 'api',
-        ).plan(content, bodyAccessor: 'body', isRequired: true),
-      );
-
-      final code = emitStatements(result);
-      expect(
-        collapseWhitespace(code),
-        collapseWhitespace(
-          format(r'''
-            void test() {
-              final _$formData = FormData();
-              _$formData.fields.add(
-                MapEntry(
-                  (r'scores').replaceAll(r'\', r'\\'),
-                  body.scores
-                      .map((item) => jsonEncode(item))
-                      .toList()
-                      .join(','),
-                ),
-              );
-              if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
-                throw EncodingException(r'Multipart request body must contain at least one part.');
-              }
-              return _$formData;
-            }
-          '''),
-        ),
-      );
-    });
-
     test('list of DateTimeModel, text/plain, explode: true', () {
       final content = multipartContentFixture(testContext, [
         multipartPartFixture(
@@ -6317,62 +6199,6 @@ $expectedPartCode
             final _$formData = FormData();
             for (final item in body.dates) {
               _$formData.fields.add(MapEntry((r'dates').replaceAll(r'\', r'\\'), item.toTimeZonedIso8601String()));
-            }
-            if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
-              throw EncodingException(r'Multipart request body must contain at least one part.');
-            }
-            return _$formData;
-          }
-        '''),
-        ),
-      );
-    });
-
-    test('list of DateTimeModel, application/json, explode: true', () {
-      final content = multipartContentFixture(testContext, [
-        multipartPartFixture(
-          name: 'dates',
-          model: ListModel(
-            content: DateTimeModel(context: testContext),
-            context: testContext,
-            examples: const [],
-            name: null,
-            nameOverride: null,
-            isNullable: false,
-            isContentNullable: false,
-            isReadOnly: false,
-            isWriteOnly: false,
-          ),
-          encoding: const PartEncoding(
-            contentType: ContentType.json,
-            rawContentType: 'application/json',
-            style: EncodingStyle.form,
-            explode: true,
-            allowReserved: false,
-            headers: null,
-            wireContentType: null,
-            textEncoding: TextEncoding.utf8,
-          ),
-        ),
-      ]);
-
-      final result = buildMultipartBodyStatements(
-        MultipartBodyPlanner(
-          backend: TransportBackend.dio,
-          nameManager: _nameManager(),
-          package: 'api',
-        ).plan(content, bodyAccessor: 'body', isRequired: true),
-      );
-
-      final code = emitStatements(result);
-      expect(
-        collapseWhitespace(code),
-        collapseWhitespace(
-          format(r'''
-          void test() {
-            final _$formData = FormData();
-            for (final item in body.dates) {
-              _$formData.fields.add(MapEntry((r'dates').replaceAll(r'\', r'\\'), jsonEncode(item.toTimeZonedIso8601String())));
             }
             if (_$formData.fields.isEmpty && _$formData.files.isEmpty) {
               throw EncodingException(r'Multipart request body must contain at least one part.');

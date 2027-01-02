@@ -4,6 +4,7 @@ import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_util/tonik_util.dart' show EncodingShape;
 
 part 'named_multipart_layout.dart';
+part 'part_serialization_resolver.dart';
 
 sealed class const RequestBody({
   required final String? name,
@@ -176,11 +177,14 @@ final class MultipartRequestContent._({
 
   Model get model => _layout.model;
 
+  /// What the document declares for the properties, by property name.
+  Map<String, PartEncoding> get encoding => _layout._declaredEncodings;
+
   @internal
   void normalizeAllOf(Model Function(Model) transform) {
     _layout = _resolveNamedMultipartLayout(
       transform(_layout.model),
-      encoding: _layout._declaredEncodings,
+      encoding: encoding,
     );
   }
 
@@ -188,7 +192,7 @@ final class MultipartRequestContent._({
   void refreshLayoutAfterPropertyExclusion() {
     _layout = _resolveNamedMultipartLayout(
       _layout.model,
-      encoding: _layout._declaredEncodings,
+      encoding: encoding,
       preferredWireNames: _layout.fields.map((field) => field.wireName),
     );
   }

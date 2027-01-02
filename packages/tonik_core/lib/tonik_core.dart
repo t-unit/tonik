@@ -18,6 +18,7 @@ export 'src/model/external_documentation.dart';
 export 'src/model/license.dart';
 export 'src/model/model.dart';
 export 'src/model/operation.dart';
+export 'src/model/part_serialization.dart';
 export 'src/model/path_parameter.dart';
 export 'src/model/pattern_property.dart';
 export 'src/model/property_encoding.dart';

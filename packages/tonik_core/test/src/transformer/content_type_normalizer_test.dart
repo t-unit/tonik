@@ -806,10 +806,9 @@ void main() {
         (content) => content.contentType == ContentType.multipart,
       );
       final transformedPart = (transformedMultipart as MultipartRequestContent)
-          .layout
-          .fields
-          .single
-          .encoding;
+          .encoding
+          .values
+          .single;
 
       expect(
         (transformedText as ModelRequestContent).model,
@@ -2080,10 +2079,7 @@ void main() {
           (content.model as ClassModel).properties.single,
           same(fileProperty),
         );
-        expect(
-          content.layout.fields.single.encoding.contentType,
-          fileEncoding.contentType,
-        );
+        expect(content.encoding['file']!.contentType, fileEncoding.contentType);
       });
 
       test('preserves encoding when normalizing form request content', () {

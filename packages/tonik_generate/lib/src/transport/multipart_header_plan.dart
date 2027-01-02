@@ -55,7 +55,7 @@ List<MultipartHeaderParamInfo> extractMultipartHeaderParamInfo(
   final usedNames = reservedNames.map((name) => name.toLowerCase()).toSet();
 
   for (final property in normalization.properties) {
-    final headers = property.part.encoding.headers;
+    final headers = property.part.headers;
     if (headers == null || headers.isEmpty) continue;
 
     final isPropertyOptional =

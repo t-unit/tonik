@@ -23,7 +23,9 @@ final class NamedMultipartPart({
   required final Model model,
   required final bool isRequired,
   required final bool isNullable,
-  required final PartEncoding encoding,
+  required final PartSerialization serialization,
+  required final TextEncoding textEncoding,
+  required final Map<String, ResponseHeader>? headers,
   required final MultipartMergePolicy mergePolicy,
 });
 
@@ -41,7 +43,7 @@ final class MultipartDynamicFields({
   required final bool isValueNullable,
   required final bool receiverNullable,
   required final Set<String> declaredWireNames,
-  required final PartEncoding encoding,
+  required final PartSerialization serialization,
 });
 
 final class NamedMultipartLayout._({
@@ -137,26 +139,22 @@ NamedMultipartPart _part(
   PartEncoding? declaredEncoding,
 ) {
   final model = sources.first.property.model;
-  final effective = resolveMultipartEncoding(declaredEncoding, model);
+  final serialization = _PartSerializationResolver(
+    name: wireName,
+    encoding: declaredEncoding,
+  ).resolve(model);
   final resolved = sources
       .map((source) => source.property.model.resolved)
       .toList();
-  final objects = resolved.every(
-    (model) =>
-        model is ClassModel ||
-        (model is AllOfModel && model.encodingShape != EncodingShape.simple),
-  );
   final maps = resolved.every((model) => model is MapModel);
   final lists = resolved.every((model) => model is ListModel);
   final mergePolicy = sources.length == 1
       ? MultipartMergePolicy.single
-      : objects &&
-            effective.style != EncodingStyle.deepObject &&
-            (effective.isStyleBased ||
-                effective.contentType == ContentType.form)
-      ? MultipartMergePolicy.objectProperties
-      : objects
-      ? MultipartMergePolicy.objects
+      : resolved.every(_isObject)
+      ? switch (serialization) {
+          JsonPart() || DeepObjectPart() => MultipartMergePolicy.objects,
+          _ => MultipartMergePolicy.objectProperties,
+        }
       : maps
       ? MultipartMergePolicy.maps
       : lists
@@ -175,69 +173,11 @@ NamedMultipartPart _part(
           source.property.isWriteOnly ||
           source.receiverNullable,
     ),
-    encoding: effective,
+    serialization: serialization,
+    textEncoding: declaredEncoding?.textEncoding ?? TextEncoding.utf8,
+    headers: declaredEncoding?.headers,
     mergePolicy: mergePolicy,
   );
-}
-
-/// Fills in the default content type of [model] when [encoding] declares none.
-///
-/// A tuple keeps an undeclared content type `null`, because each position has
-/// its own default.
-PartEncoding resolveMultipartEncoding(PartEncoding? encoding, Model model) {
-  if (encoding?.isStyleBased ?? false) return encoding!;
-  if (model.resolved is TupleModel && encoding?.contentType == null) {
-    return PartEncoding(
-      contentType: null,
-      rawContentType: null,
-      wireContentType: null,
-      textEncoding: encoding?.textEncoding ?? TextEncoding.utf8,
-      headers: encoding?.headers,
-      style: null,
-      explode: null,
-      allowReserved: null,
-    );
-  }
-  final contentType =
-      encoding?.contentType ?? _defaultContentType(model, <Model>{});
-  final rawContentType =
-      encoding?.rawContentType ??
-      switch (contentType) {
-        ContentType.json => 'application/json',
-        ContentType.bytes => 'application/octet-stream',
-        _ => 'text/plain',
-      };
-  return PartEncoding(
-    contentType: contentType,
-    rawContentType: rawContentType,
-    wireContentType: encoding?.wireContentType ?? rawContentType,
-    textEncoding: encoding?.textEncoding ?? TextEncoding.utf8,
-    headers: encoding?.headers,
-    style: null,
-    explode: null,
-    allowReserved: null,
-  );
-}
-
-ContentType _defaultContentType(Model model, Set<Model> active) {
-  if (!active.add(model)) return ContentType.json;
-  try {
-    return switch (model) {
-      AliasModel(:final model) => _defaultContentType(model, active),
-      ListModel(:final content) => _defaultContentType(content, active),
-      BinaryModel() || Base64Model() => ContentType.bytes,
-      ClassModel() ||
-      AllOfModel() ||
-      OneOfModel() ||
-      AnyOfModel() ||
-      AnyModel() ||
-      MapModel() ||
-      TupleModel() => ContentType.json,
-      _ => ContentType.text,
-    };
-  } finally {
-    active.remove(model);
-  }
 }
 
 typedef _Collection = ({
@@ -406,12 +346,10 @@ MultipartDynamicFields _dynamicFields(
   isValueNullable: isValueNullable || _isNullable(valueModel),
   receiverNullable: receiverNullable,
   declaredWireNames: declaredWireNames,
-  encoding: resolveMultipartEncoding(
-    null,
-    valueModel.resolved is ListModel
-        ? (valueModel.resolved as ListModel).content.resolved
-        : valueModel,
-  ),
+  serialization: const _PartSerializationResolver(
+    name: 'dynamic value',
+    encoding: null,
+  ).resolve(valueModel),
 );
 
 bool _isNullable(Model model, [Set<Model>? active]) {
