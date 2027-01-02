@@ -531,7 +531,7 @@ class ModelImporter._(
     final isObject =
         object != union ||
         object.nonNullTypes.singleOrNull == 'object' ||
-        (object.ref != null && object.type.isEmpty);
+        ((object.ref != null || object.allOf != null) && object.type.isEmpty);
     return isObject &&
         _declaredPropertiesOf(object, rootContext, {}).isNotEmpty;
   }
@@ -1067,10 +1067,9 @@ class ModelImporter._(
     for (final member in inlineMembers.whereNot(_hasObjectKeywords)) {
       _unionObjects[member] = schema;
     }
-    final requiredInBranches = inlineMembers
-        .expand(_requiredInBranches)
-        .toSet();
-    for (final object in [_canonicalSchema(schema), ...inlineMembers]) {
+    final objects = [_canonicalSchema(schema), ...inlineMembers];
+    final requiredInBranches = objects.expand(_requiredInBranches).toSet();
+    for (final object in objects) {
       _namesRequiredInAllOf[object] = requiredInBranches;
     }
     for (final allOfSchema in alternatives) {
@@ -1117,7 +1116,65 @@ class ModelImporter._(
         shell.isNullable = _schemaAllowsNull(schema, <Schema>{}) == true;
       }
     }
+    if (_hasUsableUnion(schema, schema.oneOf, modelContext)) {
+      resolvedModels.add(
+        _parseOneOf(
+          null,
+          schema,
+          modelContext,
+          cacheSchema: false,
+          enclosingModel: shell,
+        ),
+      );
+    }
+    if (_hasUsableUnion(schema, schema.anyOf, modelContext)) {
+      resolvedModels.add(
+        _parseAnyOf(
+          null,
+          schema,
+          modelContext,
+          cacheSchema: false,
+          enclosingModel: shell,
+        ),
+      );
+    }
     shell.models = resolvedModels;
+  }
+
+  bool _hasUsableUnion(
+    Schema schema,
+    List<Schema>? alternatives,
+    Context context,
+  ) {
+    if (alternatives == null ||
+        alternatives.every(
+          (member) =>
+              _isEmptySchema(member) && !_isRequiredBranch(schema, member),
+        )) {
+      return false;
+    }
+    // Dropping only the cyclic alternative would reject its valid values.
+    if (alternatives.any((member) => _composes(member, schema, <Schema>{}))) {
+      log.warning(
+        'Ignoring the oneOf/anyOf next to allOf in $context: '
+        'an alternative refers back to the schema.',
+      );
+      return false;
+    }
+    return true;
+  }
+
+  bool _composes(Schema schema, Schema target, Set<Schema> visited) {
+    final canonical = _canonicalSchema(schema);
+    if (canonical == _canonicalSchema(target)) return true;
+    if (!visited.add(canonical)) return false;
+
+    return [
+      if (schema.ref != null) ?resolveSchemaReference(schema),
+      ...?schema.allOf,
+      ...?schema.oneOf,
+      ...?schema.anyOf,
+    ].any((member) => _composes(member, target, visited));
   }
 
   bool _requiresObject(Schema schema, Set<Schema> visited) {
