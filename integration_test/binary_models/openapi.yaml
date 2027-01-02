@@ -538,8 +538,87 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /content-encoded/tokens:
+    get:
+      tags:
+        - contentEncoded
+      operationId: listByToken
+      parameters:
+        - name: cursor
+          in: query
+          schema:
+            $ref: '#/components/schemas/EncodedToken'
+        - name: cursors
+          in: query
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/EncodedToken'
+        - name: note
+          in: query
+          schema:
+            type: string
+            contentEncoding: quoted-printable
+        - name: X-Trace
+          in: header
+          schema:
+            $ref: '#/components/schemas/EncodedToken'
+        - name: session
+          in: cookie
+          schema:
+            $ref: '#/components/schemas/EncodedToken'
+      responses:
+        '204':
+          description: OK
+  /content-encoded/tokens/simple/{token}:
+    get:
+      tags:
+        - contentEncoded
+      operationId: getBySimpleToken
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/EncodedToken'
+      responses:
+        '204':
+          description: OK
+  /content-encoded/tokens/label/{token}:
+    get:
+      tags:
+        - contentEncoded
+      operationId: getByLabelToken
+      parameters:
+        - name: token
+          in: path
+          required: true
+          style: label
+          schema:
+            $ref: '#/components/schemas/EncodedToken'
+      responses:
+        '204':
+          description: OK
+  /content-encoded/tokens/matrix/{token}:
+    get:
+      tags:
+        - contentEncoded
+      operationId: getByMatrixToken
+      parameters:
+        - name: token
+          in: path
+          required: true
+          style: matrix
+          schema:
+            $ref: '#/components/schemas/EncodedToken'
+      responses:
+        '204':
+          description: OK
 components:
   schemas:
+    EncodedToken:
+      type: string
+      contentEncoding: base64url
     Error:
       type: object
       required:
