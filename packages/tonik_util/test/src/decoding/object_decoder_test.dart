@@ -1263,9 +1263,48 @@ void main() {
         expect(result, {'name': 'John'});
       });
 
-      test('throws for an orphaned token without = in exploded input', () {
+      test('adds a token without = to the additional key before it', () {
+        final result = 'name=John,extra=1,2'.decodeObject(
+          explode: true,
+          explodeSeparator: ',',
+          expectedKeys: {'name'},
+          listKeys: {},
+          captureAdditionalKeys: true,
+        );
+
+        expect(result, {'name': 'John', 'extra': '1,2'});
+      });
+
+      test('adds a header token without = to the additional key before '
+          'it', () {
+        final result = 'name=John, extra=1, 2'.decodeObject(
+          explode: true,
+          explodeSeparator: ',',
+          expectedKeys: {'name'},
+          listKeys: {},
+          captureAdditionalKeys: true,
+          isHeader: true,
+        );
+
+        expect(result, {'name': 'John', 'extra': '1,2'});
+      });
+
+      test('throws for a token without = after an expected key', () {
         expect(
-          () => 'name=John,extra=1,2'.decodeObject(
+          () => 'extra=1,name=John,2'.decodeObject(
+            explode: true,
+            explodeSeparator: ',',
+            expectedKeys: {'name'},
+            listKeys: {},
+            captureAdditionalKeys: true,
+          ),
+          throwsA(isA<InvalidFormatException>()),
+        );
+      });
+
+      test('throws for a token without = at the start', () {
+        expect(
+          () => '2,extra=1'.decodeObject(
             explode: true,
             explodeSeparator: ',',
             expectedKeys: {'name'},
@@ -1288,17 +1327,16 @@ void main() {
         expect(result, {'name': 'John'});
       });
 
-      test('throws for a repeated additional key in exploded input', () {
-        expect(
-          () => 'name=John&extra=1&extra=2'.decodeObject(
-            explode: true,
-            explodeSeparator: '&',
-            expectedKeys: {'name'},
-            listKeys: {},
-            captureAdditionalKeys: true,
-          ),
-          throwsA(isA<InvalidFormatException>()),
+      test('joins the values of a repeated additional key', () {
+        final result = 'name=John&extra=1&extra=2'.decodeObject(
+          explode: true,
+          explodeSeparator: '&',
+          expectedKeys: {'name'},
+          listKeys: {},
+          captureAdditionalKeys: true,
         );
+
+        expect(result, {'name': 'John', 'extra': '1,2'});
       });
 
       test('throws for a dangling additional key in non-exploded input', () {

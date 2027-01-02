@@ -94,9 +94,10 @@ extension ObjectDecoder on String? {
   /// ## Throws
   ///
   /// - [InvalidFormatException] if the input is null or empty.
-  /// - [InvalidFormatException] if the format is invalid (e.g., missing `=`
-  ///   after an additional key in exploded format, odd number of parts in
-  ///   non-exploded format without lists, or missing value after a key).
+  /// - [InvalidFormatException] if the format is invalid (e.g., a token
+  ///   without `=` in exploded format that follows no list and no additional
+  ///   key, odd number of parts in non-exploded format without lists, or
+  ///   missing value after a key).
   ///
   /// ## Examples
   ///
@@ -172,8 +173,9 @@ extension ObjectDecoder on String? {
   /// Splits the input by [separator] and processes each key=value pair.
   /// For list properties, supports both repeated keys (e.g., `a=1&a=2&a=3`)
   /// and comma-separated values (e.g., `a=1,2,3`).
-  /// After a list property, tokens without `=` continue the list. Elsewhere, an
-  /// expected key without `=` has an empty value.
+  /// After a list property, tokens without `=` continue the list. After a
+  /// captured additional key, they continue its value. Elsewhere, an expected
+  /// key without `=` has an empty value.
   void _parseExploded(
     String value,
     String separator,
@@ -189,6 +191,9 @@ extension ObjectDecoder on String? {
         ? splitHeaderValue(value, separator: separator)
         : value.split(separator);
 
+    // The additional key whose value the next tokens without `=` continue.
+    String? openAdditionalKey;
+
     var i = 0;
     while (i < pairs.length) {
       final pair = pairs[i];
@@ -202,19 +207,24 @@ extension ObjectDecoder on String? {
 
       final isBareKey = separator < 0 || separator == pair.length;
       final rawKey = isBareKey ? pair : pair.substring(0, separator);
-      final String key;
+      String key;
       try {
         key = percentDecodeKeys ? Uri.decodeQueryComponent(rawKey) : rawKey;
       } on Object {
-        if (isBareKey && !captureAdditionalKeys) {
+        if (isBareKey && openAdditionalKey != null) {
+          // The token continues a value, so it need not be a valid key.
+          key = rawKey;
+        } else if (isBareKey && !captureAdditionalKeys) {
           i++;
           continue;
+        } else {
+          throw InvalidFormatException(
+            value: rawKey,
+            format:
+                'URI-encoded object key'
+                '${context != null ? ' in $context' : ''}',
+          );
         }
-        throw InvalidFormatException(
-          value: rawKey,
-          format:
-              'URI-encoded object key${context != null ? ' in $context' : ''}',
-        );
       }
 
       if (isBareKey) {
@@ -222,6 +232,9 @@ extension ObjectDecoder on String? {
           // The token may be a stray item of an undeclared list, so it must not
           // replace a value that was already decoded.
           result.putIfAbsent(key, () => '');
+          openAdditionalKey = null;
+        } else if (openAdditionalKey != null) {
+          result[openAdditionalKey] = '${result[openAdditionalKey]},$pair';
         } else if (captureAdditionalKeys) {
           throw InvalidFormatException(
             value: pair,
@@ -236,19 +249,18 @@ extension ObjectDecoder on String? {
 
       if (!expectedKeys.contains(key)) {
         if (captureAdditionalKeys) {
-          if (result.containsKey(key)) {
-            throw InvalidFormatException(
-              value: key,
-              format:
-                  'single occurrence per additional '
-                  'key${context != null ? ' in $context' : ''}',
-            );
-          }
-          result[key] = rawValue;
+          // The schema of an additional key is unknown here, so it may be a
+          // list that is sent as a repeated key.
+          result[key] = result.containsKey(key)
+              ? '${result[key]},$rawValue'
+              : rawValue;
+          openAdditionalKey = key;
         }
         i++;
         continue;
       }
+
+      openAdditionalKey = null;
 
       if (listKeys.contains(key)) {
         final listParts = <String>[rawValue];
