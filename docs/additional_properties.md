@@ -143,7 +143,7 @@ extended.extendedPetModel.additionalProperties; // {name: Rex, color: brown}
 
 The map also contains `name`, because it is not defined next to `additionalProperties`. To change or clear it, use `pet`. The value in `pet` is the one that is sent.
 
-If `Pet` has a list, read `ExtendedPet` from JSON only. Reading it from a header or form value does not work when the list has more than one item.
+If `Pet` has a list, read `ExtendedPet` from JSON or from an exploded header or form value. A value that is not exploded does not work when the list has more than one item.
 
 ---
 
