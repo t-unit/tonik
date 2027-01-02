@@ -7,6 +7,7 @@ import 'package:tonik_generate/src/util/exception_code_generator.dart';
 import 'package:tonik_generate/src/util/flat_value_codec_plan.dart';
 import 'package:tonik_generate/src/util/map_property_value_expression_builder.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
+import 'package:tonik_generate/src/util/uri_encode_expression_generator.dart';
 import 'package:tonik_util/tonik_util.dart';
 
 BuiltStatements buildToDelimitedQueryParameterCode(
@@ -67,12 +68,7 @@ List<Code> _buildToDelimitedQueryParameterCode(
       allowEmpty: allowEmpty,
       allowReserved: allowReserved,
     ),
-    MapModel() ||
-    ClassModel() ||
-    AllOfModel() ||
-    OneOfModel() ||
-    AnyOfModel() ||
-    AnyModel() when explode => [
+    MapModel() || ClassModel() || AnyModel() when explode => [
       generateEncodingExceptionExpression(
         'Parameter $parameterName: $encodingName encoding of objects with '
         'explode: true is not defined by the specification',
@@ -96,6 +92,7 @@ List<Code> _buildToDelimitedQueryParameterCode(
       parameterName,
       parameter.rawName,
       encoding: encoding,
+      explode: explode,
       allowEmpty: allowEmpty,
       allowReserved: allowReserved,
     ),
@@ -203,6 +200,7 @@ List<Code> _buildObjectDelimitedCode(
   String parameterName,
   String rawName, {
   required QueryParameterEncoding encoding,
+  required bool explode,
   required bool allowEmpty,
   required bool allowReserved,
 }) {
@@ -210,20 +208,19 @@ List<Code> _buildObjectDelimitedCode(
       ? 'toSpaceDelimited'
       : 'toPipeDelimited';
 
-  final flattened = refer(parameterName)
-      .property('parameterProperties')
-      .call([], {'allowEmpty': literalBool(allowEmpty)})
+  final entries = refer(parameterName)
       .property(methodName)
       .call(
         [specLiteralString(rawName)],
         {
           'allowEmpty': literalBool(allowEmpty),
           if (allowReserved) 'allowReserved': literalBool(true),
+          if (explode) 'explode': literalBool(true),
         },
       );
 
   return [
-    refer(r'_$entries').property('addAll').call([flattened]).statement,
+    refer(r'_$entries').property('addAll').call([entries]).statement,
   ];
 }
 
@@ -275,7 +272,10 @@ List<Code> _buildDelimitedCode(
       : encoded;
 
   final scalarItem = nullGuard(
-    refer('e').property('uriEncode').call([], {
+    uriEncodeReceiverExpression(
+      contentModel,
+      refer('e'),
+    ).property('uriEncode').call([], {
       'allowEmpty': literalBool(allowEmpty),
       'textEncoding': refer('utf8', 'dart:convert'),
       if (allowReserved) 'allowReserved': literalTrue,
@@ -303,7 +303,8 @@ List<Code> _buildDelimitedCode(
     DateTimeModel() ||
     DecimalModel() ||
     UriModel() ||
-    DateModel() => _buildForLoop(
+    DateModel() ||
+    Base64Model() => _buildForLoop(
       refer(parameterName),
       rawName,
       methodName,

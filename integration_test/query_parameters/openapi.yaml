@@ -957,6 +957,35 @@ paths:
             type: array
             items:
               $ref: '#/components/schemas/OneOfPrimitiveOrNull'
+        - name: listByte
+          in: query
+          style: spaceDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              format: byte
+        - name: listNullableByte
+          in: query
+          style: spaceDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              format: byte
+              nullable: true
+        - name: listReservedByte
+          in: query
+          style: spaceDelimited
+          explode: false
+          allowReserved: true
+          schema:
+            type: array
+            items:
+              type: string
+              format: byte
       responses:
         '204':
           description: OK
@@ -1037,6 +1066,15 @@ paths:
             type: array
             items:
               $ref: '#/components/schemas/OneOfPrimitiveOrNull'
+        - name: listByte
+          in: query
+          style: spaceDelimited
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+              format: byte
       responses:
         '204':
           description: OK
@@ -1428,6 +1466,35 @@ paths:
             type: array
             items:
               $ref: '#/components/schemas/OneOfPrimitiveOrNull'
+        - name: listByte
+          in: query
+          style: pipeDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              format: byte
+        - name: listNullableByte
+          in: query
+          style: pipeDelimited
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              format: byte
+              nullable: true
+        - name: listReservedByte
+          in: query
+          style: pipeDelimited
+          explode: false
+          allowReserved: true
+          schema:
+            type: array
+            items:
+              type: string
+              format: byte
       responses:
         '204':
           description: OK
@@ -1508,6 +1575,15 @@ paths:
             type: array
             items:
               $ref: '#/components/schemas/OneOfPrimitiveOrNull'
+        - name: listByte
+          in: query
+          style: pipeDelimited
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+              format: byte
       responses:
         '204':
           description: OK
@@ -2166,6 +2242,102 @@ paths:
         '204':
           description: OK
 
+  /delimited-composite-arrays:
+    get:
+      operationId: testDelimitedCompositeArrays
+      tags:
+        - query
+      summary: Test delimited oneOf, anyOf and allOf arrays
+      description: Demonstrates arrays inside oneOf, anyOf and allOf
+      parameters:
+        - name: pipeOneOf
+          in: query
+          style: pipeDelimited
+          explode: false
+          schema:
+            $ref: '#/components/schemas/StringOrTags'
+        - name: pipeAnyOf
+          in: query
+          style: pipeDelimited
+          explode: false
+          schema:
+            $ref: '#/components/schemas/AnyOfTags'
+        - name: pipeAllOf
+          in: query
+          style: pipeDelimited
+          explode: false
+          schema:
+            $ref: '#/components/schemas/AllOfTags'
+        - name: spaceOneOf
+          in: query
+          style: spaceDelimited
+          explode: false
+          schema:
+            $ref: '#/components/schemas/StringOrTags'
+        - name: spaceAnyOf
+          in: query
+          style: spaceDelimited
+          explode: false
+          schema:
+            $ref: '#/components/schemas/AnyOfTags'
+        - name: spaceAllOf
+          in: query
+          style: spaceDelimited
+          explode: false
+          schema:
+            $ref: '#/components/schemas/AllOfTags'
+      responses:
+        '204':
+          description: OK
+
+  /delimited-composite-arrays-explode:
+    get:
+      operationId: testDelimitedCompositeArraysExplode
+      tags:
+        - query
+      summary: Test exploded delimited oneOf, anyOf and allOf arrays
+      description: Demonstrates exploded arrays inside oneOf, anyOf and allOf
+      parameters:
+        - name: pipeOneOf
+          in: query
+          style: pipeDelimited
+          explode: true
+          schema:
+            $ref: '#/components/schemas/StringOrTags'
+        - name: pipeAnyOf
+          in: query
+          style: pipeDelimited
+          explode: true
+          schema:
+            $ref: '#/components/schemas/AnyOfTags'
+        - name: pipeAllOf
+          in: query
+          style: pipeDelimited
+          explode: true
+          schema:
+            $ref: '#/components/schemas/AllOfTags'
+        - name: spaceOneOf
+          in: query
+          style: spaceDelimited
+          explode: true
+          schema:
+            $ref: '#/components/schemas/StringOrTags'
+        - name: spaceAnyOf
+          in: query
+          style: spaceDelimited
+          explode: true
+          schema:
+            $ref: '#/components/schemas/AnyOfTags'
+        - name: spaceAllOf
+          in: query
+          style: spaceDelimited
+          explode: true
+          schema:
+            $ref: '#/components/schemas/AllOfTags'
+      responses:
+        '204':
+          description: OK
+
   /parameter-override:
     parameters:
       - name: status
@@ -2616,3 +2788,18 @@ components:
       oneOf:
         - type: string
         - $ref: '#/components/schemas/Class'
+    StringOrTags:
+      oneOf:
+        - type: string
+        - type: array
+          items:
+            type: string
+    AnyOfTags:
+      anyOf:
+        - type: integer
+        - type: array
+          items:
+            type: string
+    AllOfTags:
+      allOf:
+        - $ref: '#/components/schemas/TagList'

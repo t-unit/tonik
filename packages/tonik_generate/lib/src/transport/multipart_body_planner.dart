@@ -9,6 +9,7 @@ import 'package:tonik_generate/src/util/content_value_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
 import 'package:tonik_generate/src/util/flat_value_codec_plan.dart';
 import 'package:tonik_generate/src/util/inline_helper_context.dart';
+import 'package:tonik_generate/src/util/map_property_value_expression_builder.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
 import 'package:tonik_generate/src/util/text_encoding_expression.dart';
 import 'package:tonik_generate/src/util/to_json_value_expression_generator.dart';
@@ -681,12 +682,16 @@ class const MultipartBodyPlanner({
         _jsonPart(itemPart, item, immutable: useImmutableCollections),
       );
     }
+    if (item is MapModel) {
+      return _listItems(
+        part,
+        model,
+        _jsonPart(itemPart, item, immutable: useImmutableCollections),
+      );
+    }
     if (item is ClassModel ||
         item is CompositeModel ||
-        (!_dio && (item is MapModel || item is AnyModel))) {
-      if (item is MapModel) {
-        return _listItems(part, model, _map(itemPart, item));
-      }
+        (!_dio && item is AnyModel)) {
       final json = switch (item) {
         AnyModel() => _anyJson(refer('item')),
         _ => refer('item').property('toJson').call([]),
@@ -975,8 +980,8 @@ class const MultipartBodyPlanner({
   }
 
   List<MultipartEmission> _map(_Part part, MapModel model) {
-    if (!part.encoding.isStyleBased &&
-        part.encoding.contentType == ContentType.form) {
+    if (part.encoding.isStyleBased) return _styledMap(part, model);
+    if (part.encoding.contentType == ContentType.form) {
       return _urlEncodedMap(part);
     }
     if (!part.isMergedMap) {
@@ -1047,39 +1052,14 @@ class const MultipartBodyPlanner({
   List<MultipartEmission> _object(_Part part) {
     final encoding = part.encoding;
     if (encoding.isStyleBased) {
-      if (encoding.style != EncodingStyle.form &&
-          (!_dio || encoding.style != null)) {
-        return _error(
-          '${encoding.style?.name ?? 'unknown'} style is not '
-          'supported for object multipart part ${part.name}',
-        );
-      }
-      final entries =
-          (part.isMergedObjectProperties
-                  ? part.value
-                  : part.value.property('parameterProperties').call([], {
-                      'allowEmpty': literalTrue,
-                    }))
-              .property('toRawStyleParts')
-              .call(
-                [part.wireName],
-                {'explode': literalBool(encoding.explode ?? true)},
-              );
-      final variable = _dio ? r'_$part' : 'entry';
-      final partsVariable = '_\$${part.normalizedName}RawParts';
-      return [
-        if (_dio)
-          MultipartCode(declareFinal(partsVariable).assign(entries).statement),
-        ..._loop(variable, _dio ? refer(partsVariable) : entries, [
-          _text(
-            part,
-            refer(variable).property('value'),
-            name: refer(variable).property('name'),
-            omitContentType: _dio,
-            contentType: 'text/plain',
-          ),
-        ]),
-      ];
+      return _styledParts(
+        part,
+        part.isMergedObjectProperties
+            ? part.value
+            : part.value.property('parameterProperties').call([], {
+                'allowEmpty': literalTrue,
+              }),
+      );
     }
     if (encoding.contentType == ContentType.form) {
       final entries = part.value
@@ -1126,6 +1106,84 @@ class const MultipartBodyPlanner({
         ),
         fallback: 'application/json',
       ),
+    ];
+  }
+
+  List<MultipartEmission> _styledMap(_Part part, MapModel model) {
+    final conversion = buildMapPropertyValueConversion(
+      // A merged map is dynamic, so it gets its type back.
+      part.isMergedMap
+          ? part.value.asA(refer('Map', 'dart:core')).property('cast').call(
+              [],
+              {},
+              [
+                refer('String', 'dart:core'),
+                typeReference(
+                  model.valueModel,
+                  nameManager,
+                  package,
+                  isNullableOverride:
+                      model.isValueNullable ||
+                      model.valueModel.isEffectivelyNullable,
+                  useImmutableCollections: useImmutableCollections,
+                ),
+              ],
+            )
+          : part.value,
+      model,
+      isNullable: false,
+      context: part.name,
+      useImmutableCollections: useImmutableCollections && !part.isMergedMap,
+    );
+    return switch (conversion) {
+      SupportedMapPropertyValueConversion(:final expression) => _styledParts(
+        part,
+        expression,
+      ),
+      UnsupportedMapPropertyValueConversion(:final reason) => _error(
+        '$reason for multipart property "${part.name}"',
+      ),
+    };
+  }
+
+  /// [properties] is a `Map<String, PropertyValue>`.
+  List<MultipartEmission> _styledParts(_Part part, Expression properties) {
+    final encoding = part.encoding;
+    final explode = encoding.explode ?? true;
+    final delimiter = switch (encoding.style) {
+      EncodingStyle.pipeDelimited => '|',
+      EncodingStyle.spaceDelimited => ' ',
+      _ => null,
+    };
+    if (delimiter != null && explode) {
+      return _error(
+        '${encoding.style!.name} encoding of objects with explode: true is '
+        'not defined by the specification (property: ${part.name}).',
+      );
+    }
+    final entries = properties
+        .property('toRawStyleParts')
+        .call(
+          [part.wireName],
+          {
+            'explode': literalBool(explode),
+            if (delimiter != null) 'delimiter': literalString(delimiter),
+          },
+        );
+    final variable = _dio ? r'_$part' : 'entry';
+    final partsVariable = '_\$${part.normalizedName}RawParts';
+    return [
+      if (_dio)
+        MultipartCode(declareFinal(partsVariable).assign(entries).statement),
+      ..._loop(variable, _dio ? refer(partsVariable) : entries, [
+        _text(
+          part,
+          refer(variable).property('value'),
+          name: refer(variable).property('name'),
+          omitContentType: _dio,
+          contentType: 'text/plain',
+        ),
+      ]),
     ];
   }
 

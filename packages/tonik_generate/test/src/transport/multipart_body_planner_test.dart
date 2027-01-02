@@ -2345,6 +2345,839 @@ Object? test() {
     }
   });
 
+  group('style-based maps and objects', () {
+    test('sends an exploded form map as one part per entry', () {
+      expectPropertyCode(_map(context, StringModel(context: context)), r'''
+  for (final entry in body.value.map((k, v) => MapEntry(k, PropertyValue.scalar(v))).toRawStyleParts(r'value', explode: true)) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''', encoding: _encoding(style: EncodingStyle.form, explode: true));
+    });
+
+    test('joins a non-exploded form map with commas', () {
+      expectPropertyCode(_map(context, StringModel(context: context)), r'''
+  for (final entry in body.value.map((k, v) => MapEntry(k, PropertyValue.scalar(v))).toRawStyleParts(r'value', explode: false)) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''', encoding: _encoding(style: EncodingStyle.form, explode: false));
+    });
+
+    test('joins a non-exploded pipeDelimited map with pipes', () {
+      expectPropertyCode(
+        _map(context, StringModel(context: context)),
+        r'''
+  for (final entry in body.value.map((k, v) => MapEntry(k, PropertyValue.scalar(v))).toRawStyleParts(r'value', explode: false, delimiter: '|')) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''',
+        encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: false),
+      );
+    });
+
+    test('joins a non-exploded spaceDelimited map with spaces', () {
+      expectPropertyCode(
+        _map(context, StringModel(context: context)),
+        r'''
+  for (final entry in body.value.map((k, v) => MapEntry(k, PropertyValue.scalar(v))).toRawStyleParts(r'value', explode: false, delimiter: ' ')) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''',
+        encoding: _encoding(
+          style: EncodingStyle.spaceDelimited,
+          explode: false,
+        ),
+      );
+    });
+
+    test('rejects an exploded pipeDelimited map', () {
+      expectPropertyCode(
+        _map(context, StringModel(context: context)),
+        '''
+  throw EncodingException(r'pipeDelimited encoding of objects with explode: true is not defined by the specification (property: value).');''',
+        encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: true),
+      );
+    });
+
+    test('rejects an exploded spaceDelimited map', () {
+      expectPropertyCode(
+        _map(context, StringModel(context: context)),
+        '''
+  throw EncodingException(r'spaceDelimited encoding of objects with explode: true is not defined by the specification (property: value).');''',
+        encoding: _encoding(style: EncodingStyle.spaceDelimited, explode: true),
+      );
+    });
+
+    test('sends an exploded form object as one part per entry', () {
+      expectPropertyCode(_classModel(context, 'Nested'), r'''
+  for (final entry in body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: true)) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''', encoding: _encoding(style: EncodingStyle.form, explode: true));
+    });
+
+    test('joins a non-exploded form object with commas', () {
+      expectPropertyCode(_classModel(context, 'Nested'), r'''
+  for (final entry in body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: false)) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''', encoding: _encoding(style: EncodingStyle.form, explode: false));
+    });
+
+    test('joins a non-exploded pipeDelimited object with pipes', () {
+      expectPropertyCode(
+        _classModel(context, 'Nested'),
+        r'''
+  for (final entry in body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: false, delimiter: '|')) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''',
+        encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: false),
+      );
+    });
+
+    test('joins a non-exploded spaceDelimited object with spaces', () {
+      expectPropertyCode(
+        _classModel(context, 'Nested'),
+        r'''
+  for (final entry in body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: false, delimiter: ' ')) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''',
+        encoding: _encoding(
+          style: EncodingStyle.spaceDelimited,
+          explode: false,
+        ),
+      );
+    });
+
+    test('joins a non-exploded pipeDelimited oneOf object with pipes', () {
+      expectPropertyCode(
+        _objectOrStrings(context),
+        r'''
+  for (final entry in body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: false, delimiter: '|')) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''',
+        encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: false),
+      );
+    });
+
+    test('joins a non-exploded spaceDelimited oneOf object with spaces', () {
+      expectPropertyCode(
+        _objectOrStrings(context),
+        r'''
+  for (final entry in body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: false, delimiter: ' ')) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''',
+        encoding: _encoding(
+          style: EncodingStyle.spaceDelimited,
+          explode: false,
+        ),
+      );
+    });
+
+    test('rejects an exploded pipeDelimited object', () {
+      expectPropertyCode(
+        _classModel(context, 'Nested'),
+        '''
+  throw EncodingException(r'pipeDelimited encoding of objects with explode: true is not defined by the specification (property: value).');''',
+        encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: true),
+      );
+    });
+
+    test('rejects an exploded spaceDelimited object', () {
+      expectPropertyCode(
+        _classModel(context, 'Nested'),
+        '''
+  throw EncodingException(r'spaceDelimited encoding of objects with explode: true is not defined by the specification (property: value).');''',
+        encoding: _encoding(style: EncodingStyle.spaceDelimited, explode: true),
+      );
+    });
+
+    test(
+      'sends the entries of a deepObject map of strings as bracket-named parts',
+      () {
+        expectPropertyCode(_map(context, StringModel(context: context)), r'''
+  for (final entry in encodeAnyToDeepObjectParts(body.value, r'value')) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''', encoding: _encoding(style: EncodingStyle.deepObject, explode: true));
+      },
+    );
+
+    test('converts integer map values to text', () {
+      expectPropertyCode(_map(context, IntegerModel(context: context)), r'''
+  for (final entry in body.value.map((k, v) => MapEntry(k, PropertyValue.scalar(v.toString()))).toRawStyleParts(r'value', explode: true)) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''', encoding: _encoding(style: EncodingStyle.form, explode: true));
+    });
+
+    test('converts date-time map values to text', () {
+      expectPropertyCode(_map(context, DateTimeModel(context: context)), r'''
+  for (final entry in body.value.map((k, v) => MapEntry(k, PropertyValue.scalar(v.toTimeZonedIso8601String()))).toRawStyleParts(r'value', explode: true)) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''', encoding: _encoding(style: EncodingStyle.form, explode: true));
+    });
+
+    test('converts enum map values to text', () {
+      expectPropertyCode(_map(context, _stringEnum(context)), r'''
+  for (final entry in body.value.map((k, v) => MapEntry(k, PropertyValue.scalar(v.toJson()))).toRawStyleParts(r'value', explode: true)) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''', encoding: _encoding(style: EncodingStyle.form, explode: true));
+    });
+
+    test('omits null map values', () {
+      expectPropertyCode(
+        _map(context, StringModel(context: context), isValueNullable: true),
+        r'''
+  for (final entry in Map.fromEntries(body.value.entries.where((e) => e.value != null).map((e) => MapEntry(e.key, PropertyValue.scalar(e.value!)))).toRawStyleParts(r'value', explode: true)) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''',
+        encoding: _encoding(style: EncodingStyle.form, explode: true),
+      );
+    });
+
+    test('checks untyped map values at runtime', () {
+      expectPropertyCode(_map(context, AnyModel(context: context)), r'''
+  for (final entry in Map.fromEntries(body.value.entries.where((e) => e.value != null).map((e) => MapEntry(e.key, PropertyValue.scalar(encodeUnknownFlatScalar(e.value!, context: r'value'))))).toRawStyleParts(r'value', explode: true)) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }''', encoding: _encoding(style: EncodingStyle.form, explode: true));
+    });
+
+    test('rejects an exploded form map of objects', () {
+      expectPropertyCode(
+        _map(context, _classModel(context, 'Nested')),
+        '''
+  throw EncodingException(r'ClassModel values have no flat representation for multipart property "value"');''',
+        encoding: _encoding(style: EncodingStyle.form, explode: true),
+      );
+    });
+
+    test('rejects a non-exploded form map of objects', () {
+      expectPropertyCode(
+        _map(context, _classModel(context, 'Nested')),
+        '''
+  throw EncodingException(r'ClassModel values have no flat representation for multipart property "value"');''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('rejects a non-exploded pipeDelimited map of objects', () {
+      expectPropertyCode(
+        _map(context, _classModel(context, 'Nested')),
+        '''
+  throw EncodingException(r'ClassModel values have no flat representation for multipart property "value"');''',
+        encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: false),
+      );
+    });
+
+    test('rejects an exploded form map of maps', () {
+      expectPropertyCode(
+        _map(context, _map(context, StringModel(context: context))),
+        '''
+  throw EncodingException(r'MapModel values have no flat representation for multipart property "value"');''',
+        encoding: _encoding(style: EncodingStyle.form, explode: true),
+      );
+    });
+
+    test('rejects a non-exploded form map of maps', () {
+      expectPropertyCode(
+        _map(context, _map(context, StringModel(context: context))),
+        '''
+  throw EncodingException(r'MapModel values have no flat representation for multipart property "value"');''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('rejects a non-exploded pipeDelimited map of maps', () {
+      expectPropertyCode(
+        _map(context, _map(context, StringModel(context: context))),
+        '''
+  throw EncodingException(r'MapModel values have no flat representation for multipart property "value"');''',
+        encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: false),
+      );
+    });
+
+    test('rejects an exploded form map of arrays', () {
+      expectPropertyCode(
+        _map(context, _list(context, StringModel(context: context))),
+        '''
+  throw EncodingException(r'ListModel values have no flat map representation for multipart property "value"');''',
+        encoding: _encoding(style: EncodingStyle.form, explode: true),
+      );
+    });
+
+    test('rejects a non-exploded form map of arrays', () {
+      expectPropertyCode(
+        _map(context, _list(context, StringModel(context: context))),
+        '''
+  throw EncodingException(r'ListModel values have no flat map representation for multipart property "value"');''',
+        encoding: _encoding(style: EncodingStyle.form, explode: false),
+      );
+    });
+
+    test('rejects a non-exploded pipeDelimited map of arrays', () {
+      expectPropertyCode(
+        _map(context, _list(context, StringModel(context: context))),
+        '''
+  throw EncodingException(r'ListModel values have no flat map representation for multipart property "value"');''',
+        encoding: _encoding(style: EncodingStyle.pipeDelimited, explode: false),
+      );
+    });
+
+    test('sends an optional styled map only when it is set', () {
+      final content = multipartContentFixture(context, [
+        multipartPartFixture(
+          name: 'value',
+          model: _map(context, StringModel(context: context)),
+          isRequired: false,
+          encoding: _encoding(style: EncodingStyle.form, explode: true),
+        ),
+      ]);
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  if (body.value != null) {
+  for (final entry in body.value!.map((k, v) => MapEntry(k, PropertyValue.scalar(v))).toRawStyleParts(r'value', explode: true)) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('unlocks an immutable styled map', () {
+      final content = multipartContentFixture(context, [
+        multipartPartFixture(
+          name: 'value',
+          model: _map(context, StringModel(context: context)),
+          encoding: _encoding(style: EncodingStyle.form, explode: true),
+        ),
+      ]);
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  for (final entry in body.value.unlock.map((k, v) => MapEntry(k, PropertyValue.scalar(v))).toRawStyleParts(r'value', explode: true)) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+      expect(
+        collapseWhitespace(emit(content, useImmutableCollections: true)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('sends a merged map without a style as JSON', () {
+      final member = _classWithProperties(context, 'Shared', [
+        _property(
+          context,
+          'value',
+          _map(context, StringModel(context: context)),
+        ),
+      ]);
+      final content = _content(_allOf(context, 'Upload', [member, member]));
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$valueMultipartValue = _mergeMultipartValues(
+    [body.shared.value, body.shared2.value],
+    propertyName: r'value',
+    mergeObjects: true,
+  );
+  _$multipartFiles.add(
+    MultipartFile.fromBytes(
+      (r'value').replaceAll(r'\', r'\\'),
+      utf8.encode(jsonEncode(encodeAnyToJson(_$valueMultipartValue))),
+      contentType: MediaType.parse(r'application/json'),
+    ),
+  );
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('sends a merged exploded form map as one part per entry', () {
+      final member = _classWithProperties(context, 'Shared', [
+        _property(
+          context,
+          'value',
+          _map(context, StringModel(context: context)),
+        ),
+      ]);
+      final content = _content(
+        _allOf(context, 'Upload', [member, member]),
+        encoding: {
+          'value': _encoding(style: EncodingStyle.form, explode: true),
+        },
+      );
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$valueMultipartValue = _mergeMultipartValues(
+    [body.shared.value, body.shared2.value],
+    propertyName: r'value',
+    mergeObjects: true,
+  );
+  for (final entry in (_$valueMultipartValue as Map).cast<String, String>().map((k, v) => MapEntry(k, PropertyValue.scalar(v))).toRawStyleParts(r'value', explode: true)) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('joins a merged non-exploded pipeDelimited map with pipes', () {
+      final member = _classWithProperties(context, 'Shared', [
+        _property(
+          context,
+          'value',
+          _map(context, StringModel(context: context)),
+        ),
+      ]);
+      final content = _content(
+        _allOf(context, 'Upload', [member, member]),
+        encoding: {
+          'value': _encoding(
+            style: EncodingStyle.pipeDelimited,
+            explode: false,
+          ),
+        },
+      );
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$valueMultipartValue = _mergeMultipartValues(
+    [body.shared.value, body.shared2.value],
+    propertyName: r'value',
+    mergeObjects: true,
+  );
+  for (final entry in (_$valueMultipartValue as Map).cast<String, String>().map((k, v) => MapEntry(k, PropertyValue.scalar(v))).toRawStyleParts(r'value', explode: false, delimiter: '|')) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('omits the null values of a merged styled map', () {
+      final member = _classWithProperties(context, 'Shared', [
+        _property(
+          context,
+          'value',
+          _map(context, StringModel(context: context), isValueNullable: true),
+        ),
+      ]);
+      final content = _content(
+        _allOf(context, 'Upload', [member, member]),
+        encoding: {
+          'value': _encoding(style: EncodingStyle.form, explode: true),
+        },
+      );
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$valueMultipartValue = _mergeMultipartValues(
+    [body.shared.value, body.shared2.value],
+    propertyName: r'value',
+    mergeObjects: true,
+  );
+  for (final entry in Map.fromEntries((_$valueMultipartValue as Map).cast<String, String?>().entries.where((e) => e.value != null).map((e) => MapEntry(e.key, PropertyValue.scalar(e.value!)))).toRawStyleParts(r'value', explode: true)) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('sends an optional merged styled map only when it is set', () {
+      final member = _classWithProperties(context, 'Shared', [
+        _property(
+          context,
+          'value',
+          _map(context, StringModel(context: context)),
+          isRequired: false,
+        ),
+      ]);
+      final content = _content(
+        _allOf(context, 'Upload', [member, member]),
+        encoding: {
+          'value': _encoding(style: EncodingStyle.form, explode: true),
+        },
+      );
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$valueMultipartValue = _mergeMultipartValues(
+    [body.shared.value, body.shared2.value],
+    propertyName: r'value',
+    mergeObjects: true,
+  );
+  if (_$valueMultipartValue != null) {
+  for (final entry in (_$valueMultipartValue as Map).cast<String, String>().map((k, v) => MapEntry(k, PropertyValue.scalar(v))).toRawStyleParts(r'value', explode: true)) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('unlocks the immutable members of a merged styled map only once', () {
+      final member = _classWithProperties(context, 'Shared', [
+        _property(
+          context,
+          'value',
+          _map(context, StringModel(context: context)),
+        ),
+      ]);
+      final content = _content(
+        _allOf(context, 'Upload', [member, member]),
+        encoding: {
+          'value': _encoding(style: EncodingStyle.form, explode: true),
+        },
+      );
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$valueMultipartValue = _mergeMultipartValues(
+    [body.shared.value.unlock, body.shared2.value.unlock],
+    propertyName: r'value',
+    mergeObjects: true,
+  );
+  for (final entry in (_$valueMultipartValue as Map).cast<String, String>().map((k, v) => MapEntry(k, PropertyValue.scalar(v))).toRawStyleParts(r'value', explode: true)) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+      expect(
+        collapseWhitespace(emit(content, useImmutableCollections: true)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('rejects a merged styled map of objects without merging it', () {
+      final member = _classWithProperties(context, 'Shared', [
+        _property(
+          context,
+          'value',
+          _map(context, _classModel(context, 'Nested')),
+        ),
+      ]);
+      final content = _content(
+        _allOf(context, 'Upload', [member, member]),
+        encoding: {
+          'value': _encoding(style: EncodingStyle.form, explode: true),
+        },
+      );
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  throw EncodingException(r'ClassModel values have no flat representation for multipart property "value"');
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('sends a merged exploded form object as one part per property', () {
+      final member = _classWithProperties(context, 'Shared', [
+        _property(context, 'value', _classModel(context, 'Nested')),
+      ]);
+      final content = _content(
+        _allOf(context, 'Upload', [member, member]),
+        encoding: {
+          'value': _encoding(style: EncodingStyle.form, explode: true),
+        },
+      );
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$valueMultipartValue = _mergeMultipartPropertyValues([
+    body.shared.value.parameterProperties(allowEmpty: true),
+    body.shared2.value.parameterProperties(allowEmpty: true),
+  ], propertyName: r'value')!;
+  for (final entry in _$valueMultipartValue.toRawStyleParts(r'value', explode: true)) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+
+    test('joins a merged non-exploded pipeDelimited object with pipes', () {
+      final member = _classWithProperties(context, 'Shared', [
+        _property(context, 'value', _classModel(context, 'Nested')),
+      ]);
+      final content = _content(
+        _allOf(context, 'Upload', [member, member]),
+        encoding: {
+          'value': _encoding(
+            style: EncodingStyle.pipeDelimited,
+            explode: false,
+          ),
+        },
+      );
+      const expected = r'''
+Object? test() {
+  final _$multipartFiles = <MultipartFile>[];
+  final _$valueMultipartValue = _mergeMultipartPropertyValues([
+    body.shared.value.parameterProperties(allowEmpty: true),
+    body.shared2.value.parameterProperties(allowEmpty: true),
+  ], propertyName: r'value')!;
+  for (final entry in _$valueMultipartValue.toRawStyleParts(r'value', explode: false, delimiter: '|')) {
+    _$multipartFiles.add(
+      MultipartFile.fromBytes(
+        (entry.name).replaceAll(r'\', r'\\'),
+        utf8.encode(entry.value),
+        contentType: MediaType.parse(r'text/plain'),
+      ),
+    );
+  }
+  if (_$multipartFiles.isEmpty) {
+    throw EncodingException(
+      r'Multipart request body must contain at least one part.',
+    );
+  }
+  return _$multipartFiles;
+}
+''';
+
+      expect(
+        collapseWhitespace(emit(content)),
+        collapseWhitespace(format(expected)),
+      );
+    });
+  });
+
   group('regular multipart root models', () {
     test('discovers class, alias, and nested allOf member access in order', () {
       final files = _classWithProperties(context, 'UploadFiles', [
@@ -3263,7 +4096,12 @@ Object? test() {
           ]);
           final content = _content(
             _allOf(context, 'Upload', [member, member]),
-            encoding: {'value': _encoding(style: EncodingStyle.spaceDelimited)},
+            encoding: {
+              'value': _encoding(
+                style: EncodingStyle.spaceDelimited,
+                explode: true,
+              ),
+            },
           );
           final plan = MultipartBodyPlanner(
             backend: TransportBackend.http,
@@ -3273,7 +4111,7 @@ Object? test() {
           const expected = r'''
 Object? test() {
   final _$multipartFiles = <MultipartFile>[];
-  throw EncodingException(r'spaceDelimited style is not supported for object multipart part value');
+  throw EncodingException(r'spaceDelimited encoding of objects with explode: true is not defined by the specification (property: value).');
   if (_$multipartFiles.isEmpty) {
     throw EncodingException(
       r'Multipart request body must contain at least one part.',
@@ -4289,6 +5127,53 @@ TupleModel _tuple(
   examples: const [],
   nameOverride: null,
   isNullable: false,
+  isReadOnly: false,
+  isWriteOnly: false,
+);
+
+OneOfModel _objectOrStrings(Context context) => OneOfModel(
+  name: 'OwnerOrNames',
+  models: [
+    (discriminatorValue: null, model: _classModel(context, 'Owner')),
+    (
+      discriminatorValue: null,
+      model: ListModel(
+        content: StringModel(context: context),
+        context: context,
+        examples: const [],
+        name: null,
+        nameOverride: null,
+        isNullable: false,
+        isContentNullable: false,
+        isReadOnly: false,
+        isWriteOnly: false,
+      ),
+    ),
+  ],
+  context: context,
+  isDeprecated: false,
+  examples: const [],
+  nameOverride: null,
+  description: null,
+  discriminator: null,
+  isNullable: false,
+  isReadOnly: false,
+  isWriteOnly: false,
+  defaultValue: null,
+);
+
+MapModel _map(
+  Context context,
+  Model valueModel, {
+  bool isValueNullable = false,
+}) => MapModel(
+  valueModel: valueModel,
+  context: context,
+  examples: const [],
+  name: null,
+  nameOverride: null,
+  isNullable: false,
+  isValueNullable: isValueNullable,
   isReadOnly: false,
   isWriteOnly: false,
 );

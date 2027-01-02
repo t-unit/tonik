@@ -631,6 +631,63 @@ void main() {
       final recordedRequest = await imposterServer.takeRequest();
       expect(recordedRequest.uri.query, 'listOneOfOrNull=a%20b%20%203');
     });
+
+    test('base64', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testSpaceDelimitedList(
+        listByte: const [
+          TonikFileBytes([1, 2, 3]),
+          TonikFileBytes([4, 5, 6]),
+        ],
+      );
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.uri.query, 'listByte=AQID%20BAUG');
+    });
+
+    test('base64 special characters are percent-encoded', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testSpaceDelimitedList(
+        listByte: const [
+          TonikFileBytes([251, 255, 254]),
+          TonikFileBytes([255]),
+        ],
+      );
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.uri.query, 'listByte=%2B%2F%2F%2B%20%2Fw%3D%3D');
+    });
+
+    test('base64 with allowReserved keeps the slash', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testSpaceDelimitedList(
+        listReservedByte: const [
+          TonikFileBytes([251, 255, 254]),
+          TonikFileBytes([255]),
+        ],
+      );
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.uri.query, 'listReservedByte=%2B//%2B%20/w%3D%3D');
+    });
+
+    test('nullable base64 empties null', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testSpaceDelimitedList(
+        listNullableByte: const [
+          TonikFileBytes([1, 2, 3]),
+          null,
+          TonikFileBytes([4, 5, 6]),
+        ],
+      );
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.uri.query, 'listNullableByte=AQID%20%20BAUG');
+    });
   });
 
   group('list - explode true', () {
@@ -769,6 +826,20 @@ void main() {
         recordedRequest.uri.query,
         'listOneOfOrNull=a%20b&listOneOfOrNull=&listOneOfOrNull=3',
       );
+    });
+
+    test('base64', () async {
+      final api = buildQueryApi(responseStatus: '204');
+      final response = await api.testSpaceDelimitedListExplode(
+        listByte: const [
+          TonikFileBytes([1, 2, 3]),
+          TonikFileBytes([4, 5, 6]),
+        ],
+      );
+      expect(response, isTonikSuccess);
+      requireSuccess(response);
+      final recordedRequest = await imposterServer.takeRequest();
+      expect(recordedRequest.uri.query, 'listByte=AQID&listByte=BAUG');
     });
   });
 

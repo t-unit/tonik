@@ -362,6 +362,305 @@ void main() {
       });
     });
 
+    group('base64 list items', () {
+      test('pipeDelimited list encodes the base64 text of each item', () {
+        final parameter = createParameter(
+          name: 'hashes',
+          rawName: 'hashes',
+          model: ListModel(
+            content: Base64Model(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: false,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'hashes',
+          parameter,
+          encoding: QueryParameterEncoding.pipeDelimited,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format(r'''
+              void test() {
+                for (final value in hashes
+                    .map((e) => e.toBase64String().uriEncode(allowEmpty: true, textEncoding: utf8))
+                    .toList()
+                    .toPipeDelimited(
+                      explode: false,
+                      allowEmpty: true,
+                      alreadyEncoded: true,
+                    )) {
+                  _$entries.add((name: r'hashes', value: value));
+                }
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('spaceDelimited list encodes the base64 text of each item', () {
+        final parameter = createParameter(
+          name: 'hashes',
+          rawName: 'hashes',
+          model: ListModel(
+            content: Base64Model(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: false,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'hashes',
+          parameter,
+          encoding: QueryParameterEncoding.spaceDelimited,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format(r'''
+              void test() {
+                for (final value in hashes
+                    .map((e) => e.toBase64String().uriEncode(allowEmpty: true, textEncoding: utf8))
+                    .toList()
+                    .toSpaceDelimited(
+                      explode: false,
+                      allowEmpty: true,
+                      alreadyEncoded: true,
+                    )) {
+                  _$entries.add((name: r'hashes', value: value));
+                }
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('explode list encodes the base64 text of each item', () {
+        final parameter = createParameter(
+          name: 'hashes',
+          rawName: 'hashes',
+          model: ListModel(
+            content: Base64Model(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: true,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'hashes',
+          parameter,
+          encoding: QueryParameterEncoding.pipeDelimited,
+          explode: true,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format(r'''
+              void test() {
+                for (final value in hashes
+                    .map((e) => e.toBase64String().uriEncode(allowEmpty: true, textEncoding: utf8))
+                    .toList()
+                    .toPipeDelimited(
+                      explode: true,
+                      allowEmpty: true,
+                      alreadyEncoded: true,
+                    )) {
+                  _$entries.add((name: r'hashes', value: value));
+                }
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('null items encode as empty strings', () {
+        final parameter = createParameter(
+          name: 'hashes',
+          rawName: 'hashes',
+          model: ListModel(
+            content: Base64Model(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: true,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: false,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'hashes',
+          parameter,
+          encoding: QueryParameterEncoding.pipeDelimited,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format(r'''
+              void test() {
+                for (final value in hashes
+                    .map((e) => e == null ? '' : e.toBase64String().uriEncode(allowEmpty: true, textEncoding: utf8))
+                    .toList()
+                    .toPipeDelimited(
+                      explode: false,
+                      allowEmpty: true,
+                      alreadyEncoded: true,
+                    )) {
+                  _$entries.add((name: r'hashes', value: value));
+                }
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('allowReserved is passed to each item', () {
+        final parameter = createParameter(
+          name: 'hashes',
+          rawName: 'hashes',
+          model: ListModel(
+            content: Base64Model(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: false,
+          allowEmpty: true,
+          allowReserved: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'hashes',
+          parameter,
+          encoding: QueryParameterEncoding.spaceDelimited,
+          allowReserved: true,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format(r'''
+              void test() {
+                for (final value in hashes
+                    .map((e) => e.toBase64String().uriEncode(allowEmpty: true, textEncoding: utf8, allowReserved: true))
+                    .toList()
+                    .toSpaceDelimited(
+                      explode: false,
+                      allowEmpty: true,
+                      alreadyEncoded: true,
+                    )) {
+                  _$entries.add((name: r'hashes', value: value));
+                }
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('alias to base64 encodes the base64 text of each item', () {
+        final parameter = createParameter(
+          name: 'hashes',
+          rawName: 'hashes',
+          model: ListModel(
+            content: AliasModel(
+              name: 'Hash',
+              model: Base64Model(context: context),
+              nameOverride: null,
+              description: null,
+              isDeprecated: false,
+              context: context,
+              examples: const [],
+              defaultValue: null,
+              isNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: false,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'hashes',
+          parameter,
+          encoding: QueryParameterEncoding.pipeDelimited,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format(r'''
+              void test() {
+                for (final value in hashes
+                    .map((e) => e.toBase64String().uriEncode(allowEmpty: true, textEncoding: utf8))
+                    .toList()
+                    .toPipeDelimited(
+                      explode: false,
+                      allowEmpty: true,
+                      alreadyEncoded: true,
+                    )) {
+                  _$entries.add((name: r'hashes', value: value));
+                }
+              }
+            '''),
+          ),
+        );
+      });
+    });
+
     group('nullable list content', () {
       test('null-guards each element for List<String?>', () {
         final parameter = createParameter(
@@ -1532,8 +1831,7 @@ void main() {
         isWriteOnly: false,
       );
 
-      test('pipeDelimited object (non-explode) flattens via '
-          'parameterProperties', () {
+      test('pipeDelimited object (non-explode) encodes itself', () {
         final parameter = createParameter(
           name: 'color',
           rawName: 'color',
@@ -1555,9 +1853,7 @@ void main() {
             format(r'''
               void test() {
                 _$entries.addAll(
-                  color
-                      .parameterProperties(allowEmpty: true)
-                      .toPipeDelimited(r'color', allowEmpty: true),
+                  color.toPipeDelimited(r'color', allowEmpty: true),
                 );
               }
             '''),
@@ -1565,8 +1861,7 @@ void main() {
         );
       });
 
-      test('spaceDelimited object (non-explode) flattens via '
-          'parameterProperties', () {
+      test('spaceDelimited object (non-explode) encodes itself', () {
         final parameter = createParameter(
           name: 'coord',
           rawName: 'coord',
@@ -1588,9 +1883,7 @@ void main() {
             format(r'''
               void test() {
                 _$entries.addAll(
-                  coord
-                      .parameterProperties(allowEmpty: true)
-                      .toSpaceDelimited(r'coord', allowEmpty: true),
+                  coord.toSpaceDelimited(r'coord', allowEmpty: true),
                 );
               }
             '''),
@@ -1598,7 +1891,7 @@ void main() {
         );
       });
 
-      test('object threads allowReserved into the flattening call', () {
+      test('object threads allowReserved into the encoding call', () {
         final parameter = createParameter(
           name: 'color',
           rawName: 'color',
@@ -1622,9 +1915,7 @@ void main() {
             format(r'''
               void test() {
                 _$entries.addAll(
-                  color
-                      .parameterProperties(allowEmpty: true)
-                      .toPipeDelimited(
+                  color.toPipeDelimited(
                         r'color',
                         allowEmpty: true,
                         allowReserved: true,
@@ -1836,6 +2127,99 @@ void main() {
               void test() {
                 throw EncodingException(
                   r'Parameter status: pipeDelimited encoding supports only array and object types',
+                );
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('list of raw binary items throws the list content exception', () {
+        final parameter = createParameter(
+          name: 'hashes',
+          rawName: 'hashes',
+          model: ListModel(
+            content: BinaryModel(context: context),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: false,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'hashes',
+          parameter,
+          encoding: QueryParameterEncoding.pipeDelimited,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format('''
+              void test() {
+                throw EncodingException(
+                  r'Parameter hashes: pipeDelimited encoding does not support list content type',
+                );
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('list of objects throws the list content exception', () {
+        final parameter = createParameter(
+          name: 'hashes',
+          rawName: 'hashes',
+          model: ListModel(
+            content: ClassModel(
+              isDeprecated: false,
+              name: 'Hash',
+              properties: const [],
+              patternProperties: const [],
+              additionalPropertiesPolicy: const ForbiddenAdditionalProperties(),
+              context: context,
+              examples: const [],
+              description: null,
+              nameOverride: null,
+              isNullable: false,
+              isReadOnly: false,
+              isWriteOnly: false,
+            ),
+            context: context,
+            examples: const [],
+            name: null,
+            nameOverride: null,
+            isNullable: false,
+            isContentNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+          ),
+          explode: false,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'hashes',
+          parameter,
+          encoding: QueryParameterEncoding.pipeDelimited,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format('''
+              void test() {
+                throw EncodingException(
+                  r'Parameter hashes: pipeDelimited encoding does not support list content type',
                 );
               }
             '''),
@@ -2246,8 +2630,195 @@ void main() {
         defaultValue: null,
       );
 
-      test('all-simple oneOf flattens via parameterProperties '
-          '(pipeDelimited)', () {
+      test('oneOf passes explode on (pipeDelimited)', () {
+        final parameter = createParameter(
+          name: 'variant',
+          rawName: 'variant',
+          model: OneOfModel(
+            name: 'Variant',
+            isDeprecated: false,
+            models: [
+              (discriminatorValue: null, model: StringModel(context: context)),
+              (
+                discriminatorValue: null,
+                model: ListModel(
+                  content: StringModel(context: context),
+                  context: context,
+                  examples: const [],
+                  name: null,
+                  nameOverride: null,
+                  isNullable: false,
+                  isContentNullable: false,
+                  isReadOnly: false,
+                  isWriteOnly: false,
+                ),
+              ),
+            ],
+            context: context,
+            examples: const [],
+            nameOverride: null,
+            description: null,
+            discriminator: null,
+            isNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+            defaultValue: null,
+          ),
+          explode: true,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'variant',
+          parameter,
+          encoding: QueryParameterEncoding.pipeDelimited,
+          explode: true,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format(r'''
+              void test() {
+                _$entries.addAll(
+                  variant.toPipeDelimited(
+                    r'variant',
+                    allowEmpty: true,
+                    explode: true,
+                  ),
+                );
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('anyOf passes explode on (spaceDelimited)', () {
+        final parameter = createParameter(
+          name: 'variant',
+          rawName: 'variant',
+          model: AnyOfModel(
+            name: 'Variant',
+            isDeprecated: false,
+            models: [
+              (discriminatorValue: null, model: StringModel(context: context)),
+              (
+                discriminatorValue: null,
+                model: ListModel(
+                  content: StringModel(context: context),
+                  context: context,
+                  examples: const [],
+                  name: null,
+                  nameOverride: null,
+                  isNullable: false,
+                  isContentNullable: false,
+                  isReadOnly: false,
+                  isWriteOnly: false,
+                ),
+              ),
+            ],
+            context: context,
+            examples: const [],
+            nameOverride: null,
+            description: null,
+            discriminator: null,
+            isNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+            defaultValue: null,
+          ),
+          explode: true,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'variant',
+          parameter,
+          encoding: QueryParameterEncoding.spaceDelimited,
+          explode: true,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format(r'''
+              void test() {
+                _$entries.addAll(
+                  variant.toSpaceDelimited(
+                    r'variant',
+                    allowEmpty: true,
+                    explode: true,
+                  ),
+                );
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('allOf passes explode on (pipeDelimited)', () {
+        final parameter = createParameter(
+          name: 'variant',
+          rawName: 'variant',
+          model: AllOfModel(
+            name: 'Variant',
+            isDeprecated: false,
+            models: [
+              ListModel(
+                content: StringModel(context: context),
+                context: context,
+                examples: const [],
+                name: null,
+                nameOverride: null,
+                isNullable: false,
+                isContentNullable: false,
+                isReadOnly: false,
+                isWriteOnly: false,
+              ),
+            ],
+            context: context,
+            examples: const [],
+            nameOverride: null,
+            description: null,
+            additionalPropertiesPolicy: null,
+            isNullable: false,
+            isReadOnly: false,
+            isWriteOnly: false,
+            defaultValue: null,
+          ),
+          explode: true,
+          allowEmpty: true,
+        );
+
+        final codes = buildToDelimitedQueryParameterCode(
+          'variant',
+          parameter,
+          encoding: QueryParameterEncoding.pipeDelimited,
+          explode: true,
+        );
+
+        final code = emitStatements(codes);
+        expect(
+          collapseWhitespace(code),
+          collapseWhitespace(
+            format(r'''
+              void test() {
+                _$entries.addAll(
+                  variant.toPipeDelimited(
+                    r'variant',
+                    allowEmpty: true,
+                    explode: true,
+                  ),
+                );
+              }
+            '''),
+          ),
+        );
+      });
+
+      test('all-simple oneOf encodes itself (pipeDelimited)', () {
         final parameter = createParameter(
           name: 'variant',
           rawName: 'variant',
@@ -2269,9 +2840,7 @@ void main() {
             format(r'''
               void test() {
                 _$entries.addAll(
-                  variant
-                      .parameterProperties(allowEmpty: true)
-                      .toPipeDelimited(r'variant', allowEmpty: true),
+                  variant.toPipeDelimited(r'variant', allowEmpty: true),
                 );
               }
             '''),
@@ -2279,8 +2848,7 @@ void main() {
         );
       });
 
-      test('all-complex oneOf flattens via parameterProperties '
-          '(pipeDelimited)', () {
+      test('all-complex oneOf encodes itself (pipeDelimited)', () {
         final parameter = createParameter(
           name: 'variant',
           rawName: 'variant',
@@ -2302,9 +2870,7 @@ void main() {
             format(r'''
               void test() {
                 _$entries.addAll(
-                  variant
-                      .parameterProperties(allowEmpty: true)
-                      .toPipeDelimited(r'variant', allowEmpty: true),
+                  variant.toPipeDelimited(r'variant', allowEmpty: true),
                 );
               }
             '''),
@@ -2312,8 +2878,7 @@ void main() {
         );
       });
 
-      test('mixed oneOf flattens via parameterProperties '
-          '(spaceDelimited)', () {
+      test('mixed oneOf encodes itself (spaceDelimited)', () {
         final parameter = createParameter(
           name: 'variant',
           rawName: 'variant',
@@ -2335,9 +2900,7 @@ void main() {
             format(r'''
               void test() {
                 _$entries.addAll(
-                  variant
-                      .parameterProperties(allowEmpty: true)
-                      .toSpaceDelimited(r'variant', allowEmpty: true),
+                  variant.toSpaceDelimited(r'variant', allowEmpty: true),
                 );
               }
             '''),

@@ -1878,6 +1878,102 @@ components:
       discriminator:
         propertyName: kind
 
+    UploadFailure:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+          enum: [false]
+        message:
+          type: string
+
+    UploadSuccess:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        url:
+          type: string
+
+    UploadResult:
+      oneOf:
+        - $ref: '#/components/schemas/UploadFailure'
+        - $ref: '#/components/schemas/UploadSuccess'
+      discriminator:
+        propertyName: success
+        mapping:
+          'false': '#/components/schemas/UploadFailure'
+          'true': '#/components/schemas/UploadSuccess'
+
+    SyncFailure:
+      type: object
+      properties:
+        success:
+          type: boolean
+          enum: [false]
+        message:
+          type: string
+
+    SyncSuccess:
+      type: object
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        url:
+          type: string
+
+    SyncResult:
+      oneOf:
+        - $ref: '#/components/schemas/SyncFailure'
+        - $ref: '#/components/schemas/SyncSuccess'
+      discriminator:
+        propertyName: success
+        mapping:
+          'false': '#/components/schemas/SyncFailure'
+          'true': '#/components/schemas/SyncSuccess'
+
+    SyncResultAnyOf:
+      anyOf:
+        - $ref: '#/components/schemas/SyncFailure'
+        - $ref: '#/components/schemas/SyncSuccess'
+      discriminator:
+        propertyName: success
+        mapping:
+          'false': '#/components/schemas/SyncFailure'
+          'true': '#/components/schemas/SyncSuccess'
+
+    ConsentDenied:
+      type: object
+      required: [granted]
+      properties:
+        granted:
+          type: string
+        reason:
+          type: string
+
+    ConsentGranted:
+      type: object
+      required: [granted]
+      properties:
+        granted:
+          type: string
+        scope:
+          type: string
+
+    ConsentAnswer:
+      oneOf:
+        - $ref: '#/components/schemas/ConsentDenied'
+        - $ref: '#/components/schemas/ConsentGranted'
+      discriminator:
+        propertyName: granted
+        mapping:
+          'false': '#/components/schemas/ConsentDenied'
+          'true': '#/components/schemas/ConsentGranted'
+
     RegionChoice:
       oneOf:
         - type: string

@@ -5,6 +5,7 @@ import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/composite_guard_builders.dart';
 import 'package:tonik_generate/src/util/composite_library_builder.dart';
+import 'package:tonik_generate/src/util/discriminator_json_value.dart';
 import 'package:tonik_generate/src/util/equals_method_generator.dart';
 import 'package:tonik_generate/src/util/example_doc_formatter.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
@@ -271,14 +272,18 @@ class const OneOfGenerator({
     final inlineHelpers = <InlineHelper>[];
     final caseCodes = <Code>[];
     final members = variantNames.keys.toList();
+    final hasBooleanTag = members.any(
+      (m) => hasBooleanDiscriminator(m, model.discriminator),
+    );
     for (var i = 0; i < members.length; i++) {
       final discriminatedModel = members[i];
       final variantName = variantNames[discriminatedModel]!;
       final resolvedType = discriminatedModel.model.resolved;
 
-      final discriminatorValue = discriminatedModel.discriminatorValue != null
-          ? specLiteralStringCode(discriminatedModel.discriminatorValue!)
-          : 'null';
+      final discriminatorValue = discriminatorJsonCode(
+        discriminatedModel,
+        model.discriminator,
+      );
 
       if (resolvedType is NeverModel) {
         caseCodes
@@ -338,7 +343,7 @@ class const OneOfGenerator({
       const Code('final ('),
       refer('dynamic', 'dart:core').code,
       const Code(r' _$json, '),
-      refer('String?', 'dart:core').code,
+      refer(hasBooleanTag ? 'Object?' : 'String?', 'dart:core').code,
       const Code(r' _$discriminator) = switch (this) {'),
       const Code('\n'),
       ...caseCodes,
@@ -438,10 +443,15 @@ class const OneOfGenerator({
       for (final m in discriminatedMembers) {
         final variantName = variantNames[m]!;
 
-        final pattern = _discriminatorValues(
-          model,
-          m,
-        ).map(specLiteralStringCode).join(' || ');
+        // Mapping keys are always strings, but the JSON value can be a boolean.
+        final pattern = _discriminatorValues(model, m)
+            .expand(
+              (value) => [
+                specLiteralStringCode(value),
+                if (value == 'true' || value == 'false') value,
+              ],
+            )
+            .join(' || ');
         resultCases.addAll([
           Code('$pattern => '),
           refer(variantName).call([
