@@ -2,8 +2,8 @@ import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/naming/name_manager.dart';
 import 'package:tonik_generate/src/util/built_expression.dart';
+import 'package:tonik_generate/src/util/decoded_value_builders.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
-import 'package:tonik_generate/src/util/source_file_url.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
 import 'package:tonik_generate/src/util/tuple_expression_builder.dart';
 import 'package:tonik_util/tonik_util.dart';
@@ -117,15 +117,7 @@ Expression _buildSimpleValueExpression(
   bool useImmutableCollections = false,
   Expression? isHeader,
 }) {
-  final contextParam = (contextClass != null || contextProperty != null)
-      ? {
-          'context': specLiteralString(
-            (contextClass != null && contextProperty != null)
-                ? '$contextClass.$contextProperty'
-                : contextClass ?? contextProperty!,
-          ),
-        }
-      : <String, Expression>{};
+  final contextParam = buildDecodingContextParam(contextClass, contextProperty);
 
   return switch (model) {
     StringModel() =>
@@ -168,30 +160,34 @@ Expression _buildSimpleValueExpression(
       isRequired
           ? value.property('decodeSimpleUri').call([], contextParam)
           : value.property('decodeSimpleNullableUri').call([], contextParam),
-    BinaryModel() => _buildFromSimpleBinaryExpression(
+    BinaryModel() => buildNullGuardedDecoding(
       value,
+      buildTonikFileDecoding(value, 'decodeSimpleBinary', contextParam),
       isRequired: isRequired,
-      contextParam: contextParam,
     ),
-    Base64Model() => _buildFromSimpleBase64Expression(
+    Base64Model() => buildNullGuardedDecoding(
       value,
+      buildTonikFileDecoding(value, 'decodeSimpleBase64', contextParam),
       isRequired: isRequired,
-      contextParam: contextParam,
     ),
     EnumModel() ||
     ClassModel() ||
     AllOfModel() ||
     OneOfModel() ||
-    AnyOfModel() => _buildFromSimpleExpression(
+    AnyOfModel() => buildNullGuardedDecoding(
       value,
-      model,
-      isRequired,
-      nameManager,
-      package: package,
-      contextClass: contextClass,
-      contextProperty: contextProperty,
-      explode: explode,
-      isHeader: isHeader,
+      buildModelDecoding(
+        value,
+        model,
+        constructorName: 'fromSimple',
+        arguments: {
+          'explode': explode,
+          if (model is! EnumModel) 'isHeader': ?isHeader,
+        },
+        nameManager: nameManager,
+        package: package,
+      ),
+      isRequired: isRequired,
     ),
     final ListModel listModel => _buildListFromSimpleExpression(
       value,
@@ -229,7 +225,13 @@ Expression _buildSimpleValueExpression(
       explode: explode,
       isHeader: isHeader,
     ),
-    NeverModel() => _buildNeverModelExpression(value, isRequired),
+    NeverModel() => buildNullGuardedDecoding(
+      value,
+      generateSimpleDecodingExceptionExpression(
+        'Cannot decode NeverModel - this type does not permit any value.',
+      ),
+      isRequired: isRequired,
+    ),
     AnyModel() => value,
     final MapModel mapModel => _buildMapFromSimpleExpression(
       value,
@@ -356,52 +358,6 @@ Expression _buildMapFromSimpleExpression(
       : value.equalTo(literalNull).conditional(literalNull, immutableMap);
 }
 
-Expression _buildNeverModelExpression(Expression value, bool isRequired) {
-  final throwExpr = generateSimpleDecodingExceptionExpression(
-    'Cannot decode NeverModel - this type does not permit any value.',
-  );
-  return isRequired
-      ? throwExpr
-      : value.equalTo(literalNull).conditional(literalNull, throwExpr);
-}
-
-Expression _buildFromSimpleExpression(
-  Expression value,
-  Model model,
-  bool isRequired,
-  NameManager nameManager, {
-  required Expression explode,
-  String? package,
-  String? contextClass,
-  String? contextProperty,
-  Expression? isHeader,
-}) {
-  final name = nameManager.modelName(model);
-  final explodeParam = {
-    'explode': explode,
-    if (isHeader != null &&
-        (model is ClassModel ||
-            model is AllOfModel ||
-            model is OneOfModel ||
-            model is AnyOfModel))
-      'isHeader': isHeader,
-  };
-
-  final url = package != null ? sourceFileUrl(package, 'model', name) : null;
-
-  return isRequired
-      ? refer(name, url).property('fromSimple').call([value], explodeParam)
-      : value
-            .equalTo(literalNull)
-            .conditional(
-              literalNull,
-              refer(
-                name,
-                url,
-              ).property('fromSimple').call([value], explodeParam),
-            );
-}
-
 Expression _buildListDecode(
   Expression value,
   bool isRequired, {
@@ -453,30 +409,9 @@ Expression _buildListFromSimpleExpression(
       contextProperty: contextProperty,
       isHeader: isHeader,
     );
-    final immutableList = refer(
-      'IList',
-      'package:fast_immutable_collections/fast_immutable_collections.dart',
-    );
-    if (isRequired) return immutableList.call([list]);
-    return CodeExpression(
-      Block.of([
-        const Code('switch ('),
-        list.code,
-        const Code(') { null => null, final list => '),
-        immutableList.call([refer('list')]).code,
-        const Code(', }'),
-      ]),
-    );
+    return buildImmutableListDecoding(list, isRequired: isRequired);
   }
-  final contextParam = (contextClass != null || contextProperty != null)
-      ? {
-          'context': specLiteralString(
-            (contextClass != null && contextProperty != null)
-                ? '$contextClass.$contextProperty'
-                : contextClass ?? contextProperty!,
-          ),
-        }
-      : <String, Expression>{};
+  final contextParam = buildDecodingContextParam(contextClass, contextProperty);
 
   final listDecode = _buildListDecode(
     value,
@@ -492,69 +427,69 @@ Expression _buildListFromSimpleExpression(
     isHeader: isHeader,
   );
 
+  final item = refer('e');
+  Expression decodeItem(String decodeMethod) =>
+      item.property(decodeMethod).call([], contextParam);
+
   return switch (content) {
     StringModel() => nullableItemListDecode,
-    IntegerModel() => _buildPrimitiveList(
+    IntegerModel() => buildListItemsDecoding(
       listDecode,
-      '${itemDecoder}Int',
-      isRequired,
-      contextParam: contextParam,
+      decodeItem('${itemDecoder}Int'),
+      isRequired: isRequired,
     ),
-    NumberModel() => _buildPrimitiveList(
+    NumberModel() => buildListItemsDecoding(
       listDecode,
-      '${itemDecoder}Double',
-      isRequired,
-      contextParam: contextParam,
+      decodeItem('${itemDecoder}Double'),
+      isRequired: isRequired,
     ),
-    DoubleModel() => _buildPrimitiveList(
+    DoubleModel() => buildListItemsDecoding(
       listDecode,
-      '${itemDecoder}Double',
-      isRequired,
-      contextParam: contextParam,
+      decodeItem('${itemDecoder}Double'),
+      isRequired: isRequired,
     ),
-    DecimalModel() => _buildPrimitiveList(
+    DecimalModel() => buildListItemsDecoding(
       listDecode,
-      '${itemDecoder}BigDecimal',
-      isRequired,
-      contextParam: contextParam,
+      decodeItem('${itemDecoder}BigDecimal'),
+      isRequired: isRequired,
     ),
-    BooleanModel() => _buildPrimitiveList(
+    BooleanModel() => buildListItemsDecoding(
       listDecode,
-      '${itemDecoder}Bool',
-      isRequired,
-      contextParam: contextParam,
+      decodeItem('${itemDecoder}Bool'),
+      isRequired: isRequired,
     ),
-    DateTimeModel() => _buildPrimitiveList(
+    DateTimeModel() => buildListItemsDecoding(
       listDecode,
-      '${itemDecoder}DateTime',
-      isRequired,
-      contextParam: contextParam,
+      decodeItem('${itemDecoder}DateTime'),
+      isRequired: isRequired,
     ),
-    DateModel() => _buildPrimitiveList(
+    DateModel() => buildListItemsDecoding(
       listDecode,
-      '${itemDecoder}Date',
-      isRequired,
-      contextParam: contextParam,
+      decodeItem('${itemDecoder}Date'),
+      isRequired: isRequired,
     ),
-    UriModel() => _buildPrimitiveList(
+    UriModel() => buildListItemsDecoding(
       listDecode,
-      '${itemDecoder}Uri',
-      isRequired,
-      contextParam: contextParam,
+      decodeItem('${itemDecoder}Uri'),
+      isRequired: isRequired,
     ),
-    BinaryModel() => _buildTonikFilePrimitiveList(
+    BinaryModel() => buildListItemsDecoding(
       nullableItemListDecode,
-      'decodeSimpleBinary',
-      isRequired,
-      isItemNullable: isItemNullable,
-      contextParam: contextParam,
+      buildNullGuardedDecoding(
+        item,
+        buildTonikFileDecoding(item, 'decodeSimpleBinary', contextParam),
+        isRequired: !isItemNullable,
+      ),
+      isRequired: isRequired,
     ),
-    Base64Model() => _buildTonikFilePrimitiveList(
+    Base64Model() => buildListItemsDecoding(
       nullableItemListDecode,
-      'decodeSimpleBase64',
-      isRequired,
-      isItemNullable: isItemNullable,
-      contextParam: contextParam,
+      buildNullGuardedDecoding(
+        item,
+        buildTonikFileDecoding(item, 'decodeSimpleBase64', contextParam),
+        isRequired: !isItemNullable,
+      ),
+      isRequired: isRequired,
     ),
     ClassModel() => generateSimpleDecodingExceptionExpression(
       'ClassModel is not supported in lists for simple decoding.',
@@ -562,16 +497,21 @@ Expression _buildListFromSimpleExpression(
     EnumModel() ||
     OneOfModel() ||
     AllOfModel() ||
-    AnyOfModel() => _buildClassList(
+    AnyOfModel() => buildListItemsDecoding(
       nullableItemListDecode,
-      content,
-      isRequired,
-      nameManager,
-      isItemNullable: isItemNullable,
-      package: package,
-      contextClass: contextClass,
-      contextProperty: contextProperty,
-      explode: explode,
+      buildNullGuardedDecoding(
+        item,
+        buildModelDecoding(
+          item,
+          content,
+          constructorName: 'fromSimple',
+          arguments: {'explode': explode},
+          nameManager: nameManager,
+          package: package,
+        ),
+        isRequired: !isItemNullable,
+      ),
+      isRequired: isRequired,
     ),
     ListModel() => generateSimpleDecodingExceptionExpression(
       'Nested lists are not supported in simple decoding.',
@@ -598,188 +538,17 @@ Expression _buildListFromSimpleExpression(
       useImmutableCollections: useImmutableCollections,
       isHeader: isHeader,
     ),
-    NeverModel() => _buildNeverList(listDecode, isRequired),
+    NeverModel() => buildListItemsDecoding(
+      listDecode,
+      generateSimpleDecodingExceptionExpression(
+        'Cannot decode List<NeverModel> - this type does not permit any value.',
+      ),
+      isRequired: isRequired,
+    ),
     AnyModel() => listDecode,
     NamedModel() ||
     CompositeModel() => generateSimpleDecodingExceptionExpression(
       'Unsupported model type for simple decoding.',
     ),
   };
-}
-
-Expression _buildNeverList(Expression listDecode, bool isRequired) {
-  final mapFunction = Method(
-    (b) => b
-      ..requiredParameters.add(Parameter((b) => b..name = 'e'))
-      ..body = generateSimpleDecodingExceptionExpression(
-        'Cannot decode List<NeverModel> - this type does not permit any value.',
-      ).code,
-  ).closure;
-
-  final map = isRequired
-      ? listDecode.property('map')
-      : listDecode.nullSafeProperty('map');
-  return map.call([mapFunction]).property('toList').call([]);
-}
-
-Expression _buildPrimitiveList(
-  Expression listDecode,
-  String decodeMethod,
-  bool isRequired, {
-  Map<String, Expression> contextParam = const {},
-}) {
-  final mapFunction = Method(
-    (b) => b
-      ..requiredParameters.add(Parameter((b) => b..name = 'e'))
-      ..body = refer('e').property(decodeMethod).call([], contextParam).code,
-  ).closure;
-
-  if (isRequired) {
-    return listDecode
-        .property('map')
-        .call([mapFunction])
-        .property('toList')
-        .call([]);
-  } else {
-    // code_builder needs nullSafeProperty to emit ?.map.
-    return listDecode
-        .nullSafeProperty('map')
-        .call([mapFunction])
-        .property('toList')
-        .call([]);
-  }
-}
-
-Expression _buildClassList(
-  Expression listDecode,
-  Model content,
-  bool isRequired,
-  NameManager nameManager, {
-  required bool isItemNullable,
-  required Expression explode,
-  String? package,
-  String? contextClass,
-  String? contextProperty,
-}) {
-  final className = nameManager.modelName(content);
-  final explodeParam = {'explode': explode};
-
-  final url = package != null
-      ? sourceFileUrl(package, 'model', className)
-      : null;
-  final decodedItem = refer(
-    className,
-    url,
-  ).property('fromSimple').call([refer('e')], explodeParam);
-  final mapFunction = Method(
-    (b) => b
-      ..requiredParameters.add(Parameter((b) => b..name = 'e'))
-      ..body =
-          (isItemNullable
-                  ? refer('e')
-                        .equalTo(literalNull)
-                        .conditional(literalNull, decodedItem)
-                  : decodedItem)
-              .code,
-  ).closure;
-
-  if (isRequired) {
-    return listDecode
-        .property('map')
-        .call([mapFunction])
-        .property('toList')
-        .call([]);
-  } else {
-    return listDecode
-        .nullSafeProperty('map')
-        .call([mapFunction])
-        .property('toList')
-        .call([]);
-  }
-}
-
-Expression _buildFromSimpleBinaryExpression(
-  Expression value, {
-  required bool isRequired,
-  required Map<String, Expression> contextParam,
-}) {
-  final tonikFileBytesRef = refer(
-    'TonikFileBytes',
-    'package:tonik_util/tonik_util.dart',
-  );
-
-  if (isRequired) {
-    return tonikFileBytesRef.call([
-      value.property('decodeSimpleBinary').call([], contextParam),
-    ]);
-  } else {
-    final decodeExpr = value
-        .property('decodeSimpleBinary')
-        .call([], contextParam);
-    return value
-        .equalTo(literalNull)
-        .conditional(literalNull, tonikFileBytesRef.call([decodeExpr]));
-  }
-}
-
-Expression _buildFromSimpleBase64Expression(
-  Expression value, {
-  required bool isRequired,
-  required Map<String, Expression> contextParam,
-}) {
-  final tonikFileBytesRef = refer(
-    'TonikFileBytes',
-    'package:tonik_util/tonik_util.dart',
-  );
-
-  if (isRequired) {
-    return tonikFileBytesRef.call([
-      value.property('decodeSimpleBase64').call([], contextParam),
-    ]);
-  } else {
-    final decodeExpr = value
-        .property('decodeSimpleBase64')
-        .call([], contextParam);
-    return value
-        .equalTo(literalNull)
-        .conditional(literalNull, tonikFileBytesRef.call([decodeExpr]));
-  }
-}
-
-Expression _buildTonikFilePrimitiveList(
-  Expression listDecode,
-  String decodeFunctionName,
-  bool isRequired, {
-  required bool isItemNullable,
-  Map<String, Expression> contextParam = const {},
-}) {
-  final decodedItem = refer(
-    'TonikFileBytes',
-    'package:tonik_util/tonik_util.dart',
-  ).call([refer('e').property(decodeFunctionName).call([], contextParam)]);
-  final mapFunction = Method(
-    (b) => b
-      ..requiredParameters.add(Parameter((b) => b..name = 'e'))
-      ..body =
-          (isItemNullable
-                  ? refer('e')
-                        .equalTo(literalNull)
-                        .conditional(literalNull, decodedItem)
-                  : decodedItem)
-              .code,
-  ).closure;
-
-  if (isRequired) {
-    return listDecode
-        .property('map')
-        .call([mapFunction])
-        .property('toList')
-        .call([]);
-  } else {
-    return listDecode
-        .nullSafeProperty('map')
-        .call([mapFunction])
-        .property('toList')
-        .call([]);
-  }
 }
