@@ -298,10 +298,9 @@ _Collection _collect(
           nonObjectModels: const [],
         );
       case ClassModel():
-        final declaredWireNames = Set<String>.unmodifiable({
-          ...model.properties.map((property) => property.name),
-          ...model.unionKeys,
-        });
+        final declaredWireNames = Set<String>.unmodifiable(
+          model.properties.map((property) => property.name),
+        );
         final dynamicFields = [
           for (final pattern in model.patternProperties)
             _dynamicFields(

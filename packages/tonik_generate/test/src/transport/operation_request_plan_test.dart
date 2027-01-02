@@ -270,7 +270,6 @@ void main() {
                     name: null,
                     nameOverride: null,
                     description: null,
-                    unionKeys: const {},
                     patternProperties: const [],
                     additionalPropertiesPolicy: null,
                     isNullable: false,
@@ -341,7 +340,6 @@ void main() {
                 name: 'User',
                 nameOverride: null,
                 description: null,
-                unionKeys: const {},
                 patternProperties: const [],
                 additionalPropertiesPolicy: null,
                 isNullable: false,
@@ -616,7 +614,6 @@ void main() {
           properties: [property],
           nameOverride: null,
           description: null,
-          unionKeys: const {},
           patternProperties: const [],
           additionalPropertiesPolicy: AllowedAdditionalProperties(
             valueModel: StringModel(context: context),

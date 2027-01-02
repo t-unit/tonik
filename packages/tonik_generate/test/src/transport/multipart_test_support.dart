@@ -13,7 +13,6 @@ MultipartRequestContent multipartContentFixture(
     properties: [for (final part in parts) part.property],
     nameOverride: null,
     description: null,
-    unionKeys: const {},
     patternProperties: const [],
     additionalPropertiesPolicy: null,
     isNullable: false,

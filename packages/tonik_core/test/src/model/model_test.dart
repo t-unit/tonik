@@ -155,7 +155,6 @@ void main() {
         examples: const [],
         nameOverride: null,
         description: null,
-        unionKeys: const {},
         patternProperties: const [],
         additionalPropertiesPolicy: null,
         isNullable: false,
@@ -174,7 +173,6 @@ void main() {
         properties: const [],
         context: context,
         isDeprecated: false,
-        unionKeys: const {},
         patternProperties: const [],
         additionalPropertiesPolicy: AllowedAdditionalProperties(
           valueModel: AnyModel(context: context),

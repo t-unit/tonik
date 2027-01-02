@@ -197,6 +197,29 @@ void main() {
     expect(language.properties.single.effectiveDefaultValue, isNull);
   });
 
+  test('a default stays on a property that the object itself requires', () {
+    final api = _import({
+      'Contact': {
+        'type': 'object',
+        'required': ['language'],
+        'properties': {
+          'language': {'type': 'string', 'default': 'en'},
+          'email': {'type': 'string'},
+        },
+        'anyOf': [
+          {
+            'required': ['language', 'email'],
+          },
+        ],
+      },
+    });
+
+    final contact = api.models.whereType<AllOfModel>().single;
+    final object = contact.models.whereType<ClassModel>().single;
+    expect(object.properties.first.name, 'language');
+    expect(object.properties.first.effectiveDefaultValue, 'en');
+  });
+
   test('a branch keeps its description', () {
     final api = _import({
       'Contact': {

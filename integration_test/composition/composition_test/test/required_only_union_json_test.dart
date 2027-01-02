@@ -28,6 +28,18 @@ void main() {
     });
   });
 
+  test('the value of the object is sent when a branch has another one', () {
+    const contact = Contact(
+      contactModel: ContactModel(name: 'Ann', email: 'new@example.com'),
+      contactAnyOfModel: ContactAnyOfModel(
+        contactAnyOfEmailModel: ContactAnyOfEmailModel(
+          email: 'old@example.com',
+        ),
+      ),
+    );
+    expect(contact.toJson(), {'name': 'Ann', 'email': 'new@example.com'});
+  });
+
   test('oneOf sends the property of the first branch', () {
     final contact = ExclusiveContact.fromJson(const {
       'name': 'Ann',

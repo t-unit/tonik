@@ -120,7 +120,6 @@ void main() {
     final holder = ClassModel(
       name: 'Holder',
       properties: [],
-      unionKeys: const {},
       patternProperties: const [],
       additionalPropertiesPolicy: AllowedAdditionalProperties(
         valueModel: compound,

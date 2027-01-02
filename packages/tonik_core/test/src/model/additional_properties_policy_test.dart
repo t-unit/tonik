@@ -66,7 +66,6 @@ void main() {
       context: context,
       isDeprecated: false,
       examples: const [],
-      unionKeys: const {},
       patternProperties: const [],
       additionalPropertiesPolicy: additionalPropertiesPolicy,
       name: null,

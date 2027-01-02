@@ -80,7 +80,6 @@ void main() {
           examples: const [],
           nameOverride: null,
           description: null,
-          unionKeys: const {},
           patternProperties: patternProperties,
           additionalPropertiesPolicy: additionalPropertiesPolicy,
           isNullable: false,

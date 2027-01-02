@@ -333,10 +333,6 @@ class TupleElement({
 class ClassModel({
   required var List<Property> properties,
 
-  /// Keys that the branches of a union next to this object declare. The maps
-  /// of this object must not hold them.
-  required var Set<String> unionKeys,
-
   /// In document order. A key belongs to every pattern it matches.
   required var List<PatternProperty> patternProperties,
   required super.context,

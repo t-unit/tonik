@@ -18,7 +18,6 @@ void main() {
   ClassModel object(String name, {bool isNullable = false}) => ClassModel(
     name: name,
     properties: const [],
-    unionKeys: const {},
     patternProperties: const [],
     additionalPropertiesPolicy: null,
     context: context,

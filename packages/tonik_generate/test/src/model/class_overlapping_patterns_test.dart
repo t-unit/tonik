@@ -38,7 +38,6 @@ void main() {
         ClassModel(
           name: 'Resource',
           properties: const [],
-          unionKeys: const {},
           patternProperties: patternProperties,
           context: context,
           additionalPropertiesPolicy: null,

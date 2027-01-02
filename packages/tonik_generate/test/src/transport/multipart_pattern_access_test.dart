@@ -17,7 +17,6 @@ void main() {
         name: 'Upload',
         context: context,
         properties: const [],
-        unionKeys: const {},
         patternProperties: [
           PatternProperty(
             pattern: '^x-',

@@ -408,7 +408,6 @@ Map<String, String> _options({
       name: name,
       nameOverride: null,
       description: null,
-      unionKeys: const {},
       patternProperties: const [],
       additionalPropertiesPolicy: null,
       isNullable: false,
