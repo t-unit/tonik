@@ -116,44 +116,8 @@ jobs:
         shell: bash
         run: ./scripts/analyze_integration_packages.sh "${{ matrix.backend }}"
 
-  dependencies:
-    name: Dependencies (${{ matrix.backend }}, ubuntu-latest, Dart stable)
-    if: github.event_name == 'pull_request' || startsWith(github.event.head_commit.message, 'chore(release)')
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        backend: [dio, http]
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Setup Dart
-        uses: dart-lang/setup-dart@v1
-        with:
-          sdk: stable
-
-      - name: Cache Dart pub dependencies
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.pub-cache
-            ${{ github.workspace }}/.dart_tool
-          key: ${{ runner.os }}-dart-stable-${{ matrix.backend }}-${{ hashFiles('**/pubspec.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-dart-stable-${{ matrix.backend }}-
-            ${{ runner.os }}-dart-stable-
-            ${{ runner.os }}-dart-
-
-      - name: Install dependencies
-        run: |
-          dart pub global activate melos
-          melos bootstrap
-
-      - name: Generate integration test code (${{ matrix.backend }})
-        run: ./scripts/setup_integration_tests.sh --backend "${{ matrix.backend }}" --skip-imposter
-        shell: bash
-
+      # Runs after a failed analysis too, so one push reports both results.
       - name: Verify dependency isolation (${{ matrix.backend }})
+        if: ${{ !cancelled() }}
         shell: bash
         run: ./scripts/check_integration_dependencies.sh "${{ matrix.backend }}"
