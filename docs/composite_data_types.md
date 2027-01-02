@@ -233,6 +233,7 @@ final parsed = Entity.fromJson(json);
 
 **Limitations:**
 - Complex nested structures may not support query/path parameter encoding
+- Arrays are not merged: if several members declare the same array property, only one member's array is sent
 
 ---
 
