@@ -159,6 +159,7 @@ class NameGenerator() {
   /// - AllOfModel → 'allOf'
   /// - ClassModel with name 'User' → 'User'
   /// - ClassModel without name → 'class'
+  /// - ClassModel without name for the branch `required: [email]` → 'Email'
   /// - Model with alias → uses alias name or recurses to wrapped model
   String _generateDiscriminatorName(Model model) => switch (model) {
     AliasModel(:final name?) => _sanitizeName(name),
@@ -175,7 +176,7 @@ class NameGenerator() {
     AllOfModel() => model.name ?? 'allOf',
     AnyOfModel() => model.name ?? 'anyOf',
     OneOfModel() => model.name ?? 'oneOf',
-    ClassModel() => model.name ?? 'class',
+    ClassModel() => model.name ?? _requiredBranchName(model) ?? 'class',
     EnumModel() => model.name ?? 'enum',
     BinaryModel() => 'binary',
     Base64Model() => 'base64',
@@ -183,6 +184,18 @@ class NameGenerator() {
     TupleModel() => 'tuple',
     _ => 'unknown',
   };
+
+  /// The context of a union branch that only lists required names ends with
+  /// those names.
+  String? _requiredBranchName(ClassModel model) {
+    final path = model.context.path;
+    final union = path.lastIndexOf('oneOf');
+    if (union == -1 || union == path.length - 1) return null;
+    return path
+        .skip(union + 1)
+        .map((part) => _sanitizeName(part, isPathComponent: true))
+        .join();
+  }
 
   /// Generates a unique response class name from a Response object.
   ///

@@ -247,6 +247,44 @@ paths:
               schema:
                 $ref: '#/components/schemas/NullType'
 
+  /contact/echo:
+    post:
+      operationId: echoContact
+      tags:
+        - composition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Contact'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+
+  /exclusive-contact/echo:
+    post:
+      operationId: echoExclusiveContact
+      tags:
+        - composition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExclusiveContact'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExclusiveContact'
+
 components:
   schemas:
     Class1:
@@ -2103,3 +2141,206 @@ components:
             - type: array
               items:
                 type: integer
+
+    Contact:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        note:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+      anyOf:
+        - required: [email]
+        - required: [phone]
+
+    ExclusiveContact:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        note:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+      oneOf:
+        - required: [email]
+        - required: [phone]
+
+    ProjectItem:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+        id:
+          type: integer
+        owner:
+          type: string
+        repo:
+          type: string
+        number:
+          type: integer
+      oneOf:
+        - required: [id]
+        - required: [owner, repo, number]
+
+    PageSettings:
+      type: object
+      properties:
+        buildType:
+          type: string
+      anyOf:
+        - required: [buildType]
+        - required: [public]
+
+    ExclusivePageSettings:
+      type: object
+      properties:
+        buildType:
+          type: string
+        domain:
+          type: [string, 'null']
+      oneOf:
+        - required: [buildType]
+        - required: [domain]
+
+    Route:
+      type: object
+      allOf:
+        - anyOf:
+            - required: [breakout]
+            - required: [priority]
+        - type: object
+          properties:
+            label:
+              type: string
+            breakout:
+              type: boolean
+            priority:
+              type: integer
+
+    ImageOptions:
+      type: object
+      properties:
+        alt:
+          type: string
+        source:
+          type: [string, 'null']
+
+    Image:
+      type: object
+      allOf:
+        - anyOf:
+            - required: [source]
+        - $ref: '#/components/schemas/ImageOptions'
+
+    Link:
+      type: object
+      allOf:
+        - anyOf:
+            - required: [target]
+        - type: object
+          properties:
+            label:
+              type: string
+            target:
+              type: [string, 'null']
+
+    Delivery:
+      type: object
+      properties:
+        parcel:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+      anyOf:
+        - required: [email, phone]
+        - required: [email]
+
+    IssueReference:
+      type: object
+      properties:
+        title:
+          type: string
+        owner:
+          type: string
+        repo:
+          type: string
+      oneOf:
+        - required: [owner, repo]
+        - type: object
+          required: [topic]
+          properties:
+            topic:
+              type: string
+
+    Membership:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+      anyOf:
+        - required: [name, email]
+        - required: [phone]
+
+    ScoredContact:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+      additionalProperties:
+        type: integer
+      anyOf:
+        - required: [email]
+        - required: [phone]
+
+    HeaderContact:
+      type: object
+      properties:
+        name:
+          type: string
+        x-email:
+          type: string
+        x-phone:
+          type: string
+      patternProperties:
+        ^x-:
+          type: integer
+      additionalProperties: false
+      oneOf:
+        - required: [x-email]
+        - required: [x-phone]
+
+    ContactDetailsBase:
+      type: object
+      properties:
+        email:
+          type: string
+        phone:
+          type: string
+
+    ReachableContact:
+      allOf:
+        - $ref: '#/components/schemas/ContactDetailsBase'
+      anyOf:
+        - required: [email]
+        - required: [phone]

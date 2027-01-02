@@ -5325,7 +5325,7 @@ $expectedPartCode
       expectPropertyCode(
         _objectOrStrings(testContext),
         r'''
-  final _$valueRawParts = body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: false, delimiter: '|');
+  final _$valueRawParts = encodeParameterValueToParts(body.value.toParameterValue(), r'value', explode: false, delimiter: '|');
   for (final _$part in _$valueRawParts) {
     _$formData.files.add(
       MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
@@ -5348,7 +5348,7 @@ $expectedPartCode
       expectPropertyCode(
         _objectOrStrings(testContext),
         r'''
-  final _$valueRawParts = body.value.parameterProperties(allowEmpty: true).toRawStyleParts(r'value', explode: false, delimiter: ' ');
+  final _$valueRawParts = encodeParameterValueToParts(body.value.toParameterValue(), r'value', explode: false, delimiter: ' ');
   for (final _$part in _$valueRawParts) {
     _$formData.files.add(
       MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
@@ -9706,6 +9706,483 @@ $expectedPartCode
       );
     });
   });
+  group('unions', () {
+    test('sends a text/plain oneOf as plain text', () {
+      expectPropertyCode(
+        _oneOfText(testContext),
+        r'''
+  _$formData.files.add(
+    MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(encodeParameterValueToText(body.value.toParameterValue(), context: r'value'), contentType: DioMediaType.parse(r'text/plain'))),
+  );''',
+        encoding: const PartEncoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+          style: null,
+          explode: null,
+          allowReserved: null,
+          headers: null,
+          wireContentType: 'text/plain',
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends a text/plain anyOf as plain text', () {
+      expectPropertyCode(
+        _anyOfText(testContext),
+        r'''
+  _$formData.files.add(
+    MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(encodeParameterValueToText(body.value.toParameterValue(), context: r'value'), contentType: DioMediaType.parse(r'text/plain'))),
+  );''',
+        encoding: const PartEncoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+          style: null,
+          explode: null,
+          allowReserved: null,
+          headers: null,
+          wireContentType: 'text/plain',
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends each item of a text/plain oneOf array as plain text', () {
+      expectPropertyCode(
+        _list(testContext, _oneOfText(testContext)),
+        r'''
+  for (final item in body.value) {
+    _$formData.fields.add(
+      MapEntry((r'value').replaceAll(r'\', r'\\'), encodeParameterValueToText(item.toParameterValue(), context: r'value')),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+          style: null,
+          explode: null,
+          allowReserved: null,
+          headers: null,
+          wireContentType: 'text/plain',
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends each item of a text/plain anyOf array as plain text', () {
+      expectPropertyCode(
+        _list(testContext, _anyOfText(testContext)),
+        r'''
+  for (final item in body.value) {
+    _$formData.fields.add(
+      MapEntry((r'value').replaceAll(r'\', r'\\'), encodeParameterValueToText(item.toParameterValue(), context: r'value')),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: ContentType.text,
+          rawContentType: 'text/plain',
+          style: null,
+          explode: null,
+          allowReserved: null,
+          headers: null,
+          wireContentType: 'text/plain',
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends each item of an application/json oneOf array as JSON', () {
+      expectPropertyCode(
+        _list(testContext, _oneOfText(testContext)),
+        r'''
+  for (final item in body.value) {
+    _$formData.files.add(
+      MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(item.toJson()), contentType: DioMediaType.parse(r'application/json'))),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: ContentType.json,
+          rawContentType: 'application/json',
+          style: null,
+          explode: null,
+          allowReserved: null,
+          headers: null,
+          wireContentType: 'application/json',
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends each item of an application/json anyOf array as JSON', () {
+      expectPropertyCode(
+        _list(testContext, _anyOfText(testContext)),
+        r'''
+  for (final item in body.value) {
+    _$formData.files.add(
+      MapEntry((r'value').replaceAll(r'\', r'\\'), MultipartFile.fromString(jsonEncode(item.toJson()), contentType: DioMediaType.parse(r'application/json'))),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: ContentType.json,
+          rawContentType: 'application/json',
+          style: null,
+          explode: null,
+          allowReserved: null,
+          headers: null,
+          wireContentType: 'application/json',
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends the value of an exploded form oneOf as text', () {
+      expectPropertyCode(
+        _oneOfText(testContext),
+        r'''
+  final _$valueRawParts = encodeParameterValueToParts(body.value.toParameterValue(), r'value', explode: true);
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.form,
+          explode: true,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends the value of a non-exploded form oneOf as text', () {
+      expectPropertyCode(
+        _oneOfText(testContext),
+        r'''
+  final _$valueRawParts = encodeParameterValueToParts(body.value.toParameterValue(), r'value', explode: false);
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.form,
+          explode: false,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends the value of a non-exploded pipeDelimited oneOf as text', () {
+      expectPropertyCode(
+        _oneOfText(testContext),
+        r'''
+  final _$valueRawParts = encodeParameterValueToParts(body.value.toParameterValue(), r'value', explode: false, delimiter: '|');
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.pipeDelimited,
+          explode: false,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends the value of a non-exploded spaceDelimited oneOf as text', () {
+      expectPropertyCode(
+        _oneOfText(testContext),
+        r'''
+  final _$valueRawParts = encodeParameterValueToParts(body.value.toParameterValue(), r'value', explode: false, delimiter: ' ');
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.spaceDelimited,
+          explode: false,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends the value of an exploded form anyOf as text', () {
+      expectPropertyCode(
+        _anyOfText(testContext),
+        r'''
+  final _$valueRawParts = encodeParameterValueToParts(body.value.toParameterValue(), r'value', explode: true);
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.form,
+          explode: true,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends the value of a non-exploded form anyOf as text', () {
+      expectPropertyCode(
+        _anyOfText(testContext),
+        r'''
+  final _$valueRawParts = encodeParameterValueToParts(body.value.toParameterValue(), r'value', explode: false);
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.form,
+          explode: false,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends the value of a non-exploded pipeDelimited anyOf as text', () {
+      expectPropertyCode(
+        _anyOfText(testContext),
+        r'''
+  final _$valueRawParts = encodeParameterValueToParts(body.value.toParameterValue(), r'value', explode: false, delimiter: '|');
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.pipeDelimited,
+          explode: false,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends the value of a non-exploded spaceDelimited anyOf as text', () {
+      expectPropertyCode(
+        _anyOfText(testContext),
+        r'''
+  final _$valueRawParts = encodeParameterValueToParts(body.value.toParameterValue(), r'value', explode: false, delimiter: ' ');
+  for (final _$part in _$valueRawParts) {
+    _$formData.files.add(
+      MapEntry((_$part.name).replaceAll(r'\', r'\\'), MultipartFile.fromString(_$part.value)),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.spaceDelimited,
+          explode: false,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends each item of an exploded form oneOf array as text', () {
+      expectPropertyCode(
+        _list(testContext, _oneOfText(testContext)),
+        r'''
+  for (final item in body.value) {
+    _$formData.fields.add(
+      MapEntry((r'value').replaceAll(r'\', r'\\'), encodeParameterValueToText(item.toParameterValue(), context: r'value')),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.form,
+          explode: true,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('joins a non-exploded form oneOf array with commas', () {
+      expectPropertyCode(
+        _list(testContext, _oneOfText(testContext)),
+        r'''
+  _$formData.fields.add(
+    MapEntry((r'value').replaceAll(r'\', r'\\'), body.value.map((item) => encodeParameterValueToText(item.toParameterValue(), context: r'value')).toList().join(',')),
+  );''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.form,
+          explode: false,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('joins a non-exploded pipeDelimited oneOf array with pipes', () {
+      expectPropertyCode(
+        _list(testContext, _oneOfText(testContext)),
+        r'''
+  _$formData.fields.add(
+    MapEntry((r'value').replaceAll(r'\', r'\\'), body.value.map((item) => encodeParameterValueToText(item.toParameterValue(), context: r'value')).toList().join('|')),
+  );''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.pipeDelimited,
+          explode: false,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('joins a non-exploded spaceDelimited oneOf array with spaces', () {
+      expectPropertyCode(
+        _list(testContext, _oneOfText(testContext)),
+        r'''
+  _$formData.fields.add(
+    MapEntry((r'value').replaceAll(r'\', r'\\'), body.value.map((item) => encodeParameterValueToText(item.toParameterValue(), context: r'value')).toList().join(' ')),
+  );''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.spaceDelimited,
+          explode: false,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('sends each item of an exploded form anyOf array as text', () {
+      expectPropertyCode(
+        _list(testContext, _anyOfText(testContext)),
+        r'''
+  for (final item in body.value) {
+    _$formData.fields.add(
+      MapEntry((r'value').replaceAll(r'\', r'\\'), encodeParameterValueToText(item.toParameterValue(), context: r'value')),
+    );
+  }''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.form,
+          explode: true,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('joins a non-exploded form anyOf array with commas', () {
+      expectPropertyCode(
+        _list(testContext, _anyOfText(testContext)),
+        r'''
+  _$formData.fields.add(
+    MapEntry((r'value').replaceAll(r'\', r'\\'), body.value.map((item) => encodeParameterValueToText(item.toParameterValue(), context: r'value')).toList().join(',')),
+  );''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.form,
+          explode: false,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('joins a non-exploded pipeDelimited anyOf array with pipes', () {
+      expectPropertyCode(
+        _list(testContext, _anyOfText(testContext)),
+        r'''
+  _$formData.fields.add(
+    MapEntry((r'value').replaceAll(r'\', r'\\'), body.value.map((item) => encodeParameterValueToText(item.toParameterValue(), context: r'value')).toList().join('|')),
+  );''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.pipeDelimited,
+          explode: false,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+
+    test('joins a non-exploded spaceDelimited anyOf array with spaces', () {
+      expectPropertyCode(
+        _list(testContext, _anyOfText(testContext)),
+        r'''
+  _$formData.fields.add(
+    MapEntry((r'value').replaceAll(r'\', r'\\'), body.value.map((item) => encodeParameterValueToText(item.toParameterValue(), context: r'value')).toList().join(' ')),
+  );''',
+        encoding: const PartEncoding(
+          contentType: null,
+          rawContentType: null,
+          style: EncodingStyle.spaceDelimited,
+          explode: false,
+          allowReserved: null,
+          headers: null,
+          wireContentType: null,
+          textEncoding: TextEncoding.utf8,
+        ),
+      );
+    });
+  });
 }
 
 ClassModel _testClassModel(Context context) => ClassModel(
@@ -9738,6 +10215,42 @@ EnumModel<String> _testStringEnum(Context context) => EnumModel(
   isWriteOnly: false,
 );
 
+OneOfModel _oneOfText(Context context) => OneOfModel(
+  name: 'Reference',
+  models: [
+    (discriminatorValue: null, model: StringModel(context: context)),
+    (discriminatorValue: null, model: IntegerModel(context: context)),
+  ],
+  context: context,
+  isDeprecated: false,
+  examples: const [],
+  nameOverride: null,
+  description: null,
+  discriminator: null,
+  isNullable: false,
+  isReadOnly: false,
+  isWriteOnly: false,
+  defaultValue: null,
+);
+
+AnyOfModel _anyOfText(Context context) => AnyOfModel(
+  name: 'Label',
+  models: [
+    (discriminatorValue: null, model: StringModel(context: context)),
+    (discriminatorValue: null, model: IntegerModel(context: context)),
+  ],
+  context: context,
+  isDeprecated: false,
+  examples: const [],
+  nameOverride: null,
+  description: null,
+  discriminator: null,
+  isNullable: false,
+  isReadOnly: false,
+  isWriteOnly: false,
+  defaultValue: null,
+);
+
 OneOfModel _objectOrStrings(Context context) => OneOfModel(
   name: 'OwnerOrNames',
   models: [
@@ -9767,6 +10280,18 @@ OneOfModel _objectOrStrings(Context context) => OneOfModel(
   isReadOnly: false,
   isWriteOnly: false,
   defaultValue: null,
+);
+
+ListModel _list(Context context, Model content) => ListModel(
+  content: content,
+  context: context,
+  examples: const [],
+  name: null,
+  nameOverride: null,
+  isNullable: false,
+  isContentNullable: false,
+  isReadOnly: false,
+  isWriteOnly: false,
 );
 
 MapModel _map(Context context, Model valueModel) => MapModel(

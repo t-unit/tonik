@@ -48,6 +48,13 @@ class ModelImporter._(
 
   final _branchPropertiesBySchema = <Schema, Map<String, Schema>>{};
 
+  /// The object that a union in `allOf` belongs to.
+  final _unionObjects = <Schema, Schema>{};
+
+  /// The names that union branches in `allOf` require from a schema next to
+  /// them.
+  final _namesRequiredInAllOf = <Schema, Set<String>>{};
+
   final _unpopulatedAliases = Set<AliasModel>.identity();
 
   late Set<Model> models;
@@ -129,6 +136,8 @@ class ModelImporter._(
     _propertyModels.clear();
     _additionalProperties.clear();
     _branchPropertiesBySchema.clear();
+    _unionObjects.clear();
+    _namesRequiredInAllOf.clear();
     _unpopulatedAliases.clear();
     _schemaReferences.clear();
     _schemaAliases.clear();
@@ -480,6 +489,57 @@ class ModelImporter._(
     if (branchProperties.isEmpty) return schema.properties;
     return {...?schema.properties, ...branchProperties};
   }
+
+  /// The properties of [schema] and of the schemas it refers to or combines,
+  /// each with the context that its schema imports it with.
+  Map<String, ({Schema schema, Context context})> _declaredPropertiesOf(
+    Schema schema,
+    Context context,
+    Set<Schema> visited,
+  ) {
+    if (!visited.add(_canonicalSchema(schema))) return const {};
+    final target = schema.ref == null ? null : resolveSchemaReference(schema);
+    final targetName = target == null
+        ? null
+        : LocalJsonPointer.parse(schema.ref!).componentName('schemas');
+    final hasOneOfSibling =
+        schema.ref == null &&
+        schema.oneOf != null &&
+        _hasObjectUnionSiblings(schema);
+    final ownContext = hasOneOfSibling ? _besideOneOf(context) : context;
+    return {
+      if (target != null)
+        ..._declaredPropertiesOf(
+          target,
+          targetName == null ? context : rootContext.push(targetName),
+          visited,
+        ),
+      for (final member in schema.allOf ?? const <Schema>[])
+        ..._declaredPropertiesOf(member, context, visited),
+      for (final MapEntry(key: name, value: property)
+          in (_propertiesOf(schema) ?? const <String, Schema>{}).entries)
+        name: (schema: property, context: ownContext),
+    };
+  }
+
+  /// Whether [branch] only lists names that the object of [union] must have.
+  bool _isRequiredBranch(Schema union, Schema branch) {
+    if ((branch.required?.isEmpty ?? true) || !_isEmptySchema(branch)) {
+      return false;
+    }
+    final object = _unionObjects[union] ?? union;
+    final isObject =
+        object != union ||
+        object.nonNullTypes.singleOrNull == 'object' ||
+        ((object.ref != null || object.allOf != null) && object.type.isEmpty);
+    return isObject &&
+        _declaredPropertiesOf(object, rootContext, {}).isNotEmpty;
+  }
+
+  Iterable<String> _requiredInBranches(Schema union) =>
+      [...?union.oneOf, ...?union.anyOf]
+          .where((branch) => _isRequiredBranch(union, branch))
+          .expand((branch) => branch.required!);
 
   Map<String, Schema> _branchProperties(Schema schema) {
     final cached = _branchPropertiesBySchema[schema];
@@ -964,7 +1024,7 @@ class ModelImporter._(
       null,
       schema,
       // A child context sorts after the union when merging encoded fields.
-      hasOneOf ? modelContext.push('properties') : modelContext,
+      hasOneOf ? _besideOneOf(modelContext) : modelContext,
       isCompositionMember: true,
     );
     final union = hasOneOf
@@ -988,6 +1048,8 @@ class ModelImporter._(
           siblings.isEffectivelyNullable && union.isEffectivelyNullable;
   }
 
+  Context _besideOneOf(Context context) => context.push('properties');
+
   /// Populates an allOf shell's models.
   void _populateAllOfShell(Schema schema, AllOfModel shell) {
     final alternatives = _allOfMembers(schema);
@@ -998,6 +1060,18 @@ class ModelImporter._(
 
     final modelContext = shell.context;
     final resolvedModels = <Model>[];
+    final inlineMembers = alternatives
+        .where((member) => member.ref == null)
+        .map(_canonicalSchema)
+        .toList();
+    for (final member in inlineMembers.whereNot(_hasObjectKeywords)) {
+      _unionObjects[member] = schema;
+    }
+    final objects = [_canonicalSchema(schema), ...inlineMembers];
+    final requiredInBranches = objects.expand(_requiredInBranches).toSet();
+    for (final object in objects) {
+      _namesRequiredInAllOf[object] = requiredInBranches;
+    }
     for (final allOfSchema in alternatives) {
       final model = _resolveCompositeSubModel(allOfSchema, modelContext, shell);
       if (model != null) {
@@ -1072,8 +1146,11 @@ class ModelImporter._(
     List<Schema>? alternatives,
     Context context,
   ) {
-    // Alternatives such as `required: [email]` only constrain other members.
-    if (alternatives == null || alternatives.every(_isEmptySchema)) {
+    if (alternatives == null ||
+        alternatives.every(
+          (member) =>
+              _isEmptySchema(member) && !_isRequiredBranch(schema, member),
+        )) {
       return false;
     }
     // Dropping only the cyclic alternative would reject its valid values.
@@ -1125,6 +1202,36 @@ class ModelImporter._(
 
     return schema.allOf?.every((member) => _allowsObject(member, visited)) ??
         true;
+  }
+
+  bool _isObjectOrNull(Schema schema, Set<Schema> visited) {
+    if (!visited.add(_canonicalSchema(schema))) return false;
+    if (schema.type.isNotEmpty) {
+      return schema.nonNullTypes.singleOrNull == 'object';
+    }
+
+    if (schema.ref != null) {
+      final target = resolveSchemaReference(schema);
+      return target != null && _isObjectOrNull(target, visited);
+    }
+    if (schema.allOf case final members?) {
+      return members.any((member) => _isObjectOrNull(member, visited));
+    }
+    return schema.oneOf == null &&
+        schema.anyOf == null &&
+        schema.enumValues == null &&
+        schema.items == null &&
+        _hasObjectKeywords(schema);
+  }
+
+  /// Whether [schema] or a schema that it references is marked as nullable.
+  bool _declaresNull(Schema schema, Set<Schema> visited) {
+    if (!visited.add(_canonicalSchema(schema))) return false;
+    if (schema.isNullable case final isNullable?) return isNullable;
+    if (schema.type.isNotEmpty) return schema.hasNullType;
+    if (schema.ref == null) return false;
+    final target = resolveSchemaReference(schema);
+    return target != null && _declaresNull(target, visited);
   }
 
   /// Returns whether a schema accepts JSON null, or null if undetermined.
@@ -1205,7 +1312,14 @@ class ModelImporter._(
         shell.isNullable = true;
         continue;
       }
-      final model = _resolveCompositeSubModel(oneOfSchema, modelContext, shell);
+      final model = _resolveUnionMember(
+        schema,
+        oneOfSchema,
+        modelContext,
+        shell,
+        objectContext: modelContext,
+        keyword: 'oneOf',
+      );
       if (model != null) {
         resolvedModels.add((
           discriminatorValue: _getDiscriminatorValue(
@@ -1255,10 +1369,18 @@ class ModelImporter._(
         shell.isNullable = true;
         continue;
       }
-      final model = _resolveCompositeSubModel(anyOfSchema, modelContext, shell);
+      final model = _resolveUnionMember(
+        schema,
+        anyOfSchema,
+        modelContext,
+        shell,
+        objectContext: modelContext,
+        keyword: 'anyOf',
+      );
       if (model != null) {
         shell.isNullable |=
             (anyOfSchema.isNullable ?? anyOfSchema.hasNullType) ||
+            _isNullableRequiredBranch(schema, anyOfSchema) ||
             _hasNullableAnyOfMember(model, <Model>{});
         resolvedModels.add((
           discriminatorValue: _getDiscriminatorValue(
@@ -1272,6 +1394,61 @@ class ModelImporter._(
     }
     shell.models = resolvedModels;
   }
+
+  /// Resolves a member of [union]. [objectContext] is the context of the object
+  /// that the union belongs to.
+  Model? _resolveUnionMember(
+    Schema union,
+    Schema schema,
+    Context context,
+    Model currentShell, {
+    required Context objectContext,
+    required String keyword,
+  }) {
+    if (!_isRequiredBranch(union, schema)) {
+      return _resolveCompositeSubModel(schema, context, currentShell);
+    }
+
+    final names = schema.required!.toSet();
+    final declared = _declaredPropertiesOf(
+      _unionObjects[union] ?? union,
+      objectContext,
+      {},
+    );
+
+    final model = ClassModel(
+      name: null,
+      properties: [
+        for (final name in names)
+          _importProperty(
+            name,
+            declared[name]?.schema ?? Schema.fromJson(true),
+            declared[name]?.context ?? objectContext,
+            isRequired: true,
+            isBranchProperty: true,
+          ),
+      ],
+      context: objectContext
+          .push(keyword)
+          .pushAll(names.map(_contextPropertyName)),
+      description: schema.description,
+      isDeprecated: schema.isDeprecated ?? false,
+      isNullable: false,
+      isReadOnly: schema.isReadOnly ?? false,
+      isWriteOnly: schema.isWriteOnly ?? false,
+      examples: exampleImporter.fromSchema(schema),
+      nameOverride: schema.xDartName,
+      patternProperties: const [],
+      additionalPropertiesPolicy: null,
+    );
+    _addModelToSet(model, schema);
+    return model;
+  }
+
+  /// A list of required names also accepts null, unless the object does not.
+  bool _isNullableRequiredBranch(Schema union, Schema branch) =>
+      _isRequiredBranch(union, branch) &&
+      _schemaAllowsNull(_unionObjects[union] ?? union, <Schema>{}) == true;
 
   /// Resolves a sub-model for a composite (oneOf/allOf/anyOf) shell.
   ///
@@ -1543,57 +1720,66 @@ class ModelImporter._(
     Schema schema,
     Context context,
   ) {
-    final schemaProperties = _propertiesOf(schema) ?? {};
     final branchProperties = _branchProperties(schema);
     final requiredNames = {
       ...?schema.required,
       for (final condition in _allOfConditions(schema)) ...?condition.required,
     };
-    final properties = <Property>[];
-
-    for (final MapEntry(key: propertyName, value: propertySchema)
-        in schemaProperties.entries) {
-      final isNullable =
-          propertySchema.isNullable ?? propertySchema.hasNullType;
-      final isDeprecated = propertySchema.isDeprecated ?? false;
-      final (:isReadOnly, :isWriteOnly) = _propertyAccessFlags(propertySchema);
-      final description = propertySchema.description;
-      final nameOverride = propertySchema.xDartName;
-
-      // Empty property names need a placeholder so the context path remains
-      // valid.
-      final contextPropertyName = propertyName.trim().isEmpty
-          ? 'property'
-          : propertyName;
-
-      final create = branchProperties.containsKey(propertyName)
-          ? BranchProperty.new
-          : Property.new;
-      final property = create(
-        name: propertyName,
-        model: importPropertySchema(
+    final setInUnionBranch = {
+      ..._requiredInBranches(schema),
+      ...?_namesRequiredInAllOf[_canonicalSchema(schema)],
+    }.difference(requiredNames);
+    final properties = [
+      for (final MapEntry(key: propertyName, value: propertySchema)
+          in (_propertiesOf(schema) ?? const <String, Schema>{}).entries)
+        _importProperty(
+          propertyName,
           propertySchema,
-          context.pushAll([name, contextPropertyName].whereType<String>()),
+          name == null ? context : context.push(name),
+          isRequired: requiredNames.contains(propertyName),
+          // A default would replace the value that is set in the branch.
+          isBranchProperty:
+              branchProperties.containsKey(propertyName) ||
+              setInUnionBranch.contains(propertyName),
         ),
-        isRequired: requiredNames.contains(propertyName),
-        isNullable: isNullable,
-        isDeprecated: isDeprecated,
-        isReadOnly: isReadOnly,
-        isWriteOnly: isWriteOnly,
-        description: description,
-        defaultValue: propertySchema.rawDefault,
-        examples: exampleImporter.fromSchema(propertySchema),
-        nameOverride: null,
-      );
-
-      if (nameOverride != null) {
-        property.nameOverride = nameOverride;
-      }
-
-      properties.add(property);
+    ];
+    for (final property in properties) {
+      // An unset nullable property is sent as null, which would replace the
+      // value that is set in the branch.
+      if (setInUnionBranch.contains(property.name)) property.isNullable = false;
     }
-
     return properties;
+  }
+
+  // Empty property names need a placeholder so the context path remains valid.
+  String _contextPropertyName(String name) =>
+      name.trim().isEmpty ? 'property' : name;
+
+  Property _importProperty(
+    String name,
+    Schema schema,
+    Context context, {
+    required bool isRequired,
+    required bool isBranchProperty,
+  }) {
+    final (:isReadOnly, :isWriteOnly) = _propertyAccessFlags(schema);
+    final create = isBranchProperty ? BranchProperty.new : Property.new;
+    return create(
+      name: name,
+      model: importPropertySchema(
+        schema,
+        context.push(_contextPropertyName(name)),
+      ),
+      isRequired: isRequired,
+      isNullable: schema.isNullable ?? schema.hasNullType,
+      isDeprecated: schema.isDeprecated ?? false,
+      isReadOnly: isReadOnly,
+      isWriteOnly: isWriteOnly,
+      description: schema.description,
+      defaultValue: schema.rawDefault,
+      examples: exampleImporter.fromSchema(schema),
+      nameOverride: schema.xDartName,
+    );
   }
 
   /// Imports a schema from outside the components.schemas context.
@@ -1883,7 +2069,14 @@ class ModelImporter._(
       _hasPatterns(schema) ||
       _allOfMembers(schema) != null ||
       schema.oneOf != null ||
-      schema.anyOf != null;
+      schema.anyOf != null ||
+      _hasSiblingMap(schema);
+
+  /// A map would reject other values that the referenced schema accepts.
+  bool _hasSiblingMap(Schema schema) =>
+      schema.additionalProperties != null &&
+      schema.additionalProperties != false &&
+      _isObjectOrNull(schema, <Schema>{});
 
   Model _resolveReference(String? name, Schema schema, Context context) {
     final ref = schema.ref!;
@@ -1941,7 +2134,11 @@ class ModelImporter._(
       context: modelContext,
       description: schema.description,
       isDeprecated: schema.isDeprecated ?? false,
-      isNullable: schema.isNullable ?? schema.hasNullType,
+      isNullable:
+          schema.isNullable ??
+          (schema.hasNullType ||
+              (_declaresNull(schema, <Schema>{}) &&
+                  _schemaAllowsNull(schema, <Schema>{}) == true)),
       isReadOnly: schema.isReadOnly ?? false,
       isWriteOnly: schema.isWriteOnly ?? false,
       examples: exampleImporter.fromSchema(schema),
@@ -1960,7 +2157,9 @@ class ModelImporter._(
       final resolved = _resolveCompositeSubModel(member, modelContext, model);
       if (resolved != null) members.add(resolved);
     }
-    if (_propertiesOf(schema) != null || _hasPatterns(schema)) {
+    if (_propertiesOf(schema) != null ||
+        _hasPatterns(schema) ||
+        _hasSiblingMap(schema)) {
       members.add(
         _parseClassModel(null, schema, modelContext, isCompositionMember: true),
       );
@@ -2381,10 +2580,13 @@ class ModelImporter._(
         oneOfModel.isNullable = true;
         continue;
       }
-      final member = _resolveCompositeSubModel(
+      final member = _resolveUnionMember(
+        schema,
         oneOfSchema,
         modelContext,
         enclosingModel ?? oneOfModel,
+        objectContext: name == null ? context : modelContext,
+        keyword: 'oneOf',
       );
       if (member != null) {
         resolvedModels.add((
@@ -2457,14 +2659,18 @@ class ModelImporter._(
         anyOfModel.isNullable = true;
         continue;
       }
-      final member = _resolveCompositeSubModel(
+      final member = _resolveUnionMember(
+        schema,
         anyOfSchema,
         modelContext,
         enclosingModel ?? anyOfModel,
+        objectContext: name == null ? context : modelContext,
+        keyword: 'anyOf',
       );
       if (member != null) {
         anyOfModel.isNullable |=
             (anyOfSchema.isNullable ?? anyOfSchema.hasNullType) ||
+            _isNullableRequiredBranch(schema, anyOfSchema) ||
             _hasNullableAnyOfMember(member, <Model>{});
         resolvedModels.add((
           discriminatorValue: _getDiscriminatorValue(

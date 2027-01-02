@@ -116,4 +116,18 @@ void main() {
 
     expect(tags.toJson(), ['x']);
   });
+
+  test('allOf + anyOf that only lists required names round-trips', () {
+    final contact = ReachableContact.fromJson(const {'email': 'ann@b.com'});
+
+    expect(contact.toJson(), {'email': 'ann@b.com'});
+  });
+
+  test('allOf + anyOf that only lists required names rejects JSON without '
+      'them', () {
+    expect(
+      () => ReachableContact.fromJson(const <String, Object?>{}),
+      throwsA(isA<DecodingException>()),
+    );
+  });
 }

@@ -123,6 +123,60 @@ paths:
       responses:
         '204':
           description: Accepted
+  /multipart/text-unions:
+    post:
+      operationId: postTextUnions
+      tags:
+        - multipart
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TextUnionsForm'
+            encoding:
+              reference:
+                contentType: text/plain
+              label:
+                contentType: text/plain
+              references:
+                contentType: text/plain
+              labels:
+                contentType: text/plain
+              code:
+                contentType: text/plain
+              ownerOrName:
+                contentType: text/plain
+              jsonReference:
+                contentType: application/json
+              jsonLabel:
+                contentType: application/json
+              jsonReferences:
+                contentType: application/json
+              jsonLabels:
+                contentType: application/json
+      responses:
+        '204':
+          description: Accepted
+
+  /multipart/text-merged-union:
+    post:
+      operationId: postTextMergedUnion
+      tags:
+        - multipart
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TextMergedForm'
+            encoding:
+              reference:
+                contentType: text/plain
+      responses:
+        '204':
+          description: Accepted
+
   /multipart/dynamic-primitive-unions:
     post:
       operationId: postDynamicPrimitiveUnions
@@ -2135,6 +2189,86 @@ components:
         type: array
         items:
           $ref: '#/components/schemas/DynamicRecursiveMap'
+
+    TextReference:
+      oneOf:
+        - type: string
+        - type: integer
+
+    TextLabel:
+      anyOf:
+        - type: string
+        - type: integer
+
+    TextCode:
+      allOf:
+        - type: string
+        - type: string
+          maxLength: 20
+
+    TextOwner:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+
+    TextOwnerOrName:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/TextOwner'
+        - type: array
+          items:
+            type: string
+
+    TextMergedLeft:
+      type: object
+      properties:
+        reference:
+          $ref: '#/components/schemas/TextReference'
+
+    TextMergedRight:
+      type: object
+      properties:
+        reference:
+          $ref: '#/components/schemas/TextReference'
+
+    TextMergedForm:
+      allOf:
+        - $ref: '#/components/schemas/TextMergedLeft'
+        - $ref: '#/components/schemas/TextMergedRight'
+
+    TextUnionsForm:
+      type: object
+      properties:
+        reference:
+          $ref: '#/components/schemas/TextReference'
+        label:
+          $ref: '#/components/schemas/TextLabel'
+        references:
+          type: array
+          items:
+            $ref: '#/components/schemas/TextReference'
+        labels:
+          type: array
+          items:
+            $ref: '#/components/schemas/TextLabel'
+        code:
+          $ref: '#/components/schemas/TextCode'
+        ownerOrName:
+          $ref: '#/components/schemas/TextOwnerOrName'
+        jsonReference:
+          $ref: '#/components/schemas/TextReference'
+        jsonLabel:
+          $ref: '#/components/schemas/TextLabel'
+        jsonReferences:
+          type: array
+          items:
+            $ref: '#/components/schemas/TextReference'
+        jsonLabels:
+          type: array
+          items:
+            $ref: '#/components/schemas/TextLabel'
 
     DynamicPrimitiveUnion:
       oneOf:

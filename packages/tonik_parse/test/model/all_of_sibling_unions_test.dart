@@ -452,7 +452,84 @@ void main() {
     },
   );
 
-  test('sibling unions that only list required fields add no member', () {
+  test('branches of a sibling union declare the properties they require', () {
+    final api = Importer().import({
+      'openapi': '3.0.3',
+      'info': {'title': 'Contacts', 'version': '1.0.0'},
+      'paths': <String, dynamic>{},
+      'components': {
+        'schemas': {
+          'Contact': {
+            'allOf': [
+              {r'$ref': '#/components/schemas/Details'},
+            ],
+            'oneOf': [
+              {
+                'required': ['email'],
+              },
+              {
+                'required': ['age'],
+              },
+            ],
+          },
+          'Details': {
+            'type': 'object',
+            'properties': {
+              'email': {'type': 'string'},
+              'age': {'type': 'integer'},
+            },
+          },
+        },
+      },
+    });
+
+    final contact = api.models.whereType<AllOfModel>().single;
+    expect(contact.models, hasLength(2));
+    expect((contact.models.first as ClassModel).name, 'Details');
+    final union = contact.models.last as OneOfModel;
+    final email = union.models.first.model as ClassModel;
+    expect(email.properties.single.name, 'email');
+    expect(email.properties.single.isRequired, isTrue);
+    expect(email.properties.single.model, isA<StringModel>());
+    final age = union.models.last.model as ClassModel;
+    expect(age.properties.single.name, 'age');
+    expect(age.properties.single.isRequired, isTrue);
+    expect(age.properties.single.model, isA<IntegerModel>());
+  });
+
+  test('a default of an inline allOf member does not stand in for a property '
+      'that a sibling union requires', () {
+    final api = Importer().import({
+      'openapi': '3.0.3',
+      'info': {'title': 'Contacts', 'version': '1.0.0'},
+      'paths': <String, dynamic>{},
+      'components': {
+        'schemas': {
+          'Contact': {
+            'allOf': [
+              {
+                'type': 'object',
+                'properties': {
+                  'email': {'type': 'string', 'default': 'none'},
+                },
+              },
+            ],
+            'anyOf': [
+              {
+                'required': ['email'],
+              },
+            ],
+          },
+        },
+      },
+    });
+
+    final contact = api.models.whereType<AllOfModel>().single;
+    final details = contact.models.first as ClassModel;
+    expect(details.properties.single, isA<BranchProperty>());
+  });
+
+  test('a sibling union without declared properties adds no member', () {
     final api = Importer().import({
       'openapi': '3.0.3',
       'info': {'title': 'Contacts', 'version': '1.0.0'},
@@ -471,27 +548,13 @@ void main() {
                 'required': ['phone'],
               },
             ],
-            'anyOf': [
-              {
-                'required': ['email'],
-              },
-              {
-                'required': ['phone'],
-              },
-            ],
           },
-          'Details': {
-            'type': 'object',
-            'properties': {
-              'email': {'type': 'string'},
-              'phone': {'type': 'string'},
-            },
-          },
+          'Details': {'type': 'object'},
         },
       },
     });
 
     final contact = api.models.whereType<AllOfModel>().single;
-    expect((contact.models.single as ClassModel).name, 'Details');
+    expect(contact.models, hasLength(1));
   });
 }

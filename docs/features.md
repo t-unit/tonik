@@ -216,7 +216,7 @@ Tonik does not validate whether an implemented feature is allowed by the declare
 
 ### Supported OAS 3.1 Features
 
-- `$ref` with siblings — annotation siblings (`description`, `deprecated`) and structural siblings (`properties`, `allOf`/`oneOf`/`anyOf`). See [Data Types](data_types.md#ref-with-siblings-oas-31).
+- `$ref` with siblings — annotation siblings (`description`, `deprecated`) and structural siblings (`properties`, `additionalProperties`, `allOf`/`oneOf`/`anyOf`). See [Data Types](data_types.md#ref-with-siblings-oas-31).
 - `prefixItems` tuples — arrays with a schema per position become Dart records, such as `(int, String)`. See [Data Types](data_types.md#tuples-prefixitems).
 - `patternProperties` — keys that match a regex are collected in a typed map per pattern. See [Pattern Properties](additional_properties.md#pattern-properties).
 - `if` / `then` / `else` — properties declared in a branch become optional fields. See [Conditional Properties](composite_data_types.md#if--then--else-conditional-properties).

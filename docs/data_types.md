@@ -336,7 +336,7 @@ Both patterns generate `AllOfModel` compositions with a field per member schema.
 | `$ref` only | Direct reference (existing behavior) |
 | `$ref` + `description`/`deprecated` | `AliasModel` with metadata |
 | `$ref` + `type: [T, null]` | Nullable alias |
-| `$ref` + `properties` | `AllOfModel` (ref + inline class) |
+| `$ref` + `properties`/`additionalProperties` | `AllOfModel` (ref + inline class) |
 | `$ref` + `allOf`/`oneOf`/`anyOf` | `AllOfModel` with nested composition |
 
 ### `$defs` Local Definitions (OAS 3.1)

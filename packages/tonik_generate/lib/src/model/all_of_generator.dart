@@ -270,7 +270,10 @@ class const AllOfGenerator({
   ///
   /// They are sent from their own member. Otherwise a property that was cleared
   /// or is read-only would still be sent from that map.
-  Set<String> _foreignKeys(
+  ///
+  /// `nullable` has the keys by the name of their nullable member. Without that
+  /// member, only the map has them.
+  ({Set<String> always, Map<String, Set<String>> nullable}) _foreignKeys(
     ({String normalizedName, Property property}) member,
     List<({String normalizedName, Property property})> members,
   ) {
@@ -281,16 +284,28 @@ class const AllOfGenerator({
     ];
     final keepsUnknownKeys = _keepsUnknownKeys(model);
     final ownKeys = collectKnownKeys(model);
-    return {
-      for (final other in members)
-        if (other != member && !other.property.model.isEffectivelyNullable)
-          for (final key in collectCertainKeys(other.property.model))
-            if (!ownKeys.contains(key) &&
-                (keepsUnknownKeys ||
-                    patterns.any((pattern) => pattern.hasMatch(key))))
-              key,
-    };
+    final always = <String>{};
+    final nullable = <String, Set<String>>{};
+    for (final other in members) {
+      if (other == member) continue;
+      final keys = collectCertainKeys(other.property.model).where(
+        (key) =>
+            !ownKeys.contains(key) &&
+            (keepsUnknownKeys ||
+                patterns.any((pattern) => pattern.hasMatch(key))),
+      );
+      if (keys.isEmpty) continue;
+      if (other.property.model.isEffectivelyNullable) {
+        nullable[other.normalizedName] = keys.toSet();
+      } else {
+        always.addAll(keys);
+      }
+    }
+    return (always: always, nullable: nullable);
   }
+
+  Expression _constKeySet(Set<String> keys) =>
+      literalConstSet({for (final key in keys) specLiteralString(key)});
 
   /// Sorts the members so that a property is always sent from its own member.
   ///
@@ -331,14 +346,24 @@ class const AllOfGenerator({
         'package:tonik_util/tonik_util.dart',
       ).call([refer(r'_$map'), json]).statement;
     }
+    final (:always, :nullable) = _foreignKeys(member, members);
     return refer('mergeAdditionalJson', 'package:tonik_util/tonik_util.dart')
         .call(
           [refer(r'_$map'), json],
           {
-            'memberKeys': literalConstSet({
-              for (final key in _foreignKeys(member, members))
-                specLiteralString(key),
-            }),
+            'memberKeys': nullable.isEmpty
+                ? _constKeySet(always)
+                : literalSet({
+                    for (final key in always) specLiteralString(key),
+                    for (final MapEntry(key: name, value: keys)
+                        in nullable.entries)
+                      CodeExpression(
+                        Block.of([
+                          Code('if (this.$name != null) ...'),
+                          _constKeySet(keys).code,
+                        ]),
+                      ),
+                  }),
           },
         )
         .statement;
@@ -1080,8 +1105,8 @@ class const AllOfGenerator({
       final receiver = isNullable
           ? refer('value')
           : refer('this').property(member.normalizedName);
-      final foreignKeys = _foreignKeys(member, normalizedProperties);
-      final value = foreignKeys.isEmpty
+      final (:always, :nullable) = _foreignKeys(member, normalizedProperties);
+      final value = always.isEmpty && nullable.isEmpty
           ? buildParameterValueExpression(
               receiver,
               memberModel,
@@ -1089,12 +1114,26 @@ class const AllOfGenerator({
               useImmutableCollections: useImmutableCollections,
             )
           : objectParameterValue(
-              foreignKeys.fold(
-                receiver.property('parameterProperties').call([], {
-                  'allowEmpty': refer('allowEmpty'),
-                }),
-                (properties, key) =>
-                    properties.cascade('remove').call([specLiteralString(key)]),
+              nullable.entries.fold(
+                always.fold(
+                  receiver.property('parameterProperties').call([], {
+                    'allowEmpty': refer('allowEmpty'),
+                  }),
+                  (properties, key) => properties.cascade('remove').call([
+                    specLiteralString(key),
+                  ]),
+                ),
+                (properties, entry) => properties.cascade('removeWhere').call([
+                  CodeExpression(
+                    Block.of([
+                      Code('(key, _) => this.${entry.key} != null && '),
+                      _constKeySet(entry.value)
+                          .property('contains')
+                          .call([refer('key')])
+                          .code,
+                    ]),
+                  ),
+                ]),
               ),
             );
       if (value == null) {
