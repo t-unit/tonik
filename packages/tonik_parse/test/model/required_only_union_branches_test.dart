@@ -392,6 +392,82 @@ void main() {
     expect(api.models.whereType<EnumModel<String>>(), hasLength(1));
   });
 
+  test('a branch shares the property type of a schema declared before it', () {
+    final api = _import({
+      'Options': {
+        'type': 'object',
+        'properties': {
+          'state': {
+            'type': 'string',
+            'enum': ['open', 'closed'],
+          },
+        },
+      },
+      'Route': {
+        'type': 'object',
+        'allOf': [
+          {
+            'anyOf': [
+              {
+                'required': ['state'],
+              },
+            ],
+          },
+          {r'$ref': '#/components/schemas/Options'},
+        ],
+      },
+    });
+
+    final route = api.models.whereType<AllOfModel>().single;
+    final union = route.models.whereType<AnyOfModel>().single;
+    final state = union.models.single.model as ClassModel;
+    final options = route.models.whereType<ClassModel>().single;
+    expect(options.name, 'Options');
+    expect(
+      state.properties.single.model,
+      same(options.properties.single.model),
+    );
+    expect(api.models.whereType<EnumModel<String>>(), hasLength(1));
+  });
+
+  test('a branch shares the property type of a schema declared after it', () {
+    final api = _import({
+      'Route': {
+        'type': 'object',
+        'allOf': [
+          {
+            'anyOf': [
+              {
+                'required': ['state'],
+              },
+            ],
+          },
+          {r'$ref': '#/components/schemas/Options'},
+        ],
+      },
+      'Options': {
+        'type': 'object',
+        'properties': {
+          'state': {
+            'type': 'string',
+            'enum': ['open', 'closed'],
+          },
+        },
+      },
+    });
+
+    final route = api.models.whereType<AllOfModel>().single;
+    final union = route.models.whereType<AnyOfModel>().single;
+    final state = union.models.single.model as ClassModel;
+    final options = route.models.whereType<ClassModel>().single;
+    expect(options.name, 'Options');
+    expect(
+      state.properties.single.model,
+      same(options.properties.single.model),
+    );
+    expect(api.models.whereType<EnumModel<String>>(), hasLength(1));
+  });
+
   test('a required name that is not declared accepts any value', () {
     final api = _import({
       'Page': {

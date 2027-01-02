@@ -485,39 +485,50 @@ class ModelImporter._(
     return {...?schema.properties, ...branchProperties};
   }
 
-  /// The properties of [schema] and of the schemas it refers to or combines.
-  Map<String, Schema> _declaredPropertiesOf(
+  /// The properties of [schema] and of the schemas it refers to or combines,
+  /// each with the context that its schema imports it with.
+  Map<String, ({Schema schema, Context context})> _declaredPropertiesOf(
     Schema schema,
+    Context context,
     Set<Schema> visited,
   ) {
     if (!visited.add(_canonicalSchema(schema))) return const {};
     final target = schema.ref == null ? null : resolveSchemaReference(schema);
+    final targetName = target == null
+        ? null
+        : LocalJsonPointer.parse(schema.ref!).componentName('schemas');
+    final hasOneOfSibling =
+        schema.ref == null &&
+        schema.oneOf != null &&
+        _hasObjectUnionSiblings(schema);
+    final ownContext = hasOneOfSibling ? _besideOneOf(context) : context;
     return {
-      if (target != null) ..._declaredPropertiesOf(target, visited),
+      if (target != null)
+        ..._declaredPropertiesOf(
+          target,
+          targetName == null ? context : rootContext.push(targetName),
+          visited,
+        ),
       for (final member in schema.allOf ?? const <Schema>[])
-        ..._declaredPropertiesOf(member, visited),
-      ...?_propertiesOf(schema),
+        ..._declaredPropertiesOf(member, context, visited),
+      for (final MapEntry(key: name, value: property)
+          in (_propertiesOf(schema) ?? const <String, Schema>{}).entries)
+        name: (schema: property, context: ownContext),
     };
   }
 
-  /// The properties that [branch] lists in `required`, as the object of [union]
-  /// declares them. Null if [branch] is not just a list of required names.
-  Map<String, Schema>? _requiredBranchProperties(Schema union, Schema branch) {
-    final names = branch.required ?? const <String>[];
-    if (names.isEmpty || !_isEmptySchema(branch)) return null;
-
+  /// Whether [branch] only lists names that the object of [union] must have.
+  bool _isRequiredBranch(Schema union, Schema branch) {
+    if ((branch.required?.isEmpty ?? true) || !_isEmptySchema(branch)) {
+      return false;
+    }
     final object = _unionObjects[union] ?? union;
     final isObject =
         object != union ||
         object.nonNullTypes.singleOrNull == 'object' ||
         (object.ref != null && object.type.isEmpty);
-    if (!isObject) return null;
-
-    final declared = _declaredPropertiesOf(object, {});
-    if (declared.isEmpty) return null;
-    return {
-      for (final name in names) name: declared[name] ?? Schema.fromJson(true),
-    };
+    return isObject &&
+        _declaredPropertiesOf(object, rootContext, {}).isNotEmpty;
   }
 
   Map<String, Schema> _branchProperties(Schema schema) {
@@ -1200,7 +1211,6 @@ class ModelImporter._(
         modelContext,
         shell,
         objectContext: modelContext,
-        propertyContext: modelContext,
         keyword: 'oneOf',
       );
       if (model != null) {
@@ -1258,7 +1268,6 @@ class ModelImporter._(
         modelContext,
         shell,
         objectContext: modelContext,
-        propertyContext: modelContext,
         keyword: 'anyOf',
       );
       if (model != null) {
@@ -1280,37 +1289,41 @@ class ModelImporter._(
   }
 
   /// Resolves a member of [union]. [objectContext] is the context of the object
-  /// that the union belongs to. The object imports its properties with
-  /// [propertyContext]. The same context here makes both share one model.
+  /// that the union belongs to.
   Model? _resolveUnionMember(
     Schema union,
     Schema schema,
     Context context,
     Model currentShell, {
     required Context objectContext,
-    required Context propertyContext,
     required String keyword,
   }) {
-    final properties = _requiredBranchProperties(union, schema);
-    if (properties == null) {
+    if (!_isRequiredBranch(union, schema)) {
       return _resolveCompositeSubModel(schema, context, currentShell);
     }
+
+    final names = schema.required!.toSet();
+    final declared = _declaredPropertiesOf(
+      _unionObjects[union] ?? union,
+      objectContext,
+      {},
+    );
 
     final model = ClassModel(
       name: null,
       properties: [
-        for (final MapEntry(key: name, value: property) in properties.entries)
+        for (final name in names)
           _importProperty(
             name,
-            property,
-            propertyContext,
+            declared[name]?.schema ?? Schema.fromJson(true),
+            declared[name]?.context ?? objectContext,
             isRequired: true,
             isBranchProperty: true,
           ),
       ],
       context: objectContext
           .push(keyword)
-          .pushAll(schema.required!.toSet().map(_contextPropertyName)),
+          .pushAll(names.map(_contextPropertyName)),
       description: schema.description,
       isDeprecated: schema.isDeprecated ?? false,
       isNullable: false,
@@ -1327,7 +1340,7 @@ class ModelImporter._(
 
   /// A list of required names also accepts null, unless the object does not.
   bool _isNullableRequiredBranch(Schema union, Schema branch) =>
-      _requiredBranchProperties(union, branch) != null &&
+      _isRequiredBranch(union, branch) &&
       _schemaAllowsNull(_unionObjects[union] ?? union, <Schema>{}) == true;
 
   /// Resolves a sub-model for a composite (oneOf/allOf/anyOf) shell.
@@ -1609,10 +1622,8 @@ class ModelImporter._(
     final withoutDefault = {
       ...branchProperties.keys,
       for (final branch in [...?schema.oneOf, ...?schema.anyOf])
-        ...?_requiredBranchProperties(
-          schema,
-          branch,
-        )?.keys.whereNot(requiredNames.contains),
+        if (_isRequiredBranch(schema, branch))
+          ...branch.required!.whereNot(requiredNames.contains),
     };
     return [
       for (final MapEntry(key: propertyName, value: propertySchema)
@@ -2449,11 +2460,6 @@ class ModelImporter._(
         modelContext,
         enclosingModel ?? oneOfModel,
         objectContext: name == null ? context : modelContext,
-        propertyContext: enclosingModel != null
-            ? _besideOneOf(context)
-            : name == null
-            ? context
-            : modelContext,
         keyword: 'oneOf',
       );
       if (member != null) {
@@ -2533,7 +2539,6 @@ class ModelImporter._(
         modelContext,
         enclosingModel ?? anyOfModel,
         objectContext: name == null ? context : modelContext,
-        propertyContext: name == null ? context : modelContext,
         keyword: 'anyOf',
       );
       if (member != null) {
