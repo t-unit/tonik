@@ -4,6 +4,7 @@ import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
 import 'package:tonik_generate/src/util/flat_value_codec_plan.dart';
 import 'package:tonik_generate/src/util/map_property_value_expression_builder.dart';
+import 'package:tonik_generate/src/util/raw_string_expression_generator.dart';
 
 /// For lists of non-string primitives, enums, or composite types
 /// (OneOf, AnyOf), items are first mapped to their URI-encoded string
@@ -97,7 +98,7 @@ Expression _buildToLabelPathParameterExpression(
       });
     }
 
-    if (contentModel is Base64Model) {
+    if (contentModel is Base64Model || contentModel is EncodedTextModel) {
       return valueRef
           .property('map')
           .call([
@@ -105,12 +106,12 @@ Expression _buildToLabelPathParameterExpression(
               (b) => b
                 ..requiredParameters.add(Parameter((b) => b..name = 'e'))
                 ..body = isContentNullable
-                    ? refer('e')
-                          .nullSafeProperty('toBase64String')
-                          .call([])
-                          .ifNullThen(literalString(''))
-                          .code
-                    : refer('e').property('toBase64String').call([]).code,
+                    ? buildRawStringExpression(
+                        refer('e'),
+                        contentModel,
+                        isNullable: true,
+                      ).ifNullThen(literalString('')).code
+                    : buildRawStringExpression(refer('e'), contentModel).code,
             ).closure,
           ])
           .property('toList')
@@ -235,12 +236,11 @@ Expression _buildToLabelPathParameterExpression(
         });
   }
 
-  if (model is Base64Model) {
-    return valueRef
-        .property('toBase64String')
-        .call([])
-        .property('toLabel')
-        .call([], {'explode': explode, 'allowEmpty': allowEmpty});
+  if (model is Base64Model || model is EncodedTextModel) {
+    return buildRawStringExpression(valueRef, model).property('toLabel').call(
+      [],
+      {'explode': explode, 'allowEmpty': allowEmpty},
+    );
   }
 
   if (model is BinaryModel) {

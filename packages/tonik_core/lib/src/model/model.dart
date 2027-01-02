@@ -597,6 +597,14 @@ class BinaryModel({required super.context}) extends PrimitiveModel {
   String toString() => 'BinaryModel';
 }
 
+/// Text in a content encoding that Tonik does not decode, such as `base64url`.
+///
+/// Unlike other binary data it is already text, so it can be a parameter.
+class EncodedTextModel({required super.context}) extends BinaryModel {
+  @override
+  String toString() => 'EncodedTextModel';
+}
+
 class Base64Model({required super.context}) extends PrimitiveModel {
   @override
   String toString() => 'Base64Model';

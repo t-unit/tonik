@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/util/flat_value_codec_plan.dart';
 import 'package:tonik_generate/src/util/map_property_value_expression_builder.dart';
+import 'package:tonik_generate/src/util/raw_string_expression_generator.dart';
 import 'package:tonik_generate/src/util/uri_encode_expression_generator.dart';
 
 /// Returns null for the throwing cases (never/binary/complex map) and the
@@ -71,8 +72,9 @@ Expression? buildFormEntriesValueExpression(
       );
 
     case Base64Model():
+    case EncodedTextModel():
       return toForm(
-        receiver.property('toBase64String').call([]),
+        buildRawStringExpression(receiver, model),
         reserved: allowReserved,
       );
 
@@ -162,16 +164,16 @@ Expression? _buildListFormEntriesExpression(
     );
   }
 
-  // The base64 string still needs URI-encoding, so it is not passed as
-  // alreadyEncoded.
-  if (resolved is Base64Model && !isContentNullable) {
+  // The text still needs URI-encoding, so it is not passed as alreadyEncoded.
+  if ((resolved is Base64Model || resolved is EncodedTextModel) &&
+      !isContentNullable) {
     final mapped = receiver
         .property('map')
         .call([
           Method(
             (b) => b
               ..requiredParameters.add(Parameter((p) => p..name = 'e'))
-              ..body = refer('e').property('toBase64String').call([]).code,
+              ..body = buildRawStringExpression(refer('e'), resolved).code,
           ).closure,
         ])
         .property('toList')
@@ -247,6 +249,7 @@ bool _isUriEncodableElement(Model model) => switch (model) {
   NumberModel() ||
   EnumModel() ||
   Base64Model() ||
+  EncodedTextModel() ||
   AnyModel() ||
   AnyOfModel() ||
   OneOfModel() ||
@@ -269,7 +272,7 @@ String? formEntriesUnsupportedReason(Model model) {
   if (model is NeverModel) {
     return 'Cannot encode NeverModel - this type does not permit any value.';
   }
-  if (model is BinaryModel) {
+  if (model is BinaryModel && model is! EncodedTextModel) {
     return 'Binary data cannot be form-encoded.';
   }
   if (model is ListModel) {
@@ -278,7 +281,7 @@ String? formEntriesUnsupportedReason(Model model) {
       return 'Cannot encode List<NeverModel> - '
           'this type does not permit any value.';
     }
-    if (content is BinaryModel) {
+    if (content is BinaryModel && content is! EncodedTextModel) {
       return 'Binary data cannot be form-encoded.';
     }
   }

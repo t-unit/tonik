@@ -507,10 +507,8 @@ class const RequestHeadersGenerator({
     }
 
     final resolved = model.resolved;
-    final isBinary =
-        resolved is BinaryModel ||
-        (resolved is ListModel && resolved.content.resolved is BinaryModel);
-    if (isBinary) {
+    final item = resolved is ListModel ? resolved.content.resolved : resolved;
+    if (item is BinaryModel && item is! EncodedTextModel) {
       bodyStatements.add(
         generateEncodingExceptionExpression(
           'Binary data cannot be form-encoded for cookie $rawName',
