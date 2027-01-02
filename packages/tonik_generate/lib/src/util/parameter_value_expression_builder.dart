@@ -68,9 +68,10 @@ Expression? buildParameterValueExpression(
         UnsupportedMapPropertyValueConversion() => null,
       };
     case ListModel(:final content):
+      final item = content.resolved;
       if (!resolved.hasSimpleContent ||
-          content.resolved is NeverModel ||
-          content.resolved is BinaryModel) {
+          item is NeverModel ||
+          (item is BinaryModel && item is! EncodedTextModel)) {
         return null;
       }
       return propertyValueArray(

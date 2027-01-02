@@ -2363,7 +2363,7 @@ class ModelImporter._(
   Model _contentEncodedBinaryModel(Schema schema, Context context) =>
       switch (schema.contentEncoding?.toLowerCase()) {
         'base64' => Base64Model(context: context),
-        _ => BinaryModel(context: context),
+        _ => EncodedTextModel(context: context),
       };
 
   OneOfModel _parseMultiType(

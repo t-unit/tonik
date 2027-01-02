@@ -4,6 +4,7 @@ import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
 import 'package:tonik_generate/src/util/flat_value_codec_plan.dart';
 import 'package:tonik_generate/src/util/map_property_value_expression_builder.dart';
+import 'package:tonik_generate/src/util/raw_string_expression_generator.dart';
 
 BuiltExpression buildMatrixParameterExpression(
   Expression valueExpression,
@@ -81,11 +82,8 @@ Expression _buildMatrixParameterExpression(
       explode: explode,
       allowEmpty: allowEmpty,
     ),
-    Base64Model() =>
-      (isNullable
-              ? valueExpression.nullSafeProperty('toBase64String')
-              : valueExpression.property('toBase64String'))
-          .call([])
+    Base64Model() || EncodedTextModel() =>
+      buildRawStringExpression(valueExpression, model, isNullable: isNullable)
           .property('toMatrix')
           .call([paramName], {'explode': explode, 'allowEmpty': allowEmpty}),
     BinaryModel() => generateEncodingExceptionExpression(
@@ -243,7 +241,7 @@ Expression _buildListMatrixExpression(
               'alreadyEncoded': literalTrue,
             },
           ),
-    Base64Model() =>
+    Base64Model() || EncodedTextModel() =>
       listMapAccess
           .call(
             [
@@ -251,12 +249,12 @@ Expression _buildListMatrixExpression(
                 (b) => b
                   ..requiredParameters.add(Parameter((b) => b..name = 'e'))
                   ..body = isContentNullable
-                      ? refer('e')
-                            .nullSafeProperty('toBase64String')
-                            .call([])
-                            .ifNullThen(literalString(''))
-                            .code
-                      : refer('e').property('toBase64String').call([]).code,
+                      ? buildRawStringExpression(
+                          refer('e'),
+                          contentModel,
+                          isNullable: true,
+                        ).ifNullThen(literalString('')).code
+                      : buildRawStringExpression(refer('e'), contentModel).code,
               ).closure,
             ],
             {},

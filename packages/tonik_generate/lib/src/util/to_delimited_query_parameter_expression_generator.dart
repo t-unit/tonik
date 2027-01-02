@@ -304,7 +304,8 @@ List<Code> _buildDelimitedCode(
     DecimalModel() ||
     UriModel() ||
     DateModel() ||
-    Base64Model() => _buildForLoop(
+    Base64Model() ||
+    EncodedTextModel() => _buildForLoop(
       refer(parameterName),
       rawName,
       methodName,

@@ -50,7 +50,8 @@ FlatEncodePlan buildFlatEncodePlan(
         DateModel() ||
         DateTimeModel() ||
         EnumModel() ||
-        Base64Model():
+        Base64Model() ||
+        EncodedTextModel():
       return FlatScalarEncodePlan(
         value: buildRawStringExpression(value, model),
       );
@@ -215,7 +216,8 @@ FlatEncodePlan _buildArrayEncodePlan(
         DateModel() ||
         DateTimeModel() ||
         EnumModel() ||
-        Base64Model():
+        Base64Model() ||
+        EncodedTextModel():
       return FlatArrayEncodePlan(
         values: mapToRaw(
           nullGuard(buildRawStringExpression(refer('e'), content)),

@@ -23,7 +23,7 @@ class Importer({
   /// string schemas. When a schema has contentEncoding set, this config
   /// determines whether it generates a StringModel or a binary-backed model.
   /// Binary mappings and unmatched media types generate a Base64Model for
-  /// base64 content and a BinaryModel for other encodings.
+  /// base64 content and an EncodedTextModel for other encodings.
   final Map<String, core.SchemaContentType> contentMediaTypes = const {},
 }) {
   static final _log = Logger('Importer');

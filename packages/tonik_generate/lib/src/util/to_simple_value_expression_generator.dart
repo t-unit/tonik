@@ -4,6 +4,7 @@ import 'package:tonik_generate/src/util/built_expression.dart';
 import 'package:tonik_generate/src/util/exception_code_generator.dart';
 import 'package:tonik_generate/src/util/flat_value_codec_plan.dart';
 import 'package:tonik_generate/src/util/map_property_value_expression_builder.dart';
+import 'package:tonik_generate/src/util/raw_string_expression_generator.dart';
 
 /// Returns a non-null reason if simple-encoding [model] would produce a
 /// throw expression rather than a real value. Path-generator pre-flight
@@ -11,6 +12,7 @@ import 'package:tonik_generate/src/util/map_property_value_expression_builder.da
 /// the bug where a throw is concatenated with a literal path suffix.
 String? simpleEncodingThrowReason(Model model) => switch (model) {
   NeverModel() => 'never-typed values',
+  EncodedTextModel() => null,
   BinaryModel() => 'binary values',
   TupleModel() =>
     hasTupleStrings(model) ? null : 'tuples with complex positions',
@@ -55,6 +57,7 @@ Never _unreachableModelType(String fn) =>
 String? _listContentThrowReason(Model content) {
   const unsupported = 'lists with unsupported element types';
   return switch (content) {
+    EncodedTextModel() => null,
     // _handleListExpression's AnyModel branch would emit
     // `list.toSimple(...)` which has no extension on `List<Object?>` — the
     // predicate intercepts before codegen so the bad code never lands.
@@ -224,18 +227,16 @@ Expression _buildSimpleSerializationExpression(
       literal: literal,
     ),
 
-    // Base64Model: convert to base64 string, then call toSimple
-    Base64Model() => () {
-      final base64Expr = useNullAware
-          ? receiver.nullSafeProperty('toBase64String').call([])
-          : receiver.property('toBase64String').call([]);
-      final args = <String, Expression>{
+    Base64Model() || EncodedTextModel() =>
+      buildRawStringExpression(
+        receiver,
+        model,
+        isNullable: isNullable,
+      ).property('toSimple').call([], {
         'explode': literalBool(explode),
         'allowEmpty': literalBool(allowEmpty),
         if (literal) 'literal': literalBool(true),
-      };
-      return base64Expr.property('toSimple').call([], args);
-    }(),
+      }),
 
     TupleModel() => switch (buildTupleStringsExpression(
       receiver,
@@ -407,13 +408,14 @@ Expression _handleListExpression(
     ),
 
     AnyModel() => callToSimpleOnList(receiver),
-    Base64Model() => mappedList(
+    Base64Model() || EncodedTextModel() => mappedList(
       isContentNullable
-          ? refer('e')
-                .nullSafeProperty('toBase64String')
-                .call([])
-                .ifNullThen(literalString(''))
-          : refer('e').property('toBase64String').call([]),
+          ? buildRawStringExpression(
+              refer('e'),
+              contentModel,
+              isNullable: true,
+            ).ifNullThen(literalString(''))
+          : buildRawStringExpression(refer('e'), contentModel),
     ).property('toSimple').call([], toSimpleArgs),
 
     MapModel() => _buildListMapContentSimpleExpression(
