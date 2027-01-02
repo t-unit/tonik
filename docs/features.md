@@ -416,6 +416,7 @@ See [Streaming Responses](streaming_responses.md) for usage and limitations.
 | `tags` | ✅ (used for API class grouping) |
 | `deprecated` | ✅ |
 | `security` (top-level and operation-level) | ✅ (documented in comments) |
+| `$ref` between security schemes | ✅ (same document) |
 
 **Security:** Tonik documents security requirements but does not generate
 authentication code. Configure the selected client with a Dio interceptor or a
