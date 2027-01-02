@@ -372,6 +372,40 @@ void main() {
     );
   });
 
+  test('parameterProperties sends an empty value for null in an untyped '
+      'position', () {
+    expect(
+      collapseWhitespace(
+        generate([
+          property(
+            'position',
+            tuple('Position', [
+              AnyModel(context: context),
+              StringModel(context: context),
+            ]),
+          ),
+        ]),
+      ),
+      contains(
+        collapseWhitespace(r'''
+          @override
+          Map<String, PropertyValue> parameterProperties({bool allowEmpty = true}) {
+            final _$result = <String, PropertyValue>{};
+            _$result[r'position'] = PropertyValue.array(switch (this.position) {
+              (final e0, final e1) => [
+                e0 == null
+                    ? ''
+                    : encodeUnknownFlatScalar(e0, context: r'Place.position'),
+                e1,
+              ],
+            });
+            return _$result;
+          }
+        '''),
+      ),
+    );
+  });
+
   test('simple decoding builds rest items as an IList with '
       'useImmutableCollections', () {
     final immutableGenerator = ClassGenerator(

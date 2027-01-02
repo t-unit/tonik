@@ -6,6 +6,7 @@ import 'package:tonik_generate/src/util/from_simple_value_expression_generator.d
 import 'package:tonik_generate/src/util/raw_string_expression_generator.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
 import 'package:tonik_generate/src/util/tuple_expression_builder.dart';
+import 'package:tonik_generate/src/util/type_reference_generator.dart';
 
 const _tonikUtilUrl = 'package:tonik_util/tonik_util.dart';
 
@@ -181,7 +182,7 @@ FlatEncodePlan _buildArrayEncodePlan(
 }) {
   final content = model.content.resolved;
   final isContentNullable =
-      model.isContentNullable || model.content.isEffectivelyNullable;
+      model.isContentNullable || isNullableParameterType(model.content);
   final listExpr = useImmutableCollections ? value.property('unlock') : value;
 
   Expression nullGuard(Expression raw) => isContentNullable

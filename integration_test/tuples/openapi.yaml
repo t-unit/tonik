@@ -389,8 +389,118 @@ paths:
         '204':
           description: No Content
 
+  /untyped/{simple}/{label}/{matrix}:
+    get:
+      operationId: getUntyped
+      tags:
+        - tuples
+      summary: Takes tuples with an untyped position in every parameter location.
+      parameters:
+        - name: simple
+          in: path
+          required: true
+          style: simple
+          explode: false
+          schema:
+            $ref: '#/components/schemas/UntypedPair'
+        - name: label
+          in: path
+          required: true
+          style: label
+          explode: true
+          schema:
+            $ref: '#/components/schemas/UntypedPair'
+        - name: matrix
+          in: path
+          required: true
+          style: matrix
+          explode: false
+          schema:
+            $ref: '#/components/schemas/UntypedPair'
+        - name: joined
+          in: query
+          required: true
+          style: form
+          explode: false
+          schema:
+            $ref: '#/components/schemas/UntypedPair'
+        - name: piped
+          in: query
+          required: true
+          style: pipeDelimited
+          explode: false
+          schema:
+            $ref: '#/components/schemas/UntypedPair'
+        - name: row
+          in: query
+          required: true
+          style: form
+          explode: false
+          schema:
+            $ref: '#/components/schemas/UntypedRow'
+        - name: X-Pair
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/UntypedPair'
+      responses:
+        '204':
+          description: No Content
+
+  /untyped/form:
+    post:
+      operationId: echoUntypedForm
+      tags:
+        - tuples
+      summary: Returns the form with untyped positions that was sent.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UntypedForm'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                $ref: '#/components/schemas/UntypedForm'
+
 components:
   schemas:
+    Anything: {}
+
+    UntypedPair:
+      type: array
+      prefixItems:
+        - $ref: '#/components/schemas/Anything'
+        - type: string
+      minItems: 2
+      items: false
+
+    UntypedRow:
+      type: array
+      prefixItems:
+        - type: integer
+      minItems: 1
+      items: {}
+
+    UntypedForm:
+      type: object
+      required:
+        - position
+      properties:
+        position:
+          type: array
+          prefixItems:
+            - {}
+            - type: string
+          minItems: 2
+          items: false
+        row:
+          $ref: '#/components/schemas/UntypedRow'
+
     Pair:
       type: array
       prefixItems:

@@ -2,6 +2,7 @@ import 'package:code_builder/code_builder.dart';
 import 'package:tonik_core/tonik_core.dart';
 import 'package:tonik_generate/src/util/source_file_url.dart';
 import 'package:tonik_generate/src/util/spec_literal_string.dart';
+import 'package:tonik_generate/src/util/type_reference_generator.dart';
 
 /// The conditions under which the position at [index] has to be sent, joined
 /// by `or`, or an empty list when it is always sent.
@@ -56,7 +57,8 @@ Expression buildTupleItemsExpression(
       return encodeItem(
         variable,
         element.model,
-        isNullable: element.isEffectivelyNullable,
+        isNullable:
+            element.isNullable || isNullableParameterType(element.model),
       );
     }
 
@@ -73,7 +75,8 @@ Expression buildTupleItemsExpression(
   }
 
   Expression encodeRest(Model rest) {
-    final isRestNullable = model.isRestNullable || rest.isEffectivelyNullable;
+    final isRestNullable =
+        model.isRestNullable || isNullableParameterType(rest);
     if (isSentAsIs(rest, isNullable: isRestNullable)) {
       return const CodeExpression(Code('...rest'));
     }

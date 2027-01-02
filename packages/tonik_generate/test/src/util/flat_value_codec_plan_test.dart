@@ -321,7 +321,7 @@ void main() {
     });
 
     test('Any list maps elements through the unknown-flat-scalar '
-        'boundary', () {
+        'boundary and null elements to empty strings', () {
       final plan = encodePlan(
         ListModel(
           content: AnyModel(context: context),
@@ -343,10 +343,9 @@ void main() {
             test() {
               final result = v
                   .map(
-                    (e) => encodeUnknownFlatScalar(
-                      e,
-                      context: r'ctx',
-                    ),
+                    (e) => e == null
+                        ? ''
+                        : encodeUnknownFlatScalar(e, context: r'ctx'),
                   )
                   .toList();
             }
@@ -461,7 +460,39 @@ void main() {
             e0.toString(),
             e1,
             e2.toTimeZonedIso8601String(),
-            encodeUnknownFlatScalar(e3, context: r'ctx'),
+            e3 == null ? '' : encodeUnknownFlatScalar(e3, context: r'ctx'),
+          ],
+        }''',
+      );
+    });
+
+    test('send an empty value for null in an untyped rest item', () {
+      expectValues(
+        tuple([
+          required(IntegerModel(context: context)),
+        ], rest: AnyModel(context: context)),
+        '''
+        switch (v) {
+          (final e0, rest: final rest) => [
+            e0.toString(),
+            for (final e in rest)
+              e == null ? '' : encodeUnknownFlatScalar(e, context: r'ctx'),
+          ],
+        }''',
+      );
+    });
+
+    test('check an untyped last position for null only once', () {
+      expectValues(
+        tuple([
+          required(IntegerModel(context: context)),
+          optional(AnyModel(context: context)),
+        ]),
+        '''
+        switch (v) {
+          (final e0, final e1) => [
+            e0.toString(),
+            if (e1 != null) encodeUnknownFlatScalar(e1, context: r'ctx'),
           ],
         }''',
       );
