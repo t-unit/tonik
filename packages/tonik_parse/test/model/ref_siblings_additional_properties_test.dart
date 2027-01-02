@@ -147,6 +147,45 @@ void main() {
       expect(labeled.models.first, same(modelNamed(api, 'MaybeResource')));
     });
 
+    test('typeless object target does not make the model nullable', () {
+      final api = importSchemas({
+        'TypelessResource': {
+          'properties': {
+            'name': {'type': 'string'},
+          },
+        },
+        'LabeledResource': {
+          r'$ref': '#/components/schemas/TypelessResource',
+          'additionalProperties': {'type': 'string'},
+        },
+      });
+
+      final labeled = modelNamed(api, 'LabeledResource') as AllOfModel;
+      expect(labeled.isNullable, isFalse);
+      expect(labeled.models, hasLength(2));
+    });
+
+    test('allOf target combines the referenced model and a map class', () {
+      final api = importSchemas({
+        'Resource': resource,
+        'ComposedResource': {
+          'allOf': [
+            {r'$ref': '#/components/schemas/Resource'},
+          ],
+        },
+        'LabeledResource': {
+          r'$ref': '#/components/schemas/ComposedResource',
+          'additionalProperties': {'type': 'string'},
+        },
+      });
+
+      final labeled = modelNamed(api, 'LabeledResource') as AllOfModel;
+      expect(labeled.models, hasLength(2));
+      expect(labeled.models.first, same(modelNamed(api, 'ComposedResource')));
+      final map = labeled.models.last as ClassModel;
+      expect(map.additionalPropertiesPolicy, isMapOf<StringModel>());
+    });
+
     test('target with its own map keeps both maps', () {
       final api = importSchemas({
         'CountedResource': {

@@ -15,7 +15,7 @@ void main() {
   });
 
   test('additional properties are readable on the decoded model', () {
-    final entity = LabeledEntity.fromJson({'name': 'db', 'env': 'prod'});
+    final entity = LabeledEntity.fromJson(const {'name': 'db', 'env': 'prod'});
 
     expect(entity.namedEntity.name, 'db');
     expect(entity.labeledEntityModel.additionalProperties['env'], 'prod');
@@ -23,7 +23,7 @@ void main() {
 
   test('additional property of the wrong type is rejected', () {
     expect(
-      () => LabeledEntity.fromJson({'name': 'db', 'replicas': 3}),
+      () => LabeledEntity.fromJson(const {'name': 'db', 'replicas': 3}),
       throwsA(isA<InvalidTypeException>()),
     );
   });

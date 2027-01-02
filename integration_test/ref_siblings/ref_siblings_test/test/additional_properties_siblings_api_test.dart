@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:ref_siblings_api/ref_siblings_api.dart';
 import 'package:test/test.dart';
 import 'package:test_helpers/test_helpers.dart';
-import 'package:tonik_util/tonik_util.dart';
 
 void main() {
   late ImposterServer imposterServer;
@@ -21,7 +20,7 @@ void main() {
 
   test('named schema keeps additional properties', () async {
     final response = await api.createLabeledEntity(
-      body: LabeledEntity.fromJson({'name': 'db', 'env': 'prod'}),
+      body: LabeledEntity.fromJson(const {'name': 'db', 'env': 'prod'}),
     );
 
     final success = requireSuccess(response);
@@ -32,7 +31,7 @@ void main() {
 
   test('inline property keeps additional properties', () async {
     final response = await api.createEntityCatalog(
-      body: EntityCatalog.fromJson({
+      body: EntityCatalog.fromJson(const {
         'inline': {'name': 'db', 'env': 'prod'},
       }),
     );
@@ -49,7 +48,7 @@ void main() {
 
   test('array items keep additional properties', () async {
     final response = await api.createEntityCatalog(
-      body: EntityCatalog.fromJson({
+      body: EntityCatalog.fromJson(const {
         'items': [
           {'name': 'db', 'env': 'prod'},
         ],
@@ -72,7 +71,7 @@ void main() {
 
   test(r'$ref to the named schema keeps additional properties', () async {
     final response = await api.createEntityCatalog(
-      body: EntityCatalog.fromJson({
+      body: EntityCatalog.fromJson(const {
         'labeled': {'name': 'db', 'env': 'prod'},
       }),
     );
@@ -89,7 +88,7 @@ void main() {
 
   test('untyped additional properties keep their JSON values', () async {
     final response = await api.createEntityCatalog(
-      body: EntityCatalog.fromJson({
+      body: EntityCatalog.fromJson(const {
         'open': {
           'name': 'db',
           'replicas': 3,
@@ -118,7 +117,7 @@ void main() {
 
   test('closed entity keeps its declared properties', () async {
     final response = await api.createEntityCatalog(
-      body: EntityCatalog.fromJson({
+      body: EntityCatalog.fromJson(const {
         'closed': {'name': 'db'},
       }),
     );
@@ -135,7 +134,7 @@ void main() {
 
   test('nullable target keeps null and additional properties', () async {
     final response = await api.createEntityCatalog(
-      body: EntityCatalog.fromJson({
+      body: EntityCatalog.fromJson(const {
         'maybes': [
           null,
           {'name': 'db', 'env': 'prod'},
@@ -161,7 +160,7 @@ void main() {
 
   test('target with its own map keeps additional properties', () async {
     final response = await api.createEntityCatalog(
-      body: EntityCatalog.fromJson({
+      body: EntityCatalog.fromJson(const {
         'tagged': {'name': 'db', 'env': 'prod'},
       }),
     );
@@ -178,7 +177,7 @@ void main() {
 
   test('array target keeps its values', () async {
     final response = await api.createEntityCatalog(
-      body: EntityCatalog.fromJson({
+      body: EntityCatalog.fromJson(const {
         'codes': ['db', 'cache'],
       }),
     );
@@ -195,7 +194,7 @@ void main() {
 
   test('union target keeps a string value', () async {
     final response = await api.createEntityCatalog(
-      body: EntityCatalog.fromJson({'codeOrEntity': 'db'}),
+      body: EntityCatalog.fromJson(const {'codeOrEntity': 'db'}),
     );
 
     final success = requireSuccess(response);

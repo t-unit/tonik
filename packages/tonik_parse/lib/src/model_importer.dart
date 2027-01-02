@@ -1072,6 +1072,36 @@ class ModelImporter._(
         true;
   }
 
+  bool _isObjectOrNull(Schema schema, Set<Schema> visited) {
+    if (!visited.add(_canonicalSchema(schema))) return false;
+    if (schema.type.isNotEmpty) {
+      return schema.nonNullTypes.singleOrNull == 'object';
+    }
+
+    if (schema.ref != null) {
+      final target = resolveSchemaReference(schema);
+      return target != null && _isObjectOrNull(target, visited);
+    }
+    if (schema.allOf case final members?) {
+      return members.any((member) => _isObjectOrNull(member, visited));
+    }
+    return schema.oneOf == null &&
+        schema.anyOf == null &&
+        schema.enumValues == null &&
+        schema.items == null &&
+        _hasObjectKeywords(schema);
+  }
+
+  /// Whether [schema] or a schema that it references is marked as nullable.
+  bool _declaresNull(Schema schema, Set<Schema> visited) {
+    if (!visited.add(_canonicalSchema(schema))) return false;
+    if (schema.isNullable case final isNullable?) return isNullable;
+    if (schema.type.isNotEmpty) return schema.hasNullType;
+    if (schema.ref == null) return false;
+    final target = resolveSchemaReference(schema);
+    return target != null && _declaresNull(target, visited);
+  }
+
   /// Returns whether a schema accepts JSON null, or null if undetermined.
   bool? _schemaAllowsNull(Schema schema, Set<Schema> visiting) {
     final canonical = _canonicalSchema(schema);
@@ -1828,7 +1858,14 @@ class ModelImporter._(
       _hasPatterns(schema) ||
       _allOfMembers(schema) != null ||
       schema.oneOf != null ||
-      schema.anyOf != null;
+      schema.anyOf != null ||
+      _hasSiblingMap(schema);
+
+  /// A map would reject other values that the referenced schema accepts.
+  bool _hasSiblingMap(Schema schema) =>
+      schema.additionalProperties != null &&
+      schema.additionalProperties != false &&
+      _isObjectOrNull(schema, <Schema>{});
 
   Model _resolveReference(String? name, Schema schema, Context context) {
     final ref = schema.ref!;
@@ -1886,7 +1923,11 @@ class ModelImporter._(
       context: modelContext,
       description: schema.description,
       isDeprecated: schema.isDeprecated ?? false,
-      isNullable: schema.isNullable ?? schema.hasNullType,
+      isNullable:
+          schema.isNullable ??
+          (schema.hasNullType ||
+              (_declaresNull(schema, <Schema>{}) &&
+                  _schemaAllowsNull(schema, <Schema>{}) == true)),
       isReadOnly: schema.isReadOnly ?? false,
       isWriteOnly: schema.isWriteOnly ?? false,
       examples: exampleImporter.fromSchema(schema),
@@ -1905,7 +1946,9 @@ class ModelImporter._(
       final resolved = _resolveCompositeSubModel(member, modelContext, model);
       if (resolved != null) members.add(resolved);
     }
-    if (_propertiesOf(schema) != null || _hasPatterns(schema)) {
+    if (_propertiesOf(schema) != null ||
+        _hasPatterns(schema) ||
+        _hasSiblingMap(schema)) {
       members.add(
         _parseClassModel(null, schema, modelContext, isCompositionMember: true),
       );
