@@ -64,6 +64,15 @@ void main() {
     });
   });
 
+  test('an incomplete branch keeps its values', () {
+    final item = ProjectItem.fromJson(const {
+      'type': 'Issue',
+      'id': 1,
+      'owner': 'octo',
+    });
+    expect(item.toJson(), {'type': 'Issue', 'id': 1, 'owner': 'octo'});
+  });
+
   test('anyOf sends a property that is only named in required', () {
     final settings = PageSettings.fromJson(const {'public': true});
     expect(settings.toJson(), {'public': true});

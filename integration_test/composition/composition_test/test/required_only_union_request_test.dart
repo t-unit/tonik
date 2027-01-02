@@ -36,7 +36,12 @@ void main() {
     final api = buildApi('{"name":"Ann","email":"ann@example.com"}');
     final result = await api.echoContact(body: contact);
 
-    expect(requireSuccess(result).value, contact);
+    final received = requireSuccess(result).value;
+    expect(
+      received.contactModel,
+      const ContactModel(name: 'Ann', email: 'ann@example.com'),
+    );
+    expect(received.contactAnyOfModel, contact.contactAnyOfModel);
     final request = await imposterServer.takeRequest();
     expect(jsonDecode(request.body!), {
       'name': 'Ann',
@@ -60,7 +65,17 @@ void main() {
     );
     final result = await api.echoContact(body: contact);
 
-    expect(requireSuccess(result).value, contact);
+    final received = requireSuccess(result).value;
+    expect(
+      received.contactModel,
+      const ContactModel(
+        name: 'Ann',
+        note: 'VIP',
+        email: 'ann@example.com',
+        phone: '123',
+      ),
+    );
+    expect(received.contactAnyOfModel, contact.contactAnyOfModel);
     final request = await imposterServer.takeRequest();
     expect(jsonDecode(request.body!), {
       'name': 'Ann',
@@ -83,7 +98,15 @@ void main() {
     final api = buildApi('{"name":"Ann","phone":"123"}');
     final result = await api.echoExclusiveContact(body: contact);
 
-    expect(requireSuccess(result).value, contact);
+    final received = requireSuccess(result).value;
+    expect(
+      received.exclusiveContactPropertiesModel,
+      const ExclusiveContactPropertiesModel(name: 'Ann', phone: '123'),
+    );
+    expect(
+      received.exclusiveContactOneOfModel,
+      contact.exclusiveContactOneOfModel,
+    );
     final request = await imposterServer.takeRequest();
     expect(jsonDecode(request.body!), {'name': 'Ann', 'phone': '123'});
   });
