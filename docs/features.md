@@ -377,7 +377,7 @@ See [URI Encoding](uri_encoding.md#content-parameters) for the percent-encoding 
 | Content Type | Status | Notes |
 |--------------|--------|-------|
 | `application/json` | ✅ | Full model serialization |
-| `application/x-www-form-urlencoded` | ✅ | Flat values only (format limitation); unset nested properties are left out |
+| `application/x-www-form-urlencoded` | ✅ | Flat schemas only (format limitation) |
 | `application/octet-stream` | ✅ | Binary data |
 | `text/plain` | ✅ | String body |
 | Custom types | ✅ | Via [config mapping](configuration.md#content-type-mapping) |
